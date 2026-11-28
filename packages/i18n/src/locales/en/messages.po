@@ -1163,6 +1163,11 @@ msgstr "{name} (personal key)"
 msgid "{name} (unverified)"
 msgstr "{name} (unverified)"
 
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "{name} generates the replies. The people who run this server chose this AI service; its own terms decide how long it keeps your data."
+msgstr "{name} generates the replies. The people who run this server chose this AI service; its own terms decide how long it keeps your data."
+
 #: apps/web/src/routes/_auth/supplements.tsx
 msgid "{name} taken."
 msgstr "{name} taken."
@@ -2617,6 +2622,11 @@ msgstr "aged {minAge} to {maxAge}"
 msgid "Aggressive"
 msgstr "Aggressive"
 
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "Agree and turn on"
+msgstr "Agree and turn on"
+
 #: packages/api/src/presenters/food-logger-capture.ts
 msgid "Agree to send this photo to the AI provider now"
 msgstr "Agree to send this photo to the AI provider now"
@@ -2682,6 +2692,11 @@ msgstr "AI is off for this workspace, so the coach and other AI features don't r
 #: apps/web/src/components/modules-settings.tsx
 msgid "AI is off for this workspace."
 msgstr "AI is off for this workspace."
+
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "AI isn't available on this server. Nothing is sent."
+msgstr "AI isn't available on this server. Nothing is sent."
 
 #: apps/native/components/ai-section.tsx
 #: apps/web/src/components/ai-consent-card.tsx
@@ -2976,6 +2991,11 @@ msgstr "Answered"
 msgctxt "ai app call"
 msgid "Answered"
 msgstr "Answered"
+
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "Anthropic, an AI company in the US, generates the replies. Anthropic doesn't use this data to train its models and keeps it for up to 30 days."
+msgstr "Anthropic, an AI company in the US, generates the replies. Anthropic doesn't use this data to train its models and keeps it for up to 30 days."
 
 #: apps/native/components/goal-editor.tsx
 #: apps/web/src/routes/_auth/-goal-editor.tsx
@@ -3500,6 +3520,11 @@ msgstr "before an upgrade"
 #: packages/api/src/presenters/onboarding.ts
 msgid "Before you start"
 msgstr "Before you start"
+
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "Before you turn on AI"
+msgstr "Before you turn on AI"
 
 #: apps/native/components/onboarding/flow.tsx
 msgid "Before your own setup"
@@ -4599,6 +4624,7 @@ msgstr "Clinician decision for specific situations"
 #: apps/native/components/workout-session-detail.tsx
 #: apps/web/src/components/form-dialog.tsx
 #: apps/web/src/routes/_auth/workouts.tsx
+#: packages/api/src/presenters/ai-consent.ts
 #: packages/api/src/presenters/nutrition-diary.ts
 msgid "Close"
 msgstr "Close"
@@ -4908,6 +4934,11 @@ msgstr "Connected AI apps are not available on this server"
 #: apps/web/src/routes/_auth/settings/ai-apps.tsx
 msgid "Connected AI apps are not available yet"
 msgstr "Connected AI apps are not available yet"
+
+#. safety
+#: packages/api/src/presenters/ai-apps.ts
+msgid "Connected apps are third-party AI services, such as claude.ai or ChatGPT, that you connect yourself. Each one receives only the records its permissions allow, after you approve that app by name on the consent screen. You can revoke any connection here."
+msgstr "Connected apps are third-party AI services, such as claude.ai or ChatGPT, that you connect yourself. Each one receives only the records its permissions allow, after you approve that app by name on the consent screen. You can revoke any connection here."
 
 #. safety
 #: packages/api/src/presenters/ai-apps.ts
@@ -6250,6 +6281,7 @@ msgstr "Could not undo. Remove it from the history."
 msgid "Could not unlink it. Try again."
 msgstr "Could not unlink it. Try again."
 
+#: apps/native/components/ai-consent-sheet.tsx
 #: apps/web/src/components/ai-consent-section.tsx
 msgid "Could not update AI consent."
 msgstr "Could not update AI consent."
@@ -7568,6 +7600,11 @@ msgstr "Each rule compares your last 7 days with your own usual (the median of t
 #: packages/api/src/presenters/activity-load.ts
 msgid "Each session's effort rating (0 to 10) × its minutes, added up over the last 7 days (session-RPE)."
 msgstr "Each session's effort rating (0 to 10) × its minutes, added up over the last 7 days (session-RPE)."
+
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "Each time you message the Coach: your message, the earlier messages in that conversation, and the records it needs to answer."
+msgstr "Each time you message the Coach: your message, the earlier messages in that conversation, and the records it needs to answer."
 
 #: packages/api/src/presenters/nutrition-targets.ts
 msgid "Each week the app proposes an energy target from your estimate and your goal. Nothing changes until you accept."
@@ -10321,6 +10358,11 @@ msgstr "Irregular schedule"
 msgid "It appears once there are a few days of sleep and heart data."
 msgstr "It appears once there are a few days of sleep and heart data."
 
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "It can read your lab results, heart rate, steps, sleep, weight and body composition, supplements, goals and a summary of your timeline."
+msgstr "It can read your lab results, heart rate, steps, sleep, weight and body composition, supplements, goals and a summary of your timeline."
+
 #: apps/web/src/routes/_auth/supplements.tsx
 msgid "It comes off your history and any goal it counted for."
 msgstr "It comes off your history and any goal it counted for."
@@ -12684,6 +12726,11 @@ msgstr "No AI calls yet this month."
 msgid "No AI prices configured, so cost is not estimated"
 msgstr "No AI prices configured, so cost is not estimated"
 
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "No AI service is set up on this server, so nothing can be sent and AI can't be turned on."
+msgstr "No AI service is set up on this server, so nothing can be sent and AI can't be turned on."
+
 #: apps/native/app/(drawer)/settings/ai-apps.tsx
 #: apps/web/src/components/ai-apps-view.tsx
 msgid "No apps connected yet"
@@ -13395,6 +13442,8 @@ msgstr "Not marked complete"
 msgid "Not matched to a registered model. No OpenValens support is claimed."
 msgstr "Not matched to a registered model. No OpenValens support is claimed."
 
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
 #: packages/api/src/presenters/insights.ts
 msgid "Not now"
 msgstr "Not now"
@@ -13799,6 +13848,11 @@ msgstr "Nutrition settings"
 #: packages/api/src/presenters/nutrition-targets.ts
 msgid "Nutrition targets"
 msgstr "Nutrition targets"
+
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "Nutrition totals, custom trackers and your pain log only while their own switch for the Coach is on. Your notes are never sent."
+msgstr "Nutrition totals, custom trackers and your pain log only while their own switch for the Coach is on. Your notes are never sent."
 
 #: packages/api/src/presenters/body-map.ts
 msgid "Obliques"
@@ -15532,6 +15586,7 @@ msgstr "Read only: nothing is written back to your phone's health data."
 msgid "Read our <0>Terms</0>."
 msgstr "Read our <0>Terms</0>."
 
+#. safety
 #: apps/native/app/(drawer)/invitations.tsx
 #: apps/native/app/(drawer)/settings.tsx
 #: apps/native/components/health-data-consent-prompt.tsx
@@ -15539,6 +15594,7 @@ msgstr "Read our <0>Terms</0>."
 #: apps/web/src/components/accept-invitation-view.tsx
 #: apps/web/src/components/health-data-consent-prompt.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
+#: packages/api/src/presenters/ai-consent.ts
 msgid "Read the privacy policy"
 msgstr "Read the privacy policy"
 
@@ -16062,6 +16118,21 @@ msgstr "Replaced check-in {0}"
 #: apps/native/components/goal-editor.tsx
 msgid "Replacement goal"
 msgstr "Replacement goal"
+
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "Replies are generated by {name}."
+msgstr "Replies are generated by {name}."
+
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "Replies are generated by an AI service."
+msgstr "Replies are generated by an AI service."
+
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "Replies are generated by Anthropic."
+msgstr "Replies are generated by Anthropic."
 
 #: packages/api/src/presenters/preventive-care.ts
 msgid "Report a problem with this guidance"
@@ -19279,6 +19350,11 @@ msgstr "That time does not exist on this date in your time zone. Choose another 
 msgid "The AI provider is not set up on this server. Use the on-server draft instead."
 msgstr "The AI provider is not set up on this server. Use the on-server draft instead."
 
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "The AI service this server uses generates the replies. Ask the people who run this server which one it is."
+msgstr "The AI service this server uses generates the replies. Ask the people who run this server which one it is."
+
 #: apps/web/src/components/oauth-consent-view.tsx
 msgid "The app cannot change your records. Cycle data and progress photos are never shared."
 msgstr "The app cannot change your records. Cycle data and progress photos are never shared."
@@ -19361,6 +19437,11 @@ msgstr "The coach uses AI, which is off"
 #: apps/web/src/routes/_auth/coach/route.tsx
 msgid "The coach uses AI, which is off for this workspace"
 msgstr "The coach uses AI, which is off for this workspace"
+
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "The Coach uses an AI service to write its replies. Nothing is sent until you agree."
+msgstr "The Coach uses an AI service to write its replies. Nothing is sent until you agree."
 
 #: apps/native/app/(drawer)/invitations.tsx
 msgid "The consent version changed. Review it and try accepting the invitation again."
@@ -21883,6 +21964,12 @@ msgstr "What could I eat tonight to round out today's meals?"
 msgid "What did you have?"
 msgstr "What did you have?"
 
+#. safety
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "What is sent"
+msgstr "What is sent"
+
 #: apps/native/app/(drawer)/goals.tsx
 msgid "What needs attention today, followed by your longer-term progress."
 msgstr "What needs attention today, followed by your longer-term progress."
@@ -21979,6 +22066,11 @@ msgstr "WHO 2020 guidelines (opens the paper)"
 #: packages/api/src/presenters/activity-load.ts
 msgid "WHO guideline for adults: 150 to 300 minutes of moderate activity a week, or 75 to 150 minutes of vigorous activity, or a mix of both (vigorous minutes count double)."
 msgstr "WHO guideline for adults: 150 to 300 minutes of moderate activity a week, or 75 to 150 minutes of vigorous activity, or a mix of both (vigorous minutes count double)."
+
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "Who receives it"
+msgstr "Who receives it"
 
 #: packages/api/src/presenters/reference-comparison.ts
 msgid "Who was measured"
@@ -22228,6 +22320,11 @@ msgstr "You can talk and sing"
 #: packages/api/src/presenters/activity-load.ts
 msgid "You can talk, but not sing"
 msgstr "You can talk, but not sing"
+
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "You can turn AI off anytime in Settings."
+msgstr "You can turn AI off anytime in Settings."
 
 #: apps/web/src/components/product-settings-form.tsx
 msgid "You can view these settings but cannot edit them."
@@ -22553,6 +22650,11 @@ msgstr "Your change: remove the entry."
 #: packages/api/src/presenters/plain-water.ts
 msgid "Your change: the entry values."
 msgstr "Your change: the entry values."
+
+#. safety
+#: packages/api/src/presenters/ai-consent.ts
+msgid "Your choice"
+msgstr "Your choice"
 
 #: apps/web/src/routes/_auth/coach/route.tsx
 msgid "Your conversations with the coach appear here."

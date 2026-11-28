@@ -12,7 +12,14 @@ import {
 } from "@openvalens/api/presenters/ai-apps";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "heroui-native";
-import { Bot, KeyRound, Link2, MonitorSmartphone, ShieldAlert } from "lucide-react-native";
+import {
+  Bot,
+  KeyRound,
+  Link2,
+  MonitorSmartphone,
+  ShieldAlert,
+  ShieldCheck,
+} from "lucide-react-native";
 import { useState, type ReactNode } from "react";
 import { Alert, RefreshControl, Text, View } from "react-native";
 
@@ -52,11 +59,20 @@ export default function AiAppsSettingsScreen() {
   );
 
   const header = (
-    <PageHeader
-      eyebrow={<Trans>Settings</Trans>}
-      title={<Trans>Connected AI apps</Trans>}
-      description={<Trans>Apps that can read your records to answer your questions.</Trans>}
-    />
+    <>
+      <PageHeader
+        eyebrow={<Trans>Settings</Trans>}
+        title={<Trans>Connected AI apps</Trans>}
+        description={<Trans>Apps that can read your records to answer your questions.</Trans>}
+      />
+      {/* Apple 5.1.2(i): who these apps are and what they get, before anything else. */}
+      <Sheet className="flex-row items-start gap-3 p-4" testID="ai-apps-overview">
+        <ToneIcon icon={ShieldCheck} tone="signal" size="sm" />
+        <Text className="flex-1 font-sans text-sm leading-relaxed text-ink-2">
+          {i18n._(AI_APP_DISCLOSURE.overview)}
+        </Text>
+      </Sheet>
+    </>
   );
 
   if (status.isPending || (enabled && grants.isPending)) {

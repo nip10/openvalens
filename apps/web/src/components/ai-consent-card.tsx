@@ -1,4 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import {
+  AI_CONSENT_COPY,
+  aiReceiverLine,
+  canTurnOnAi,
+  type AiProviderLike,
+} from "@openvalens/api/presenters/ai-consent";
 import type { AppRouterClient } from "@openvalens/api/routers/index";
 import {
   AlertDialog,
@@ -14,9 +20,10 @@ import { Button } from "@openvalens/ui/components/button";
 import { Skeleton } from "@openvalens/ui/components/skeleton";
 import { Switch } from "@openvalens/ui/components/switch";
 
-import { Sparkles, UserCheck } from "lucide-react";
+import { Building2, MessageSquareText, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
+import type { ReactNode } from "react";
 
-import { ErrorState, Section } from "@/components/page";
+import { ErrorState, Section, ToneIcon } from "@/components/page";
 import { SettingsGroup, SettingsRow } from "@/components/settings-rows";
 
 /**
@@ -35,7 +42,13 @@ export type AiConsentCardProps = {
   isPending: boolean;
   confirmOpen: boolean;
   onConfirmOpenChange: (open: boolean) => void;
+  /** Who would receive Coach messages (`ai.provider`); `undefined` while unknown. */
+  provider?: AiProviderLike;
+  /** The consent dialog shown before granting (Apple 5.1.1(i), 5.1.2(i)). */
+  grantOpen: boolean;
+  onGrantOpenChange: (open: boolean) => void;
   onRetry: () => void;
+  /** Only the consent dialog's "Agree and turn on" calls this. */
   onGrant: () => void;
   onRequestRevoke: () => void;
   onRevoke: () => void;
@@ -49,7 +62,9 @@ function formatGrantedAt(iso: string): string {
  * Presentational AI consent card. Free of data hooks and API imports (it only
  * reads the Lingui context) so it can be rendered and inspected in isolation
  * by tests; the connected
- * {@link AiConsentSection} supplies the query/mutation wiring.
+ * {@link AiConsentSection} supplies the query/mutation wiring. Turning the
+ * switch on opens the consent dialog (what is sent, who receives it); only its
+ * "Agree and turn on" grants.
  */
 export function AiConsentCard({
   status,
@@ -57,13 +72,18 @@ export function AiConsentCard({
   isPending,
   confirmOpen,
   onConfirmOpenChange,
+  provider,
+  grantOpen,
+  onGrantOpenChange,
   onRetry,
   onGrant,
   onRequestRevoke,
   onRevoke,
 }: AiConsentCardProps) {
   const granted = state !== null && state.granted && state.revokedAt === null;
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
+  const canAgree = canTurnOnAi(provider);
+  const unavailable = provider?.configured === false;
 
   return (
     <Section
@@ -101,12 +121,14 @@ export function AiConsentCard({
                 : t({ message: "Not granted", comment: "safety" })
             }
             description={
-              granted && state
-                ? t({ message: `Consent version ${state.consentVersion}`, comment: "safety" })
-                : t({
-                    message: "Turn on to let AI features process your data.",
-                    comment: "safety",
-                  })
+              unavailable
+                ? i18n._(AI_CONSENT_COPY.unavailable)
+                : granted && state
+                  ? t({ message: `Consent version ${state.consentVersion}`, comment: "safety" })
+                  : t({
+                      message: "Turn on to let AI features process your data.",
+                      comment: "safety",
+                    })
             }
           >
             <Switch
@@ -114,7 +136,7 @@ export function AiConsentCard({
               checked={granted}
               disabled={isPending}
               onCheckedChange={(checked) => {
-                if (checked) onGrant();
+                if (checked) onGrantOpenChange(true);
                 else onRequestRevoke();
               }}
             />
@@ -144,6 +166,74 @@ export function AiConsentCard({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <AlertDialog open={grantOpen} onOpenChange={onGrantOpenChange}>
+        <AlertDialogContent className="max-h-[90dvh] overflow-y-auto">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{i18n._(AI_CONSENT_COPY.title)}</AlertDialogTitle>
+            <AlertDialogDescription>{i18n._(AI_CONSENT_COPY.intro)}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="grid gap-4 text-sm text-ink-2">
+            <DisclosureRow icon={MessageSquareText} title={i18n._(AI_CONSENT_COPY.sentHeading)}>
+              <p>{i18n._(AI_CONSENT_COPY.sent)}</p>
+              <p>{i18n._(AI_CONSENT_COPY.records)}</p>
+              <p>{i18n._(AI_CONSENT_COPY.optIn)}</p>
+            </DisclosureRow>
+            <DisclosureRow icon={Building2} title={i18n._(AI_CONSENT_COPY.receiverHeading)}>
+              <p data-testid="ai-consent-receiver">{i18n._(aiReceiverLine(provider))}</p>
+            </DisclosureRow>
+            <DisclosureRow icon={ShieldCheck} title={i18n._(AI_CONSENT_COPY.controlHeading)}>
+              <p>{i18n._(AI_CONSENT_COPY.control)}</p>
+              {provider?.privacyUrl ? (
+                <a
+                  href={provider.privacyUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-ink-2 underline decoration-signal underline-offset-[0.15em]"
+                >
+                  {i18n._(AI_CONSENT_COPY.privacyLink)}
+                </a>
+              ) : null}
+            </DisclosureRow>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              {i18n._(canAgree ? AI_CONSENT_COPY.notNow : AI_CONSENT_COPY.close)}
+            </AlertDialogCancel>
+            {canAgree ? (
+              <AlertDialogAction
+                data-testid="ai-consent-agree"
+                disabled={isPending}
+                onClick={() => {
+                  onGrantOpenChange(false);
+                  onGrant();
+                }}
+              >
+                {i18n._(AI_CONSENT_COPY.agree)}
+              </AlertDialogAction>
+            ) : null}
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Section>
+  );
+}
+
+function DisclosureRow({
+  icon,
+  title,
+  children,
+}: {
+  icon: typeof Sparkles;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="flex items-start gap-3">
+      <ToneIcon icon={icon} tone="signal" size="sm" />
+      <div className="grid gap-1.5">
+        <h3 className="text-base font-semibold text-ink">{title}</h3>
+        {children}
+      </div>
+    </section>
   );
 }

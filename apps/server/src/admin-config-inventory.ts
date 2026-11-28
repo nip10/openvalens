@@ -4,7 +4,7 @@ import { FILE_SECRET_KEYS } from "@openvalens/config/file-secrets";
 /**
  * Explicit, ordered allowlist of the server's global configuration keys
  * (Issue #58). This is the *only* set of keys the configuration inventory can
- * ever surface; it mirrors `apps/server/.env.schema` exactly (98 keys) and is
+ * ever surface; it mirrors `apps/server/.env.schema` exactly (102 keys) and is
  * asserted against that schema by the parity test.
  *
  * The list is intentionally hand-written rather than derived from the
@@ -46,6 +46,7 @@ export const ADMIN_CONFIG_KEYS = [
   "TELEGRAM_API_BASE_URL",
   "AI_PROVIDER",
   "AI_BASE_URL",
+  "AI_PROVIDER_NAME",
   "AI_API_KEY",
   "ANTHROPIC_API_KEY",
   "AI_MODEL",

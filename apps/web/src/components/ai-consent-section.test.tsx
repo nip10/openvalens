@@ -36,6 +36,8 @@ function makeProps(overrides: Partial<AiConsentCardProps> = {}): AiConsentCardPr
     isPending: false,
     confirmOpen: false,
     onConfirmOpenChange: () => {},
+    grantOpen: false,
+    onGrantOpenChange: () => {},
     onRetry: () => {},
     onGrant: () => {},
     onRequestRevoke: () => {},
@@ -123,18 +125,57 @@ describe("AiConsentCard", () => {
     expect(html).not.toInclude('data-slot="switch"');
   });
 
-  test("flipping the switch on grants without opening the revoke dialog", () => {
+  test("flipping the switch on opens the consent dialog and grants nothing yet", () => {
     const onGrant = jest.fn();
+    const onGrantOpenChange = jest.fn();
     const onRequestRevoke = jest.fn();
-    const tree = cardTree(makeProps({ state: null, onGrant, onRequestRevoke }));
+    const tree = cardTree(makeProps({ state: null, onGrant, onGrantOpenChange, onRequestRevoke }));
 
     const switchElement = findElement(tree, (element) => element.type === Switch);
     if (!switchElement) throw new Error("switch not found");
 
     (switchElement.props.onCheckedChange as (checked: boolean) => void)(true);
 
-    expect(onGrant).toHaveBeenCalledTimes(1);
+    expect(onGrantOpenChange).toHaveBeenCalledWith(true);
+    expect(onGrant).not.toHaveBeenCalled();
     expect(onRequestRevoke).not.toHaveBeenCalled();
+  });
+
+  test("only Agree and turn on grants, after naming what is sent and who receives it", () => {
+    const onGrant = jest.fn();
+    const provider = {
+      configured: true,
+      provider: "anthropic" as const,
+      name: "Anthropic",
+      privacyUrl: "https://legal.test/privacy#features",
+    };
+    const tree = cardTree(makeProps({ state: null, onGrant, provider, grantOpen: true }));
+
+    const agree = findElement(
+      tree,
+      (element) =>
+        element.type === AlertDialogAction && element.props["data-testid"] === "ai-consent-agree",
+    );
+    if (!agree) throw new Error("agree action not found");
+    (agree.props.onClick as () => void)();
+    expect(onGrant).toHaveBeenCalledTimes(1);
+
+    const link = findElement(tree, (element) => element.type === "a");
+    expect(link?.props.href).toBe("https://legal.test/privacy#features");
+  });
+
+  test("with no AI provider on the server, says so and offers no way to agree", () => {
+    const provider = { configured: false, provider: null, name: null, privacyUrl: null };
+    const html = renderToStaticMarkup(<AiConsentCard {...makeProps({ provider })} />);
+    expect(html).toInclude("AI isn&#x27;t available on this server. Nothing is sent.");
+
+    const tree = cardTree(makeProps({ provider, grantOpen: true }));
+    const agree = findElement(
+      tree,
+      (element) =>
+        element.type === AlertDialogAction && element.props["data-testid"] === "ai-consent-agree",
+    );
+    expect(agree).toBeUndefined();
   });
 
   test("flipping the switch off requests revoke confirmation instead of granting", () => {

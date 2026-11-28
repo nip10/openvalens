@@ -60,6 +60,7 @@ export const PROCEDURE_ACCESS: Readonly<Record<string, ProcedureAccessClass>> = 
   "admission.listInvitations": ALWAYS,
 
   "ai.chat": AI,
+  "ai.provider": R,
   "ai.listThreads": R,
   "ai.listMessages": R,
   "ai.extract": AI,

@@ -1,8 +1,10 @@
 import {
   AiConfigError,
   AiConsentError,
+  AI_PROVIDERS,
   CURRENT_CONSENT_VERSION,
   createAiCoachTools,
+  describeAiProcessor,
   extractStructured,
   generateInsight,
   readAiConsent,
@@ -31,6 +33,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { beginAiUsage } from "../ai-usage";
+import type { Context } from "../context";
 import { protectedProcedure, raiseApiError, validateInput } from "../index";
 
 /**
@@ -158,6 +161,30 @@ const workspaceAiConsentShape = z.object({
 const workspaceAiConsentSetInput = z.strictObject({ enabled: z.boolean() });
 
 /**
+ * Who would receive a Coach message, for the consent sheet the apps show
+ * before AI is turned on (Apple 5.1.1(i), 5.1.2(i)). Never the key, URL or model.
+ */
+const aiProviderShape = z.object({
+  /** A provider is set up, so a message can actually be sent. */
+  configured: z.boolean(),
+  provider: z.enum(AI_PROVIDERS).nullable(),
+  /** `Anthropic`, the operator's `AI_PROVIDER_NAME`, or the endpoint host. */
+  name: z.string().nullable(),
+  /** The privacy policy's AI section (Cloud only); `null` on a self-hosted server. */
+  privacyUrl: z.string().nullable(),
+});
+
+/** Section of the Cloud privacy policy that describes the AI assistant. */
+export const AI_PRIVACY_SECTION = "features";
+
+/** The Cloud privacy policy, pointed at its AI section unless the URL already names one. */
+export function aiPrivacyUrl(deployment: Context["deployment"]): string | null {
+  if (deployment?.mode !== "cloud") return null;
+  const url = deployment.legal.privacy.url;
+  return url.includes("#") ? url : `${url}#${AI_PRIVACY_SECTION}`;
+}
+
+/**
  * The newest {@link CHAT_HISTORY_LIMIT} messages of one of the caller's own
  * conversations, oldest-first.
  */
@@ -208,6 +235,20 @@ function canManageWorkspaceAi(authz: OrgAuthContext, session: unknown): boolean 
 }
 
 export const aiRouter = {
+  /**
+   * Who processes Coach messages on this server: whether a provider is set
+   * up, its display name, and where the privacy policy explains it. Readable
+   * by anyone signed in; it carries no workspace data.
+   */
+  provider: protectedProcedure
+    .use(validateInput(emptyInput))
+    .input(emptyInput)
+    .output(aiProviderShape)
+    .handler(({ context }) => ({
+      ...describeAiProcessor(context.aiConfig),
+      privacyUrl: aiPrivacyUrl(context.deployment),
+    })),
+
   chat: protectedProcedure
     .use(validateInput(chatInput))
     .input(chatInput)

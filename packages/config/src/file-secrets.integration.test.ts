@@ -242,6 +242,7 @@ describe("actual server schema sensitive coverage", () => {
           "AI_PRICE_INPUT_PER_MTOK",
           "AI_PRICE_OUTPUT_PER_MTOK",
           "AI_PROVIDER",
+          "AI_PROVIDER_NAME",
           "AI_RATE_LIMIT_PER_MINUTE",
           "AI_SUPPORTS_STRUCTURED_OUTPUTS",
           "ANALYTICS_ENABLED",

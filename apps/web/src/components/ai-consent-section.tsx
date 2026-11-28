@@ -9,13 +9,16 @@ import { AiConsentCard } from "./ai-consent-card";
 
 /**
  * Connected AI consent control (Issue #123): reads the caller's own consent
- * state and grants/revokes it. Revocation is behind a confirm dialog because it
- * stops AI features; granting is a single flip.
+ * state and grants/revokes it. Granting is behind the consent dialog that says
+ * what is sent and who receives it (Apple 5.1.1(i), 5.1.2(i)); revocation is
+ * behind a confirm dialog because it stops AI features.
  */
 export function AiConsentSection() {
   const queryClient = useQueryClient();
   const consent = useQuery(orpc.ai.consent.get.queryOptions({ input: {} }));
+  const provider = useQuery({ ...orpc.ai.provider.queryOptions({ input: {} }), retry: false });
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [grantOpen, setGrantOpen] = useState(false);
   const { t } = useLingui();
 
   const invalidateConsent = () =>
@@ -48,6 +51,9 @@ export function AiConsentSection() {
       isPending={grant.isPending || revoke.isPending}
       confirmOpen={confirmOpen}
       onConfirmOpenChange={setConfirmOpen}
+      provider={provider.data}
+      grantOpen={grantOpen}
+      onGrantOpenChange={setGrantOpen}
       onRetry={() => void consent.refetch()}
       onGrant={() => grant.mutate({})}
       onRequestRevoke={() => setConfirmOpen(true)}

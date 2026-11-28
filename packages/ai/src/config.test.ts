@@ -6,6 +6,7 @@ import {
   AiConfigError,
   describeAiEndpoint,
   describeAiIntegration,
+  describeAiProcessor,
   isAiConfigured,
   parseAiConfig,
 } from "./config";
@@ -212,5 +213,58 @@ describe("describeAiEndpoint (Issue #59)", () => {
     );
 
     expect(endpoint).toEqual({ provider: "openai-compatible", host: "llm.internal:8443" });
+  });
+});
+
+describe("describeAiProcessor (Apple 5.1.1(i), 5.1.2(i))", () => {
+  test("names no one when AI is off, also with a blank Anthropic key", () => {
+    const off = { configured: false, provider: null, name: null };
+    expect(describeAiProcessor(parseAiConfig({}))).toEqual(off);
+    expect(
+      describeAiProcessor(parseAiConfig({ AI_PROVIDER: "anthropic", AI_API_KEY: " " })),
+    ).toEqual(off);
+  });
+
+  test("names Anthropic, whatever AI_PROVIDER_NAME says", () => {
+    const config = parseAiConfig({
+      AI_PROVIDER: "anthropic",
+      AI_API_KEY: "sk-ant-test",
+      AI_PROVIDER_NAME: "Something else",
+    });
+    expect(describeAiProcessor(config)).toEqual({
+      configured: true,
+      provider: "anthropic",
+      name: "Anthropic",
+    });
+  });
+
+  test("uses the operator's name for an OpenAI-compatible endpoint", () => {
+    const config = parseAiConfig({ ...LOCAL_ENV, AI_PROVIDER_NAME: "  Our own server  " });
+    expect(config.AI_PROVIDER_NAME).toBe("Our own server");
+    expect(describeAiProcessor(config)).toEqual({
+      configured: true,
+      provider: "openai-compatible",
+      name: "Our own server",
+    });
+  });
+
+  test("falls back to the endpoint host, never the path, query or key", () => {
+    const processor = describeAiProcessor(
+      parseAiConfig({
+        ...LOCAL_ENV,
+        AI_BASE_URL: "https://llm.internal:8443/v1?tenant=abc",
+        AI_API_KEY: "synthetic-local-key",
+      }),
+    );
+    expect(processor.name).toBe("llm.internal:8443");
+    expect(JSON.stringify(processor)).not.toContain("tenant");
+    expect(JSON.stringify(processor)).not.toContain("synthetic-local-key");
+  });
+
+  test("rejects an over-long AI_PROVIDER_NAME", () => {
+    expectConfigError(
+      () => parseAiConfig({ ...LOCAL_ENV, AI_PROVIDER_NAME: "x".repeat(81) }),
+      /AI_PROVIDER_NAME/,
+    );
   });
 });
