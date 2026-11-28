@@ -124,7 +124,9 @@ export function HealthSyncSettings() {
           accessibilityHint={t`Opens ${sourceName} permissions`}
           trailing={
             <StatusPill tone={connected ? "good" : "neutral"}>
-              {connected ? t`Connected` : t`Connect`}
+              {/* Apple 5.1.1(iv): the tap opens the permission sheet, so it
+                  reads "Continue", not "Connect". */}
+              {connected ? t`Connected` : t`Continue`}
             </StatusPill>
           }
         />
