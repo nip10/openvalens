@@ -36,7 +36,7 @@ async function schemaSensitivity(): Promise<Map<string, boolean>> {
 describe("buildAdminConfigInventory", () => {
   test("returns all allowlisted keys in schema order", () => {
     const entries = buildAdminConfigInventory({});
-    expect(entries).toHaveLength(101);
+    expect(entries).toHaveLength(102);
     expect(entries.map((entry) => entry.key)).toEqual([...ADMIN_CONFIG_KEYS]);
   });
 

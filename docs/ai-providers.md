@@ -37,13 +37,14 @@ new message and the reply. Export and erasure treat chats as the author's data.
 
 ## Configuration
 
-| Key                              | Values / default                      | Notes                                                                                  |
-| -------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------- |
-| `AI_PROVIDER`                    | `anthropic` \| `openai-compatible`    | Unset = AI off (`ai: off` on readiness), unless the legacy `ANTHROPIC_API_KEY` is set. |
-| `AI_BASE_URL`                    | URL                                   | Required for `openai-compatible`. Must not embed credentials.                          |
-| `AI_API_KEY` / `AI_API_KEY_FILE` | secret                                | Optional for local servers. For `anthropic`, falls back to `ANTHROPIC_API_KEY`.        |
-| `AI_MODEL`                       | Anthropic default `claude-sonnet-5-5` | Required for `openai-compatible`; no local model is hard-coded.                        |
-| `AI_SUPPORTS_STRUCTURED_OUTPUTS` | `false`                               | Set `true` only if the endpoint honours JSON-schema `response_format`.                 |
+| Key                              | Values / default                      | Notes                                                                                   |
+| -------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------- |
+| `AI_PROVIDER`                    | `anthropic` \| `openai-compatible`    | Unset = AI off (`ai: off` on readiness), unless the legacy `ANTHROPIC_API_KEY` is set.  |
+| `AI_BASE_URL`                    | URL                                   | Required for `openai-compatible`. Must not embed credentials.                           |
+| `AI_PROVIDER_NAME`               | empty (the `AI_BASE_URL` host)        | Name shown as who generates the replies for `openai-compatible`. At most 80 characters. |
+| `AI_API_KEY` / `AI_API_KEY_FILE` | secret                                | Optional for local servers. For `anthropic`, falls back to `ANTHROPIC_API_KEY`.         |
+| `AI_MODEL`                       | Anthropic default `claude-sonnet-5-5` | Required for `openai-compatible`; no local model is hard-coded.                         |
+| `AI_SUPPORTS_STRUCTURED_OUTPUTS` | `false`                               | Set `true` only if the endpoint honours JSON-schema `response_format`.                  |
 
 Local Ollama, no cloud credentials:
 
@@ -57,6 +58,13 @@ On the self-host Compose stack these keys go in `deploy/.env` and the key in
 `deploy/secrets/server/AI_API_KEY`; `AI_BASE_URL` must be reachable from inside
 the `server` container, where `localhost` is the container itself. See
 [Configuration › AI provider](self-hosting/configuration.md#ai-provider).
+
+Before anyone turns AI on, the apps show a consent sheet that says what the
+Coach sends and who receives it. For `anthropic` it names Anthropic; for
+`openai-compatible` it names `AI_PROVIDER_NAME`, or the host of `AI_BASE_URL`
+when that is unset, so set a name people recognise (for example `Mistral AI`
+or `our own server`). With no provider configured, the sheet says AI isn't
+set up on this server and cannot be turned on.
 
 Existing deployments that only set `ANTHROPIC_API_KEY` keep using Anthropic.
 A misconfigured selection (unknown `AI_PROVIDER`, `openai-compatible` without

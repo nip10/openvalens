@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { aiProviderNoteLine } from "@openvalens/api/presenters/ai-consent";
 import { Button } from "@openvalens/ui/components/button";
 import { Textarea } from "@openvalens/ui/components/textarea";
 import { cn } from "@openvalens/ui/lib/utils";
@@ -117,9 +118,13 @@ export function CoachComposer({
 
 /** #coach-3: what the coach reads, in one line, with the details a tap away. */
 export function CoachScopeLine() {
+  const { i18n } = useLingui();
+  // Apple 5.1.2(i): name who writes the replies, next to the privacy details.
+  const provider = useQuery({ ...orpc.ai.provider.queryOptions({ input: {} }), retry: false });
   return (
     <p className="text-sm text-ink-3">
       <Trans>Uses your sleep, activity, food and goals. Not medical advice.</Trans>{" "}
+      {provider.data ? <>{i18n._(aiProviderNoteLine(provider.data))} </> : null}
       <Link
         to="/settings"
         hash="ai"

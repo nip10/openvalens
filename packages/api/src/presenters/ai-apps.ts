@@ -166,6 +166,12 @@ const PLATFORM_DATA = {
  * is the app's own name (OAuth) or the key's name.
  */
 export const AI_APP_DISCLOSURE = {
+  /** The short lead of the mobile Connected AI apps screen (Apple 5.1.2(i)). */
+  overview: msg({
+    message:
+      "Connected apps are third-party AI services, such as claude.ai or ChatGPT, that you connect yourself. Each one receives only the records its permissions allow, after you approve that app by name on the consent screen. You can revoke any connection here.",
+    comment: "safety",
+  }),
   thirdParty: msg({
     message:
       "{app} is a third-party app, which can be an AI service. OpenValens doesn't run it and has no agreement with it. Once it has your data, its own terms and privacy policy apply, which may let it store your data or use it to train models.",

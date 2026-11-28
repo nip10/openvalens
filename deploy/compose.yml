@@ -91,6 +91,7 @@ x-server-env: &server-env
   # AI_MODEL; the key, when the endpoint needs one, is the AI_API_KEY secret file.
   AI_PROVIDER: ${AI_PROVIDER:-}
   AI_BASE_URL: ${AI_BASE_URL:-}
+  AI_PROVIDER_NAME: ${AI_PROVIDER_NAME:-}
   AI_API_KEY_FILE: ${AI_API_KEY_FILE:-}
   AI_MODEL: ${AI_MODEL:-}
   AI_SUPPORTS_STRUCTURED_OUTPUTS: ${AI_SUPPORTS_STRUCTURED_OUTPUTS:-}

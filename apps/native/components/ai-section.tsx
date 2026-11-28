@@ -1,9 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { AI_CONSENT_COPY, AI_PROVIDER_NOTE_LINK } from "@openvalens/api/presenters/ai-consent";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "heroui-native";
 import { Building2, Sparkles, UserCheck } from "lucide-react-native";
 import { Alert, Switch, View } from "react-native";
 
+import { useAiConsentFlow } from "@/components/ai-consent-sheet";
 import { ErrorState, Section } from "@/components/bloom";
 import { SettingsGroup, SettingsRow } from "@/components/language-section";
 import { orpc } from "@/utils/orpc";
@@ -12,14 +14,18 @@ import { useThemeColor } from "@/utils/theme";
 /**
  * AI settings: the workspace switch (only the owner can change it; the server
  * enforces this) and this person's own AI consent. AI runs only when both are
- * on.
+ * on. Turning consent on opens the consent sheet first (Apple 5.1.1(i),
+ * 5.1.2(i)); only its "Agree and turn on" grants it.
  */
 export function AiSection() {
   const queryClient = useQueryClient();
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const signal = useThemeColor("signal");
   const workspace = useQuery(orpc.ai.workspaceConsent.get.queryOptions({ input: {} }));
-  const personal = useQuery(orpc.ai.consent.get.queryOptions({ input: {} }));
+  const flow = useAiConsentFlow();
+  const personal = flow.consent;
+  const grant = flow.grant;
+  const unavailable = flow.provider.data?.configured === false;
 
   const setWorkspace = useMutation(
     orpc.ai.workspaceConsent.set.mutationOptions({
@@ -29,23 +35,14 @@ export function AiSection() {
   );
   const invalidatePersonal = () =>
     void queryClient.invalidateQueries({ queryKey: orpc.ai.consent.key() });
-  const grant = useMutation(
-    orpc.ai.consent.grant.mutationOptions({ onSettled: invalidatePersonal }),
-  );
   const revoke = useMutation(
     orpc.ai.consent.revoke.mutationOptions({ onSettled: invalidatePersonal }),
   );
 
   const workspaceOn = workspace.data?.enabled === true;
   const canManage = workspace.data?.canManage === true;
-  const granted =
-    personal.data != null && personal.data.granted && personal.data.revokedAt === null;
-  const failed =
-    workspace.isError ||
-    personal.isError ||
-    setWorkspace.isError ||
-    grant.isError ||
-    revoke.isError;
+  const granted = flow.granted;
+  const failed = workspace.isError || personal.isError || setWorkspace.isError || revoke.isError;
 
   const workspaceLabel = t({ message: "Allow AI in this workspace", comment: "safety" });
   const personalLabel = t({ message: "AI processing consent", comment: "safety" });
@@ -128,24 +125,36 @@ export function AiSection() {
                   : t({ message: "Not granted", comment: "safety" })
             }
             description={
-              personal.isPending || granted
-                ? undefined
-                : t({
-                    message: "Turn on to let AI features process your data.",
-                    comment: "safety",
-                  })
+              unavailable
+                ? i18n._(AI_CONSENT_COPY.unavailable)
+                : personal.isPending || granted
+                  ? undefined
+                  : t({
+                      message: "Turn on to let AI features process your data.",
+                      comment: "safety",
+                    })
             }
             trailing={
               <Switch
                 accessibilityLabel={personalLabel}
                 value={granted}
                 disabled={personal.isPending || grant.isPending || revoke.isPending}
-                onValueChange={(next) => (next ? grant.mutate({}) : confirmRevoke())}
+                onValueChange={(next) => (next ? flow.requestConsent() : confirmRevoke())}
                 trackColor={{ true: signal }}
               />
             }
           />
         </SettingsGroup>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-start"
+          testID="ai-consent-details"
+          onPress={flow.showDetails}
+        >
+          <Button.Label>{i18n._(AI_PROVIDER_NOTE_LINK)}</Button.Label>
+        </Button>
 
         {failed && (
           <ErrorState
@@ -157,6 +166,7 @@ export function AiSection() {
                 onPress={() => {
                   void workspace.refetch();
                   void personal.refetch();
+                  void flow.provider.refetch();
                 }}
               >
                 <Button.Label>{t`Retry`}</Button.Label>
@@ -165,6 +175,7 @@ export function AiSection() {
           />
         )}
       </Section>
+      {flow.sheet}
     </View>
   );
 }

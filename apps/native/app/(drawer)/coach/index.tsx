@@ -13,6 +13,7 @@ import { MessageCircle, Plus } from "lucide-react-native";
 import { useState } from "react";
 import { RefreshControl, Text, View } from "react-native";
 
+import { AiProviderNote, useAiConsentFlow } from "@/components/ai-consent-sheet";
 import {
   EmptyState,
   ErrorState,
@@ -34,6 +35,8 @@ export default function CoachListScreen() {
   const threads = useQuery(orpc.ai.listThreads.queryOptions({ input: { limit: 50 } }));
   const [starting, setStarting] = useState(false);
   const { t, i18n } = useLingui();
+  // Apple 5.1.1(i), 5.1.2(i): nothing is sent before the person agrees in the sheet.
+  const consent = useAiConsentFlow();
 
   const start = useMutation(
     orpc.ai.chat.mutationOptions({
@@ -48,7 +51,7 @@ export default function CoachListScreen() {
   // Issue #299: a used-up monthly allowance is not a failure; say when it resets.
   const startLimit = start.isError ? aiUsageLimitOf(start.error) : false;
 
-  const onNew = () => {
+  const startConversation = () => {
     setStarting(true);
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     start.mutate({
@@ -61,6 +64,8 @@ export default function CoachListScreen() {
       }),
     });
   };
+
+  const onNew = () => consent.withConsent(startConversation);
 
   if (threads.isPending)
     return (
@@ -107,7 +112,12 @@ export default function CoachListScreen() {
         <PageHeader
           title={<Trans>Coach</Trans>}
           actions={
-            <Button onPress={onNew} isDisabled={starting || start.isPending}>
+            <Button
+              onPress={onNew}
+              isDisabled={
+                starting || start.isPending || consent.provider.data?.configured === false
+              }
+            >
               <Icon icon={Plus} size={18} color="primary-foreground" />
               <Button.Label>{start.isPending ? t`Starting…` : t`New`}</Button.Label>
             </Button>
@@ -130,6 +140,8 @@ export default function CoachListScreen() {
             }
           />
         ) : null}
+
+        <AiProviderNote provider={consent.provider.data} onDetails={consent.showDetails} />
 
         <Section title={<Trans>Conversations</Trans>}>
           {list.length === 0 ? (
@@ -162,6 +174,7 @@ export default function CoachListScreen() {
           )}
         </Section>
       </Page>
+      {consent.sheet}
     </Container>
   );
 }

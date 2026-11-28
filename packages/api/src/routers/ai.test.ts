@@ -85,7 +85,7 @@ const createAiCoachTools = mock((context: Parameters<typeof realCreateAiCoachToo
 mock.module("@openvalens/ai", () => ({ ...actualAi, streamChat, createAiCoachTools }));
 
 const { appRouter } = await import("./index");
-const { CHAT_HISTORY_LIMIT } = await import("./ai");
+const { CHAT_HISTORY_LIMIT, aiPrivacyUrl } = await import("./ai");
 const { chatMessage } = await import("@openvalens/db/schema/coach");
 const { accessAuditLog, userAiConsent } = await import("@openvalens/db/schema/auth");
 
@@ -663,6 +663,72 @@ describe("ai.chat history", () => {
     await expect(callChat(createContext(db), "   ")).rejects.toMatchObject({
       code: "INVALID_INPUT",
     });
+  });
+});
+
+describe("ai.provider (Apple 5.1.1(i), 5.1.2(i))", () => {
+  const callProvider = (context: Context) => appRouter.ai.provider.callable({ context })({});
+
+  test("names Anthropic", async () => {
+    const { db } = createMockDb(null);
+    await expect(callProvider(createContext(db))).resolves.toEqual({
+      configured: true,
+      provider: "anthropic",
+      name: "Anthropic",
+      privacyUrl: null,
+    });
+  });
+
+  test("links the Cloud privacy policy's AI section, keeping an explicit anchor", async () => {
+    const cloud = (url: string) =>
+      ({
+        mode: "cloud",
+        legal: {
+          terms: { url: "https://legal.test/terms", version: "t1" },
+          privacy: { url, version: "p1" },
+          healthDataConsent: { url, version: "h1" },
+        },
+      }) as const;
+    expect(aiPrivacyUrl(cloud("https://legal.test/privacy"))).toBe(
+      "https://legal.test/privacy#features",
+    );
+    expect(aiPrivacyUrl(cloud("https://legal.test/privacy#ai"))).toBe(
+      "https://legal.test/privacy#ai",
+    );
+    expect(aiPrivacyUrl({ mode: "self-hosted" })).toBeNull();
+    expect(aiPrivacyUrl(undefined)).toBeNull();
+  });
+
+  test("says no provider is set up, with no policy link on a self-hosted server", async () => {
+    const { db } = createMockDb(null);
+    await expect(callProvider(createContext(db, { aiEnv: {} }))).resolves.toEqual({
+      configured: false,
+      provider: null,
+      name: null,
+      privacyUrl: null,
+    });
+  });
+
+  test("names an OpenAI-compatible endpoint by AI_PROVIDER_NAME, never its URL or key", async () => {
+    const { db } = createMockDb(null);
+    const result = await callProvider(
+      createContext(db, {
+        aiEnv: {
+          AI_PROVIDER: "openai-compatible",
+          AI_BASE_URL: "https://llm.internal:8443/v1",
+          AI_MODEL: "synthetic-model",
+          AI_API_KEY: "synthetic-key",
+          AI_PROVIDER_NAME: "Our own server",
+        },
+      }),
+    );
+    expect(result).toEqual({
+      configured: true,
+      provider: "openai-compatible",
+      name: "Our own server",
+      privacyUrl: null,
+    });
+    expect(JSON.stringify(result)).not.toContain("synthetic");
   });
 });
 

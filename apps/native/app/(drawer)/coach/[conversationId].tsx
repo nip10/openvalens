@@ -11,6 +11,7 @@ import { Send, Sparkles } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, RefreshControl, Text, TextInput, View } from "react-native";
 
+import { AiProviderNote, useAiConsentFlow } from "@/components/ai-consent-sheet";
 import { ErrorState, Icon, Page, Sheet, ToneIcon } from "@/components/bloom";
 import { Container } from "@/components/container";
 import { orpc } from "@/utils/orpc";
@@ -27,6 +28,8 @@ export default function CoachThreadScreen() {
   const [input, setInput] = useState("");
   const { t, i18n } = useLingui();
   const listRef = useRef<View>(null);
+  // Apple 5.1.1(i), 5.1.2(i): nothing is sent before the person agrees in the sheet.
+  const consent = useAiConsentFlow();
 
   useEffect(() => {
     // Scroll to bottom when new messages arrive
@@ -50,7 +53,7 @@ export default function CoachThreadScreen() {
     const trimmed = input.trim();
     if (!trimmed) return;
     // The server keeps the history; send only the new message.
-    send.mutate({ conversationId, message: trimmed });
+    consent.withConsent(() => send.mutate({ conversationId, message: trimmed }));
   };
 
   if (messages.isPending)
@@ -190,12 +193,21 @@ export default function CoachThreadScreen() {
             className="min-h-11 max-h-32 flex-1 py-2.5 font-sans text-base text-ink"
             placeholderTextColor={placeholderColor}
           />
-          <Button onPress={submit} isDisabled={send.isPending || input.trim().length === 0}>
+          <Button
+            onPress={submit}
+            isDisabled={
+              send.isPending ||
+              input.trim().length === 0 ||
+              consent.provider.data?.configured === false
+            }
+          >
             <Icon icon={Send} size={16} color="primary-foreground" />
             <Button.Label>{send.isPending ? t`Sending…` : t`Send`}</Button.Label>
           </Button>
         </Sheet>
+        <AiProviderNote provider={consent.provider.data} onDetails={consent.showDetails} />
       </Page>
+      {consent.sheet}
     </Container>
   );
 }
