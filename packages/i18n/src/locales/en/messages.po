@@ -4829,7 +4829,6 @@ msgstr "Confirm your email to create your OpenValens account."
 
 #: apps/native/app/(drawer)/settings/telegram.tsx
 #: apps/native/components/direct-device-settings.tsx
-#: apps/native/components/health-sync-settings.tsx
 #: apps/native/components/server-choice.tsx
 #: apps/native/components/sign-in-methods.tsx
 #: apps/web/src/components/oauth-consent-view.tsx
@@ -4845,7 +4844,6 @@ msgid "Connect {appName} to OpenValens?"
 msgstr "Connect {appName} to OpenValens?"
 
 #: apps/native/components/get-started-card.tsx
-#: apps/native/components/onboarding/steps.tsx
 msgid "Connect {sourceName}"
 msgstr "Connect {sourceName}"
 
@@ -5054,7 +5052,9 @@ msgstr "Conservative"
 msgid "Consumed"
 msgstr "Consumed"
 
+#: apps/native/components/health-sync-settings.tsx
 #: apps/native/components/onboarding/flow.tsx
+#: apps/native/components/onboarding/steps.tsx
 #: apps/web/src/components/admission-form.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 msgid "Continue"

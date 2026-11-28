@@ -445,7 +445,9 @@ export function ConnectStep({ flow, nav }: StepProps) {
               testID="onboarding-connect-health"
             >
               <Icon icon={ShieldCheck} size={16} color="ink-2" />
-              <Button.Label>{t`Connect ${sourceName}`}</Button.Label>
+              {/* Apple 5.1.1(iv): a message before the permission sheet must
+                  lead on with "Continue", not "Connect" or "Allow". */}
+              <Button.Label>{t`Continue`}</Button.Label>
             </Button>
           ) : null}
           {outcome && outcome !== "granted" && outcome !== "nothing_to_ask" ? (
