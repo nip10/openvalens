@@ -175,6 +175,10 @@ export const signUpRequest = pgTable(
     id: text("id").primaryKey(),
     canonicalEmail: text("canonical_email").notNull(),
     tokenHash: text("token_hash").notNull().unique(),
+    // Keyed digest of the six-digit code the app asks for (null for a web
+    // request), and the wrong guesses made against it.
+    codeHash: text("code_hash"),
+    codeAttempts: integer("code_attempts").notNull().default(0),
     locale: text("locale"),
     termsVersion: text("terms_version").notNull(),
     privacyVersion: text("privacy_version").notNull(),

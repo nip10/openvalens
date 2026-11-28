@@ -106,7 +106,8 @@ export function createAdmissionEmailDelivery(deps: {
  *
  * - `new`: the single-use link that creates the account. Like a magic link,
  *   the URL itself is the credential: it is never logged, and the template
- *   name is outside the audit-BCC allow-list.
+ *   name is outside the audit-BCC allow-list. A request from the app also
+ *   carries the six-digit code it asks for (Apple Guideline 4), shown first.
  * - `existing`: the address already has an account. No link that could create
  *   anything, just a pointer to sign in. Sending *something* in both cases is
  *   what keeps the sign-up response from revealing whether an email is known.
@@ -122,8 +123,11 @@ export function createSignUpEmailDelivery(deps: {
     const options = { locale: input.locale ?? "en", organizationName: deps.email.organizationName };
     const message =
       input.kind === "new"
-        ? await renderNewSignUp({ url: input.url }, options)
-        : await renderExistingSignUp({ loginUrl }, options);
+        ? await renderNewSignUp(
+            { url: input.url, ...(input.code ? { code: input.code } : {}) },
+            options,
+          )
+        : await renderExistingSignUp({ loginUrl, ...(input.app ? { app: true } : {}) }, options);
     const result = await deps.email.sendEmail({
       to: input.email,
       ...message,

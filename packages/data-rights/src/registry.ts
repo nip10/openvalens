@@ -303,8 +303,9 @@ export const DATA_RIGHTS_REGISTRY: Readonly<Record<string, TableEntry>> = Object
     redact: ["invitation_token_hash", "verification_code_hash"],
   },
   // Cloud public sign-up (#294): the pending link (token digest redacted) and
-  // the legal documents an account accepted, both keyed by `user_id`.
-  sign_up_request: { kind: "user", redact: ["token_hash"] },
+  // the legal documents an account accepted, both keyed by `user_id`. The
+  // app's code digest is redacted like the token digest.
+  sign_up_request: { kind: "user", redact: ["token_hash", "code_hash"] },
   legal_acceptance: { kind: "user" },
   // Cloud billing (#297). The owner's plan (status, trial end, Stripe ids) is
   // theirs: exported, and erased with the account. Erasing a row that reached

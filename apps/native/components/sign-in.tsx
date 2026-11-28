@@ -1,9 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { Button, Input, Label, Spinner, TextField, useToast } from "heroui-native";
 import { ShieldCheck, UserPlus } from "lucide-react-native";
 import { useRef, useState } from "react";
-import { Linking, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import z from "zod";
 
 import { ErrorState, Icon, Sheet, DISPLAY_MAX_FONT_SCALE } from "@/components/bloom";
@@ -12,7 +13,13 @@ import { useServerProblemCopy } from "@/components/server-choice";
 import { SocialSignInButtons } from "@/components/social-sign-in";
 import { DemoSignIn } from "@/components/demo-sign-in";
 import { authClient } from "@/lib/auth-client";
-import { signInWithCode, type CodeSignInFetch } from "@/lib/code-sign-in";
+import {
+  cleanEmailCode,
+  isCompleteEmailCode,
+  signInWithCode,
+  signInWithEmailCode,
+  type CodeSignInFetch,
+} from "@/lib/code-sign-in";
 import { cancelPendingMagicLink, requestMagicLink } from "@/lib/magic-link";
 import { serverLabel } from "@/lib/server/server-address";
 import { probeServer } from "@/lib/server/server-meta";
@@ -108,7 +115,7 @@ export function SignIn() {
           <Trans>This server offers no sign-in method this app supports. Sign in on the web.</Trans>
         </Text>
       )}
-      {methods.signUp ? <CreateAccount url={url} /> : null}
+      {methods.signUp ? <CreateAccount /> : null}
       <DemoSignIn />
       {footer}
     </Sheet>
@@ -190,17 +197,13 @@ function OidcSignIn() {
 }
 
 /**
- * Public sign-up, shown only where the server takes it (Cloud, #294). For now
- * it opens the server's web sign-up page in the browser.
+ * Public sign-up, shown only where the server takes it (Cloud, #294). It opens
+ * the app's own sign-up screen: Apple Guideline 4 wants accounts created in
+ * the app, never in the browser.
  */
-function CreateAccount({ url }: { url: string }) {
-  const { t } = useLingui();
+function CreateAccount() {
   return (
-    <Button
-      variant="ghost"
-      onPress={() => void Linking.openURL(`${url}/signup`)}
-      accessibilityHint={t`Opens the sign-up page in your browser`}
-    >
+    <Button variant="ghost" onPress={() => router.push("/sign-up")} testID="create-account">
       <Icon icon={UserPlus} size={18} color="ink-2" />
       <Button.Label>
         <Trans>Create an account</Trans>
@@ -212,8 +215,10 @@ function CreateAccount({ url }: { url: string }) {
 /**
  * Passwordless sign-in for an existing account. On a self-hosted server
  * accounts are invite-only and created on the web (`/setup` for the first
- * administrator, `/join` for an invitation); a magic link never creates one.
- * Open the emailed link on this phone.
+ * administrator, `/join` for an invitation); neither a magic link nor a code
+ * ever creates one. The email carries a six-digit code to type in here (Apple
+ * Guideline 4: no trip to the browser) and the link, for the web or an older
+ * app.
  */
 function MagicLinkSignIn() {
   const { toast } = useToast();
@@ -225,6 +230,9 @@ function MagicLinkSignIn() {
   // account may use one (only the app store review account can).
   const [codeMode, setCodeMode] = useState(false);
   const [code, setCode] = useState("");
+  // The six-digit code in the sign-in email (Apple Guideline 4: sign in
+  // without the browser). The emailed link keeps working too.
+  const [emailCode, setEmailCode] = useState("");
   const inFlight = useRef(false);
   const { t } = useLingui();
   const invalidEmail = t`Enter a valid email address`;
@@ -267,12 +275,44 @@ function MagicLinkSignIn() {
     }
   };
 
+  const submitEmailCode = async () => {
+    if (inFlight.current || !sentTo) return;
+    if (!isCompleteEmailCode(emailCode)) {
+      setError(t`Enter the 6-digit code from the email`);
+      return;
+    }
+    inFlight.current = true;
+    setError(null);
+    setSending(true);
+    try {
+      // On success the auth client stores the session and the app moves on.
+      const outcome = await signInWithEmailCode(authClient.$fetch as unknown as CodeSignInFetch, {
+        email: sentTo,
+        code: emailCode,
+      });
+      if (outcome === "signed-in") {
+        // The emailed link is no longer needed on this phone.
+        await cancelPendingMagicLink().catch(() => undefined);
+        return;
+      }
+      setError(
+        outcome === "rate-limited"
+          ? t`Too many attempts. Wait a moment, then try again.`
+          : t`That code did not work. Check it, or send a new email.`,
+      );
+    } finally {
+      inFlight.current = false;
+      setSending(false);
+    }
+  };
+
   const useDifferentEmail = async () => {
     if (inFlight.current) return;
     inFlight.current = true;
     try {
       await cancelPendingMagicLink();
       setSentTo(null);
+      setEmailCode("");
       setError(null);
     } catch {
       toast.show({
@@ -294,13 +334,42 @@ function MagicLinkSignIn() {
             className="text-center font-sans text-base leading-relaxed text-ink-2"
           >
             <Trans>
-              We sent a sign-in link to {sentTo}. Open it on this phone within 10 minutes.
+              We emailed a code and a sign-in link to {sentTo}. Both work for 10 minutes.
             </Trans>
           </Text>
+          <TextField isInvalid={!!error}>
+            <Label>{t`Or enter the code from the email`}</Label>
+            <Input
+              testID="sign-in-email-code-input"
+              value={emailCode}
+              onChangeText={(value) => setEmailCode(cleanEmailCode(value))}
+              placeholder="123456"
+              keyboardType="number-pad"
+              autoComplete="one-time-code"
+              textContentType="oneTimeCode"
+              maxLength={12}
+              returnKeyType="go"
+              onSubmitEditing={() => void submitEmailCode()}
+            />
+          </TextField>
+          {error && <Text className="font-sans text-sm text-danger">{error}</Text>}
+          <Button
+            testID="sign-in-email-code-submit"
+            onPress={() => void submitEmailCode()}
+            isDisabled={sending || !isCompleteEmailCode(emailCode)}
+          >
+            {sending ? (
+              <Spinner size="sm" />
+            ) : (
+              <Button.Label>
+                <Trans>Sign in</Trans>
+              </Button.Label>
+            )}
+          </Button>
           <Text className="text-center font-sans text-sm text-ink-3">
             <Trans>The link only works for an existing account.</Trans>
           </Text>
-          <Button variant="secondary" onPress={() => void useDifferentEmail()} isDisabled={sending}>
+          <Button variant="ghost" onPress={() => void useDifferentEmail()} isDisabled={sending}>
             <Button.Label>
               <Trans>Use a different email</Trans>
             </Button.Label>

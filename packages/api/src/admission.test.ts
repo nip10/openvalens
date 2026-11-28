@@ -15,10 +15,12 @@ import type { Context } from "./context";
 function context(overrides: {
   admissionOrigin?: string;
   origin?: string;
+  appHeader?: string;
   limiter?: { check: (key: string) => { allowed: boolean } };
 }): Context {
   const headers = new Headers();
   if (overrides.origin !== undefined) headers.set("origin", overrides.origin);
+  if (overrides.appHeader !== undefined) headers.set("x-openvalens-client", overrides.appHeader);
   return {
     admissionOrigin: overrides.admissionOrigin,
     admissionRateLimiter: overrides.limiter,
@@ -60,6 +62,29 @@ describe("requireAdmissionOrigin", () => {
         context({ admissionOrigin: "https://app.test", origin: "https://app.test" }),
       ),
     ).not.toThrow();
+  });
+
+  test("lets the mobile app through: no Origin at all, plus the app header", () => {
+    expect(() =>
+      requireAdmissionOrigin(context({ admissionOrigin: "https://app.test", appHeader: "app" })),
+    ).not.toThrow();
+  });
+
+  test("the app header never rescues a browser request (one that has an Origin)", () => {
+    for (const origin of ["https://evil.test", "null", "openvalens://", ""]) {
+      expect(
+        codeOf(() =>
+          requireAdmissionOrigin(
+            context({ admissionOrigin: "https://app.test", origin, appHeader: "app" }),
+          ),
+        ),
+      ).toBe("PERMISSION_DENIED");
+    }
+    expect(
+      codeOf(() =>
+        requireAdmissionOrigin(context({ admissionOrigin: "https://app.test", appHeader: "web" })),
+      ),
+    ).toBe("PERMISSION_DENIED");
   });
 });
 

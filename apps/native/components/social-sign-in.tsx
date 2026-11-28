@@ -51,19 +51,28 @@ const BUTTON_RADIUS = 24;
  * Issue #296 — "Continue with Google" and "Continue with Apple" on the
  * sign-in screen, only for what the server advertises. Apple on iOS is the
  * system button and sheet (Apple-approved by construction); elsewhere both
- * open the provider in the browser. Sign-in only: a new identity is refused
- * here, and in Cloud the account is created on the sign-up page.
+ * open the provider in the browser's sign-in sheet. On the sign-in screen a new
+ * identity is refused; on the app's sign-up screen (Cloud) `signUp` hands
+ * the ticked terms and consent to the server, which creates the account.
  */
 export function SocialSignInButtons({
   google,
   apple,
   appleNative,
   signUpAvailable,
+  signUp,
+  disabled = false,
 }: {
   google: boolean;
   apple: boolean;
   appleNative: boolean;
   signUpAvailable: boolean;
+  /**
+   * Sign-up screen only: what the person accepted, or `null` while something
+   * is still unticked (the press is then ignored).
+   */
+  signUp?: () => Record<string, unknown> | null;
+  disabled?: boolean;
 }) {
   const { t } = useLingui();
   const { toast } = useToast();
@@ -93,9 +102,11 @@ export function SocialSignInButtons({
       case "no-account":
         toast.show({
           variant: "danger",
-          label: signUpAvailable
-            ? t`No account is connected to that ${name} account. Create an account first.`
-            : t`No account is connected to that ${name} account. Ask your administrator for an invitation, or sign in with an email link and connect ${name} in Settings.`,
+          label: signUp
+            ? t`Could not create an account with ${name}. If this email already has an account, sign in instead.`
+            : signUpAvailable
+              ? t`No account is connected to that ${name} account. Create an account first.`
+              : t`No account is connected to that ${name} account. Ask your administrator for an invitation, or sign in with an email link and connect ${name} in Settings.`,
         });
         return;
       case "incomplete":
@@ -113,13 +124,15 @@ export function SocialSignInButtons({
   };
 
   const run = async (provider: SocialProvider) => {
-    if (busy) return;
+    if (busy || disabled) return;
+    const accepted = signUp ? signUp() : undefined;
+    if (accepted === null) return;
     setBusy(provider);
     try {
       const outcome =
         provider === "apple" && flow === "native" && sheet
-          ? await signInWithAppleSheet()
-          : await signInInBrowser(provider);
+          ? await signInWithAppleSheet(accepted)
+          : await signInInBrowser(provider, accepted);
       report(outcome, provider === "google" ? "Google" : "Apple");
     } finally {
       setBusy(null);
@@ -138,7 +151,7 @@ export function SocialSignInButtons({
               : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
           }
           cornerRadius={BUTTON_RADIUS}
-          style={{ height: BUTTON_HEIGHT, width: "100%" }}
+          style={{ height: BUTTON_HEIGHT, width: "100%", opacity: disabled ? 0.55 : 1 }}
           onPress={() => void run("apple")}
         />
       ) : apple ? (
@@ -146,12 +159,14 @@ export function SocialSignInButtons({
           testID="sign-in-apple"
           accessibilityRole="button"
           accessibilityLabel={t`Continue with Apple`}
-          disabled={busy !== null}
+          disabled={busy !== null || disabled}
           onPress={() => void run("apple")}
           className="flex-row items-center justify-center gap-3 active:opacity-80"
+          accessibilityState={{ disabled: busy !== null || disabled }}
           style={{
             height: BUTTON_HEIGHT,
             borderRadius: BUTTON_RADIUS,
+            opacity: disabled ? 0.55 : 1,
             backgroundColor: isDark ? "#ffffff" : "#000000",
           }}
         >
@@ -173,12 +188,14 @@ export function SocialSignInButtons({
           testID="sign-in-google"
           accessibilityRole="button"
           accessibilityLabel={t`Continue with Google`}
-          disabled={busy !== null}
+          disabled={busy !== null || disabled}
           onPress={() => void run("google")}
           className="flex-row items-center justify-center gap-3 active:opacity-80"
+          accessibilityState={{ disabled: busy !== null || disabled }}
           style={{
             height: BUTTON_HEIGHT,
             borderRadius: BUTTON_RADIUS,
+            opacity: disabled ? 0.55 : 1,
             borderWidth: 1,
             borderColor: isDark ? "#8e918f" : "#747775",
             backgroundColor: isDark ? "#131314" : "#ffffff",

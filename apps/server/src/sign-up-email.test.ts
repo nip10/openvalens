@@ -61,4 +61,35 @@ describe("sign-up email", () => {
     expect(shouldAuditBcc("public-sign-up")).toBe(false);
     expect(shouldAuditBcc("public-sign-up-existing")).toBe(false);
   });
+
+  test("an app request leads with the six-digit code and keeps the link as a fallback", async () => {
+    const { deliver, sent } = setup();
+    await deliver({ kind: "new", email: "app@example.test", url: LINK, code: "305118" });
+    expect(sent[0]?.subject).toBe("Create your OpenValens account");
+    expect(sent[0]?.subject).not.toContain("305118");
+    expect(sent[0]?.text).toContain("Your sign-up code: 305118");
+    expect(sent[0]?.html).toContain("305118");
+    expect(sent[0]?.text).toContain(LINK);
+    expect(sent[0]?.text).toContain("The code and the link expire in 1 hour");
+  });
+
+  test("an app request for a known email says to sign in in the app, with no code", async () => {
+    const { deliver, sent } = setup();
+    await deliver({ kind: "existing", email: "known@example.test", app: true });
+    expect(sent[0]?.text).toContain("In the app, go back and choose Sign in");
+    expect(sent[0]?.text).not.toMatch(/\d{6}/);
+  });
+
+  test("the code email is written in the person's language", async () => {
+    const { deliver, sent } = setup();
+    await deliver({
+      kind: "new",
+      email: "pt@example.test",
+      url: LINK,
+      code: "305118",
+      locale: "pt-PT",
+    });
+    expect(sent[0]?.text).toContain("305118");
+    expect(sent[0]?.text).not.toContain("Your sign-up code");
+  });
 });

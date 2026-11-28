@@ -64,6 +64,41 @@ export function renderParagraphs(lines: readonly string[]): ReactNode[] {
     </Text>
   ));
 }
+/**
+ * A one-time code shown big enough to read and type: a label, then the digits
+ * on a soft well, spaced and tabular. The code is a credential: it goes in the
+ * body only, never in a subject or a URL.
+ */
+export function renderCodeBlock(label: string, code: string): ReactNode {
+  return (
+    <Section
+      style={{
+        backgroundColor: emailTokens.paper,
+        border: `1px solid ${emailTokens.rule}`,
+        borderRadius: "14px",
+        margin: "4px 0 16px",
+        padding: "14px 18px",
+        textAlign: "center",
+      }}
+    >
+      <Text style={{ ...emailStyles.secondaryText, margin: "0 0 4px" }}>{label}</Text>
+      <Text
+        style={{
+          color: emailTokens.ink,
+          fontFamily: "Fraunces, Georgia, serif",
+          fontSize: "34px",
+          fontVariantNumeric: "tabular-nums",
+          fontWeight: 600,
+          letterSpacing: "0.18em",
+          lineHeight: "1.2",
+          margin: 0,
+        }}
+      >
+        {code}
+      </Text>
+    </Section>
+  );
+}
 export type RenderLayoutInput = {
   title: string;
   bodyHtml: ReactNode;

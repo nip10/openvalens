@@ -2,11 +2,10 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { router } from "expo-router";
 import { Button, useToast } from "heroui-native";
 import { useEffect } from "react";
-import { Linking, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { authClient } from "@/lib/auth-client";
 import { useCloudAccess } from "@/lib/cloud-access";
-import { requireServerUrl } from "@/lib/server/server-url";
 import { queryClient } from "@/utils/orpc";
 
 export function DemoBanner() {
@@ -32,7 +31,8 @@ export function DemoBanner() {
     if (result.error) return;
     queryClient.clear();
     router.replace("/");
-    if (create) await Linking.openURL(`${await requireServerUrl()}/signup`);
+    // The app's own sign-up screen (Apple Guideline 4: never the browser).
+    if (create) router.push("/sign-up");
   }
   return (
     <View className="gap-1 bg-paper-2 px-4 py-2" accessibilityRole="summary">

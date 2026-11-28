@@ -194,6 +194,10 @@ export function requestMagicLink(email: string): Promise<{ error?: string }> {
         email: normalizedEmail,
         callbackURL: "/",
         errorCallbackURL: "/?signin=failed",
+        // Apple Guideline 4: the email also carries a six-digit code to type
+        // into the app, so signing in never needs the browser. Servers
+        // without code sign-in ignore it.
+        metadata: { appCode: true },
       });
       if (result.error) return { error: GENERIC_REQUEST_ERROR };
 

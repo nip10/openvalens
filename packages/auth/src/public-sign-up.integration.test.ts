@@ -7,7 +7,7 @@ import type { EmailService, SendEmailInput, SendEmailOptions } from "@openvalens
 import { createPublicSignUpService, type DeliverSignUp } from "./admission";
 import type { DeploymentConfig } from "./deployment";
 import { createAuth } from "./index";
-import { PUBLIC_SIGN_UP_VERIFY_PATH } from "./public-sign-up-plugin";
+import { PUBLIC_SIGN_UP_CODE_PATH, PUBLIC_SIGN_UP_VERIFY_PATH } from "./public-sign-up-plugin";
 
 /**
  * Issue #294 — Cloud public sign-up end to end over a disposable PostgreSQL:
@@ -87,6 +87,7 @@ describe.skipIf(!url)("public sign-up against disposable PostgreSQL", () => {
   const cloud = createPublicSignUpService({
     db,
     deployment: CLOUD,
+    codeKey: "test-code-key",
     verifyUrl,
     deliver: async (input) => {
       delivered.push(input);
@@ -136,6 +137,33 @@ describe.skipIf(!url)("public sign-up against disposable PostgreSQL", () => {
       cookie: sessionCookie ? sessionCookie.split(";")[0]! : null,
     };
   }
+
+  const lastCodeFor = (address: string): string => {
+    const entry = [...delivered].reverse().find((d) => d.email === address && d.kind === "new");
+    if (!entry || entry.kind !== "new" || !entry.code) throw new Error("no sign-up code delivered");
+    return entry.code;
+  };
+
+  /** What the app does: POST the email and code, with the Expo client's origin header. */
+  async function useCode(address: string, code: string, auth = cloudAuth) {
+    const response = await auth.handler(
+      new Request(`${BASE}/api/auth${PUBLIC_SIGN_UP_CODE_PATH}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "expo-origin": "openvalens://" },
+        body: JSON.stringify({ email: address, code }),
+      }),
+    );
+    const cookies = response.headers.getSetCookie?.() ?? [];
+    const sessionCookie = cookies.find((cookie) => cookie.includes("session_token"));
+    const body = (await response.json().catch(() => null)) as { code?: string } | null;
+    return {
+      status: response.status,
+      code: body?.code ?? null,
+      cookie: sessionCookie ? sessionCookie.split(";")[0]! : null,
+    };
+  }
+
+  const wrongCode = (code: string) => String((Number(code) + 1) % 1_000_000).padStart(6, "0");
 
   async function signUp(address: string) {
     await cloud.signUpPublic(acceptedConsent(address));
@@ -465,5 +493,177 @@ describe.skipIf(!url)("public sign-up against disposable PostgreSQL", () => {
     expect(token).toBeDefined();
     await cloudAuth.handler(new Request(`${BASE}/api/auth/magic-link/verify?token=${token}`));
     expect(await count("user")).toBe(before);
+  });
+  // ─── The app's code (Apple Guideline 4: sign up without the browser) ───
+
+  test("an app request emails a six-digit code and stores only a keyed digest", async () => {
+    await cloud.signUpPublic({ ...acceptedConsent("app-code@example.test"), client: "app" });
+    const code = lastCodeFor("app-code@example.test");
+    expect(code).toMatch(/^\d{6}$/);
+    const row = await db.execute<{ code_hash: string | null; code_attempts: number }>(
+      sql`select "code_hash", "code_attempts" from "sign_up_request" where "canonical_email" = 'app-code@example.test'`,
+    );
+    expect(row.rows[0]?.code_hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(row.rows[0]?.code_hash).not.toContain(code);
+    expect(row.rows[0]?.code_attempts).toBe(0);
+
+    // A web request has no code at all.
+    await cloud.signUpPublic(acceptedConsent("web-only@example.test"));
+    const web = delivered.find((d) => d.email === "web-only@example.test");
+    expect(web?.kind).toBe("new");
+    expect(web && web.kind === "new" ? web.code : "missing").toBeUndefined();
+    const webRow = await db.execute<{ code_hash: string | null }>(
+      sql`select "code_hash" from "sign_up_request" where "canonical_email" = 'web-only@example.test'`,
+    );
+    expect(webRow.rows[0]?.code_hash).toBeNull();
+    expect((await useCode("web-only@example.test", "000000")).status).toBe(401);
+  });
+
+  test("the code creates the same account as the link and starts a session the app keeps", async () => {
+    await cloud.signUpPublic({ ...acceptedConsent("Coder@Example.test"), client: "app" });
+    const outcome = await useCode("CODER@example.test", lastCodeFor("coder@example.test"));
+    expect(outcome.status).toBe(200);
+    expect(outcome.cookie).not.toBeNull();
+
+    const coder = await userByEmail("coder@example.test");
+    expect(coder?.role).toBe("user");
+    expect(coder?.email_verified).toBe(true);
+    const memberships = await membershipsOf(coder!.id);
+    expect(memberships.map((m) => m.role)).toEqual(["owner"]);
+    const legal = await db.execute<{ document: string }>(
+      sql`select "document" from "legal_acceptance" where "user_id" = ${coder!.id} order by "document"`,
+    );
+    expect(legal.rows.map((row) => row.document)).toEqual([
+      "health_data_consent",
+      "privacy",
+      "terms",
+    ]);
+    expect(createdHook).toEqual([
+      { userId: coder!.id, organizationId: memberships[0]!.organization_id },
+    ]);
+    const onboarding = await db.execute<{ current_step: string }>(
+      sql`select "current_step" from "onboarding_state" where "organization_id" = ${memberships[0]!.organization_id}`,
+    );
+    expect(onboarding.rows[0]?.current_step).toBe("pending");
+
+    const me = await cloudAuth.handler(
+      new Request(`${BASE}/api/auth/get-session`, { headers: { cookie: outcome.cookie! } }),
+    );
+    expect(((await me.json()) as { user?: { email?: string } }).user?.email).toBe(
+      "coder@example.test",
+    );
+  });
+
+  test("a code works once, and using it retires the link too", async () => {
+    await cloud.signUpPublic({ ...acceptedConsent("once@example.test"), client: "app" });
+    const code = lastCodeFor("once@example.test");
+    const link = lastLinkFor("once@example.test");
+    expect((await useCode("once@example.test", code)).status).toBe(200);
+    const users = await count("user");
+    const again = await useCode("once@example.test", code);
+    expect(again).toEqual({ status: 401, code: "INVALID_SIGN_UP_CODE", cookie: null });
+    expect((await useLink(link)).location).toBe(`${WEB}/signup?error=used`);
+    expect(await count("user")).toBe(users);
+  });
+
+  test("using the link retires the code", async () => {
+    await cloud.signUpPublic({ ...acceptedConsent("link-first@example.test"), client: "app" });
+    const code = lastCodeFor("link-first@example.test");
+    expect((await useLink(lastLinkFor("link-first@example.test"))).location).toBe(`${WEB}/welcome`);
+    expect((await useCode("link-first@example.test", code)).status).toBe(401);
+  });
+
+  test("five wrong codes lock the email, and a new request does not reset the count", async () => {
+    await cloud.signUpPublic({ ...acceptedConsent("guess@example.test"), client: "app" });
+    const first = lastCodeFor("guess@example.test");
+    for (let i = 0; i < 5; i += 1) {
+      expect((await useCode("guess@example.test", wrongCode(first))).status).toBe(401);
+    }
+    // Even the right code is refused now, with the same answer.
+    const locked = await useCode("guess@example.test", first);
+    expect([locked.status, locked.code]).toEqual([401, "INVALID_SIGN_UP_CODE"]);
+    await cloud.signUpPublic({ ...acceptedConsent("guess@example.test"), client: "app" });
+    expect((await useCode("guess@example.test", lastCodeFor("guess@example.test"))).status).toBe(
+      401,
+    );
+    expect(await userByEmail("guess@example.test")).toBeNull();
+    // The link is a 256-bit secret: it still works.
+    expect((await useLink(lastLinkFor("guess@example.test"))).location).toBe(`${WEB}/welcome`);
+  });
+
+  test("a code from an earlier email still works while it is valid", async () => {
+    await cloud.signUpPublic({ ...acceptedConsent("resend@example.test"), client: "app" });
+    const first = lastCodeFor("resend@example.test");
+    await cloud.signUpPublic({ ...acceptedConsent("resend@example.test"), client: "app" });
+    expect((await useCode("resend@example.test", first)).status).toBe(200);
+    const users = await db.execute(sql`select 1 from "user" where "email" = 'resend@example.test'`);
+    expect(users.rows).toHaveLength(1);
+  });
+
+  test("an expired code is refused and creates nothing", async () => {
+    await cloud.signUpPublic({ ...acceptedConsent("late-code@example.test"), client: "app" });
+    await db.execute(
+      sql`update "sign_up_request" set "expires_at" = clock_timestamp() - interval '1 second' where "canonical_email" = 'late-code@example.test'`,
+    );
+    const outcome = await useCode("late-code@example.test", lastCodeFor("late-code@example.test"));
+    expect(outcome.status).toBe(401);
+    expect(await userByEmail("late-code@example.test")).toBeNull();
+  });
+
+  test("an existing account: same answer, an app-aware pointer, no code, nothing created", async () => {
+    await signUp("known-app@example.test");
+    delivered = [];
+    expect(
+      await cloud.signUpPublic({ ...acceptedConsent("known-app@example.test"), client: "app" }),
+    ).toEqual({ accepted: true });
+    expect(delivered).toEqual([{ kind: "existing", email: "known-app@example.test", app: true }]);
+    const sessions = await count("session");
+    expect((await useCode("known-app@example.test", "123456")).status).toBe(401);
+    expect(await count("session")).toBe(sessions);
+  });
+
+  test("malformed codes and emails get the same refusal and are not counted", async () => {
+    await cloud.signUpPublic({ ...acceptedConsent("typo@example.test"), client: "app" });
+    for (const code of ["", "12345", "1234567", "abcdef"]) {
+      expect((await useCode("typo@example.test", code)).code).toBe("INVALID_SIGN_UP_CODE");
+    }
+    expect((await useCode("not-an-email", "123456")).code).toBe("INVALID_SIGN_UP_CODE");
+    const attempts = await db.execute<{ code_attempts: number }>(
+      sql`select "code_attempts" from "sign_up_request" where "canonical_email" = 'typo@example.test'`,
+    );
+    expect(attempts.rows[0]?.code_attempts).toBe(0);
+    // Spaces and dashes in a pasted code are fine.
+    const code = lastCodeFor("typo@example.test");
+    const pasted = ` ${code.slice(0, 3)}-${code.slice(3)} `;
+    expect((await useCode("typo@example.test", pasted)).status).toBe(200);
+  });
+
+  test("self-hosted: the code endpoint does not exist", async () => {
+    const response = await selfHostedAuth.handler(
+      new Request(`${BASE}/api/auth${PUBLIC_SIGN_UP_CODE_PATH}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "expo-origin": "openvalens://" },
+        body: JSON.stringify({ email: "self@example.test", code: "123456" }),
+      }),
+    );
+    expect(response.status).toBe(404);
+  });
+
+  test("without a code key the service never issues a code", async () => {
+    const linkOnly = createPublicSignUpService({
+      db,
+      deployment: CLOUD,
+      verifyUrl,
+      deliver: async (input) => {
+        delivered.push(input);
+      },
+    });
+    await linkOnly.signUpPublic({ ...acceptedConsent("no-key@example.test"), client: "app" });
+    const entry = delivered.find((d) => d.email === "no-key@example.test");
+    expect(entry?.kind).toBe("new");
+    expect(entry && entry.kind === "new" ? entry.code : "missing").toBeUndefined();
+    expect(
+      await linkOnly.completePublicSignUpWithCode({ email: "no-key@example.test", code: "123456" }),
+    ).toEqual({ status: "invalid" });
   });
 });

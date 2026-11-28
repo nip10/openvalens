@@ -27,11 +27,26 @@ export type AdmissionRateLimitKey =
   (typeof ADMISSION_RATE_LIMIT_KEYS)[keyof typeof ADMISSION_RATE_LIMIT_KEYS];
 
 /**
+ * The header the mobile app sends on every RPC call (`x-openvalens-client:
+ * app`). See {@link requireAdmissionOrigin}.
+ */
+export const APP_CLIENT_HEADER = "x-openvalens-client";
+export const APP_CLIENT_VALUE = "app";
+
+/**
  * Rejects a mutation unless the request `Origin` header exactly equals the
  * server-configured, normalized web origin. Runs before input validation and
  * before the service is touched. A missing/foreign origin is a generic
  * `403 PERMISSION_DENIED`; a missing configured origin or service is a generic
  * `INTERNAL` (fail closed, never a fake allow).
+ *
+ * The mobile app is the one other caller let through: a request with **no**
+ * `Origin` header that carries `x-openvalens-client: app`. That never weakens
+ * the browser CSRF protection this check exists for: a browser always sends
+ * `Origin` on a cross-origin request, and a custom header makes it a CORS
+ * request (preflighted, and still carrying `Origin`), so a web page can never
+ * produce "no Origin plus the app header". A native app is not a CSRF vector:
+ * it holds its own session and sends it explicitly.
  */
 export function requireAdmissionOrigin(context: Context): void {
   const allowed = context.admissionOrigin;
@@ -39,10 +54,11 @@ export function requireAdmissionOrigin(context: Context): void {
     throw raiseApiError("INTERNAL", "Something went wrong.");
   }
 
-  const origin = context.honoContext.req.raw.headers.get("origin");
-  if (origin !== allowed) {
-    throw raiseApiError("PERMISSION_DENIED", "You do not have permission to perform this action.");
-  }
+  const headers = context.honoContext.req.raw.headers;
+  const origin = headers.get("origin");
+  if (origin === allowed) return;
+  if (origin === null && headers.get(APP_CLIENT_HEADER) === APP_CLIENT_VALUE) return;
+  throw raiseApiError("PERMISSION_DENIED", "You do not have permission to perform this action.");
 }
 
 /** Resolves the server-injected admission service or fails closed. */
