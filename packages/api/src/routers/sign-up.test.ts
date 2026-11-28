@@ -32,6 +32,7 @@ function signUpService(
       return impl(input);
     },
     completePublicSignUp: async () => ({ status: "invalid" }),
+    completePublicSignUpWithCode: async () => ({ status: "invalid" }),
   };
 }
 
@@ -110,6 +111,45 @@ describe("signUp.request", () => {
       code: "PERMISSION_DENIED",
     });
     expect(service.calls).toHaveLength(0);
+  });
+
+  test("the app (no Origin, the app header) may request; it asks for a code", async () => {
+    const service = signUpService();
+    expect(
+      await call(
+        context(
+          { publicSignUp: service },
+          {
+            "x-openvalens-client": "app",
+            "x-forwarded-for": "203.0.113.8",
+          },
+        ),
+        { ...body, client: "app" },
+      ),
+    ).toEqual({ accepted: true });
+    expect(service.calls).toEqual([{ ...body, client: "app" }]);
+  });
+
+  test("the app header from a page with an Origin is still refused", async () => {
+    const service = signUpService();
+    await expect(
+      call(
+        context(
+          { publicSignUp: service },
+          {
+            origin: "https://evil.test",
+            "x-openvalens-client": "app",
+          },
+        ),
+      ),
+    ).rejects.toMatchObject({ code: "PERMISSION_DENIED" });
+    expect(service.calls).toHaveLength(0);
+  });
+
+  test("an unknown client value is ignored, never rejected", async () => {
+    const service = signUpService();
+    await call(context({ publicSignUp: service }), { ...body, client: "desktop" });
+    expect(service.calls).toEqual([body]);
   });
 
   test("requires ticking the terms and privacy policy, with a value-free error", async () => {

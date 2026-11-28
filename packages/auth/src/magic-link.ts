@@ -19,6 +19,8 @@ export type MagicLinkPayload = {
   url: string;
   email: string;
   token: string;
+  /** The app's six-digit sign-in code, when it asked for one. A credential: never logged. */
+  code?: string;
   correlationId?: unknown;
   requestId?: unknown;
 };
@@ -46,7 +48,7 @@ export type SendAuthMagicLinkOptions = {
    * dry run (no provider configured), so a developer can sign in. Never set
    * in production (see `createAuth`).
    */
-  devLinkSink?: (url: string) => void;
+  devLinkSink?: (url: string, code?: string) => void;
 };
 
 function generateCorrelationId(): string {
@@ -168,6 +170,7 @@ export async function sendAuthMagicLink(
   const rendered = await renderMagicLinkEmail(
     {
       url: payload.url,
+      ...(payload.code ? { code: payload.code } : {}),
       correlationId,
       expiresInMinutes: Math.round(expiresInSeconds / 60),
     },
@@ -203,7 +206,7 @@ export async function sendAuthMagicLink(
     if (result.dryRun) {
       if (!options.devLinkSink) throw new DryRunMagicLinkUnavailable();
       try {
-        options.devLinkSink(payload.url);
+        options.devLinkSink(payload.url, payload.code);
       } catch {
         throw new DryRunMagicLinkUnavailable();
       }

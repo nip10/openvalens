@@ -145,4 +145,7 @@ export const signUpRequestInput = z.object({
   acceptedLegal: z.literal(true),
   acceptedHealthDataConsent: z.literal(true),
   healthDataConsentVersion: z.string().min(1).max(64),
+  // The mobile app asks for a six-digit code in the email as well, which it
+  // takes in-app instead of the link (Apple Guideline 4).
+  client: z.enum(["app"]).optional().catch(undefined),
 });

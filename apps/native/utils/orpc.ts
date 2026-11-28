@@ -57,7 +57,10 @@ export const link = new RPCLink({
     if (Platform.OS === "web") {
       return {};
     }
-    const headers = new Map<string, string>();
+    // Marks the app on calls the server guards against cross-site browser
+    // requests (sign-up, consent): a browser can never send this header
+    // without an `Origin`, the app never sends an `Origin`.
+    const headers = new Map<string, string>([["x-openvalens-client", "app"]]);
     await requireServerUrl();
     const cookies = await authClient.getCookie();
     if (cookies) {

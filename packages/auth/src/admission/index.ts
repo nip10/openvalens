@@ -6,10 +6,15 @@
  * or invitation bearer exactly once and must not log or persist it.
  */
 export { canonicalizeEmail } from "./email";
+export { deriveEmailCodeKey } from "./crypto";
 export { AdmissionError, isAdmissionError } from "./errors";
 export type { AdmissionErrorCode } from "./errors";
 export { createAdmissionService } from "./service";
-export { createPublicSignUpService, SIGN_UP_LINK_TTL_MS } from "./sign-up";
+export {
+  createPublicSignUpService,
+  SIGN_UP_CODE_MAX_FAILURES,
+  SIGN_UP_LINK_TTL_MS,
+} from "./sign-up";
 export { createSocialSignUpService } from "./social-sign-up";
 export type {
   SocialSignUpDeps,

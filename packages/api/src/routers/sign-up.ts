@@ -24,6 +24,8 @@ import {
  * then value-free input validation, then the per-email limit, and finally
  * asks the admission core to email a sign-up link. It answers
  * `{ accepted: true }` whether or not the email already has an account.
+ * With `client: "app"` the email also carries a six-digit code, which the app
+ * takes to `/api/auth/admission/sign-up/verify-code` (Apple Guideline 4).
  */
 
 const legalDocument = z.object({ url: z.string(), version: z.string() });
@@ -73,6 +75,7 @@ export const signUpRouter = {
           acceptedHealthDataConsent: input.acceptedHealthDataConsent,
           healthDataConsentVersion: input.healthDataConsentVersion,
           ...(input.locale ? { locale: input.locale } : {}),
+          ...(input.client ? { client: input.client } : {}),
         });
       } catch (error) {
         // A malformed address is refused by the core as `DENIED`; that is an

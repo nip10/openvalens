@@ -31,6 +31,8 @@ import type { OidcProviderConfig } from "./oidc/config";
 import { createGenericOidcPlugin } from "./providers/generic-oidc";
 import { publicSignUpPlugin, type PublicSignUpPluginOptions } from "./public-sign-up-plugin";
 import { reviewSignInPlugin, type ReviewSignInConfig } from "./review-sign-in";
+import { createSignInCodes, signInCodePlugin } from "./sign-in-code";
+import { deriveEmailCodeKey } from "./admission/crypto";
 import {
   demoAuthPathAllowed,
   demoSignInPlugin,
@@ -66,12 +68,15 @@ export type AuthConfig = {
 };
 
 /** Console sink for dry-run magic links; never enabled in production. */
-export function devMagicLinkSink(env: AuthConfig): ((url: string) => void) | undefined {
+export function devMagicLinkSink(
+  env: AuthConfig,
+): ((url: string, code?: string) => void) | undefined {
   if (env.NODE_ENV !== "development" || env.AUTH_DEV_MAGIC_LINK_CONSOLE !== true) return undefined;
-  return (url) => {
+  return (url, code) => {
     // A sign-in URL is a credential. This explicit local-only path writes it
     // to the developer console; console output may be retained by the host.
     console.info(`\n[dev] Magic sign-in link (expires in 10 min):\n${url}\n`);
+    if (code) console.info(`[dev] Sign-in code for the app: ${code}\n`);
   };
 }
 
@@ -107,7 +112,10 @@ export type CreateAuthOptions = {
    * `completePublicSignUp`, served behind the emailed sign-up link. Omitted or
    * `null` (every self-hosted deployment) mounts no sign-up endpoint at all.
    */
-  publicSignUp?: Pick<PublicSignUpPluginOptions, "completePublicSignUp"> | null;
+  publicSignUp?: Pick<
+    PublicSignUpPluginOptions,
+    "completePublicSignUp" | "completePublicSignUpWithCode"
+  > | null;
   /**
    * Issue #296 — Sign in with Google and Apple, from `parseSocialSignInConfig`.
    * Omitted or `null` registers neither provider. `signUp` is the Cloud
@@ -229,6 +237,12 @@ export function createAuth(env: AuthConfig, database: Database, options: CreateA
     : null;
   const signInProviderIds = [...(oidc ? [oidc.providerId] : []), ...(social?.providerIds ?? [])];
   const appleConfigured = social?.appleConfigured === true;
+  // Emailed sign-in codes for the app (Apple Guideline 4). Existing accounts
+  // only; never creates one.
+  const signInCodes = createSignInCodes({
+    database,
+    key: deriveEmailCodeKey(env.BETTER_AUTH_SECRET),
+  });
 
   return betterAuth({
     database: drizzleAdapter(database, {
@@ -567,6 +581,7 @@ export function createAuth(env: AuthConfig, database: Database, options: CreateA
         ? [
             publicSignUpPlugin({
               completePublicSignUp: publicSignUp.completePublicSignUp,
+              completePublicSignUpWithCode: publicSignUp.completePublicSignUpWithCode,
               webOrigin: env.CORS_ORIGIN,
             }),
           ]
@@ -577,6 +592,8 @@ export function createAuth(env: AuthConfig, database: Database, options: CreateA
       // App store review sign-in: one existing account, a fixed code, a
       // normal session. Refuses everything unless both settings are set.
       reviewSignInPlugin({ config: options.reviewSignIn ?? null, database }),
+      // The app's emailed sign-in code, issued with a magic link it asked for.
+      signInCodePlugin({ codes: signInCodes }),
       demoSignInPlugin({ email: options.demoEmail ?? null, database }),
       magicLink({
         // Issue #63 — a magic link may sign in an existing account but must
@@ -588,11 +605,23 @@ export function createAuth(env: AuthConfig, database: Database, options: CreateA
           const demo = await database.execute(sql`select 1 from "user"
             where lower("email") = ${data.email.trim().toLowerCase()} and "role" = 'demo' limit 1`);
           if (demo.rows.length > 0) return;
+          // The app asks for a code too (Apple Guideline 4), so the person can
+          // sign in without the browser. Only an existing account gets one;
+          // a failure only leaves the code out (the link still works).
+          let code: string | null = null;
+          if (data.metadata?.appCode === true) {
+            try {
+              code = await signInCodes.issue(data.email);
+            } catch (error) {
+              logger.error("auth.sign-in-code.issue-failed", { error });
+            }
+          }
           return sendAuthMagicLink(
             {
               email: data.email,
               url: data.url,
               token: data.token,
+              ...(code ? { code } : {}),
               correlationId: ctx?.getHeader("x-correlation-id"),
               requestId: ctx?.getHeader("x-request-id"),
             },

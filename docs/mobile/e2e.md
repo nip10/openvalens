@@ -24,7 +24,7 @@ path of the Maestro artifacts and the path of the screenshot folder.
 | Flow                               | What it checks                                                                                       |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | 01 Server choice                   | Empty, invalid, plain-HTTP, unreachable and non-OpenValens addresses; Cloud in one tap; own server   |
-| 02 Sign-up and sign-in             | "Create an account" opens the web sign-up; a new Cloud account; email validation; magic-link sign-in |
+| 02 Sign-up and sign-in             | "Create an account" opens its own sign-up; a new Cloud account; email validation; magic-link sign-in |
 | 03 Onboarding                      | Age check, focus and modules, data sources, basics, a goal, privacy, then the dashboard              |
 | 04 Navigation                      | Every tab, every drawer screen and the screens without a drawer item load without an error           |
 | 05 Food and water                  | Search and one-tap log, quick add, the barcode entry point, plain water, "Describe a meal"           |
@@ -71,10 +71,12 @@ run.ts ─┬─ Postgres container ──── demo seed (#301, --cloud, today
   `openvalens://…?cookie=…` callback, which the flow opens with `openLink`.
   That is exactly what the browser hands the app after a tap on the emailed
   link.
-- **Sign-up**: the app's "Create an account" opens the web sign-up page. The
-  server refuses public sign-up while email is a dry run, so the helper creates
-  the account the way the emailed sign-up link does (a `sign_up_request` row,
-  then the real verify endpoint, which starts the 30-day trial).
+- **Sign-up**: the app's "Create an account" opens its own sign-up screen
+  (email, three acknowledgements, then the emailed code). The server refuses
+  public sign-up while email is a dry run, so the flow checks the screen and
+  the helper creates the account the way the emailed sign-up link does (a
+  `sign_up_request` row, then the real verify endpoint, which starts the
+  30-day trial).
 - **Health-data consent**: Cloud asks every account for a versioned
   health-data consent (#322). The helper's sign-up records it like the web
   sign-up does, and the stack records it for the seeded accounts after the

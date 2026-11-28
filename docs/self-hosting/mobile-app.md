@@ -90,9 +90,11 @@ HTTPS, or the server or the app needs an update.
   administrator through `/setup` and everyone else through an invitation at
   `/join` ([Install](install.md#first-administrator-and-invitations)). The
   app cannot create an account on a self-hosted server.
-- An existing account signs in on the phone with an emailed magic link, which
-  returns to the app through `openvalens://`. With OIDC configured, the app
-  also shows "Continue with <name>".
+- An existing account signs in on the phone by email. The email carries a
+  six-digit code to type into the app and a magic link, which returns to the
+  app through `openvalens://`. The code works for 10 minutes, once, and
+  never creates an account. With OIDC configured, the app also shows
+  "Continue with <name>".
 
 ## Push notifications
 

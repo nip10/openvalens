@@ -4,7 +4,17 @@ import { isLocale, type Locale } from "@openvalens/i18n";
 import { createDrizzleAuthOrgStore, ensureActiveOrganization } from "../authz/auth-org";
 import { toDate } from "../authz/trusted-session";
 import type { DeploymentConfig } from "../deployment";
-import { EMAIL_LOCK_DOMAIN, generateSignUpSecret, hashSignUpSecret, newId } from "./crypto";
+import {
+  constantTimeHashEquals,
+  EMAIL_LOCK_DOMAIN,
+  generateEmailCode,
+  generateSignUpSecret,
+  hashEmailCode,
+  hashSignUpSecret,
+  newId,
+  normalizeEmailCode,
+  SIGN_UP_CODE_DOMAIN,
+} from "./crypto";
 import { canonicalizeEmail } from "./email";
 import { AdmissionError } from "./errors";
 
@@ -34,6 +44,14 @@ import { AdmissionError } from "./errors";
  *    records and an audit event are written, and the request is consumed. The
  *    Better Auth endpoint that serves the link then starts the session.
  *
+ * The app (Apple Guideline 4: sign up inside the app) asks for a code as
+ * well: {@link PublicSignUpService.completePublicSignUpWithCode} takes the
+ * email and the six-digit code from the same email instead of the link, and
+ * runs the very same account-creation transaction. The code is stored only
+ * as a keyed digest, works once, lives no longer than the link, and every
+ * email gets at most {@link SIGN_UP_CODE_MAX_FAILURES} wrong guesses per
+ * {@link SIGN_UP_LINK_TTL_MS} across all of its requests.
+ *
  * Locks follow the admission order: the request row, then the canonical-email
  * advisory lock shared with setup and invitations, then the `user` rows for
  * that email. Real wall-clock database time decides expiry.
@@ -45,6 +63,12 @@ export const SIGN_UP_LINK_TTL_MS = 60 * 60 * 1000;
 const PRUNE_AFTER_MS = 24 * 60 * 60 * 1000;
 const PRUNE_BATCH = 100;
 const TOKEN_MAX_LENGTH = 512;
+/**
+ * Wrong codes one email may submit within a link lifetime, across all of its
+ * pending requests. A new request does not reset it, so asking for more
+ * emails never buys more guesses.
+ */
+export const SIGN_UP_CODE_MAX_FAILURES = 5;
 
 export type DeliverSignUp = (
   input:
@@ -53,12 +77,16 @@ export type DeliverSignUp = (
         kind: "new";
         email: string;
         url: string;
+        /** The app asked: the six-digit code it can enter instead of the link. */
+        code?: string;
         locale?: Locale;
       }
     | {
         /** The email already has an account: point the person at sign-in. */
         kind: "existing";
         email: string;
+        /** The request came from the app, so the pointer says to sign in there. */
+        app?: boolean;
         locale?: Locale;
       },
 ) => Promise<void>;
@@ -83,6 +111,12 @@ export type PublicSignUpDeps = {
   /** Whether email is really delivered. Without it nothing is written. Defaults to true. */
   emailDeliveryAvailable?: () => boolean;
   onAccountCreated?: OnPublicAccountCreated;
+  /**
+   * Server-only key for the emailed codes' digests (derived from
+   * `BETTER_AUTH_SECRET`). Without it no code is ever issued or accepted, and
+   * sign-up stays link-only.
+   */
+  codeKey?: string | null;
 };
 
 export type SignUpPublicInput = {
@@ -93,6 +127,8 @@ export type SignUpPublicInput = {
   acceptedLegal: boolean;
   acceptedHealthDataConsent: boolean;
   healthDataConsentVersion: string;
+  /** `app`: the request came from the mobile app, which asks for a code. */
+  client?: "app";
 };
 
 export type CompletePublicSignUpResult =
@@ -108,7 +144,23 @@ export type PublicSignUpService = {
   readonly enabled: boolean;
   signUpPublic(input: SignUpPublicInput): Promise<{ accepted: true }>;
   completePublicSignUp(token: string): Promise<CompletePublicSignUpResult>;
+  /**
+   * The app's path: the email and the code from the sign-up email. Every
+   * refusal (wrong, expired or used code, too many guesses, no request, an
+   * email that already has an account) is the same `invalid`, so the answer
+   * never tells a caller whether an address has an account or a request.
+   */
+  completePublicSignUpWithCode(input: {
+    email: string;
+    code: string;
+  }): Promise<CompletePublicSignUpResult>;
 };
+
+type CloudLegal = Extract<DeploymentConfig, { mode: "cloud" }>["legal"];
+
+const REQUEST_COLUMNS = sql.raw(
+  `"id", "canonical_email", "locale", "terms_version", "privacy_version", "health_data_consent_version", "health_data_consent_accepted_at", "accepted_at", "expires_at", "consumed_at"`,
+);
 
 type RequestRow = {
   id: string;
@@ -157,6 +209,7 @@ export function createPublicSignUpService(deps: PublicSignUpDeps): PublicSignUpS
   const { db, deployment, deliver, verifyUrl } = deps;
   const emailDeliveryAvailable = deps.emailDeliveryAvailable ?? (() => true);
   const legal = deployment.mode === "cloud" ? deployment.legal : null;
+  const codeKey = typeof deps.codeKey === "string" && deps.codeKey.length > 0 ? deps.codeKey : null;
 
   async function signUpPublic(input: SignUpPublicInput): Promise<{ accepted: true }> {
     if (!legal) throw new AdmissionError("DENIED");
@@ -172,6 +225,10 @@ export function createPublicSignUpService(deps: PublicSignUpDeps): PublicSignUpS
     const locale = isLocale(input.locale) ? input.locale : undefined;
 
     const token = generateSignUpSecret();
+    const app = input.client === "app";
+    const code = app && codeKey ? generateEmailCode() : null;
+    const codeHash =
+      code && codeKey ? hashEmailCode(codeKey, SIGN_UP_CODE_DOMAIN, canonical, code) : null;
     const outcome = await inTransaction(db, async (tx): Promise<"new" | "existing"> => {
       await lockEmail(tx, canonical);
       const now = await dbNow(tx);
@@ -182,7 +239,7 @@ export function createPublicSignUpService(deps: PublicSignUpDeps): PublicSignUpS
       );
       if (await hasAccount(tx, canonical)) return "existing";
       await tx.execute(
-        sql`insert into "sign_up_request" ("id", "canonical_email", "token_hash", "locale", "terms_version", "privacy_version", "health_data_consent_version", "health_data_consent_accepted_at", "accepted_at", "expires_at", "consumed_at", "user_id", "created_at") values (${newId()}, ${canonical}, ${hashSignUpSecret(token)}, ${locale ?? null}, ${legal.terms.version}, ${legal.privacy.version}, ${legal.healthDataConsent.version}, ${now.toISOString()}, ${now.toISOString()}, ${new Date(now.getTime() + SIGN_UP_LINK_TTL_MS).toISOString()}, null, null, clock_timestamp())`,
+        sql`insert into "sign_up_request" ("id", "canonical_email", "token_hash", "code_hash", "locale", "terms_version", "privacy_version", "health_data_consent_version", "health_data_consent_accepted_at", "accepted_at", "expires_at", "consumed_at", "user_id", "created_at") values (${newId()}, ${canonical}, ${hashSignUpSecret(token)}, ${codeHash}, ${locale ?? null}, ${legal.terms.version}, ${legal.privacy.version}, ${legal.healthDataConsent.version}, ${now.toISOString()}, ${now.toISOString()}, ${new Date(now.getTime() + SIGN_UP_LINK_TTL_MS).toISOString()}, null, null, clock_timestamp())`,
       );
       return "new";
     });
@@ -190,8 +247,19 @@ export function createPublicSignUpService(deps: PublicSignUpDeps): PublicSignUpS
     try {
       await deliver(
         outcome === "new"
-          ? { kind: "new", email: canonical, url: verifyUrl(token), ...(locale ? { locale } : {}) }
-          : { kind: "existing", email: canonical, ...(locale ? { locale } : {}) },
+          ? {
+              kind: "new",
+              email: canonical,
+              url: verifyUrl(token),
+              ...(code ? { code } : {}),
+              ...(locale ? { locale } : {}),
+            }
+          : {
+              kind: "existing",
+              email: canonical,
+              ...(app ? { app: true } : {}),
+              ...(locale ? { locale } : {}),
+            },
       );
     } catch {
       // The same failure either way: a delivery error never tells the caller
@@ -201,6 +269,85 @@ export function createPublicSignUpService(deps: PublicSignUpDeps): PublicSignUpS
     return { accepted: true };
   }
 
+  /**
+   * Creates the account for a found, unconsumed request whose row is locked
+   * `for update`. Shared by the link and the code, so both create exactly the
+   * same account.
+   */
+  async function completeRequest(
+    tx: DbTransaction,
+    request: RequestRow,
+    legal: CloudLegal,
+  ): Promise<CompletePublicSignUpResult> {
+    await lockEmail(tx, request.canonical_email);
+    const accountExists = await hasAccount(tx, request.canonical_email);
+
+    // Wall-clock time after every contended lock.
+    const now = await dbNow(tx);
+    const expiresAt = toDate(request.expires_at);
+    if (!expiresAt || expiresAt.getTime() <= now.getTime()) return { status: "expired" };
+    // Old pending rows (created before explicit consent) and links whose
+    // consent version rotated cannot provision an account.
+    if (
+      request.health_data_consent_version !== legal.healthDataConsent.version ||
+      !toDate(request.health_data_consent_accepted_at)
+    )
+      return { status: "invalid" };
+
+    if (accountExists) {
+      // Another link (or an invitation) created the account first. Retire
+      // this one so it can never be replayed.
+      await tx.execute(
+        sql`update "sign_up_request" set "consumed_at" = clock_timestamp() where "id" = ${request.id}`,
+      );
+      return { status: "used" };
+    }
+
+    const userId = newId();
+    // A customer is never an instance administrator: always role `user`.
+    await tx.execute(
+      sql`insert into "user" ("id", "email", "email_verified", "role", "banned", "name", "created_at", "updated_at") values (${userId}, ${request.canonical_email}, true, 'user', false, null, clock_timestamp(), clock_timestamp())`,
+    );
+    if (isLocale(request.locale)) {
+      await tx.execute(
+        sql`insert into "user_preference" ("user_id", "locale") values (${userId}, ${request.locale})`,
+      );
+    }
+
+    // Their own personal workspace, owner role, onboarding pending — the same
+    // shape a first sign-in creates, so the new account lands in `/welcome`.
+    const workspace = await ensureActiveOrganization(
+      userId,
+      createDrizzleAuthOrgStore(tx as unknown as Database),
+    );
+
+    for (const [document, version] of [
+      ["terms", request.terms_version],
+      ["privacy", request.privacy_version],
+      ["health_data_consent", request.health_data_consent_version],
+    ] as const) {
+      const acceptedAt =
+        document === "health_data_consent"
+          ? (toDate(request.health_data_consent_accepted_at) ?? now)
+          : (toDate(request.accepted_at) ?? now);
+      await tx.execute(
+        sql`insert into "legal_acceptance" ("id", "user_id", "document", "version", "accepted_at", "source") values (${newId()}, ${userId}, ${document}, ${version}, ${acceptedAt.toISOString()}, 'sign_up')`,
+      );
+    }
+
+    await tx.execute(
+      sql`update "sign_up_request" set "consumed_at" = clock_timestamp(), "user_id" = ${userId} where "id" = ${request.id}`,
+    );
+    await tx.execute(
+      sql`insert into "global_security_event" ("id", "event_type", "actor_user_id", "target_user_id", "grant_id") values (${newId()}, 'public_sign_up_completed', null, ${userId}, ${request.id})`,
+    );
+
+    // #297 — start the trial for the new workspace owner here.
+    await deps.onAccountCreated?.({ tx, userId, organizationId: workspace.organizationId });
+
+    return { status: "created", userId, organizationId: workspace.organizationId };
+  }
+
   async function completePublicSignUp(rawToken: string): Promise<CompletePublicSignUpResult> {
     if (!legal) return { status: "invalid" };
     const token = typeof rawToken === "string" ? rawToken : "";
@@ -208,81 +355,70 @@ export function createPublicSignUpService(deps: PublicSignUpDeps): PublicSignUpS
 
     return inTransaction(db, async (tx): Promise<CompletePublicSignUpResult> => {
       const found = await tx.execute<RequestRow>(
-        sql`select "id", "canonical_email", "locale", "terms_version", "privacy_version", "health_data_consent_version", "health_data_consent_accepted_at", "accepted_at", "expires_at", "consumed_at" from "sign_up_request" where "token_hash" = ${hashSignUpSecret(token)} for update`,
+        sql`select ${REQUEST_COLUMNS} from "sign_up_request" where "token_hash" = ${hashSignUpSecret(token)} for update`,
       );
       const request = found.rows[0];
       if (!request) return { status: "invalid" };
       if (request.consumed_at) return { status: "used" };
-
-      await lockEmail(tx, request.canonical_email);
-      const accountExists = await hasAccount(tx, request.canonical_email);
-
-      // Wall-clock time after every contended lock.
-      const now = await dbNow(tx);
-      const expiresAt = toDate(request.expires_at);
-      if (!expiresAt || expiresAt.getTime() <= now.getTime()) return { status: "expired" };
-      // Old pending rows (created before explicit consent) and links whose
-      // consent version rotated cannot provision an account.
-      if (
-        request.health_data_consent_version !== legal.healthDataConsent.version ||
-        !toDate(request.health_data_consent_accepted_at)
-      )
-        return { status: "invalid" };
-
-      if (accountExists) {
-        // Another link (or an invitation) created the account first. Retire
-        // this one so it can never be replayed.
-        await tx.execute(
-          sql`update "sign_up_request" set "consumed_at" = clock_timestamp() where "id" = ${request.id}`,
-        );
-        return { status: "used" };
-      }
-
-      const userId = newId();
-      // A customer is never an instance administrator: always role `user`.
-      await tx.execute(
-        sql`insert into "user" ("id", "email", "email_verified", "role", "banned", "name", "created_at", "updated_at") values (${userId}, ${request.canonical_email}, true, 'user', false, null, clock_timestamp(), clock_timestamp())`,
-      );
-      if (isLocale(request.locale)) {
-        await tx.execute(
-          sql`insert into "user_preference" ("user_id", "locale") values (${userId}, ${request.locale})`,
-        );
-      }
-
-      // Their own personal workspace, owner role, onboarding pending — the same
-      // shape a first sign-in creates, so the new account lands in `/welcome`.
-      const workspace = await ensureActiveOrganization(
-        userId,
-        createDrizzleAuthOrgStore(tx as unknown as Database),
-      );
-
-      for (const [document, version] of [
-        ["terms", request.terms_version],
-        ["privacy", request.privacy_version],
-        ["health_data_consent", request.health_data_consent_version],
-      ] as const) {
-        const acceptedAt =
-          document === "health_data_consent"
-            ? (toDate(request.health_data_consent_accepted_at) ?? now)
-            : (toDate(request.accepted_at) ?? now);
-        await tx.execute(
-          sql`insert into "legal_acceptance" ("id", "user_id", "document", "version", "accepted_at", "source") values (${newId()}, ${userId}, ${document}, ${version}, ${acceptedAt.toISOString()}, 'sign_up')`,
-        );
-      }
-
-      await tx.execute(
-        sql`update "sign_up_request" set "consumed_at" = clock_timestamp(), "user_id" = ${userId} where "id" = ${request.id}`,
-      );
-      await tx.execute(
-        sql`insert into "global_security_event" ("id", "event_type", "actor_user_id", "target_user_id", "grant_id") values (${newId()}, 'public_sign_up_completed', null, ${userId}, ${request.id})`,
-      );
-
-      // #297 — start the trial for the new workspace owner here.
-      await deps.onAccountCreated?.({ tx, userId, organizationId: workspace.organizationId });
-
-      return { status: "created", userId, organizationId: workspace.organizationId };
+      return completeRequest(tx, request, legal);
     });
   }
 
-  return { enabled: legal !== null, signUpPublic, completePublicSignUp };
+  async function completePublicSignUpWithCode(input: {
+    email: string;
+    code: string;
+  }): Promise<CompletePublicSignUpResult> {
+    const invalid: CompletePublicSignUpResult = { status: "invalid" };
+    if (!legal || !codeKey) return invalid;
+    const canonical = canonicalizeEmail(input?.email);
+    const code = normalizeEmailCode(input?.code);
+    // Not a code at all: refused without counting as a guess.
+    if (!canonical || !code) return invalid;
+    const digest = hashEmailCode(codeKey, SIGN_UP_CODE_DOMAIN, canonical, code);
+
+    return inTransaction(db, async (tx): Promise<CompletePublicSignUpResult> => {
+      // Lock order as for a link: the request rows, then the email.
+      const found = await tx.execute<RequestRow & { code_hash: string | null }>(
+        sql`select ${REQUEST_COLUMNS}, "code_hash" from "sign_up_request" where "canonical_email" = ${canonical} and "consumed_at" is null and "code_hash" is not null order by "created_at" desc, "id" desc for update`,
+      );
+      await lockEmail(tx, canonical);
+      const now = await dbNow(tx);
+
+      // The cap counts every request of this email still inside a link
+      // lifetime, so a fresh request never resets it.
+      const failures = await tx.execute<{ n: unknown }>(
+        sql`select coalesce(sum("code_attempts"), 0)::int as n from "sign_up_request" where "canonical_email" = ${canonical} and "created_at" > ${new Date(now.getTime() - SIGN_UP_LINK_TTL_MS).toISOString()}`,
+      );
+      if (Number(failures.rows[0]?.n ?? 0) >= SIGN_UP_CODE_MAX_FAILURES) return invalid;
+
+      const live = found.rows.filter((row) => {
+        const expiresAt = toDate(row.expires_at);
+        return !!expiresAt && expiresAt.getTime() > now.getTime();
+      });
+      const newest = live[0];
+      if (!newest) return invalid;
+      // Every live code is compared (constant time each), so the person may
+      // type the code from any of their recent emails.
+      let match: RequestRow | null = null;
+      for (const row of live) {
+        if (constantTimeHashEquals(row.code_hash, digest) && !match) match = row;
+      }
+      if (!match) {
+        await tx.execute(
+          sql`update "sign_up_request" set "code_attempts" = "code_attempts" + 1 where "id" = ${newest.id}`,
+        );
+        return invalid;
+      }
+
+      const result = await completeRequest(tx, match, legal);
+      return result.status === "created" ? result : invalid;
+    });
+  }
+
+  return {
+    enabled: legal !== null,
+    signUpPublic,
+    completePublicSignUp,
+    completePublicSignUpWithCode,
+  };
 }

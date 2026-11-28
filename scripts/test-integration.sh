@@ -73,6 +73,7 @@ SUITES=(
   "PUBLIC_SIGN_UP_TEST_DATABASE_URL|public_sign_up_test|packages/auth/src/public-sign-up.integration.test.ts"
   "SOCIAL_AUTH_TEST_DATABASE_URL|social_auth_test|packages/auth/src/social-auth.integration.test.ts"
   "REVIEW_SIGN_IN_TEST_DATABASE_URL|review_sign_in_test|packages/auth/src/review-sign-in.integration.test.ts"
+  "SIGN_IN_CODE_TEST_DATABASE_URL|sign_in_code_test|packages/auth/src/sign-in-code.integration.test.ts"
   "BILLING_TEST_DATABASE_URL|billing_test|packages/billing/src/service.integration.test.ts"
   "BILLING_ACCESS_TEST_DATABASE_URL|billing_access_test|packages/billing/src/access.integration.test.ts"
   "ADMISSION_AUTH_TEST_DATABASE_URL|admission_rpc_test|packages/api/src/admission-rpc.integration.test.ts"

@@ -16,6 +16,7 @@ import {
   createAdmissionService,
   createPublicSignUpService,
   createSocialSignUpService,
+  deriveEmailCodeKey,
   type OnPublicAccountCreated,
 } from "@openvalens/auth/admission";
 import { deploymentCapabilities, parseDeploymentConfig } from "@openvalens/auth/deployment";
@@ -298,6 +299,9 @@ export const publicSignUpService = createPublicSignUpService({
   deployment: deploymentConfig,
   emailDeliveryAvailable: () => !emailConfig.EMAIL_DRY_RUN,
   deliver: createSignUpEmailDelivery({ email, webOrigin: ENV.CORS_ORIGIN }),
+  // The app's six-digit codes are stored as HMACs under a key derived from
+  // the server secret (Apple Guideline 4: sign up inside the app).
+  codeKey: deriveEmailCodeKey(ENV.BETTER_AUTH_SECRET),
   verifyUrl: (token) => {
     const url = new URL(`/api/auth${PUBLIC_SIGN_UP_VERIFY_PATH}`, ENV.BETTER_AUTH_URL);
     url.searchParams.set("token", token);

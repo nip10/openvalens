@@ -42,4 +42,24 @@ describe("renderMagicLinkEmail", () => {
     expect(email.html).not.toContain("%3F");
     expect(email.html).not.toContain("%26");
   });
+
+  test("the app's code: big in the body, in the text, never in the subject; the link stays", async () => {
+    const email = await renderMagicLinkEmail({ url: URL, code: "042917", expiresInMinutes: 10 });
+    expect(email.subject).toBe("Sign in to OpenValens");
+    expect(email.html).toContain("042917");
+    expect(email.html).toContain("Your sign-in code");
+    expect(email.text).toContain("Your sign-in code: 042917");
+    expect(email.text).toContain("Enter this code in the app");
+    expect(email.text).toContain("the code and the link expire in 10 minutes");
+    expect(email.text).toContain(URL);
+  });
+
+  test("the code email is translated", async () => {
+    const email = await renderMagicLinkEmail(
+      { url: URL, code: "042917", expiresInMinutes: 10 },
+      { locale: "pt-PT" },
+    );
+    expect(email.text).toContain("042917");
+    expect(email.text).not.toContain("Your sign-in code");
+  });
 });
