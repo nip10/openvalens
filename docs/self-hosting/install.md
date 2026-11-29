@@ -1,6 +1,6 @@
 # Install
 
-**Applies to:** OpenValens 1.2.1 · Last updated: 2026-10-31
+**Applies to:** OpenValens 1.3.0 · Last updated: 2026-11-29
 
 This is the **one supported self-host install** (Issue #63): a pinned Docker
 Compose stack (`deploy/compose.yml`) driven by an interactive setup script
@@ -53,7 +53,7 @@ it for a real installation.
   to the server, and everything else to the web app.
 - `<version>` is `git describe --tags --always --dirty` of your checkout (a
   commit hash until a release is tagged).
-- **Images.** Every release tag after 1.2.1 has published images for `linux/amd64` and
+- **Images.** Every release tag from 1.3.0 on has published images for `linux/amd64` and
   `linux/arm64` at `ghcr.io/nip10/openvalens-server`, `-web` and `-backup`.
   On a release tag, `setup.sh` pulls them, checks that each one's
   `org.opencontainers.image.revision` label is the commit you checked out, and
