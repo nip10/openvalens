@@ -1,5 +1,9 @@
-• A sincronização em segundo plano com o Health Connect volta a funcionar
-• Volta a instalar-se em dispositivos sem Bluetooth ou localização; Definições › Dispositivos avisa em vez de fechar a app
-• Toques no widget só guardam a partir do widget; ligações de outras apps esperam por Guardar
-• Apps de IA ligadas mostram de onde se ligam, como "Claude (claude.ai)"
-• Registos importados que eliminar num acompanhamento ficam eliminados
+• Crie conta e inicie sessão na app com um código por email
+• Veja o que é enviado à IA, e a quem, antes de a ligar
+• Análises fora do intervalo do laboratório assinaladas
+• Totais das refeições com o intervalo do objetivo
+• Ideias de objetivos, datas estimadas e objetivos de peso
+• Variabilidade cardíaca e humor contam para a prontidão
+• Antecedentes familiares ligados a análises e Cuidados preventivos
+• Última sincronização em Definições › Dispositivos
+• Experimente a demonstração sem conta

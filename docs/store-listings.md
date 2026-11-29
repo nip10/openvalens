@@ -1,6 +1,6 @@
 # Store listings
 
-**Applies to:** the App Store and Google Play listings of `apps/native` · Last updated: 2026-11-18
+**Applies to:** the App Store and Google Play listings of `apps/native` · Last updated: 2026-11-29
 
 The listing text, App Privacy answers (Apple) and Data safety answers (Google)
 for the store app (#307). The text is in the repository so it is reviewed like
@@ -9,10 +9,10 @@ the wording rules. `[CONFIRM]` marks a fact the owner checks before submitting.
 
 ## Store pages
 
-| Store       | Public page                                                      | State (2026-11-18)                                                    |
-| ----------- | ---------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Google Play | https://play.google.com/store/apps/details?id=com.openvalens.app | Live; confirmed by the owner on 2026-11-18                            |
-| App Store   | Not public yet (App Store Connect app id `6829515766`)           | iOS 1.2.1 is waiting for review; add the URL and badge after approval |
+| Store       | Public page                                                      | State (2026-11-29)                                                                                                                                              |
+| ----------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Google Play | https://play.google.com/store/apps/details?id=com.openvalens.app | 1.2.1 live; confirmed by the owner on 2026-11-18. 1.3.0 follows                                                                                                 |
+| App Store   | Not public yet (App Store Connect app id `6829515766`)           | 1.2.1 rejected on 2026-11-28 (Guidelines 4, 5.1.1(iv), 5.1.1(i) and 5.1.2(i)); 1.3.0 carries the fixes and goes to review. Add the URL and badge after approval |
 
 The landing site links each live store with its official badge, served from
 `apps/site/src/badges/` (#361).

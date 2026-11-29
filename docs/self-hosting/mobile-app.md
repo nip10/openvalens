@@ -1,6 +1,6 @@
 # Connecting the mobile app
 
-**Applies to:** OpenValens 1.2.1 · Last updated: 2026-11-14
+**Applies to:** OpenValens 1.3.0 · Last updated: 2026-11-29
 
 The OpenValens app from the App Store and Google Play connects to any
 OpenValens server, not only to OpenValens Cloud. You do not need to build the
@@ -41,7 +41,7 @@ app says how many before it deletes them.
   domain in the app.
 
 - **A version the app supports.** The server check returns the API version the
-  server speaks. Native app 1.1.0 and later (1.2.1 included) support API v2
+  server speaks. Native app 1.1.0 and later (1.3.0 included) support API v2
   only and cannot connect to an API v1 server. API v1-only native clients are unsupported and require an
   update. New connection checks block unsupported versions, but already-
   authenticated old binaries may still attempt calls and fail until updated.
@@ -50,7 +50,10 @@ app says how many before it deletes them.
   using app 1.2.0: its new screens (trackers, pain, drinks, AI app drafts)
   need a 1.2.0 server. App 1.2.1 names connected AI apps with their host,
   which only a 1.2.1 server sends; with an older server it marks them
-  "(unverified)".
+  "(unverified)". Update the server to 1.3.0 before using app 1.3.0: only a
+  1.3.0 server puts a sign-in code in the email (the link still works
+  without it), names its AI service in the consent sheet the app shows
+  before AI is turned on, and sends goal ideas and phone sync status.
 - **Working email**, for magic-link sign-in ([Email](email.md)).
 
 The store app's URL scheme, `openvalens://`, is already a trusted origin on
@@ -68,7 +71,7 @@ The answer looks like this:
 {
   "product": "openvalens",
   "apiVersion": 2,
-  "serverVersion": "1.2.1",
+  "serverVersion": "1.3.0",
   "mode": "self-hosted",
   "signIn": { "magicLink": true, "oidc": false, "google": false, "apple": false, "signUp": false }
 }
@@ -205,4 +208,4 @@ The server check was tested against the server's route and the app's parsing
 in unit tests. Connecting the published store app to a self-hosted instance,
 OIDC sign-in on the phone, and push from a self-hosted server to the store app
 have not been verified on a device yet. The Android app is on Google Play; the
-iOS app 1.2.1 is waiting for App Store review.
+iOS app 1.3.0 is waiting for App Store review.

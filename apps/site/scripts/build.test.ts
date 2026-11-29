@@ -211,7 +211,7 @@ describe("site copy", () => {
     const text = await pageText();
     expect(text).toContain("Off-site backups are opt-in.");
     expect(text).toContain("Encrypted daily backups stay on the host");
-    expect(text).toContain("iOS app 1.2.1 is waiting for App Store review.");
+    expect(text).toContain("iOS app 1.3.0 is waiting for App Store review.");
     expect(text).not.toContain("Mobile apps are not published in the stores yet.");
     expect(text).not.toContain("No hosted service.");
     expect(text).toContain("Some Bluetooth integrations are experimental.");

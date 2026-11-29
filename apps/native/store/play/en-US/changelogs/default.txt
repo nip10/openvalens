@@ -1,5 +1,9 @@
-• Background sync from Health Connect works again
-• Installs again on devices without Bluetooth or location hardware; Settings › Devices says Bluetooth isn't available instead of closing the app
-• Widget taps save only from the widget; links from other apps wait for Save
-• Connected AI apps show where they connect from, such as "Claude (claude.ai)"
-• Deleted entries imported into a tracker stay deleted
+• Sign up and sign in inside the app with an emailed code
+• See what is sent to AI, and who receives it, before you turn it on
+• Lab readings outside the lab's range are marked
+• Meal totals show your target range
+• Goal ideas, estimated dates and weight goals from your weigh-ins
+• Heart rate variability and Mood count toward readiness
+• Family history links to related labs, Vitals and Preventive care
+• Settings › Devices shows your last phone sync
+• Try the demo without an account
