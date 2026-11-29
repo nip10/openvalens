@@ -68,9 +68,15 @@ tags: [auth]
     direction: UP
 - tapOn: "Use OpenValens Cloud"
 - extendedWaitUntil:
-    visible: "Signing in to app.openvalens.com"
+    visible:
+      id: "sign-in-email-input"
     timeout: 30000
 - takeScreenshot: 01-cloud-sign-in
+# Below the form: the live Cloud server also offers "Try the demo" (#561),
+# which pushes the server line under the fold.
+- scrollUntilVisible:
+    element: "Signing in to app.openvalens.com"
+    timeout: 20000
 - runFlow: ../subflows/change-server.yaml
 
 # My own server: the local e2e server
