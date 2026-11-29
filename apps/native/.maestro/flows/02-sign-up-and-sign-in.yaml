@@ -10,6 +10,9 @@ appId: com.openvalens.app
 name: 02 Sign-up and sign-in
 tags: [auth]
 ---
+# Flow 01 leaves the app on the local server. When it did not get that far,
+# stop here rather than send sign-in requests to the live Cloud server.
+- assertVisible: "Signing in to localhost:.*"
 - extendedWaitUntil:
     visible:
       id: "create-account"
