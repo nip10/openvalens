@@ -14,6 +14,10 @@ import {
 } from "../../../../packages/health-record/src/device-support-status";
 import type { DirectDeviceFamily } from "../../../../packages/health-record/src/direct-device-models";
 import { GADGETBRIDGE_CATALOG } from "../../../../packages/health-record/src/device-catalog";
+import {
+  type PlatformCounts,
+  platformSupportCounts,
+} from "../../../../packages/health-record/src/device-platform-support";
 
 export const STATUS_LABELS: Readonly<Record<DeviceSupportStatus, string>> = {
   supported: "Supported",
@@ -150,6 +154,16 @@ export function supportedDeviceCountLabel(count = supportedDeviceCount()): strin
   return count < 10 ? String(count) : `${Math.floor(count / 10) * 10}+`;
 }
 
+/**
+ * iPhone and Android support of the "Supported" models, or of one family's
+ * (`device-platform-support.ts`, #601). Bluetooth Classic models, such as the
+ * Garmin Edge bike computers, sync only on Android, so the iPhone figure is
+ * smaller: the site states both, never the Android figure alone.
+ */
+export function platformDeviceCounts(family?: DirectDeviceFamily): PlatformCounts {
+  return platformSupportCounts({ status: "supported", family });
+}
+
 /** Brand names that start a registered model's display name. */
 export function registeredBrands(): Set<string> {
   return new Set(directDeviceSupportList().map((model) => model.displayName.split(" ")[0]!));
@@ -163,6 +177,7 @@ export function registeredBrands(): Set<string> {
 export const DEVICE_DATA_FILES = [
   "packages/health-record/src/device-support-status.ts",
   "packages/health-record/src/direct-device-models.ts",
+  "packages/health-record/src/device-platform-support.ts",
 ] as const;
 
 /** Each family's section on `/devices`, in page order, for the page's ItemList. */

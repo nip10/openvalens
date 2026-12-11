@@ -1,0 +1,34 @@
+---
+/**
+ * OpenValens in figures, under the hero (#583): facts counted from the
+ * repository at build time (`lib/homeFacts.ts`), each one sentence that starts
+ * with its figure and a source line that links where the figure comes from.
+ * Static HTML, so a reader or an AI assistant can quote any line as it stands.
+ * Ported from Wonder Money's `HomeFacts.astro` (#932).
+ */
+import type { HomeFact } from "../lib/homeFacts";
+
+interface Props {
+  facts: readonly HomeFact[];
+}
+
+const { facts } = Astro.props;
+---
+
+<section class="wrap home-facts" aria-labelledby="home-facts-title">
+  <h2 id="home-facts-title" class="eyebrow">OpenValens in figures</h2>
+  <ul class="facts">
+    {
+      facts.map((fact) => (
+        <li data-fact={fact.key}>
+          <p>
+            <span class="fact-figure">{fact.figure}</span> {fact.text}
+          </p>
+          <p class="fact-source">
+            {fact.source.before}<a href={fact.source.link.href}>{fact.source.link.label}</a>{fact.source.after}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</section>
