@@ -78,7 +78,8 @@ export function describeDeviceSupport(input: {
   records?: readonly string[];
   /**
    * Registry sync capability. Used by the Huawei family (BLE models sync
-   * stored history, Bluetooth-Classic models stay connection-only) and the
+   * stored history; Bluetooth-Classic models sync over RFCOMM on Android only
+   * and keep connection checks on iPhone, see `huawei_connection_only`) and the
    * Garmin family (wearables sync FIT files, bike computers / navigators /
    * chest straps stay connection-only).
    */

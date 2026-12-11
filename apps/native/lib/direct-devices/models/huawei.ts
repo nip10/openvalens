@@ -24,9 +24,13 @@
  * Sync capability
  * ---------------
  * `sync` is true only for the 25 models upstream puts on `HuaweiLECoordinator`
- * (BLE). Those run the service 0x07 stored-history sync in this codebase. The
- * remaining 41 models are Bluetooth-Classic upstream (RFCOMM sync), and this
- * stack is BLE-only, so they stay connection-only.
+ * (BLE). Those run the service 0x07 stored-history sync over BLE on both
+ * platforms. The remaining 41 models are Bluetooth-Classic upstream
+ * (`transport: "br"`): they sync the same history over RFCOMM
+ * (`transport/huawei-rfcomm.ts`) on Android only, where the `bt-classic`
+ * module exists, and get connection checks only on iPhone. The public
+ * per-platform data (`@openvalens/health-record/device-platform-support`)
+ * mirrors this; `site-platform-support.test.ts` keeps them in step.
  *
  * Licence: AGPL-3.0-or-later (same as upstream).
  */
@@ -117,8 +121,8 @@ export type HuaweiModel = Readonly<{
   /**
    * True when upstream registers the model on `HuaweiLECoordinator`, so the
    * stored-history sync (service 0x07) runs over BLE. False for the
-   * Bluetooth-Classic models, which upstream syncs over RFCOMM; this stack is
-   * BLE-only, so those stay connection-only.
+   * Bluetooth-Classic models, which sync over RFCOMM on Android only
+   * (`transport/huawei-rfcomm.ts`) and are connection-only on iPhone.
    */
   sync: boolean;
   /**
