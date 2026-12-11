@@ -109,6 +109,12 @@ describe("buildSecurityHeaders", () => {
     expect(headers["Cross-Origin-Resource-Policy"]).toBe("same-origin");
   });
 
+  test("always asks search engines not to index or follow the response (#578)", () => {
+    for (const cspMode of ["enforce", "report-only"] as const) {
+      expect(buildSecurityHeaders({ cspMode })["X-Robots-Tag"]).toBe("noindex, nofollow");
+    }
+  });
+
   test("reportToGroup alone emits the report-to directive but no Report-To header", () => {
     const headers = buildSecurityHeaders({ cspMode: "enforce", reportToGroup: "csp-endpoint" });
 

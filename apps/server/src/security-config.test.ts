@@ -63,6 +63,7 @@ console.log(
       reportOnly: Boolean(cspReportOnly),
       csp: csp ?? cspReportOnly ?? "",
       reportTo: headers.get("report-to"),
+      robots: headers.get("x-robots-tag"),
       resend: services.capabilities.resend,
       integrations: services.integrations,
       readinessIntegrations: readiness?.json?.checks?.integrations ?? null,
@@ -91,6 +92,7 @@ type SecurityResult = {
   reportOnly: boolean;
   csp: string;
   reportTo: string | null;
+  robots: string | null;
   resend: boolean;
   integrations: Record<string, { provider: string | null; state: string }>;
   readinessIntegrations: Record<string, { provider: string | null; state: string }> | null;
@@ -188,6 +190,8 @@ describe("schema-validated security configuration (cold boot)", () => {
       expect(run.result?.reportOnly).toBe(true);
       expect(run.result?.enforce).toBe(false);
       expect(run.result?.csp).toContain("'unsafe-eval'");
+      // #578 — the API is never meant for a search index.
+      expect(run.result?.robots).toBe("noindex, nofollow");
     },
     TEST_TIMEOUT_MS,
   );
