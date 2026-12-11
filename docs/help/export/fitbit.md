@@ -1,6 +1,6 @@
 ---
 title: Export your Fitbit data
-description: How to export your Fitbit data (2026): Google Takeout for Google Health, the Fitbit Data Export archive, TCX files, and what OpenValens can read.
+description: "How to export your Fitbit data (2026): Google Takeout for Google Health, the Fitbit Data Export archive, TCX files, and what OpenValens can read."
 updated: 2026-12-11
 sources:
   - https://support.google.com/googlehealth/answer/14236615?hl=en

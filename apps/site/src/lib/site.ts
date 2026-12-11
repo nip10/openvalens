@@ -19,7 +19,15 @@ export const DEMO_URL = `${APP_URL}/login?demo=true`;
  * can tell which link a sign-up came from. It names a place on the page only:
  * never a person, a health detail or free text.
  */
-export type CtaSection = "hero" | "cloud-card" | "pricing" | "faq";
+export type CtaSection =
+  | "hero"
+  | "cloud-card"
+  | "pricing"
+  | "faq"
+  // The help pages (#590): `export-garmin`, `templates-blood-test-tracker`, `preventive-care-us`.
+  | `export-${string}`
+  | `templates-${string}`
+  | `preventive-care-${string}`;
 
 /** The Cloud sign-up link for a call to action in `section`. */
 export function signupUrl(section: CtaSection): string {

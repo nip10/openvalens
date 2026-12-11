@@ -1,6 +1,6 @@
 ---
 title: Export your Zepp (Amazfit) data
-description: How to export your Zepp and Amazfit data (2026): Export data in the Zepp app, the email route for EU users, and syncing Amazfit watches to OpenValens.
+description: "How to export your Zepp and Amazfit data (2026): Export data in the Zepp app, the email route for EU users, and syncing Amazfit watches to OpenValens."
 updated: 2026-12-11
 sources:
   - https://www.zepp.com/privacy-support

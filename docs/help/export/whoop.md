@@ -1,6 +1,6 @@
 ---
 title: Export your WHOOP data
-description: How to export your WHOOP data (2026): Data Export in the WHOOP app, the CSV files you get by email, and how to bring WHOOP data into OpenValens.
+description: "How to export your WHOOP data (2026): Data Export in the WHOOP app, the CSV files you get by email, and how to bring WHOOP data into OpenValens."
 updated: 2026-12-11
 sources:
   - https://www.whoop.com/us/en/thelocker/access-your-whoop-data-with-new-integrations-data-export-options/

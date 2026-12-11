@@ -1,6 +1,6 @@
 ---
 title: Doctor visit summary template
-description: A free, printable doctor visit summary template: reason for the visit, medicines and supplements, results to discuss, questions and recent changes.
+description: "A free, printable doctor visit summary template: reason for the visit, medicines and supplements, results to discuss, questions and recent changes."
 updated: 2026-12-11
 sources: []
 ---

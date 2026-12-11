@@ -42,3 +42,12 @@ export function translatedLocales(routePattern: string): Locale[] {
   });
   return locales.length > 1 ? locales : [];
 }
+
+/**
+ * Whether the site has a page file for a route pattern, such as
+ * `/devices/[brand]`: for links to a section another change adds, so a page
+ * links it only once it is built.
+ */
+export function hasPageRoute(routePattern: string): boolean {
+  return PAGE_FILES.some((file) => routeOfPageFile(file) === routePattern);
+}

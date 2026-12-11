@@ -66,6 +66,12 @@ import {
   signupUrl,
 } from "../src/lib/site";
 import { SOFTWARE_VERSION } from "../src/lib/structuredData";
+import {
+  BLOOD_TEST_TRACKER_CSV,
+  EXPORT_DEVICE_HUBS,
+  HELP_SECTIONS,
+  helpRoute,
+} from "../src/lib/help";
 import { auditCss, auditMarkup, auditSite, cspHash, type Finding } from "./audit";
 import { pageSources, staleEntries } from "./lastmod";
 import {
@@ -786,6 +792,13 @@ describe("hreflang", () => {
   });
 });
 
+/**
+ * Top-level app routes whose path on this domain is a site page now, so nginx
+ * serves the page instead of redirecting to the app: the preventive-care
+ * checklists (#590).
+ */
+const SITE_OWNED_APP_ROUTES = new Set(["preventive-care"]);
+
 describe("nginx (#577)", () => {
   test("serves every built file from the site and 404s the rest, with no catch-all to the app", async () => {
     const conf = await readNginx();
@@ -835,10 +848,8 @@ describe("nginx (#577)", () => {
     );
     expect(topLevel.size).toBeGreaterThan(10);
     for (const segment of topLevel) {
-      expect({ segment, redirected: legacy.test(`/${segment}`) }).toEqual({
-        segment,
-        redirected: true,
-      });
+      const redirected = !SITE_OWNED_APP_ROUTES.has(segment);
+      expect({ segment, redirected: legacy.test(`/${segment}`) }).toEqual({ segment, redirected });
     }
   });
 
@@ -1600,5 +1611,246 @@ describe("wording rules (#585)", () => {
     }
     // Naming the law is not a compliance claim.
     expect(BANNED_TERMS.some((term) => term.test("Legal basis (GDPR)"))).toBe(false);
+  });
+});
+
+describe("help pages from docs/help (#590)", () => {
+  type HelpDoc = {
+    file: string;
+    route: string;
+    title: string;
+    description: string;
+    updated: string;
+    sources: string[];
+  };
+
+  /** Every Markdown page in the three help folders, with its front matter and site route. */
+  async function helpDocs(): Promise<HelpDoc[]> {
+    const docs: HelpDoc[] = [];
+    for (const { dir } of Object.values(HELP_SECTIONS)) {
+      for (const name of (await readdir(join(REPO_ROOT, dir))).filter((n) => n.endsWith(".md"))) {
+        const file = `${dir}/${name}`;
+        const source = await readFile(join(REPO_ROOT, file), "utf8");
+        const meta = Bun.YAML.parse(/^---\n([\s\S]*?)\n---\n/.exec(source)![1]!) as Record<
+          string,
+          unknown
+        >;
+        const updated =
+          meta.updated instanceof Date ? meta.updated : new Date(String(meta.updated));
+        docs.push({
+          file,
+          route: helpRoute(file)!,
+          title: String(meta.title),
+          description: String(meta.description),
+          updated: updated.toISOString().slice(0, 10),
+          sources: (meta.sources as string[] | undefined) ?? [],
+        });
+      }
+    }
+    return docs;
+  }
+
+  const fileOf = (route: string) => `${route.slice(1)}.html`;
+
+  async function sitemapLastmod(): Promise<Map<string, string>> {
+    const xml = await readFile(join(outDir, "sitemap.xml"), "utf8");
+    return new Map(
+      [...xml.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((match) => [
+        new URL(match[1]!).pathname,
+        match[2]!,
+      ]),
+    );
+  }
+
+  test("every guide, template and checklist is a built page in the sitemap", async () => {
+    const docs = await helpDocs();
+    expect(docs.filter((doc) => doc.route.startsWith("/export/")).length).toBe(11);
+    const lastmod = await sitemapLastmod();
+    for (const route of [
+      "/export",
+      "/export/garmin",
+      "/export/apple-health",
+      "/export/health-connect",
+      "/templates/blood-test-tracker",
+      "/templates/doctor-visit-summary",
+      "/preventive-care",
+      "/preventive-care/us",
+      "/preventive-care/england",
+      "/preventive-care/portugal",
+      ...docs.map((doc) => doc.route),
+    ]) {
+      expect({ route, inSitemap: lastmod.has(route) }).toEqual({ route, inSitemap: true });
+    }
+  });
+
+  test("the visible date, dcterms.modified and the sitemap's lastmod agree, and are not older than the front matter", async () => {
+    const lastmod = await sitemapLastmod();
+    for (const doc of await helpDocs()) {
+      const markup = await html(fileOf(doc.route));
+      const shown = /<p class="meta last-updated">[\s\S]*?<time datetime="([^"]+)">/.exec(markup);
+      const modified = /<meta name="dcterms\.modified" content="([^"]+)">/.exec(markup)?.[1];
+      expect({ route: doc.route, shown: shown?.[1] }).toEqual({
+        route: doc.route,
+        shown: modified,
+      });
+      expect(lastmod.get(doc.route)).toBe(modified!);
+      expect(modified! >= doc.updated).toBe(true);
+      expect(modified).toBe(
+        latestDate([pageSourceOf(doc.route), doc.file], [doc.updated, ...extraDates(doc)]),
+      );
+    }
+  });
+
+  /** The page source a help route is rendered by. */
+  function pageSourceOf(route: string): string {
+    if (route === "/export") return "apps/site/src/pages/export/index.astro";
+    if (route.startsWith("/export/")) return "apps/site/src/pages/export/[slug].astro";
+    if (route.startsWith("/templates/")) return "apps/site/src/pages/templates/[slug].astro";
+    return "apps/site/src/pages/preventive-care/[region].astro";
+  }
+
+  /** The other files a help page shows: the guides for the index, the CSV for the tracker. */
+  function extraDates(doc: HelpDoc): string[] {
+    const files =
+      doc.route === "/export"
+        ? Object.keys(LASTMOD_MANIFEST.files).filter((file) =>
+            file.startsWith(`${HELP_SECTIONS.export.dir}/`),
+          )
+        : doc.route === "/templates/blood-test-tracker"
+          ? [BLOOD_TEST_TRACKER_CSV.file]
+          : [];
+    return files.map((file) => LASTMOD_MANIFEST.files[file]!.date);
+  }
+
+  test("an export guide's H1 is how people search for it, and its title comes from the front matter", async () => {
+    for (const doc of (await helpDocs()).filter((d) => d.route.startsWith("/export/"))) {
+      const markup = await html(fileOf(doc.route));
+      const h1s = [...markup.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1]!.trim());
+      expect(h1s).toEqual([doc.title.replace(/^Export /, "How to export ")]);
+      expect(markup).toContain(`<title>${h1s[0]} · OpenValens</title>`);
+      expect(markup).toContain(`<meta name="description" content="${doc.description}">`);
+    }
+    const index = await html("export.html");
+    expect(index).toContain("<h1>Export your health data: guides for 11 apps</h1>");
+  });
+
+  test("each page lists its sources, labelled with the page's own link text, never a bare URL", async () => {
+    for (const doc of await helpDocs()) {
+      const markup = await html(fileOf(doc.route));
+      if (doc.sources.length > 0) expect(markup).toContain('id="sources"');
+      for (const source of doc.sources) {
+        const escaped = source.replaceAll("&", "&amp;");
+        expect({ route: doc.route, linked: markup.includes(`href="${escaped}"`) }).toEqual({
+          route: doc.route,
+          linked: true,
+        });
+        expect({ route: doc.route, shownAsText: markup.includes(`>${escaped}<`) }).toEqual({
+          route: doc.route,
+          shownAsText: false,
+        });
+      }
+    }
+  });
+
+  test("relative Markdown links become site pages, other repository files go to GitHub", async () => {
+    for (const doc of await helpDocs()) {
+      const markup = await html(fileOf(doc.route));
+      for (const [, href] of markup.matchAll(/href="([^"]*)"/g)) {
+        expect({
+          route: doc.route,
+          href,
+          relativeMd: /^(?!https?:)[^#]*\.md(#|$)/.test(href!),
+        }).toEqual({
+          route: doc.route,
+          href,
+          relativeMd: false,
+        });
+        // Links to this site are root-relative, so the build checks they resolve;
+        // the canonical URL is the one absolute self-reference.
+        if (href!.startsWith("https://openvalens.com")) {
+          expect(href).toBe(`https://openvalens.com${doc.route}`);
+        }
+      }
+    }
+    const index = await html("export.html");
+    expect(index).toContain('href="/export/garmin"');
+    expect(index).toContain('href="/templates/blood-test-tracker"');
+    expect(index).toContain('href="/preventive-care/us"');
+    expect(index).toContain(`href="${GITHUB_URL}/blob/main/docs/wearables.md"`);
+    expect(index).toContain(`href="${GITHUB_URL}/blob/main/docs/data-export.md"`);
+    // The Markdown's own H1 is replaced by the page's.
+    expect(index.match(/<h1/g)?.length).toBe(1);
+  });
+
+  test("each page has its BreadcrumbList, ending at the page", async () => {
+    for (const doc of await helpDocs()) {
+      const blocks = jsonLdBlocks(await html(fileOf(doc.route))).map((json) => JSON.parse(json));
+      const crumbs = blocks.find((block) => block["@type"] === "BreadcrumbList");
+      expect(crumbs?.itemListElement.at(-1).item).toBe(`https://openvalens.com${doc.route}`);
+      expect(crumbs?.itemListElement[0].item).toBe("https://openvalens.com/");
+    }
+  });
+
+  test("the call to action names its page and is honest about imports", async () => {
+    for (const doc of await helpDocs()) {
+      const markup = await html(fileOf(doc.route));
+      const text = await pageText(outDir, fileOf(doc.route));
+      expect(text).toContain("Keep it as a record in OpenValens");
+      const slug = doc.route.split("/").at(-1)!;
+      const section =
+        doc.route === "/export" ? "export-index" : doc.route.slice(1).replace("/", "-");
+      expect(markup).toContain(`href="${CLOUD_SIGNUP_URL}?src=site-${section}"`);
+      if (doc.route.startsWith("/export/")) {
+        expect({ slug, honest: text.includes("can’t import") }).toEqual({ slug, honest: true });
+      }
+    }
+  });
+
+  test("the guides of makers whose devices sync over Bluetooth link the device pages", async () => {
+    const hubs = await readdir(join(outDir, "devices")).catch(() => [] as string[]);
+    for (const [slug, hub] of Object.entries(EXPORT_DEVICE_HUBS)) {
+      const markup = await html(`export/${slug}.html`);
+      const target = hubs.includes(`${hub.slug}.html`) ? `/devices/${hub.slug}` : "/devices";
+      const related = /id="related"[\s\S]*?<\/section>/.exec(markup)?.[0] ?? "";
+      expect({ slug, linked: related.includes(`href="${target}"`) }).toEqual({
+        slug,
+        linked: true,
+      });
+    }
+  });
+
+  test("the blood test tracker is served byte for byte and linked as a download", async () => {
+    const built = await readFile(join(outDir, BLOOD_TEST_TRACKER_CSV.path.slice(1)));
+    const source = await readFile(join(REPO_ROOT, BLOOD_TEST_TRACKER_CSV.file));
+    expect(built.equals(source)).toBe(true);
+    const markup = await html("templates/blood-test-tracker.html");
+    expect(markup).toContain(
+      `href="${BLOOD_TEST_TRACKER_CSV.path}" download="${BLOOD_TEST_TRACKER_CSV.filename}"`,
+    );
+    const conf = await readNginx();
+    const csv = /location ~ \^\/templates\/[^{]*\\\.csv\$ \{([\s\S]*?)\n    \}/.exec(conf)?.[1];
+    expect(csv).toContain("default_type text/csv;");
+    expect(csv).toContain('add_header Content-Disposition "attachment";');
+    expect(csv).toContain("include /etc/nginx/site-security-headers.conf;");
+  });
+
+  test("every page's footer links the export guides", async () => {
+    for (const page of (await builtPages(outDir)).filter((built) => built.path !== "/404")) {
+      const footer = page.html.slice(page.html.lastIndexOf("<footer"));
+      expect({ page: page.file, linked: footer.includes('href="/export"') }).toEqual({
+        page: page.file,
+        linked: true,
+      });
+    }
+  });
+
+  test("/preventive-care is the site's page, not a redirect to the app", async () => {
+    const legacy = await legacyAppPattern();
+    for (const path of ["/preventive-care", "/preventive-care/us"]) {
+      expect({ path, redirected: legacy.test(path) }).toEqual({ path, redirected: false });
+    }
+    const text = await pageText(outDir, "preventive-care.html");
+    expect(text).toContain("It is not advice for you personally");
+    for (const country of ["United States", "England", "Portugal"]) expect(text).toContain(country);
   });
 });

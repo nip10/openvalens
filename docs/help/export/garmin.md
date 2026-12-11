@@ -1,6 +1,6 @@
 ---
 title: Export your Garmin data
-description: How to export your Garmin data (2026): the full Garmin account export, single activities as FIT, GPX or TCX, and CSV reports from Garmin Connect.
+description: "How to export your Garmin data (2026): the full Garmin account export, single activities as FIT, GPX or TCX, and CSV reports from Garmin Connect."
 updated: 2026-12-11
 sources:
   - https://support.garmin.com/en-US/?faq=W1TvTPW8JZ6LfJSfK512Q8

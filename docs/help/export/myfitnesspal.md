@@ -1,6 +1,6 @@
 ---
 title: Export your MyFitnessPal data
-description: How to export your MyFitnessPal data (2026): the Premium CSV export on web, iPhone and Android, the free printable report, and your right to a copy.
+description: "How to export your MyFitnessPal data (2026): the Premium CSV export on web, iPhone and Android, the free printable report, and your right to a copy."
 updated: 2026-12-11
 sources:
   - https://support.myfitnesspal.com/hc/en-us/articles/360032273352

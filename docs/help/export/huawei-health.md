@@ -1,6 +1,6 @@
 ---
 title: Export your Huawei Health data
-description: How to export Huawei Health data (2026): Request your data in the HUAWEI ID Privacy centre, what you get, and syncing Huawei watches to OpenValens.
+description: "How to export Huawei Health data (2026): Request your data in the HUAWEI ID Privacy centre, what you get, and syncing Huawei watches to OpenValens."
 updated: 2026-12-11
 sources:
   - https://consumer.huawei.com/minisite/cloudservice/health-web/AspiegelGroup/b0/latest/privacy-statement-en-gb.htm

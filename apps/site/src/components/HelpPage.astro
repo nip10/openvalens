@@ -1,0 +1,137 @@
+---
+/**
+ * A help page rendered from `docs/help` (#590): an export guide, a template or
+ * a preventive-care checklist. Around the Markdown it adds the H1, the "Last
+ * updated" date, visible breadcrumbs and their BreadcrumbList JSON-LD, the
+ * sources (from the front matter, unless the Markdown lists them itself), the
+ * related pages and a call to action.
+ *
+ * The page's date is the latest of its page source, its Markdown file and the
+ * front matter's `updated`, so the visible date, `dcterms.modified` and the
+ * sitemap's `lastmod` agree.
+ */
+import { type CollectionEntry, render } from "astro:content";
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import LastUpdated from "./LastUpdated.astro";
+import SiteFooter from "./SiteFooter.astro";
+import SiteHeader from "./SiteHeader.astro";
+import { helpRepoPath, type RelatedLink, sourceLinks } from "../lib/help";
+import { GITHUB_URL } from "../lib/site";
+import { breadcrumbSchema, type Crumb } from "../lib/structuredData";
+
+type HelpEntry = CollectionEntry<"exportGuides" | "templates" | "preventiveCare">;
+
+interface Props {
+  entry: HelpEntry;
+  /** The `<title>`. */
+  title: string;
+  /** The visible `<h1>`. */
+  heading: string;
+  eyebrow: string;
+  /** Home → … → this page, without Home. */
+  crumbs: readonly Crumb[];
+  related?: readonly RelatedLink[];
+  cta: { heading: string; text: string; href: string; label: string };
+  /** Other files the page shows, besides the entry's Markdown (repository paths). */
+  lastmodFiles?: readonly string[];
+  /** The header link of the page's section, marked current. */
+  section: { href: string; label: string };
+}
+
+const {
+  entry,
+  title,
+  heading,
+  eyebrow,
+  crumbs,
+  related = [],
+  cta,
+  lastmodFiles = [],
+  section,
+} = Astro.props;
+
+const markdownPath = entry.filePath && helpRepoPath(entry.filePath);
+if (!markdownPath) throw new Error(`${entry.id}: not a docs/help file (${entry.filePath})`);
+
+const { Content } = await render(entry);
+const body = entry.body ?? "";
+// The export guides end with their own "Sources" section; the others get one here.
+const sources = /^## Sources\s*$/m.test(body) ? [] : sourceLinks(entry.data.sources, body);
+
+const nav = [
+  { href: "/", label: "Home" },
+  { ...section, current: Astro.url.pathname.replace(/\.html$/, "") === section.href },
+  { href: "/support", label: "Support" },
+  { href: GITHUB_URL, label: "Source" },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={entry.data.description}
+  jsonLd={[breadcrumbSchema(crumbs)]}
+  lastmodFiles={[markdownPath, ...lastmodFiles]}
+  lastmodDates={[entry.data.updated]}
+>
+  <SiteHeader links={nav} />
+  <main id="top" class="wrap legal help-page">
+    <article class="prose">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          {
+            crumbs.map((crumb, index) =>
+              index === crumbs.length - 1 ? (
+                <li aria-current="page">{crumb.name}</li>
+              ) : (
+                <li>
+                  <a href={crumb.path}>{crumb.name}</a>
+                </li>
+              ),
+            )
+          }
+        </ol>
+      </nav>
+      <p class="eyebrow">{eyebrow}</p>
+      <h1>{heading}</h1>
+      <LastUpdated author="OpenValens team" />
+      <slot name="lead" />
+      <Content />
+      {
+        sources.length > 0 && (
+          <section aria-labelledby="sources">
+            <h2 id="sources">Sources</h2>
+            <ul>
+              {sources.map((source) => (
+                <li>
+                  <a href={source.href}>{source.label}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+      {
+        related.length > 0 && (
+          <section aria-labelledby="related">
+            <h2 id="related">Related pages</h2>
+            <ul>
+              {related.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+      <section class="note help-cta" aria-labelledby="keep-it">
+        <h2 id="keep-it">{cta.heading}</h2>
+        <p>{cta.text}</p>
+        <p><a class="button" href={cta.href}>{cta.label}</a></p>
+      </section>
+    </article>
+  </main>
+  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+</BaseLayout>

@@ -1,6 +1,6 @@
 ---
 title: Export your Health Connect data
-description: How to export Health Connect data on Android (2026): Scheduled export to a ZIP file, how to import it again, and how OpenValens reads Health Connect.
+description: "How to export Health Connect data on Android (2026): Scheduled export to a ZIP file, how to import it again, and how OpenValens reads Health Connect."
 updated: 2026-12-11
 sources:
   - https://support.google.com/android/answer/15323271?hl=en

@@ -1,6 +1,6 @@
 ---
 title: Export your Apple Health data
-description: How to export Apple Health data from your iPhone (2026): Export All Health Data, what the XML file holds, and how OpenValens reads Apple Health.
+description: "How to export Apple Health data from your iPhone (2026): Export All Health Data, what the XML file holds, and how OpenValens reads Apple Health."
 updated: 2026-12-11
 sources:
   - https://support.apple.com/guide/iphone/share-your-health-data-iph5ede58c3d/ios

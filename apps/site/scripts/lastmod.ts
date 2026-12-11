@@ -25,7 +25,8 @@ export const MANIFEST_PATH = join(import.meta.dir, "..", "src", "data", "lastmod
  * Page sources, and the entries of content collections that pages render:
  * those in `src/content` and the guides in `docs/` the site renders
  * (`src/lib/docs.ts`, #587, #588), with the MCP tool catalog the reference
- * page is generated from.
+ * page is generated from, and the help pages and downloads the site renders
+ * from `docs/help` (#590).
  */
 const SOURCE_DIRS = [
   { dir: join(import.meta.dir, "..", "src", "pages"), pattern: /\.(astro|md|mdx)$/ },
@@ -33,6 +34,10 @@ const SOURCE_DIRS = [
   { dir: join(REPO_ROOT, "docs", "help", "ai-apps"), pattern: /\.md$/ },
   { dir: join(REPO_ROOT, "docs", "self-hosting"), pattern: /\.md$/ },
   { dir: join(REPO_ROOT, "docs", "reference"), pattern: /^mcp-tools\.json$/ },
+  ...["export", "templates", "preventive-care"].map((section) => ({
+    dir: join(REPO_ROOT, "docs", "help", section),
+    pattern: /\.(md|csv)$/,
+  })),
 ];
 
 export function sha256(path: string): string {
@@ -41,7 +46,7 @@ export function sha256(path: string): string {
     .digest("hex");
 }
 
-/** Every page source under `src/pages` and content entry under `src/content`, repository-relative. */
+/** Every page source, content entry and rendered help file (`SOURCE_DIRS`), repository-relative. */
 export function pageSources(): string[] {
   return SOURCE_DIRS.filter(({ dir }) => existsSync(dir))
     .flatMap(({ dir, pattern }) =>

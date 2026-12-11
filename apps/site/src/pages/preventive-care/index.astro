@@ -1,0 +1,120 @@
+---
+/**
+ * `/preventive-care` (#590): the index of the preventive-care checklists,
+ * one per country the app has a pack for (`docs/help/preventive-care`).
+ */
+import { getCollection } from "astro:content";
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LastUpdated from "../../components/LastUpdated.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import { formatReleaseDate } from "../../lib/changelog";
+import { helpCta, helpRepoPath, helpRoute, HELP_SECTIONS } from "../../lib/help";
+import { GITHUB_URL, signupUrl } from "../../lib/site";
+import { breadcrumbSchema, itemListSchema } from "../../lib/structuredData";
+
+const { name, route } = HELP_SECTIONS["preventive-care"];
+const checklists = (await getCollection("preventiveCare"))
+  .map((entry) => {
+    const file = helpRepoPath(entry.filePath ?? "");
+    const path = file && helpRoute(file);
+    if (!file || !path) throw new Error(`no site route for ${entry.filePath}`);
+    const country = /\(([^)]+)\)$/.exec(entry.data.title)?.[1] ?? entry.data.title;
+    return { file, path, country, ...entry.data };
+  })
+  // The order the app and the guides name them in.
+  .sort(
+    (a, b) =>
+      ["/us", "/england", "/portugal"].findIndex((end) => a.path.endsWith(end)) -
+      ["/us", "/england", "/portugal"].findIndex((end) => b.path.endsWith(end)),
+  );
+const cta = helpCta("preventive-care", undefined, signupUrl("preventive-care-index"));
+const nav = [
+  { href: "/", label: "Home" },
+  { href: route, label: "Preventive care", current: true },
+  { href: "/support", label: "Support" },
+  { href: GITHUB_URL, label: "Source" },
+];
+---
+
+<BaseLayout
+  title="Preventive care checklists for the US, England and Portugal · OpenValens"
+  description="Adult screening checklists that restate the official guidance of the USPSTF, NHS England and Portugal's DGS, with a source link and check date per item."
+  jsonLd={[
+    breadcrumbSchema([{ name, path: route }]),
+    itemListSchema(
+      name,
+      checklists.map((checklist) => ({ name: checklist.title, path: checklist.path })),
+    ),
+  ]}
+  lastmodFiles={checklists.map((checklist) => checklist.file)}
+  lastmodDates={checklists.map((checklist) => checklist.updated)}
+>
+  <SiteHeader links={nav} />
+  <main id="top" class="wrap legal help-page">
+    <article class="prose">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li aria-current="page">{name}</li>
+        </ol>
+      </nav>
+      <p class="eyebrow">{name}</p>
+      <h1>Preventive care checklists by country</h1>
+      <LastUpdated author="OpenValens team" />
+      <p>
+        These checklists restate the adult screening guidance that the OpenValens app lists for
+        each country, item by item, from the public-health body that publishes it. Each item links
+        to the official statement and says when we last checked it. Nothing on them is our own
+        advice.
+      </p>
+      <p class="note">
+        This is general public-health guidance. It is not advice for you personally, and it may
+        not apply to you. Talk to your clinician about what is right for you.
+      </p>
+
+      <h2 id="countries">Choose your country</h2>
+      <ul class="help-list">
+        {
+          checklists.map((checklist) => (
+            <li>
+              <a href={checklist.path}>
+                <strong>{checklist.country}</strong>
+              </a>
+              : {checklist.description}{" "}
+              <span class="meta">
+                Checked <time datetime={checklist.updated}>{formatReleaseDate(checklist.updated)}</time>.
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2 id="how">How the lists are kept</h2>
+      <p>
+        An item is added only after its primary source has been read, and each item shows the
+        date it was last checked against that source. How the app's preventive-care packs
+        are built and reviewed is in
+        <a href={`${GITHUB_URL}/blob/main/docs/preventive-care.md`}>Preventive care</a> on GitHub,
+        and how we check what this site says is in the <a href="/editorial-policy"
+          >editorial policy</a
+        >.
+      </p>
+
+      <h2 id="related">Related pages</h2>
+      <ul>
+        <li><a href="/templates/doctor-visit-summary">Doctor visit summary template</a></li>
+        <li><a href="/templates/blood-test-tracker">Blood test tracker template</a></li>
+        <li><a href="/export">Export your health data: guides by app</a></li>
+      </ul>
+
+      <section class="note help-cta" aria-labelledby="keep-it">
+        <h2 id="keep-it">{cta.heading}</h2>
+        <p>{cta.text}</p>
+        <p><a class="button" href={cta.href}>{cta.label}</a></p>
+      </section>
+    </article>
+  </main>
+  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+</BaseLayout>

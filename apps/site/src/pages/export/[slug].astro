@@ -1,0 +1,55 @@
+---
+/**
+ * `/export/<slug>` (#590): one export guide per app, rendered from
+ * `docs/help/export/<slug>.md`. A guide for a maker whose devices sync over
+ * Bluetooth links that maker's device hub once the site builds hubs (#586).
+ */
+import { type CollectionEntry, getCollection } from "astro:content";
+
+import HelpPage from "../../components/HelpPage.astro";
+import {
+  exportGuideHeading,
+  exportGuideName,
+  exportGuideRelated,
+  helpCta,
+  helpRoute,
+  helpRepoPath,
+  HELP_SECTIONS,
+} from "../../lib/help";
+import { hasPageRoute } from "../../lib/pages";
+import { signupUrl } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("exportGuides");
+  return entries
+    .filter((entry) => !entry.filePath?.endsWith("/README.md"))
+    .map((entry) => {
+      const route = helpRoute(helpRepoPath(entry.filePath ?? "") ?? "");
+      if (!route) throw new Error(`no site route for ${entry.filePath}`);
+      return { params: { slug: route.split("/").at(-1)! }, props: { entry } };
+    });
+}
+
+interface Props {
+  entry: CollectionEntry<"exportGuides">;
+}
+
+const { entry } = Astro.props;
+const { slug } = Astro.params;
+const { name, route } = HELP_SECTIONS.export;
+const heading = exportGuideHeading(entry.data.title);
+---
+
+<HelpPage
+  entry={entry}
+  title={`${heading} · OpenValens`}
+  heading={heading}
+  eyebrow="Export guide"
+  crumbs={[
+    { name, path: route },
+    { name: exportGuideName(entry.data.title), path: `${route}/${slug}` },
+  ]}
+  section={{ href: route, label: name }}
+  related={exportGuideRelated(slug, hasPageRoute("/devices/[brand]"))}
+  cta={helpCta("export", slug, signupUrl(`export-${slug}`))}
+/>

@@ -1,0 +1,73 @@
+---
+/**
+ * `/templates/<slug>` (#590): the blood test tracker (with its CSV download,
+ * `blood-test-tracker.csv.ts`) and the printable doctor visit summary,
+ * rendered from `docs/help/templates/<slug>.md`.
+ *
+ * The doctor visit summary has no filled-in example: the synthetic demo
+ * account (`packages/demo-seed`) is written into a database through the API,
+ * so there is nothing to render it from at build time.
+ */
+import { type CollectionEntry, getCollection } from "astro:content";
+
+import HelpPage from "../../components/HelpPage.astro";
+import {
+  BLOOD_TEST_TRACKER_CSV,
+  helpCta,
+  helpRepoPath,
+  helpRoute,
+  HELP_SECTIONS,
+} from "../../lib/help";
+import { signupUrl } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("templates");
+  return entries.map((entry) => {
+    const route = helpRoute(helpRepoPath(entry.filePath ?? "") ?? "");
+    if (!route) throw new Error(`no site route for ${entry.filePath}`);
+    return { params: { slug: route.split("/").at(-1)! }, props: { entry } };
+  });
+}
+
+interface Props {
+  entry: CollectionEntry<"templates">;
+}
+
+const { entry } = Astro.props;
+const { slug } = Astro.params;
+const { route } = HELP_SECTIONS.templates;
+const hasDownload = slug === "blood-test-tracker";
+const exportSection = HELP_SECTIONS.export;
+---
+
+<HelpPage
+  entry={entry}
+  title={`${entry.data.title}: free download · OpenValens`}
+  heading={entry.data.title}
+  eyebrow="Free template"
+  crumbs={[{ name: entry.data.title, path: `${route}/${slug}` }]}
+  section={{ href: exportSection.route, label: exportSection.name }}
+  lastmodFiles={hasDownload ? [BLOOD_TEST_TRACKER_CSV.file] : []}
+  related={[
+    slug === "blood-test-tracker"
+      ? { href: "/templates/doctor-visit-summary", label: "Doctor visit summary template" }
+      : { href: "/templates/blood-test-tracker", label: "Blood test tracker template" },
+    { href: "/preventive-care", label: "Preventive care checklists by country" },
+    { href: exportSection.route, label: "Export your health data: guides by app" },
+  ]}
+  cta={helpCta("templates", slug, signupUrl(`templates-${slug}`))}
+>
+  {
+    hasDownload && (
+      <p slot="lead">
+        <a
+          class="button primary"
+          href={BLOOD_TEST_TRACKER_CSV.path}
+          download={BLOOD_TEST_TRACKER_CSV.filename}
+        >
+          Download {BLOOD_TEST_TRACKER_CSV.filename}
+        </a>
+      </p>
+    )
+  }
+</HelpPage>

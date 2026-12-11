@@ -1,0 +1,50 @@
+---
+/**
+ * `/preventive-care/<region>` (#590): the checklists for the US (USPSTF),
+ * England (NHS) and Portugal (DGS), rendered from
+ * `docs/help/preventive-care/<region>.md`. Each restates the official
+ * guidance the app's preventive-care pack uses, with a source per item.
+ */
+import { type CollectionEntry, getCollection } from "astro:content";
+
+import HelpPage from "../../components/HelpPage.astro";
+import { helpCta, helpRepoPath, helpRoute, HELP_SECTIONS } from "../../lib/help";
+import { signupUrl } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("preventiveCare");
+  return entries.map((entry) => {
+    const route = helpRoute(helpRepoPath(entry.filePath ?? "") ?? "");
+    if (!route) throw new Error(`no site route for ${entry.filePath}`);
+    return { params: { region: route.split("/").at(-1)! }, props: { entry } };
+  });
+}
+
+interface Props {
+  entry: CollectionEntry<"preventiveCare">;
+}
+
+const { entry } = Astro.props;
+const { region } = Astro.params;
+const { name, route } = HELP_SECTIONS["preventive-care"];
+/** "Preventive care checklist (England)" → "England". */
+const country = /\(([^)]+)\)$/.exec(entry.data.title)?.[1] ?? entry.data.title;
+---
+
+<HelpPage
+  entry={entry}
+  title={`${entry.data.title} · OpenValens`}
+  heading={`Preventive care checklist: ${country}`}
+  eyebrow={name}
+  crumbs={[
+    { name, path: route },
+    { name: country, path: `${route}/${region}` },
+  ]}
+  section={{ href: route, label: "Preventive care" }}
+  related={[
+    { href: route, label: "Checklists for the other countries" },
+    { href: "/templates/doctor-visit-summary", label: "Doctor visit summary template" },
+    { href: "/templates/blood-test-tracker", label: "Blood test tracker template" },
+  ]}
+  cta={helpCta("preventive-care", region, signupUrl(`preventive-care-${region}`))}
+/>
