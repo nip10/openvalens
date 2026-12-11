@@ -9,6 +9,7 @@
         "$TURBO_ROOT$/docs/releases/**",
         "$TURBO_ROOT$/docs/help/**",
         "$TURBO_ROOT$/docs/research/comparisons/**",
+        "$TURBO_ROOT$/docs/brand.md",
         "$TURBO_ROOT$/scripts/release-notes.ts",
         "$TURBO_ROOT$/packages/health-record/src/**",
         "$TURBO_ROOT$/packages/i18n/src/locales.ts",

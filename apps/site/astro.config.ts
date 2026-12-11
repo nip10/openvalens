@@ -55,7 +55,7 @@ function siteFiles(): AstroIntegration {
         }
       },
       "astro:build:done": async ({ dir, logger }) => {
-        const { findings, sitemap, jsonLdBlocks } = await postbuild(fileURLToPath(dir));
+        const { findings, sitemap, jsonLdBlocks } = await postbuild(fileURLToPath(dir), REPO_ROOT);
         if (findings.length > 0) {
           for (const { file, problem } of findings) logger.error(`${file}: ${problem}`);
           throw new Error(`The site failed its checks (${findings.length} findings)`);

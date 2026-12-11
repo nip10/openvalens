@@ -79,7 +79,9 @@ echo "v=MCPv1; k=ed25519; p=${PUBLIC_KEY}"
 
 - **HTTP:** serve that line as plain text at
   `https://openvalens.com/.well-known/mcp-registry-auth` (the site, `apps/site`),
-  `200` with no redirect. The registry fetches it from Google Cloud with
+  `200` with no redirect. It is `apps/site/public/.well-known/mcp-registry-auth`
+  (a public key, so it is in the repository); a new key pair means replacing
+  that file and redeploying the site. The registry fetches it from Google Cloud with
   `User-Agent: mcp-registry/1.0`, so no bot rule may block it. Check with
   `curl -sS -H 'Accept: text/plain' -A 'mcp-registry/1.0' https://openvalens.com/.well-known/mcp-registry-auth`.
 - **DNS:** add a TXT record on the apex, `openvalens.com. IN TXT "v=MCPv1; k=ed25519; p=<PUBLIC_KEY>"`,

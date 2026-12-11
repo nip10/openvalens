@@ -17,7 +17,6 @@ import LastUpdated from "./LastUpdated.astro";
 import SiteFooter from "./SiteFooter.astro";
 import SiteHeader from "./SiteHeader.astro";
 import { helpRepoPath, type RelatedLink, sourceLinks } from "../lib/help";
-import { GITHUB_URL } from "../lib/site";
 import { breadcrumbSchema, type Crumb } from "../lib/structuredData";
 
 type HelpEntry = CollectionEntry<"exportGuides" | "templates" | "preventiveCare">;
@@ -35,8 +34,6 @@ interface Props {
   cta: { heading: string; text: string; href: string; label: string };
   /** Other files the page shows, besides the entry's Markdown (repository paths). */
   lastmodFiles?: readonly string[];
-  /** The header link of the page's section, marked current. */
-  section: { href: string; label: string };
 }
 
 const {
@@ -48,7 +45,6 @@ const {
   related = [],
   cta,
   lastmodFiles = [],
-  section,
 } = Astro.props;
 
 const markdownPath = entry.filePath && helpRepoPath(entry.filePath);
@@ -59,12 +55,6 @@ const body = entry.body ?? "";
 // The export guides end with their own "Sources" section; the others get one here.
 const sources = /^## Sources\s*$/m.test(body) ? [] : sourceLinks(entry.data.sources, body);
 
-const nav = [
-  { href: "/", label: "Home" },
-  { ...section, current: Astro.url.pathname.replace(/\.html$/, "") === section.href },
-  { href: "/support", label: "Support" },
-  { href: GITHUB_URL, label: "Source" },
-];
 ---
 
 <BaseLayout
@@ -74,7 +64,7 @@ const nav = [
   lastmodFiles={[markdownPath, ...lastmodFiles]}
   lastmodDates={[entry.data.updated]}
 >
-  <SiteHeader links={nav} />
+  <SiteHeader />
   <main id="top" class="wrap legal help-page">
     <article class="prose">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -133,5 +123,5 @@ const nav = [
       </section>
     </article>
   </main>
-  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+  <SiteFooter />
 </BaseLayout>

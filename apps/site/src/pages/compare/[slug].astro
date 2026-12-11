@@ -41,12 +41,6 @@ const exportClaim = claimOf(research, comparison.switching.exportClaim);
 const guides = availableExportGuides(comparison);
 const researchUrl = `${GITHUB_URL}/blob/main/${research.file}`;
 
-const nav = [
-  { href: "/", label: "Home" },
-  { href: "/compare", label: "Compare", current: true },
-  { href: "/devices", label: "Devices" },
-  { href: GITHUB_URL, label: "Source" },
-];
 ---
 
 <BaseLayout
@@ -62,7 +56,7 @@ const nav = [
   lastmodFiles={[research.file, "src/lib/comparisons.ts"]}
   lastmodDates={[research.checked]}
 >
-  <SiteHeader links={nav} />
+  <SiteHeader />
   <main id="top" class="wrap legal compare-page">
     <article class="prose" data-compare={comparison.slug}>
       <p class="eyebrow"><a href="/compare">Compare</a> · {research.category}</p>
@@ -171,5 +165,5 @@ const nav = [
       <p><a href="/compare">All comparisons</a></p>
     </article>
   </main>
-  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+  <SiteFooter />
 </BaseLayout>

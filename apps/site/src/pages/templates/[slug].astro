@@ -46,7 +46,6 @@ const exportSection = HELP_SECTIONS.export;
   heading={entry.data.title}
   eyebrow="Free template"
   crumbs={[{ name: entry.data.title, path: `${route}/${slug}` }]}
-  section={{ href: exportSection.route, label: exportSection.name }}
   lastmodFiles={hasDownload ? [BLOOD_TEST_TRACKER_CSV.file] : []}
   related={[
     slug === "blood-test-tracker"

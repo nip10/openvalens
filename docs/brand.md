@@ -91,6 +91,7 @@ Análises, sono, treinos, refeições e o seu relógio num registo de saúde pri
 | `server.json` (MCP Registry) `description` | short                   | yes                                |
 | ChatGPT app `plugin.json` `description`    | one-liner               | yes                                |
 | Site meta and Open Graph (`apps/site`)     | one-liner               | no: the site checks its own copy   |
+| Site `/llms.txt` blockquote (`apps/site`)  | one-liner               | no: read from here at build time   |
 | Web app meta (`apps/web/index.html`)       | one-liner               | no                                 |
 | GitHub repository description              | one-liner               | no: set in the repository settings |
 | JSON-LD on the site (#581)                 | one-liner, description  | no                                 |

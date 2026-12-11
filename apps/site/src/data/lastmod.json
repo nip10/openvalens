@@ -38,71 +38,71 @@
     },
     "apps/site/src/pages/about.astro": {
       "date": "2026-12-11",
-      "sha256": "10c5d17755f5ae88b2a33a4543d210c530d9dcbe00f5453e3d730e9fc5a13102"
+      "sha256": "11dbcbc7dc87aea64804ef19714661da62f2a25c6965b07b512cfd8a18d0a3fc"
     },
     "apps/site/src/pages/ai-apps/[slug].astro": {
       "date": "2026-12-11",
-      "sha256": "26bd41ddbb79f938a53dafbd56955ade3f05e41eac38acab43cb5430e79e042b"
+      "sha256": "34aa21cf83185cd9d73905ad6470e5bfa11da3f24f0f99bec4ee7dc66a005bcb"
     },
     "apps/site/src/pages/ai-apps/guides/[slug].astro": {
       "date": "2026-12-11",
-      "sha256": "688f19757ba5e9d401c90d8b7abdcec523304854ee6511920197d63921ec5a6f"
+      "sha256": "bd8f44833a328f6188338923989a17df3da9995be24d471150ca705fe01ef882"
     },
     "apps/site/src/pages/ai-apps/index.astro": {
       "date": "2026-12-11",
-      "sha256": "cb9d6b0578633dd6fcf1eb5cef385c14a5197d597f7b5df0e492467a8728f30e"
+      "sha256": "f124d2d3c247b0ea03c53e7fd88c36a8d01e141fb3fc456dd78b7115fb4b417d"
     },
     "apps/site/src/pages/ai-apps/mcp.astro": {
       "date": "2026-12-11",
-      "sha256": "045b678205429d222f36fdd327ad5ca0481d7d1c194808f66f01b83b2c4cb4b2"
+      "sha256": "259b0d806465eb28f2715b768c86ed66eae931811fd1d41d25e07eb9d6e68b29"
     },
     "apps/site/src/pages/changelog.astro": {
-      "date": "2026-11-13",
-      "sha256": "1a895a94f8dc588029b156954f31ebe88db16296ec569a794bf3d4d23d8e09d3"
+      "date": "2026-12-11",
+      "sha256": "a46026c711cefe9c236cd7f0b6ea68d7258f4aefc82675d5eea992cc11baa798"
     },
     "apps/site/src/pages/compare/[slug].astro": {
       "date": "2026-12-11",
-      "sha256": "b8890464cb37d0581196fb23a49a7421750ab188e0bf629b3f9a174d916cb364"
+      "sha256": "4bb1766047fa87d834ae8055522e3654ea10418d1f0e2aeb1045eb7c3556345e"
     },
     "apps/site/src/pages/compare/index.astro": {
       "date": "2026-12-11",
-      "sha256": "5e04ea7378bf470745307af88373c3ff87df710526c98a68bf286e11244b2175"
+      "sha256": "21a6864c70fbfb25daee177af51703d8ebcf415658f31e6880c497085644b3e3"
     },
     "apps/site/src/pages/devices.astro": {
       "date": "2026-12-11",
-      "sha256": "931f9e22d3fcd445bc6428a0b3c71b7ef028ecea03540e92c24cf8751c4774db"
+      "sha256": "4ae24dc8b82cc150c7ce167c4089453aca452a69acda94a2342888fa61877c77"
     },
     "apps/site/src/pages/devices/[brand].astro": {
       "date": "2026-12-11",
-      "sha256": "f744fd3aff736c26589bb9b0126196884546f9f9bd41ad513dd6d4dfaf68be15"
+      "sha256": "efd58481d3e3c8c530978c1796ee594b287300ea86ef1fc147726391d26d0d37"
     },
     "apps/site/src/pages/devices/[brand]/[model].astro": {
       "date": "2026-12-11",
-      "sha256": "c04a174e06e97d6c8aea052e6ab40fb70baf6fd1d0e2113556c113b2ef5d2a62"
+      "sha256": "29c0ded2a621c446985647830602d90b1f8ab975dd2f7ebc6d722dcb140d10f0"
     },
     "apps/site/src/pages/editorial-policy.astro": {
       "date": "2026-12-11",
-      "sha256": "ca23b0b410e84fc395555f21d54179ce5d0db4cdcf643397241730f4f7c7af7d"
+      "sha256": "c0970eb33cca40c1abae364f0bac2888165595ac8320f232e732bef8ddd51a44"
     },
     "apps/site/src/pages/export/[slug].astro": {
       "date": "2026-12-11",
-      "sha256": "bc74f30546306bcf8d9b4175403962a9a64be9ee7347b089b6761808589adad5"
+      "sha256": "50bfa2cf8fbdb6a5207cce5311e466b262cc926b187481a4b67d9f8049df8d88"
     },
     "apps/site/src/pages/export/index.astro": {
       "date": "2026-12-11",
-      "sha256": "c8a00bfdc48a2062e5f4291281b1d0c0d14478ff0c2105b818d533d93451488e"
+      "sha256": "d46f78a89dffd65bcf65847109c8a29e9370408515cab978df65ee4810b38685"
     },
     "apps/site/src/pages/index.astro": {
       "date": "2026-12-11",
-      "sha256": "a1568d631a128ad01e3be3b2871aa35d9f2176a720f80a8084a65e4c30e7d5bd"
+      "sha256": "6b2752ef60299d04e8256b9f0742b7f9d21533f796f37d49a0f0714efae23d3b"
     },
     "apps/site/src/pages/preventive-care/[region].astro": {
       "date": "2026-12-11",
-      "sha256": "a9ca629123c04802404146e9c2da3a5d13a6930fe53fb65e61f090201a9feb04"
+      "sha256": "6494a5358d45600f9afa800a57a406e9b3635c28d0ba675727aff71a3c9b1142"
     },
     "apps/site/src/pages/preventive-care/index.astro": {
       "date": "2026-12-11",
-      "sha256": "d7da5e95ed1ce01821d101fd99732560dfee9a985232564723c55719bc9792a3"
+      "sha256": "44d35cea7ca6fe86e4db09ffb964b097314ea59c1de36dfa54a78a3b209cf789"
     },
     "apps/site/src/pages/privacy.astro": {
       "date": "2026-11-15",
@@ -110,11 +110,11 @@
     },
     "apps/site/src/pages/self-hosting/[slug].astro": {
       "date": "2026-12-11",
-      "sha256": "fd42b5a80cf4ce7981f60f63925fe27d238c48a13ee405e31bdaf85007bca771"
+      "sha256": "e98caf7b0bcf150a95bf912c8a7c09a9121316e476f7e29268e83b002cd1d7ca"
     },
     "apps/site/src/pages/self-hosting/index.astro": {
       "date": "2026-12-11",
-      "sha256": "22a4b46b13248cb2c5531dfc85b5efe168ba4e9a2c54127cf2852d434c830e68"
+      "sha256": "d08dae3a2f3f6dc36077af88eeb23428487c2fd51f30990dd58cd837dd8d0572"
     },
     "apps/site/src/pages/subprocessors.astro": {
       "date": "2026-11-02",
@@ -126,7 +126,7 @@
     },
     "apps/site/src/pages/templates/[slug].astro": {
       "date": "2026-12-11",
-      "sha256": "9df1ce78e2a8d9b404aa997bcaa011fb426ce44120f362786f2a30869d901734"
+      "sha256": "3f1caa0ab8d15cab76922e375720f0f0598b52085b6aa896c80a73b97c974ab6"
     },
     "apps/site/src/pages/terms.astro": {
       "date": "2026-12-11",
@@ -337,8 +337,8 @@
       "sha256": "19987d86669e7218e06118d851db61f35cddc81219a95be6317908e77532907f"
     },
     "docs/self-hosting/oidc.md": {
-      "date": "2026-11-29",
-      "sha256": "cec59f78688493953138dd0f60afccb5df9e5f160f0486f5d8deecf9987da9da"
+      "date": "2026-12-11",
+      "sha256": "198aab983e86de2812f008f54400faae1dae0fac2418b5f1ba2c95672d19ef1f"
     },
     "docs/self-hosting/privacy.md": {
       "date": "2026-12-11",

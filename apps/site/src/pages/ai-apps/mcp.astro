@@ -22,7 +22,6 @@ import {
   SCOPE_LABELS,
   SELF_HOSTED_MCP_URL,
 } from "../../lib/mcpReference";
-import { sectionFooterLinks, sectionNav } from "../../lib/sections";
 import { GITHUB_URL } from "../../lib/site";
 import { breadcrumbSchema } from "../../lib/structuredData";
 
@@ -44,7 +43,7 @@ const keyExpiry = MCP_LIMITS.keyExpiryDays
   jsonLd={[breadcrumbSchema(crumbs)]}
   lastmodFiles={[MCP_CATALOG_FILE]}
 >
-  <SiteHeader links={sectionNav("ai-apps")} />
+  <SiteHeader />
   <main id="top" class="wrap legal">
     <article class="prose doc mcp-reference">
       <Breadcrumbs trail={crumbs} />
@@ -329,5 +328,5 @@ const keyExpiry = MCP_LIMITS.keyExpiryDays
       </p>
     </article>
   </main>
-  <SiteFooter links={sectionFooterLinks()} />
+  <SiteFooter />
 </BaseLayout>

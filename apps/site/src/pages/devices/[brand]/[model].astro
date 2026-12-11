@@ -36,7 +36,6 @@ import {
   type DeviceModel,
 } from "../../../lib/device-pages";
 import { pageSourceFile } from "../../../lib/pages";
-import { GITHUB_URL } from "../../../lib/site";
 import { breadcrumbSchema } from "../../../lib/structuredData";
 import {
   deviceMetrics,
@@ -77,12 +76,6 @@ const platformLine = (platform: "ios" | "android") => {
     : LEVEL_LABELS[support.level];
 };
 
-const nav = [
-  { href: "/", label: "Home" },
-  { href: "/devices", label: "Devices", current: true },
-  { href: "/support", label: "Support" },
-  { href: GITHUB_URL, label: "Source" },
-];
 ---
 
 <BaseLayout
@@ -92,7 +85,7 @@ const nav = [
   lastmodFiles={DEVICE_PAGE_FILES}
   lastmodDates={[deviceCatalogDate()]}
 >
-  <SiteHeader links={nav} />
+  <SiteHeader />
   <main id="top" class="wrap legal devices device-page">
     <Breadcrumbs trail={trail} />
     <div class="prose">
@@ -177,5 +170,5 @@ const nav = [
       </p>
     </div>
   </main>
-  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+  <SiteFooter />
 </BaseLayout>

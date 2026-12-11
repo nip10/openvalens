@@ -17,6 +17,10 @@
     "@astrojs/markdown-satteri": "0.5.0",
     "@astrojs/react": "7.1.10",
     "astro": "7.5.0",
+    "hast-util-from-html": "2.0.3",
+    "hast-util-to-mdast": "10.1.2",
+    "mdast-util-gfm": "3.1.0",
+    "mdast-util-to-markdown": "2.1.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sql.js": "1.17.0"
@@ -25,6 +29,7 @@
     "@astrojs/check": "0.9.12",
     "@openvalens/config": "workspace:*",
     "@types/bun": "catalog:",
+    "@types/hast": "3.0.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/sql.js": "1.16.1",

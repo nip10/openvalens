@@ -14,6 +14,7 @@ import SEO from "../components/SEO.astro";
 import { latestDate } from "../lib/lastmod";
 import { localeOfRoute, routeInLocale } from "../lib/locales";
 import { pageSourceFile, translatedLocales } from "../lib/pages";
+import { markdownPath } from "../lib/pageMarkdown";
 import { LOCALES, type Locale } from "../lib/site";
 import type { JsonLd } from "../lib/structuredData";
 
@@ -101,6 +102,13 @@ Astro.locals.pageLastmod =
       jsonLd={jsonLd}
       lastmod={lastmod}
     />
+    {
+      // The page's Markdown copy (#594), written from this page after the build
+      // (`scripts/postbuild.ts`); every indexable page has one.
+      !noindex && path !== "/404" && (
+        <link rel="alternate" type="text/markdown" href={markdownPath(path)} />
+      )
+    }
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/styles.css" />
     <slot name="head" />

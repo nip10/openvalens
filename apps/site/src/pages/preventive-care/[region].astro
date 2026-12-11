@@ -40,7 +40,6 @@ const country = /\(([^)]+)\)$/.exec(entry.data.title)?.[1] ?? entry.data.title;
     { name, path: route },
     { name: country, path: `${route}/${region}` },
   ]}
-  section={{ href: route, label: "Preventive care" }}
   related={[
     { href: route, label: "Checklists for the other countries" },
     { href: "/templates/doctor-visit-summary", label: "Doctor visit summary template" },

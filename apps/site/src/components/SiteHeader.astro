@@ -1,25 +1,11 @@
 ---
 /**
- * The header of every page but the home page: the brand, which links home,
- * and a short site menu. `links` replaces the default menu; mark the page's
- * own entry with `current`.
+ * The header of every page, the home page included: the brand, which links
+ * home, and the site menu (`lib/nav.ts`), with the page's section marked.
  */
-import { GITHUB_URL } from "../lib/site";
+import { headerLinks } from "../lib/nav";
 
-type NavLink = { href: string; label: string; current?: boolean };
-
-interface Props {
-  links?: readonly NavLink[];
-}
-
-const {
-  links = [
-    { href: "/", label: "Home" },
-    { href: "/support", label: "Support" },
-    { href: "/privacy", label: "Privacy" },
-    { href: GITHUB_URL, label: "Source" },
-  ],
-} = Astro.props;
+const links = headerLinks(Astro.url.pathname);
 ---
 
 <header class="wrap site-header">

@@ -19,7 +19,6 @@ import { DOC_SECTIONS, docAppliesTo, docDescription, docTitle } from "../lib/doc
 import { fileLastmod } from "../lib/lastmod";
 import { GITHUB_URL } from "../lib/site";
 import { breadcrumbSchema, type Crumb, type JsonLd } from "../lib/structuredData";
-import { sectionFooterLinks, sectionNav, type SiteSection } from "../lib/sections";
 
 type DocEntry =
   | CollectionEntry<"aiApps">
@@ -30,8 +29,6 @@ interface Props {
   entry: DocEntry;
   /** Where the trail starts: Home → section → this page. The last crumb is the page. */
   crumbs: readonly Crumb[];
-  /** Which top-level section the header marks as current. */
-  section: SiteSection;
   /** The `<title>`; defaults to the document's title and the site name. */
   pageTitle?: string;
   /** The meta description; defaults to the document's first paragraph. */
@@ -42,7 +39,7 @@ interface Props {
   lastmodFiles?: readonly string[];
 }
 
-const { entry, crumbs, section, pageTitle, description, jsonLd = [], lastmodFiles = [] } =
+const { entry, crumbs, pageTitle, description, jsonLd = [], lastmodFiles = [] } =
   Astro.props;
 
 const sourceFile = `${DOC_SECTIONS[entry.collection].dir}/${entry.id}`;
@@ -59,7 +56,7 @@ const { Content } = await render(entry);
   jsonLd={[breadcrumbSchema(crumbs), ...jsonLd]}
   lastmodFiles={[sourceFile, ...lastmodFiles]}
 >
-  <SiteHeader links={sectionNav(section)} />
+  <SiteHeader />
   <main id="top" class="wrap legal">
     <article class="prose doc">
       <Breadcrumbs trail={crumbs} />
@@ -76,5 +73,5 @@ const { Content } = await render(entry);
       <slot />
     </article>
   </main>
-  <SiteFooter links={sectionFooterLinks()} />
+  <SiteFooter />
 </BaseLayout>

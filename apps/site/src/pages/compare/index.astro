@@ -10,17 +10,10 @@ import SiteHeader from "../../components/SiteHeader.astro";
 import { formatReleaseDate } from "../../lib/changelog";
 import { comparisons } from "../../lib/comparisons";
 import { breadcrumbSchema, itemListSchema } from "../../lib/structuredData";
-import { GITHUB_URL } from "../../lib/site";
 
 const pages = comparisons();
 const indexed = pages.filter((page) => !page.noindex);
 
-const nav = [
-  { href: "/", label: "Home" },
-  { href: "/compare", label: "Compare", current: true },
-  { href: "/devices", label: "Devices" },
-  { href: GITHUB_URL, label: "Source" },
-];
 ---
 
 <BaseLayout
@@ -36,7 +29,7 @@ const nav = [
   lastmodFiles={[...pages.map((page) => page.research.file), "src/lib/comparisons.ts"]}
   lastmodDates={pages.map((page) => page.research.checked)}
 >
-  <SiteHeader links={nav} />
+  <SiteHeader />
   <main id="top" class="wrap legal compare-page">
     <article class="prose">
       <p class="eyebrow">Compare</p>
@@ -74,5 +67,5 @@ const nav = [
       </ul>
     </article>
   </main>
-  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+  <SiteFooter />
 </BaseLayout>

@@ -20,7 +20,6 @@ const heading = `Export your health data: guides for ${guides.length} apps`;
   heading={heading}
   eyebrow={name}
   crumbs={[{ name, path: route }]}
-  section={{ href: route, label: name }}
   lastmodFiles={guides.flatMap((guide) => helpRepoPath(guide.filePath ?? "") ?? [])}
   related={[
     { href: "/preventive-care", label: "Preventive care checklists by country" },
