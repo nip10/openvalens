@@ -1,0 +1,13 @@
+---
+/** `/pt/editorial-policy` (#595): `ArticlePage.astro` with `src/i18n/pt-PT/editorial-policy.ts`. */
+import ArticlePage from "../../components/pages/ArticlePage.astro";
+import { editorialPolicy } from "../../i18n/pt-PT/editorial-policy";
+---
+
+<ArticlePage
+  locale="pt"
+  path="/editorial-policy"
+  article={editorialPolicy}
+  stringsFile="src/i18n/pt-PT/editorial-policy.ts"
+  lastmodFiles={["src/components/IntendedPurpose.astro"]}
+/>

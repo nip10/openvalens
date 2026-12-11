@@ -26,11 +26,15 @@ export const MANIFEST_PATH = join(import.meta.dir, "..", "src", "data", "lastmod
  * those in `src/content` and the guides in `docs/` the site renders
  * (`src/lib/docs.ts`, #587, #588), with the MCP tool catalog the reference
  * page is generated from, and the help pages and downloads the site renders
- * from `docs/help` (#590).
+ * from `docs/help` (#590); and the page components both languages share, with
+ * their string tables (#595).
  */
 const SOURCE_DIRS = [
   { dir: join(import.meta.dir, "..", "src", "pages"), pattern: /\.(astro|md|mdx)$/ },
   { dir: join(import.meta.dir, "..", "src", "content"), pattern: /\.(md|mdx|json|ya?ml)$/ },
+  // The page components both languages share and their string tables (#595).
+  { dir: join(import.meta.dir, "..", "src", "components", "pages"), pattern: /\.astro$/ },
+  { dir: join(import.meta.dir, "..", "src", "i18n"), pattern: /\.ts$/ },
   { dir: join(REPO_ROOT, "docs", "help", "ai-apps"), pattern: /\.md$/ },
   { dir: join(REPO_ROOT, "docs", "self-hosting"), pattern: /\.md$/ },
   { dir: join(REPO_ROOT, "docs", "reference"), pattern: /^mcp-tools\.json$/ },

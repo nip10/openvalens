@@ -2,9 +2,12 @@
 /**
  * iPhone and Android side by side on the device pages (#586): the level the
  * data gives each platform and a short line under it. The level text comes
- * from `LEVEL_LABELS`, so a page can't claim sync the data doesn't give.
+ * from the page language's `levelLabels` (`src/i18n/<locale>/devices.ts`), so
+ * a page can't claim sync the data doesn't give.
  */
-import { LEVEL_LABELS, PLATFORM_LABELS } from "../lib/device-pages";
+import { devices as en } from "../i18n/en/devices";
+import { devices as pt } from "../i18n/pt-PT/devices";
+import type { Locale } from "../lib/site";
 import type {
   DevicePlatform,
   PlatformSupportLevel,
@@ -20,19 +23,21 @@ type Card = {
 
 interface Props {
   cards: readonly Card[];
+  locale?: Locale;
 }
 
-const { cards } = Astro.props;
+const { cards, locale = "en" } = Astro.props;
+const t = locale === "pt" ? pt : en;
 ---
 
 <div class="platform-cards">
   {
     cards.map((card) => (
       <div class="platform-card" data-platform={card.platform} data-level={card.level}>
-        <p class="platform-name">{PLATFORM_LABELS[card.platform]}</p>
+        <p class="platform-name">{t.platformLabels[card.platform]}</p>
         <p>
           <span class={`level level-${card.level.replaceAll("_", "-")}`}>
-            {`${LEVEL_LABELS[card.level]}${card.limited ? ", with a limit" : ""}`}
+            {`${t.levelLabels[card.level]}${card.limited ? t.withLimit : ""}`}
           </span>
         </p>
         <p class="platform-line">{card.line}</p>

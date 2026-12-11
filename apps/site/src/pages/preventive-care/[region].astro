@@ -9,7 +9,12 @@ import { type CollectionEntry, getCollection } from "astro:content";
 
 import HelpPage from "../../components/HelpPage.astro";
 import { helpCta, helpRepoPath, helpRoute, HELP_SECTIONS } from "../../lib/help";
-import { signupUrl } from "../../lib/site";
+import { signupUrl, type Locale } from "../../lib/site";
+
+/** The checklists translated into pt-PT (#595): Portugal's, in `src/content/pt`. */
+const PT_TRANSLATIONS: Readonly<Record<string, Partial<Record<Locale, string>>>> = {
+  portugal: { en: "/preventive-care/portugal", pt: "/pt/preventive-care/portugal" },
+};
 
 export async function getStaticPaths() {
   const entries = await getCollection("preventiveCare");
@@ -46,4 +51,5 @@ const country = /\(([^)]+)\)$/.exec(entry.data.title)?.[1] ?? entry.data.title;
     { href: "/templates/blood-test-tracker", label: "Blood test tracker template" },
   ]}
   cta={helpCta("preventive-care", region, signupUrl(`preventive-care-${region}`))}
+  alternates={PT_TRANSLATIONS[region ?? ""]}
 />

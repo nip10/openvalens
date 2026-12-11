@@ -6,11 +6,43 @@
     },
     "apps/site/src/components/IntendedPurpose.astro": {
       "date": "2026-12-11",
-      "sha256": "524439b672374f20d0c3b0bcc2f246d82790fff37b7d4fd3981bbc981b83aaaf"
+      "sha256": "054927d9c84fdedcc0b70b869d0bd80ebf6a7c17f39abb0b54a5dd4514a31729"
+    },
+    "apps/site/src/components/pages/ArticlePage.astro": {
+      "date": "2026-12-11",
+      "sha256": "31ae6717bddc4a89b8e00e865913056fbe269f12272d255cfc10b0f7f4f2e5f9"
+    },
+    "apps/site/src/components/pages/DeviceHubPage.astro": {
+      "date": "2026-12-11",
+      "sha256": "d780836b221f5ac9fb571954f0ea9d856986d32aca1a5d2241799a64cf3bd955"
+    },
+    "apps/site/src/components/pages/DeviceModelPage.astro": {
+      "date": "2026-12-11",
+      "sha256": "fb790baaee25455a0e8629a5477c2a4c164d7c3f487ff5f36b045480bf77756d"
+    },
+    "apps/site/src/components/pages/DevicesPage.astro": {
+      "date": "2026-12-11",
+      "sha256": "9d733a0fc5c8931ae3c5250fce4f7f5d33aa5483374d9fea289fc97388256335"
+    },
+    "apps/site/src/components/pages/HomePage.astro": {
+      "date": "2026-12-11",
+      "sha256": "1ee5985261879c2a4f93469db484d784725557f8586641007770914111f6b6ba"
+    },
+    "apps/site/src/components/pages/SelfHostingPage.astro": {
+      "date": "2026-12-11",
+      "sha256": "1dadb7efc31d313a25e723764e16aa4b52ee2770729a6abaf9d747b9a12e3b20"
     },
     "apps/site/src/components/viewer/Chart.tsx": {
       "date": "2026-12-11",
       "sha256": "95e9c28b603ee164de46002b7c1322b1d2b7cb7e007f5b7db54a6d718a62a8b1"
+    },
+    "apps/site/src/content/pt/ai-apps.md": {
+      "date": "2026-12-11",
+      "sha256": "242a3b42249d731daf9b633a9e4c5dde436ab152b37d6cae9df3cea406402358"
+    },
+    "apps/site/src/content/pt/preventive-care/portugal.md": {
+      "date": "2026-12-11",
+      "sha256": "a975961b8d32899b17471a1d8cc81c6c77656b727aab5f8198b47e904ecc83aa"
     },
     "apps/site/src/export-viewer/apple.ts": {
       "date": "2026-12-11",
@@ -24,13 +56,69 @@
       "date": "2026-12-11",
       "sha256": "ee4a60441bd87589a0d6cb1072f088b2c229b6d7ba0f9e2480dc1ea12821c98a"
     },
+    "apps/site/src/i18n/article.ts": {
+      "date": "2026-12-11",
+      "sha256": "acb4fadb3c7a321746b96e2692dd25179fd36822ddc1949d3f2f4f8a23ebb28f"
+    },
+    "apps/site/src/i18n/en/about.ts": {
+      "date": "2026-12-11",
+      "sha256": "0db514189cfd8538b2d9649835c88898a09acfdd057076c5afa0794961296c1d"
+    },
+    "apps/site/src/i18n/en/devices.ts": {
+      "date": "2026-12-11",
+      "sha256": "6c36d0debe5e34ebe8ff69ad25e53aaf974743fa66c1ac03f7c4b2aea9fecfae"
+    },
+    "apps/site/src/i18n/en/editorial-policy.ts": {
+      "date": "2026-12-11",
+      "sha256": "0a31db9a3c6d81e5bcb6344db5dee9aa05b74e6ed4911f0a94385bf1625bf84d"
+    },
+    "apps/site/src/i18n/en/home.ts": {
+      "date": "2026-12-11",
+      "sha256": "c5386a4a5ecd03623635ca747e07629cbdd829ac815bcf286c2d439d1f97b25c"
+    },
+    "apps/site/src/i18n/en/self-hosting.ts": {
+      "date": "2026-12-11",
+      "sha256": "e35a3d72a1d35c6a945113a27edcc04f291b2c2028c7b09b3c91639769a17ace"
+    },
+    "apps/site/src/i18n/en/support.ts": {
+      "date": "2026-12-11",
+      "sha256": "97f60ac5f617fef92f93aa4a99209a9206e325fc6bf16dafac5657c35cccb848"
+    },
+    "apps/site/src/i18n/index.ts": {
+      "date": "2026-12-11",
+      "sha256": "0d621902934b407b63000d4bf336835f552eb7a4140afeacc47de719bbb4e5a7"
+    },
+    "apps/site/src/i18n/pt-PT/about.ts": {
+      "date": "2026-12-11",
+      "sha256": "ed1bc48c3f99581f3d95b1b144f7d7a5d66a65cf7ce74499da70b57d730b0d1d"
+    },
+    "apps/site/src/i18n/pt-PT/devices.ts": {
+      "date": "2026-12-11",
+      "sha256": "b16ded300a8fde622f85a543fefca1396b25fbdffcb7a3792b734e8db756e6de"
+    },
+    "apps/site/src/i18n/pt-PT/editorial-policy.ts": {
+      "date": "2026-12-11",
+      "sha256": "10f5d86070d692187fc8aee855babc4e8af2a4d61c68a6e7c1ec07254491b719"
+    },
+    "apps/site/src/i18n/pt-PT/home.ts": {
+      "date": "2026-12-11",
+      "sha256": "ea1b2fc6b98d56ca5071232b191e73641d2bbf9e4563712cd49d5bc38c7d06c4"
+    },
+    "apps/site/src/i18n/pt-PT/self-hosting.ts": {
+      "date": "2026-12-11",
+      "sha256": "1d7b1e210e209df1c37dc5837fd6b14141a823619c66e7b6cf10670f9b67dd0e"
+    },
+    "apps/site/src/i18n/pt-PT/support.ts": {
+      "date": "2026-12-11",
+      "sha256": "a42a62b7994aff1c8888a5a1ccb08c733c3217ef6f2f684999ee7c47ed32726d"
+    },
     "apps/site/src/lib/comparisons.ts": {
       "date": "2026-12-11",
       "sha256": "977f92a1dddb2a8d16fee07fb3f585f820a03ae6649ba76b8fccb1ea36562085"
     },
     "apps/site/src/lib/device-pages.ts": {
       "date": "2026-12-11",
-      "sha256": "b4ab23eae98d187a5bf7c7c7d5f8595661c11f221d44b27357332c9ad53ce45d"
+      "sha256": "14944db66ec946d96772d9fb71d3a075b649bb5aa4ee26306a060fa2030d502a"
     },
     "apps/site/src/pages/404.astro": {
       "date": "2026-12-11",
@@ -38,7 +126,7 @@
     },
     "apps/site/src/pages/about.astro": {
       "date": "2026-12-11",
-      "sha256": "11dbcbc7dc87aea64804ef19714661da62f2a25c6965b07b512cfd8a18d0a3fc"
+      "sha256": "92a935207af5d43e132d9884bf1f23e864a06a72b99681b409cf89959589fd2d"
     },
     "apps/site/src/pages/ai-apps/[slug].astro": {
       "date": "2026-12-11",
@@ -62,27 +150,27 @@
     },
     "apps/site/src/pages/compare/[slug].astro": {
       "date": "2026-12-11",
-      "sha256": "4bb1766047fa87d834ae8055522e3654ea10418d1f0e2aeb1045eb7c3556345e"
+      "sha256": "dd1dbb7cd52a1c0e367fe611f2b1fca0b81cdd0e9d6d8564a4ddf61c984de390"
     },
     "apps/site/src/pages/compare/index.astro": {
       "date": "2026-12-11",
-      "sha256": "21a6864c70fbfb25daee177af51703d8ebcf415658f31e6880c497085644b3e3"
+      "sha256": "2fdb0f96ee0758cfdb3f269dbed2a56b7ee8db6c1359f8d253b8dd004b41cc87"
     },
     "apps/site/src/pages/devices.astro": {
       "date": "2026-12-11",
-      "sha256": "4ae24dc8b82cc150c7ce167c4089453aca452a69acda94a2342888fa61877c77"
+      "sha256": "15a248a25f3850cc774f8340dbb468b53d50d43cb2fe3ea92c64a7afa7ad23f3"
     },
     "apps/site/src/pages/devices/[brand].astro": {
       "date": "2026-12-11",
-      "sha256": "efd58481d3e3c8c530978c1796ee594b287300ea86ef1fc147726391d26d0d37"
+      "sha256": "5244739e90f15212bf6d7d55db9c3487450095927612e3e2526690a84c01d7e3"
     },
     "apps/site/src/pages/devices/[brand]/[model].astro": {
       "date": "2026-12-11",
-      "sha256": "29c0ded2a621c446985647830602d90b1f8ab975dd2f7ebc6d722dcb140d10f0"
+      "sha256": "de8ad7428999b473badae9baae678664d43d009a84c4a976d5fb74718240b205"
     },
     "apps/site/src/pages/editorial-policy.astro": {
       "date": "2026-12-11",
-      "sha256": "c0970eb33cca40c1abae364f0bac2888165595ac8320f232e732bef8ddd51a44"
+      "sha256": "4975d0da754dacfde379f59adf42ca6c5fd3edd9b584b03f9236771a1b5dee40"
     },
     "apps/site/src/pages/export/[slug].astro": {
       "date": "2026-12-11",
@@ -94,19 +182,59 @@
     },
     "apps/site/src/pages/index.astro": {
       "date": "2026-12-11",
-      "sha256": "6b2752ef60299d04e8256b9f0742b7f9d21533f796f37d49a0f0714efae23d3b"
+      "sha256": "48afa48f615f3f8df69a8d562ab14486229d73c96eb71fb5a2bc6ed290d682bf"
     },
     "apps/site/src/pages/preventive-care/[region].astro": {
       "date": "2026-12-11",
-      "sha256": "6494a5358d45600f9afa800a57a406e9b3635c28d0ba675727aff71a3c9b1142"
+      "sha256": "9bf9b899ff29b99ac3bf05b9383f1b5af4c520e061e998628c7b68e90687ac0a"
     },
     "apps/site/src/pages/preventive-care/index.astro": {
       "date": "2026-12-11",
-      "sha256": "44d35cea7ca6fe86e4db09ffb964b097314ea59c1de36dfa54a78a3b209cf789"
+      "sha256": "13133ae338ec3bbc68cf902bf4ae6828f3d67a49744ef6b4f382f2020fbbeb7f"
     },
     "apps/site/src/pages/privacy.astro": {
       "date": "2026-11-15",
       "sha256": "79d7732cb037824d920e4423bbb0c20e53a812cc771058acfabd4d502c11a64c"
+    },
+    "apps/site/src/pages/pt/about.astro": {
+      "date": "2026-12-11",
+      "sha256": "612bfb583557ce70af87ec300b1fe3b0b7f83cf04af39edf42a945d762a12274"
+    },
+    "apps/site/src/pages/pt/ai-apps/index.astro": {
+      "date": "2026-12-11",
+      "sha256": "bb0d78ca77262efd73297ae944b2d633c61d719015d8ea7c27e3b6c717cf2860"
+    },
+    "apps/site/src/pages/pt/devices.astro": {
+      "date": "2026-12-11",
+      "sha256": "dbc7905629c53ece18c1a3e5f5760f278411feb0f31fe3d543ca964bfcd8bf7a"
+    },
+    "apps/site/src/pages/pt/devices/[brand].astro": {
+      "date": "2026-12-11",
+      "sha256": "ff80dc331971e5196ac38f965a1676f26cd1a5a8adf596f11cd71553720672b4"
+    },
+    "apps/site/src/pages/pt/devices/[brand]/[model].astro": {
+      "date": "2026-12-11",
+      "sha256": "158ea5fd0c25a84ba0ef28bf7207505b053d1ccf5218ebb9f4149087b6412755"
+    },
+    "apps/site/src/pages/pt/editorial-policy.astro": {
+      "date": "2026-12-11",
+      "sha256": "82e9cfe59ad10de2044efdd8034586108b05e746b17bb6cc994561ce862d0e8a"
+    },
+    "apps/site/src/pages/pt/index.astro": {
+      "date": "2026-12-11",
+      "sha256": "8d555be0faa00ed81855168e0c1881d2c37e3090e8e07b444c456ff813676c50"
+    },
+    "apps/site/src/pages/pt/preventive-care/portugal.astro": {
+      "date": "2026-12-11",
+      "sha256": "54086ac2c2e5331674278a986ed8c335eddb2e8039b9b45c8eb91e716196b794"
+    },
+    "apps/site/src/pages/pt/self-hosting/index.astro": {
+      "date": "2026-12-11",
+      "sha256": "bc9292f17b90bc26bee4d76ec9de528d9c1a74e44efdaaedf8c7bd10992d27fc"
+    },
+    "apps/site/src/pages/pt/support.astro": {
+      "date": "2026-12-11",
+      "sha256": "bee4ce844b44f186115299a93bfd9f02e497fb9f6d9c160480d56879b63f8592"
     },
     "apps/site/src/pages/self-hosting/[slug].astro": {
       "date": "2026-12-11",
@@ -114,15 +242,15 @@
     },
     "apps/site/src/pages/self-hosting/index.astro": {
       "date": "2026-12-11",
-      "sha256": "d08dae3a2f3f6dc36077af88eeb23428487c2fd51f30990dd58cd837dd8d0572"
+      "sha256": "e3c470ae59d98f130e7513a12537871f084b6aedbc058a1df73ecb8d963c6659"
     },
     "apps/site/src/pages/subprocessors.astro": {
       "date": "2026-11-02",
       "sha256": "e29b28a32b2fa3203b304117b0b6778418a282d3b42a39c21ba816a2c2be2b3c"
     },
     "apps/site/src/pages/support.astro": {
-      "date": "2026-11-15",
-      "sha256": "91fd90fb376a9d1fe2fce909f1d5b97f15200a91d494679d722d9154f731aa55"
+      "date": "2026-12-11",
+      "sha256": "8baa1119f6c057834b3077701d6e1351707312d074ad09e433eb40be360cea9b"
     },
     "apps/site/src/pages/templates/[slug].astro": {
       "date": "2026-12-11",

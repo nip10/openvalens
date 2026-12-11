@@ -57,10 +57,13 @@ export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 export const OG_IMAGE_ALT =
   "OpenValens: Your whole health record, on your terms. Beside it, the dashboard of a synthetic demo account.";
 
-/** OpenValens Cloud prices, in euros with VAT included, as the home page states them. */
+/**
+ * OpenValens Cloud prices, in euros with VAT included, as the home page states
+ * them: `label` in English, `labelPt` on the pt-PT pages (decimal comma).
+ */
 export const CLOUD_PRICES = {
-  monthly: { amount: "7.99", label: "€7.99 / month", billingDuration: "P1M" },
-  yearly: { amount: "69", label: "€69 / year", billingDuration: "P1Y" },
+  monthly: { amount: "7.99", label: "€7.99 / month", labelPt: "€7,99/mês", billingDuration: "P1M" },
+  yearly: { amount: "69", label: "€69 / year", labelPt: "€69/ano", billingDuration: "P1Y" },
 } as const;
 export const PRICE_CURRENCY = "EUR";
 
@@ -70,10 +73,14 @@ export const PRICE_CURRENCY = "EUR";
  */
 export const INDEXNOW_KEY = "7fdd063fd999ac84e52b7e5d101ebf00";
 
-/** Locales the site can be built in; English is unprefixed, pt-PT lives under `/pt/`. */
+/**
+ * Locales the site is built in; English is unprefixed, pt-PT lives under `/pt/`
+ * (#595). `hreflang` is also the `<html lang>`, `intl` the `Intl` locale for
+ * dates and numbers and `og` the Open Graph `og:locale`.
+ */
 export const LOCALES = {
-  en: { path: "", hreflang: "en" },
-  pt: { path: "/pt", hreflang: "pt-PT" },
+  en: { path: "", hreflang: "en", intl: "en-GB", og: "en_GB" },
+  pt: { path: "/pt", hreflang: "pt-PT", intl: "pt-PT", og: "pt_PT" },
 } as const;
 export type Locale = keyof typeof LOCALES;
 export const DEFAULT_LOCALE: Locale = "en";

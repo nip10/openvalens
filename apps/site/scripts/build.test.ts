@@ -17,10 +17,13 @@ import { join } from "node:path";
 
 import {
   ALLOWED_PHRASES,
+  ALLOWED_PHRASES_PT,
   BANNED_TERMS,
+  BANNED_TERMS_PT,
   COMPARED_PRODUCTS,
   COMPETITOR_NAMES,
   competitorNameHits,
+  PT_BR_MARKERS,
 } from "./wording-rules";
 
 import { readAllReleaseNotes } from "../../../scripts/release-notes";
@@ -98,7 +101,8 @@ import {
   type BuiltPage,
 } from "./postbuild";
 import { buildLlmsTxt, LLMS_ABOUT, LLMS_SECTIONS } from "../src/lib/llmsTxt";
-import { FOOTER_LINKS, HEADER_LINKS } from "../src/lib/nav";
+import { FOOTER_LINKS, footerLinks, HEADER_LINKS, headerLinks } from "../src/lib/nav";
+import { hasTranslation, localHref, TRANSLATED_PAGES } from "../src/i18n";
 import { markdownPath, pageMarkdown } from "../src/lib/pageMarkdown";
 
 const SITE_DIR = join(import.meta.dir, "..");
@@ -307,17 +311,30 @@ describe("auditMarkup / auditCss catch third-party resources and unhashed inline
   });
 });
 
+/** The intended-purpose statement's first and last words, in English and pt-PT. */
+const PURPOSE_BOUNDS = [
+  ["OpenValens is a personal record-keeping", "about your health."],
+  ["O OpenValens é uma aplicação de registo pessoal", "sobre a sua saúde."],
+] as const;
+
 /** Text with the intended-purpose statement and the allowed phrases taken out. */
 function withoutAllowed(text: string): string {
   let scanned = text;
-  const start = scanned.indexOf("OpenValens is a personal record-keeping");
-  if (start > -1) {
-    const end = scanned.indexOf("about your health.", start);
-    scanned = scanned.slice(0, start) + (end > -1 ? scanned.slice(end) : "");
+  for (const [first, last] of PURPOSE_BOUNDS) {
+    const start = scanned.indexOf(first);
+    if (start > -1) {
+      const end = scanned.indexOf(last, start);
+      scanned = scanned.slice(0, start) + (end > -1 ? scanned.slice(end) : "");
+    }
   }
-  for (const phrase of ALLOWED_PHRASES) scanned = scanned.replace(phrase, " ");
+  for (const phrase of [...ALLOWED_PHRASES, ...ALLOWED_PHRASES_PT]) {
+    scanned = scanned.replace(phrase, " ");
+  }
   return scanned;
 }
+
+/** Whether a built file (`pt/devices.html`) is a pt-PT page. */
+const isPtFile = (file: string) => file === "pt.html" || file.startsWith("pt/");
 
 /**
  * The legal documents state what OpenValens does not do ("we do not sell your
@@ -335,8 +352,11 @@ describe("site copy", () => {
     const hits: string[] = [];
     for (const page of pages) {
       const scanned = withoutAllowed(await pageText(outDir, page));
-      for (const term of BANNED_TERMS) if (term.test(scanned)) hits.push(`${page}: ${term}`);
+      // A pt-PT page (#595) keeps both lists: product and device names stay English.
+      const banned = isPtFile(page) ? [...BANNED_TERMS, ...BANNED_TERMS_PT] : BANNED_TERMS;
+      for (const term of banned) if (term.test(scanned)) hits.push(`${page}: ${term}`);
     }
+    expect(pages.filter(isPtFile).length).toBeGreaterThan(20);
     expect(hits).toEqual([]);
   });
 
@@ -533,10 +553,10 @@ describe("Cloud vs self-host and the store apps", () => {
     const badges = /<ul class="store-badges"[\s\S]*?<\/ul>/.exec(markup)?.[0];
     expect(badges).toBeDefined();
     expect(badges).toContain(`href="${APP_STORE_URL}"`);
-    expect(badges).toContain('src="badges/app-store.svg"');
+    expect(badges).toContain('src="/badges/app-store.svg"');
     expect(badges).toContain('alt="Download on the App Store"');
     expect(badges).toContain(`href="${PLAY_STORE_URL}"`);
-    expect(badges).toContain('src="badges/google-play.png"');
+    expect(badges).toContain('src="/badges/google-play.png"');
     expect(badges).toContain('alt="Get it on Google Play"');
     expect(badges).not.toContain("coming soon");
     // Images come from this site only: the CSP blocks remote badges.
@@ -815,10 +835,283 @@ describe("hreflang", () => {
     expect(routeInLocale("/pt/devices", "en")).toBe("/devices");
   });
 
-  test("no page has alternates while no translation exists", async () => {
-    for (const page of await builtPages(outDir)) expect(page.html).not.toContain("hreflang=");
+  /** A built page's `<link rel="alternate" hreflang>` links, by hreflang. */
+  function alternatesOf(html: string): Record<string, string> {
+    return Object.fromEntries(
+      [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(
+        (match) => [match[1]!, match[2]!],
+      ),
+    );
+  }
+
+  const ptPages = async () =>
+    (await builtPages(outDir)).filter((page) => localeOfRoute(page.path) === "pt");
+
+  test("the pt-PT pages are the ones TRANSLATED_PAGES lists, both ways (#595)", async () => {
+    const pages = await builtPages(outDir);
+    const english = new Set(
+      pages.map((page) => page.path).filter((path) => !path.startsWith("/pt")),
+    );
+    const translated = (await ptPages()).map((page) => routeInLocale(page.path, "en"));
+    for (const path of translated) {
+      expect({ path, listed: hasTranslation(path), english: english.has(path) }).toEqual({
+        path,
+        listed: true,
+        english: true,
+      });
+    }
+    for (const path of english) {
+      expect({ path, translated: translated.includes(path) }).toEqual({
+        path,
+        translated: hasTranslation(path),
+      });
+    }
+    for (const pattern of TRANSLATED_PAGES) {
+      expect({
+        pattern,
+        built: translated.some((path) => hasTranslationPattern(pattern, path)),
+      }).toEqual({ pattern, built: true });
+    }
+    for (const path of [
+      "/",
+      "/devices",
+      "/devices/garmin",
+      "/self-hosting",
+      "/ai-apps",
+      "/about",
+      "/editorial-policy",
+      "/support",
+      "/preventive-care/portugal",
+    ]) {
+      expect(translated).toContain(path);
+    }
+  });
+
+  function hasTranslationPattern(pattern: string, path: string): boolean {
+    return new RegExp(`^${pattern.replaceAll("*", "[^/]+")}$`).test(path);
+  }
+
+  test("every translated page and its counterpart name each other, with x-default in English", async () => {
+    const byPath = new Map((await builtPages(outDir)).map((page) => [page.path, page]));
+    for (const pt of await ptPages()) {
+      const en = byPath.get(routeInLocale(pt.path, "en"))!;
+      const expected = {
+        en: siteUrlOf(en.path),
+        "pt-PT": siteUrlOf(pt.path),
+        "x-default": siteUrlOf(en.path),
+      };
+      expect({ page: pt.file, alternates: alternatesOf(pt.html) }).toEqual({
+        page: pt.file,
+        alternates: expected,
+      });
+      expect({ page: en.file, alternates: alternatesOf(en.html) }).toEqual({
+        page: en.file,
+        alternates: expected,
+      });
+    }
+  });
+
+  test("an English page without a translation has no hreflang links", async () => {
+    for (const page of await builtPages(outDir)) {
+      if (localeOfRoute(page.path) === "pt" || hasTranslation(page.path)) continue;
+      expect({ page: page.file, hreflang: page.html.includes('hreflang="pt-PT" href') }).toEqual({
+        page: page.file,
+        hreflang: false,
+      });
+    }
+  });
+
+  test("the sitemap lists both versions with xhtml:link alternates", async () => {
+    const xml = await readFile(join(outDir, "sitemap.xml"), "utf8");
+    expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+    for (const path of ["/", "/devices/garmin", "/preventive-care/portugal"]) {
+      const pt = routeInLocale(path, "pt");
+      for (const loc of [path, pt]) {
+        const entry = new RegExp(
+          `<url>\\s*<loc>${siteUrlOf(loc).replaceAll(".", "\\.")}</loc>[\\s\\S]*?</url>`,
+        ).exec(xml)?.[0];
+        expect(entry).toBeDefined();
+        expect(entry).toContain(
+          `<xhtml:link rel="alternate" hreflang="en" href="${siteUrlOf(path)}"/>`,
+        );
+        expect(entry).toContain(
+          `<xhtml:link rel="alternate" hreflang="pt-PT" href="${siteUrlOf(pt)}"/>`,
+        );
+        expect(entry).toContain(
+          `<xhtml:link rel="alternate" hreflang="x-default" href="${siteUrlOf(path)}"/>`,
+        );
+      }
+    }
+  });
+
+  test("pt-PT pages say their language: <html lang>, og:locale and JSON-LD", async () => {
+    for (const page of await ptPages()) {
+      expect({ page: page.file, lang: /<html lang="pt-PT">/.test(page.html) }).toEqual({
+        page: page.file,
+        lang: true,
+      });
+      expect(page.html).toContain('<meta property="og:locale" content="pt_PT">');
+      expect(page.html).toContain('<meta property="og:locale:alternate" content="en_GB">');
+      const blocks = jsonLdBlocks(page.html).map((json) => JSON.parse(json));
+      expect({
+        page: page.file,
+        inLanguage: blocks.some((block) => block.inLanguage === "pt-PT"),
+      }).toEqual({ page: page.file, inLanguage: true });
+      const crumbs = blocks.find((block) => block["@type"] === "BreadcrumbList");
+      if (crumbs) {
+        expect(crumbs.itemListElement[0]).toMatchObject({
+          name: "Início",
+          item: "https://openvalens.com/pt",
+        });
+      }
+    }
+    expect(await html()).toContain('<html lang="en">');
+  });
+
+  test("the pt-PT home page states the same prices, as Portugal writes them", async () => {
+    const markup = await html("pt.html");
+    const text = await pageText(outDir, "pt.html");
+    for (const price of ["€7,99/mês", "€69/ano", "IVA incluído"]) expect(text).toContain(price);
+    expect(text).not.toContain("€7.99");
+    const application = jsonLdBlocks(markup)
+      .map((json) => JSON.parse(json))
+      .find((block) => block["@type"] === "SoftwareApplication");
+    expect(application.inLanguage).toBe("pt-PT");
+    expect(application.offers.map((offer: { price: string }) => offer.price)).toEqual([
+      CLOUD_PRICES.monthly.amount,
+      CLOUD_PRICES.yearly.amount,
+      "0",
+    ]);
+    expect(application.offers[0].url).toBe("https://openvalens.com/pt#pricing");
+  });
+
+  test("every pt-PT page has its own Portuguese title and a description of at most 160 characters", async () => {
+    const byPath = new Map((await builtPages(outDir)).map((page) => [page.path, page]));
+    const meta = (markup: string) =>
+      visibleText(/<meta name="description" content="([^"]*)"/.exec(markup)?.[1] ?? "");
+    const title = (markup: string) => /<title>([^<]*)<\/title>/.exec(markup)?.[1];
+    for (const pt of await ptPages()) {
+      const en = byPath.get(routeInLocale(pt.path, "en"))!;
+      expect({ page: pt.file, length: meta(pt.html).length <= 160 }).toEqual({
+        page: pt.file,
+        length: true,
+      });
+      expect({ page: pt.file, same: meta(pt.html) === meta(en.html) }).toEqual({
+        page: pt.file,
+        same: false,
+      });
+      expect({ page: pt.file, same: title(pt.html) === title(en.html) }).toEqual({
+        page: pt.file,
+        same: false,
+      });
+    }
+  });
+
+  test("dates on pt-PT pages are written as Portugal writes them", async () => {
+    const text = await pageText(outDir, "pt/about.html");
+    expect(text).toMatch(/Última atualização \d{1,2} de [a-zç]+ de \d{4}/);
+    expect(await pageText(outDir, "pt.html")).toMatch(/saiu a \d{1,2} de [a-zç]+ de \d{4}/);
+  });
+
+  test("the header's language switch links the page's counterpart, never a redirect", async () => {
+    const switchOf = (markup: string) =>
+      /<a class="lang-switch" href="([^"]+)" hreflang="([^"]+)" lang="[^"]+"[^>]*>([^<]+)<\/a>/.exec(
+        markup,
+      );
+    expect(switchOf(await html("devices/garmin.html"))?.slice(1)).toEqual([
+      "/pt/devices/garmin",
+      "pt-PT",
+      "Português",
+    ]);
+    expect(switchOf(await html("pt/devices/garmin.html"))?.slice(1)).toEqual([
+      "/devices/garmin",
+      "en",
+      "English",
+    ]);
+    expect(switchOf(await html("pt.html"))?.[1]).toBe("/");
+    // A page without a translation offers the other language's home page.
+    expect(switchOf(await html("export/garmin.html"))?.[1]).toBe("/pt");
+    // No redirect by the browser's language: nginx serves by path only.
+    expect(await readNginx()).not.toMatch(/accept[_-]language/i);
+  });
+
+  test("no pt-PT page uses Brazilian Portuguese words", async () => {
+    const hits: string[] = [];
+    for (const page of await ptPages()) {
+      const text = await pageText(outDir, page.file);
+      for (const marker of PT_BR_MARKERS)
+        if (marker.test(text)) hits.push(`${page.file}: ${marker}`);
+    }
+    expect(hits).toEqual([]);
+    expect(PT_BR_MARKERS.some((marker) => marker.test("Baixe o arquivo no seu celular"))).toBe(
+      true,
+    );
+  });
+
+  test("the pt-PT wording rules catch the claims the English ones do", () => {
+    for (const claim of [
+      "Ajuda a diagnosticar",
+      "deteta arritmias",
+      "rastrear o cancro",
+      "prevê o risco",
+      "trata a insónia",
+      "de nível médico",
+      "clinicamente validado",
+      "valores anormais",
+      "em risco",
+      "a sua idade biológica",
+      "conselho médico personalizado",
+      "monitorizar a tensão",
+      "prevenir doenças",
+      "longevidade",
+      "conforme com o RGPD",
+      "nunca partilhamos os seus dados",
+      "não vendemos os seus dados",
+      "sincroniza em tempo real",
+    ]) {
+      expect({ claim, banned: BANNED_TERMS_PT.some((term) => term.test(claim)) }).toEqual({
+        claim,
+        banned: true,
+      });
+    }
+    // The noun for a screening programme and the app's section names are allowed.
+    for (const allowed of [
+      "Rastreio do colo do útero",
+      "Cuidados preventivos",
+      "Os prestadores que tratam dados pessoais",
+      "Os seus registos nunca são vendidos",
+    ]) {
+      const scanned = ALLOWED_PHRASES_PT.reduce(
+        (rest, phrase) => rest.replace(phrase, " "),
+        allowed,
+      );
+      expect({ allowed, banned: BANNED_TERMS_PT.some((term) => term.test(scanned)) }).toEqual({
+        allowed,
+        banned: false,
+      });
+    }
+  });
+
+  test("pt-PT pages link the English-only pages as English, the legal pages among them", async () => {
+    for (const file of ["pt.html", "pt/about.html", "pt/support.html"]) {
+      const markup = await html(file);
+      const footer = markup.slice(markup.lastIndexOf("<footer"));
+      expect(footer).toContain("Disponível em inglês");
+      for (const legal of ["/terms", "/privacy", "/subprocessors"]) {
+        expect(footer).toContain(`href="${legal}" hreflang="en"`);
+      }
+    }
+    // No pt-PT legal text exists, so none is built.
+    for (const legal of ["terms", "privacy", "subprocessors"]) {
+      expect(await Bun.file(join(outDir, `pt/${legal}.html`)).exists()).toBe(false);
+    }
   });
 });
+
+/** `/` → `https://openvalens.com/`, `/pt` → `https://openvalens.com/pt`. */
+function siteUrlOf(path: string): string {
+  return path === "/" ? "https://openvalens.com/" : `https://openvalens.com${path}`;
+}
 
 /**
  * Top-level app routes whose path on this domain is a site page now, so nginx
@@ -1631,14 +1924,16 @@ describe("trust pages (#585)", () => {
     });
   });
 
-  test("every page's footer links About and the editorial policy", async () => {
+  test("every page's footer links About and the editorial policy, in its language", async () => {
     for (const page of (await builtPages(outDir)).filter((built) => built.path !== "/404")) {
+      const locale = localeOfRoute(page.path);
       const footer = page.html.slice(page.html.lastIndexOf("<footer"));
-      expect({ page: page.file, about: footer.includes('href="/about"') }).toEqual({
+      const about = localHref("/about", locale);
+      expect({ page: page.file, about: footer.includes(`href="${about}"`) }).toEqual({
         page: page.file,
         about: true,
       });
-      expect(footer).toContain('href="/editorial-policy"');
+      expect(footer).toContain(`href="${localHref("/editorial-policy", locale)}"`);
     }
   });
 });
@@ -1830,10 +2125,10 @@ describe("help pages from docs/help (#590)", () => {
   test("relative Markdown links become site pages, other repository files go to GitHub", async () => {
     for (const doc of await helpDocs()) {
       // The page's own Markdown copy (#594) is the one .md link it should have.
-      const markup = (await html(fileOf(doc.route))).replace(
-        `<link rel="alternate" type="text/markdown" href="${doc.route}.md">`,
-        "",
-      );
+      // Its translation's hreflang links (#595) are absolute, as hreflang requires.
+      const markup = (await html(fileOf(doc.route)))
+        .replace(`<link rel="alternate" type="text/markdown" href="${doc.route}.md">`, "")
+        .replace(/<link rel="alternate" hreflang="[^"]+" href="[^"]+">/g, "");
       for (const [, href] of markup.matchAll(/href="([^"]*)"/g)) {
         expect({
           route: doc.route,
@@ -2165,11 +2460,24 @@ describe("site navigation", () => {
           page.html,
         )?.[1];
       const labels = [...(nav ?? "").matchAll(/<a [^>]*>\s*([^<]*?)\s*<\/a>/g)].map((m) => m[1]);
+      // The pt-PT pages show the same menu in Portuguese (#595).
       expect({ page: page.file, labels }).toEqual({
         page: page.file,
-        labels: HEADER_LINKS.map((link) => link.label),
+        labels: headerLinks(`/${page.file}`).map((link) => link.label),
       });
     }
+    expect(headerLinks("/pt/about.html").map((link) => link.label)).toEqual([
+      "Dispositivos",
+      "Aplicações de IA",
+      "Alojamento próprio",
+      "Guias de exportação",
+      "Preços",
+      "Código-fonte",
+    ]);
+    expect(await html("pt/devices/garmin.html")).toContain(
+      '<a href="/pt/devices" aria-current="page">',
+    );
+    expect(await html("pt.html")).toContain('<a href="#pricing">');
     expect(HEADER_LINKS.length).toBeLessThanOrEqual(6);
     const garmin = await html("devices/garmin.html");
     expect(garmin).toContain('<a href="/devices" aria-current="page">');
@@ -2182,9 +2490,10 @@ describe("site navigation", () => {
   });
 
   test("every footer lists the site's sections and legal pages", async () => {
+    expect(footerLinks("en")).toEqual([...FOOTER_LINKS]);
     for (const page of (await builtPages(outDir)).filter((built) => built.path !== "/404")) {
       const footer = page.html.slice(page.html.lastIndexOf("<footer"));
-      for (const link of FOOTER_LINKS) {
+      for (const link of footerLinks(localeOfRoute(page.path))) {
         const linked = footer.includes(`href="${link.href}"`);
         expect({ page: page.file, href: link.href, linked }).toEqual({
           page: page.file,

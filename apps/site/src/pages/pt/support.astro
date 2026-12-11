@@ -1,0 +1,12 @@
+---
+/** `/pt/support` (#595): `ArticlePage.astro` with `src/i18n/pt-PT/support.ts`. */
+import ArticlePage from "../../components/pages/ArticlePage.astro";
+import { support } from "../../i18n/pt-PT/support";
+---
+
+<ArticlePage
+  locale="pt"
+  path="/support"
+  article={support}
+  stringsFile="src/i18n/pt-PT/support.ts"
+/>

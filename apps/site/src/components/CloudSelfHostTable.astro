@@ -2,73 +2,131 @@
 /**
  * "Cloud and self-host, side by side": the comparison table of the home page's
  * "Two ways to use OpenValens" section, as a component so other pages show the
- * same rows: the home page and `/self-hosting` (#588).
+ * same rows: the home page and `/self-hosting` (#588), in English and pt-PT
+ * (#595). Cells that hold links are HTML.
  */
-import { GITHUB_URL } from "../lib/site";
+import { localHref } from "../i18n";
+import { GITHUB_URL, type Locale } from "../lib/site";
 
 interface Props {
   /** The id of the heading the table is labelled by. */
   headingId: string;
   /** Where the self-hosting guides link points. */
   guidesHref?: string;
+  locale?: Locale;
 }
 
-const { headingId, guidesHref = `${GITHUB_URL}/tree/main/docs/self-hosting` } = Astro.props;
+const {
+  headingId,
+  guidesHref = `${GITHUB_URL}/tree/main/docs/self-hosting`,
+  locale = "en",
+} = Astro.props;
+
+const link = (href: string, label: string) => {
+  const target = localHref(href, locale);
+  return `<a href="${target}"${target === href && locale !== "en" ? ' hreflang="en"' : ""}>${label}</a>`;
+};
+
+const TEXT = {
+  en: {
+    title: "Cloud and self-host, side by side",
+    cloud: "Cloud",
+    self: "Self-host",
+    rows: [
+      [
+        "Who runs the server",
+        "We do, with updates and daily database backups",
+        "You do, on a server you choose, with built-in upgrade and backup commands",
+      ],
+      [
+        "Where your records live",
+        "In the EU, with our hosting provider in Germany",
+        "In your server’s database, wherever you host it",
+      ],
+      [
+        "Price",
+        "€7.99/month or €69/year, VAT included, after a 30-day free trial",
+        "The software is free; you pay for your own hosting",
+      ],
+      ["The app", "The same web and mobile app", "The same web and mobile app"],
+      [
+        "AI provider",
+        "Anthropic, with a monthly cap",
+        "Your choice: Anthropic, any OpenAI-compatible service or a local model",
+      ],
+      [
+        "Who is responsible for the data",
+        `We are, under the ${link("/privacy", "privacy policy")} and the ${link("/subprocessors", "subprocessors")} it lists`,
+        "You are, as the operator of your server",
+      ],
+      [
+        "Help",
+        `Email ${link("/support", "support")}, with replies on working days`,
+        `The <a href="${guidesHref}">guides</a> and GitHub issues`,
+      ],
+    ],
+  },
+  pt: {
+    title: "Cloud e alojamento próprio, lado a lado",
+    cloud: "Cloud",
+    self: "Alojamento próprio",
+    rows: [
+      [
+        "Quem gere o servidor",
+        "Nós, com atualizações e cópias de segurança diárias da base de dados",
+        "O utilizador, num servidor que escolhe, com comandos de atualização e de cópia de segurança incluídos",
+      ],
+      [
+        "Onde ficam os seus registos",
+        "Na UE, no nosso fornecedor de alojamento na Alemanha",
+        "Na base de dados do seu servidor, onde quer que o aloje",
+      ],
+      [
+        "Preço",
+        "€7,99/mês ou €69/ano, IVA incluído, após um período experimental gratuito de 30 dias",
+        "O software é gratuito; paga o seu próprio alojamento",
+      ],
+      ["A aplicação", "A mesma aplicação web e móvel", "A mesma aplicação web e móvel"],
+      [
+        "Fornecedor de IA",
+        "Anthropic, com um limite mensal",
+        "À sua escolha: Anthropic, qualquer serviço compatível com OpenAI ou um modelo local",
+      ],
+      [
+        "Quem é responsável pelos dados",
+        `Nós, nos termos da ${link("/privacy", "política de privacidade")} e dos ${link("/subprocessors", "subcontratantes")} que ela indica (em inglês)`,
+        "O utilizador, como operador do seu servidor",
+      ],
+      [
+        "Ajuda",
+        `Email para o ${link("/support", "suporte")}, com resposta em dias úteis`,
+        `Os <a href="${guidesHref}">guias</a> (em inglês) e as issues no GitHub`,
+      ],
+    ],
+  },
+} as const;
+
+const text = TEXT[locale];
 ---
 
-<h3 id={headingId} class="compare-title">Cloud and self-host, side by side</h3>
+<h3 id={headingId} class="compare-title">{text.title}</h3>
 <table class="compare" aria-labelledby={headingId}>
   <thead>
     <tr>
       <td></td>
-      <th scope="col">Cloud</th>
-      <th scope="col">Self-host</th>
+      <th scope="col">{text.cloud}</th>
+      <th scope="col">{text.self}</th>
     </tr>
   </thead>
   <tbody>
-    <tr>
-      <th scope="row">Who runs the server</th>
-      <td data-label="Cloud">We do, with updates and daily database backups</td>
-      <td data-label="Self-host">
-        You do, on a server you choose, with built-in upgrade and backup commands
-      </td>
-    </tr>
-    <tr>
-      <th scope="row">Where your records live</th>
-      <td data-label="Cloud">In the EU, with our hosting provider in Germany</td>
-      <td data-label="Self-host">In your server’s database, wherever you host it</td>
-    </tr>
-    <tr>
-      <th scope="row">Price</th>
-      <td data-label="Cloud">€7.99/month or €69/year, VAT included, after a 30-day free trial</td>
-      <td data-label="Self-host">The software is free; you pay for your own hosting</td>
-    </tr>
-    <tr>
-      <th scope="row">The app</th>
-      <td data-label="Cloud">The same web and mobile app</td>
-      <td data-label="Self-host">The same web and mobile app</td>
-    </tr>
-    <tr>
-      <th scope="row">AI provider</th>
-      <td data-label="Cloud">Anthropic, with a monthly cap</td>
-      <td data-label="Self-host">
-        Your choice: Anthropic, any OpenAI-compatible service or a local model
-      </td>
-    </tr>
-    <tr>
-      <th scope="row">Who is responsible for the data</th>
-      <td data-label="Cloud">
-        We are, under the <a href="/privacy">privacy policy</a> and the
-        <a href="/subprocessors">subprocessors</a> it lists
-      </td>
-      <td data-label="Self-host">You are, as the operator of your server</td>
-    </tr>
-    <tr>
-      <th scope="row">Help</th>
-      <td data-label="Cloud">Email <a href="/support">support</a>, with replies on working days</td>
-      <td data-label="Self-host">
-        The <a href={guidesHref}>guides</a> and GitHub issues
-      </td>
-    </tr>
+    {
+      text.rows.map(([label, cloud, self]) => (
+        <tr>
+          <th scope="row">{label}</th>
+          <td data-label={text.cloud} set:html={cloud} />
+          <td data-label={text.self} set:html={self} />
+        </tr>
+      ))
+    }
   </tbody>
 </table>

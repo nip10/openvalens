@@ -5,6 +5,9 @@
  *
  * The page lists every registered model with its status. The home page's
  * device count ({@link supportedDeviceCount}) counts "Supported" models only.
+ *
+ * The generated list takes its words from a {@link DeviceListText}: English
+ * here, pt-PT in `src/i18n/pt-PT/devices.ts` (#595).
  */
 import {
   type DeviceSupportStatus,
@@ -100,11 +103,34 @@ export const ANDROID_SYNC_NEW_NOTE = "Android sync is new";
 export function experimentalNote(
   reason: ExperimentalReason,
   platforms: DevicePlatformSupport,
+  text: Pick<DeviceListText, "reasonNotes" | "androidSyncNew"> = DEVICE_LIST_TEXT,
 ): string {
   return reason === "no_records_yet" && platforms.android.level === "sync"
-    ? ANDROID_SYNC_NEW_NOTE
-    : REASON_NOTES[reason];
+    ? text.androidSyncNew
+    : text.reasonNotes[reason];
 }
+
+/** The words of the generated device list, in one language. */
+export type DeviceListText = {
+  familyLabels: Readonly<Record<DirectDeviceFamily, string>>;
+  statusLabels: Readonly<Record<DeviceSupportStatus, string>>;
+  statusDescriptions: Readonly<Record<DeviceSupportStatus, string>>;
+  reasonNotes: Readonly<Record<ExperimentalReason, string>>;
+  androidSyncNew: string;
+  /** "1 model", "12 models". */
+  models: (count: number) => string;
+  /** "12 supported", "3 experimental": a family's tally. */
+  statusCount: (status: DeviceSupportStatus, count: number) => string;
+  /** The line under the legend, with the platform counts in `<strong>`. */
+  platformCounts: (counts: { android: number; ios: number; iosWithLimit: number }) => string;
+  familiesLabel: string;
+  /** A family's meta line after its model count: "sync on iPhone: 12, on Android: 14". */
+  familySync: (ios: number, android: number) => string;
+  /** The link to a family's hub. */
+  hubLink: (label: string) => string;
+  /** A family's hub path (`/devices/garmin`, `/pt/devices/garmin`). */
+  hubPath: (family: DirectDeviceFamily) => string;
+};
 
 /**
  * Supported models that sync on each phone (#586): `android` and `ios` count
@@ -134,8 +160,8 @@ function slug(status: DeviceSupportStatus): string {
   return status.replaceAll("_", "-");
 }
 
-function statusBadge(status: DeviceSupportStatus): string {
-  return `<span class="status status-${slug(status)}">${STATUS_LABELS[status]}</span>`;
+function statusBadge(status: DeviceSupportStatus, text: DeviceListText): string {
+  return `<span class="status status-${slug(status)}">${text.statusLabels[status]}</span>`;
 }
 
 type Counts = Record<DeviceSupportStatus, number>;
@@ -146,38 +172,37 @@ function countsOf(statuses: readonly DeviceSupportStatus[]): Counts {
   return counts;
 }
 
-function countsLine(counts: Counts): string {
+function countsLine(counts: Counts, text: DeviceListText): string {
   return DEVICE_SUPPORT_STATUSES.filter((status) => counts[status] > 0)
-    .map((status) => `${counts[status]} ${STATUS_LABELS[status].toLowerCase()}`)
+    .map((status) => text.statusCount(status, counts[status]))
     .join(" · ");
 }
 
 /** The status legend with model counts (`__DEVICE_SUMMARY__`). */
-export function renderDeviceSummary(): string {
+export function renderDeviceSummary(text: DeviceListText = DEVICE_LIST_TEXT): string {
   const list = directDeviceSupportList();
   const counts = countsOf(list.map((model) => model.support.status));
   const rows = DEVICE_SUPPORT_STATUSES.map(
     (status) =>
-      `<div class="status-row"><dt>${statusBadge(status)} <span class="status-count">${counts[status]} ${counts[status] === 1 ? "model" : "models"}</span></dt><dd>${STATUS_DESCRIPTIONS[status]}</dd></div>`,
+      `<div class="status-row"><dt>${statusBadge(status, text)} <span class="status-count">${text.models(counts[status])}</span></dt><dd>${text.statusDescriptions[status]}</dd></div>`,
   );
   const families = FAMILY_ORDER.map((family) => {
     const size = list.filter((model) => model.family === family).length;
-    return `<li><a href="#${family}">${escapeHtml(FAMILY_LABELS[family])}</a> <span class="status-count">${size}</span></li>`;
+    return `<li><a href="#${family}">${escapeHtml(text.familyLabels[family])}</a> <span class="status-count">${size}</span></li>`;
   });
-  const platforms = supportedPlatformCounts();
   return [
     `<dl class="status-legend">`,
     ...rows,
     `</dl>`,
-    `<p class="platform-counts">Supported models that sync: <strong>${platforms.android} on Android</strong> · <strong>${platforms.ios} on iPhone</strong>${platforms.iosWithLimit > 0 ? `, plus ${platforms.iosWithLimit} on iPhone with a limit` : ""}.</p>`,
-    `<nav aria-label="Device families"><ul class="family-nav">`,
+    `<p class="platform-counts">${text.platformCounts(supportedPlatformCounts())}</p>`,
+    `<nav aria-label="${text.familiesLabel}"><ul class="family-nav">`,
     ...families,
     `</ul></nav>`,
   ].join("\n");
 }
 
 /** One section per family, models in name order (`__DEVICE_FAMILIES__`). */
-export function renderDeviceFamilies(): string {
+export function renderDeviceFamilies(text: DeviceListText = DEVICE_LIST_TEXT): string {
   const list = directDevicePlatformList();
   return FAMILY_ORDER.map((family) => {
     const models = list
@@ -186,17 +211,17 @@ export function renderDeviceFamilies(): string {
     const items = models.map((model) => {
       const note =
         model.support.status === "experimental"
-          ? `<span class="device-note">${experimentalNote(model.support.reason, model.platforms)}</span>`
+          ? `<span class="device-note">${experimentalNote(model.support.reason, model.platforms, text)}</span>`
           : "";
-      return `<li><span class="device-name">${escapeHtml(model.displayName)}</span>${statusBadge(model.support.status)}${note}</li>`;
+      return `<li><span class="device-name">${escapeHtml(model.displayName)}</span>${statusBadge(model.support.status, text)}${note}</li>`;
     });
     const syncing = (platform: "ios" | "android") =>
       models.filter((model) => model.platforms[platform].level === "sync").length;
     return [
       `<section class="device-family" id="${family}" aria-labelledby="${family}-title">`,
-      `<h2 id="${family}-title">${escapeHtml(FAMILY_LABELS[family])}</h2>`,
-      `<p class="meta">${models.length} ${models.length === 1 ? "model" : "models"}: ${countsLine(countsOf(models.map((model) => model.support.status)))} · sync on iPhone: ${syncing("ios")}, on Android: ${syncing("android")}</p>`,
-      `<p class="family-hub"><a href="${hubPath(family)}">${escapeHtml(FAMILY_LABELS[family])}: what syncs, iPhone and Android, setup</a></p>`,
+      `<h2 id="${family}-title">${escapeHtml(text.familyLabels[family])}</h2>`,
+      `<p class="meta">${text.models(models.length)}: ${countsLine(countsOf(models.map((model) => model.support.status)), text)} · ${text.familySync(syncing("ios"), syncing("android"))}</p>`,
+      `<p class="family-hub"><a href="${text.hubPath(family)}">${escapeHtml(text.hubLink(text.familyLabels[family]))}</a></p>`,
       `<ul class="device-list">`,
       ...items,
       `</ul>`,
@@ -261,12 +286,31 @@ export const DEVICE_DATA_FILES = [
 ] as const;
 
 /** Each family's hub, in page order, for the `/devices` ItemList. */
-export function deviceFamilyLinks(): { name: string; path: string }[] {
+export function deviceFamilyLinks(
+  text: Pick<DeviceListText, "familyLabels" | "hubPath"> = DEVICE_LIST_TEXT,
+): { name: string; path: string }[] {
   return FAMILY_ORDER.map((family) => ({
-    name: FAMILY_LABELS[family],
-    path: hubPath(family),
+    name: text.familyLabels[family],
+    path: text.hubPath(family),
   }));
 }
+
+/** The English words of the generated list. */
+export const DEVICE_LIST_TEXT: DeviceListText = {
+  familyLabels: FAMILY_LABELS,
+  statusLabels: STATUS_LABELS,
+  statusDescriptions: STATUS_DESCRIPTIONS,
+  reasonNotes: REASON_NOTES,
+  androidSyncNew: ANDROID_SYNC_NEW_NOTE,
+  models: (count) => `${count} ${count === 1 ? "model" : "models"}`,
+  statusCount: (status, count) => `${count} ${STATUS_LABELS[status].toLowerCase()}`,
+  platformCounts: ({ android, ios, iosWithLimit }) =>
+    `Supported models that sync: <strong>${android} on Android</strong> · <strong>${ios} on iPhone</strong>${iosWithLimit > 0 ? `, plus ${iosWithLimit} on iPhone with a limit` : ""}.`,
+  familiesLabel: "Device families",
+  familySync: (ios, android) => `sync on iPhone: ${ios}, on Android: ${android}`,
+  hubLink: (label) => `${label}: what syncs, iPhone and Android, setup`,
+  hubPath,
+};
 
 /** When the upstream Gadgetbridge catalog snapshot was retrieved (`YYYY-MM-DD`). */
 export function deviceCatalogDate(): string {

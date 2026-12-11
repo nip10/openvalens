@@ -1,0 +1,69 @@
+---
+/**
+ * `/devices` in either language (#445, #595): the generated list of every
+ * registered model with its status, from the allowlist (`lib/devices.ts`),
+ * with its words from `src/i18n/<locale>/devices.ts`.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LastUpdated from "../LastUpdated.astro";
+import SiteFooter from "../SiteFooter.astro";
+import SiteHeader from "../SiteHeader.astro";
+import { devices as en } from "../../i18n/en/devices";
+import { devices as pt } from "../../i18n/pt-PT/devices";
+import {
+  DEVICE_DATA_FILES,
+  deviceCatalogDate,
+  deviceFamilyLinks,
+  platformDeviceCounts,
+  renderDeviceFamilies,
+  renderDeviceSummary,
+} from "../../lib/devices";
+import { routeInLocale } from "../../lib/locales";
+import type { Locale } from "../../lib/site";
+import { breadcrumbSchema, itemListSchema } from "../../lib/structuredData";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = locale === "pt" ? pt : en;
+const platforms = platformDeviceCounts();
+const intro = t.index.intro({ android: platforms.android.sync, ios: platforms.ios.sync });
+const STRINGS_FILE = locale === "pt" ? "src/i18n/pt-PT/devices.ts" : "src/i18n/en/devices.ts";
+---
+
+<BaseLayout
+  jsonLd={[
+    breadcrumbSchema([{ name: t.index.crumb, path: routeInLocale("/devices", locale) }], locale),
+    itemListSchema(t.index.familiesList, deviceFamilyLinks(t.list)),
+  ]}
+  title={t.index.title}
+  description={t.index.description}
+  lastmodFiles={[
+    ...DEVICE_DATA_FILES,
+    "src/components/pages/DevicesPage.astro",
+    STRINGS_FILE,
+  ]}
+  lastmodDates={[deviceCatalogDate()]}
+>
+  <SiteHeader />
+  <main id="top" class="wrap legal devices">
+    <div class="prose">
+      <p class="eyebrow">{t.index.eyebrow}</p>
+      <h1>{t.index.heading}</h1>
+      <LastUpdated />
+      {intro.paragraphs.map((text) => <p>{text}</p>)}
+      <p id="iphone">{intro.iphone}</p>
+      <p>{intro.pairing}</p>
+      <p class="note">{intro.note}</p>
+      <p set:html={intro.report} />
+    </div>
+    <Fragment set:html={renderDeviceSummary(t.list)} />
+    <Fragment set:html={renderDeviceFamilies(t.list)} />
+    <div class="prose">
+      <p class="meta" set:html={t.index.credits} />
+    </div>
+  </main>
+  <SiteFooter />
+</BaseLayout>

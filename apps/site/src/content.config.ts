@@ -8,6 +8,9 @@
  * - The help pages in `docs/help` (#590), read in place. The site pages add
  *   their H1, dates, sources and links around them (`src/lib/help.ts`).
  *
+ * - The pt-PT pages written in Markdown (#595), in `src/content/pt`: the
+ *   AI-apps page and the Portugal checklist. Their links are site paths.
+ *
  * Relative links are rewritten by `docs-markdown.ts` and `helpMarkdown.ts`.
  */
 import { defineCollection } from "astro:content";
@@ -48,7 +51,19 @@ function helpCollection(dir: string) {
   });
 }
 
+/** A pt-PT page in Markdown: its title and description in the front matter. */
+const ptPage = z.object({
+  title: z.string().min(1),
+  description: z.string().min(1).max(160),
+  updated: isoDate.optional(),
+  sources: z.array(z.url()).default([]),
+});
+
 export const collections = {
+  ptPages: defineCollection({
+    loader: glob({ pattern: "**/*.md", base: "./src/content/pt" }),
+    schema: ptPage,
+  }),
   aiApps: docsCollection(DOC_SECTIONS.aiApps.dir),
   aiAppGuides: docsCollection(DOC_SECTIONS.aiAppGuides.dir),
   selfHosting: docsCollection(DOC_SECTIONS.selfHosting.dir),

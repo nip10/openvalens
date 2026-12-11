@@ -1,24 +1,45 @@
 ---
 /**
  * The header of every page, the home page included: the brand, which links
- * home, and the site menu (`lib/nav.ts`), with the page's section marked.
+ * home, the site menu (`lib/nav.ts`), with the page's section marked, and the
+ * language switch (#595). The switch links the page's own translation when it
+ * has one, else the other language's home page; there is no redirect by the
+ * browser's language, so crawlers and people reach both.
  */
+import { localeOfPath, UI } from "../i18n";
+import { routeInLocale } from "../lib/locales";
 import { headerLinks } from "../lib/nav";
+import { LOCALES, type Locale } from "../lib/site";
 
 const links = headerLinks(Astro.url.pathname);
+const locale = localeOfPath(Astro.url.pathname);
+const other: Locale = locale === "en" ? "pt" : "en";
+const switchHref = Astro.locals.pageAlternates?.[other] ?? routeInLocale("/", other);
+const ui = UI[locale];
 ---
 
 <header class="wrap site-header">
-  <a class="brand" href="/"
+  <a class="brand" href={routeInLocale("/", locale)}
     ><img src="/favicon.svg" alt="" width="32" height="32" /><span>OpenValens</span></a
   >
-  <nav aria-label="Site">
+  <nav aria-label={ui.siteNav}>
     {
       links.map((link) => (
-        <a href={link.href} aria-current={link.current ? "page" : undefined}>
+        <a
+          href={link.href}
+          aria-current={link.current ? "page" : undefined}
+          hreflang={link.englishOnly ? "en" : undefined}
+        >
           {link.label}
         </a>
       ))
     }
   </nav>
+  <a
+    class="lang-switch"
+    href={switchHref}
+    hreflang={LOCALES[other].hreflang}
+    lang={LOCALES[other].hreflang}
+    title={ui.switchTitle}>{ui.switchLabel}</a
+  >
 </header>

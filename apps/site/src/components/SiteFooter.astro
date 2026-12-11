@@ -2,20 +2,16 @@
 /**
  * The footer of every page but the home page (which adds its licence and
  * trademark notes around the same links): the site's page links from
- * `lib/nav.ts`, the export guides and `/compare` (#589) among them.
+ * `lib/nav.ts`, the export guides and `/compare` (#589) among them. On a pt-PT
+ * page (#595), the links to pages that exist only in English, the legal pages
+ * among them, are listed apart under "Disponível em inglês".
  */
-import { FOOTER_LINKS } from "../lib/nav";
+import { localeOfPath } from "../i18n";
+import FooterLinks from "./FooterLinks.astro";
+
+const locale = localeOfPath(Astro.url.pathname);
 ---
 
 <footer class="wrap site-footer">
-  <ul class="footer-links">
-    {
-      FOOTER_LINKS.map((link) => (
-        <li>
-          <a href={link.href}>{link.label}</a>
-        </li>
-      ))
-    }
-    <li>© 2026 The OpenValens contributors</li>
-  </ul>
+  <FooterLinks locale={locale} />
 </footer>

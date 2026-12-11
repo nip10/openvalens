@@ -10,9 +10,10 @@ import {
   LOCALES as APP_LOCALES,
   type Locale as AppLocale,
 } from "../../../../packages/i18n/src/locales";
+import { formatDate, listText, localHref } from "../i18n";
 import { formatReleaseDate, type ReleaseNotes } from "./changelog";
 import { platformDeviceCounts, supportedDeviceCountLabel } from "./devices";
-import { GITHUB_URL, LICENSE_URL } from "./site";
+import { GITHUB_URL, LICENSE_URL, type Locale } from "./site";
 
 export type HomeFactKey = "devices" | "releases" | "exports" | "licence" | "languages";
 
@@ -30,6 +31,12 @@ export type HomeFact = {
 export const APP_LANGUAGE_NAMES: Readonly<Record<AppLocale, string>> = {
   en: "English",
   "pt-PT": "Portuguese (Portugal)",
+};
+
+/** The same, as the pt-PT home page names them (#595). */
+export const APP_LANGUAGE_NAMES_PT: Readonly<Record<AppLocale, string>> = {
+  en: "inglês",
+  "pt-PT": "português (Portugal)",
 };
 
 /**
@@ -55,10 +62,11 @@ function listInWords(items: readonly string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
-export function buildHomeFacts(inputs: HomeFactInputs): HomeFact[] {
+export function buildHomeFacts(inputs: HomeFactInputs, locale: Locale = "en"): HomeFact[] {
   const latest = inputs.releases[0];
   const first = inputs.releases.at(-1);
   if (!latest || !first) throw new Error("the home page's facts need at least one release");
+  if (locale === "pt") return buildHomeFactsPt(inputs, latest, first);
   return [
     {
       key: "devices",
@@ -116,12 +124,82 @@ export function buildHomeFacts(inputs: HomeFactInputs): HomeFact[] {
   ];
 }
 
+/** The same facts in pt-PT (#595): the same figures and links, dates as Portugal writes them. */
+function buildHomeFactsPt(
+  inputs: HomeFactInputs,
+  latest: HomeFactInputs["releases"][number],
+  first: HomeFactInputs["releases"][number],
+): HomeFact[] {
+  const date = (value: string) => formatDate(value, "pt");
+  return [
+    {
+      key: "devices",
+      figure: supportedDeviceCountLabel(inputs.devices.android),
+      text: `dispositivos sincronizam com a aplicação para Android por Bluetooth, e ${supportedDeviceCountLabel(inputs.devices.ios)} com a aplicação para iPhone, sem a aplicação do fabricante.`,
+      source: {
+        before: "Contados a partir do código da aplicação: ",
+        link: { href: localHref("/devices", "pt"), label: "dispositivos suportados" },
+        after: ".",
+      },
+    },
+    {
+      key: "releases",
+      figure: String(inputs.releases.length),
+      text: `versões desde ${date(first.date)}. A mais recente, a versão ${latest.version}, saiu a ${date(latest.date)}.`,
+      source: {
+        before: "As notas de cada versão: ",
+        link: { href: "/changelog", label: "histórico de versões (em inglês)" },
+        after: ".",
+      },
+    },
+    {
+      key: "exports",
+      figure: String(EXPORT_FORMATS.length),
+      text: `formatos de exportação: todo o seu registo em ${EXPORT_FORMATS[0]}, os registos que escolher em ${EXPORT_FORMATS[1]} ou numa página para imprimir.`,
+      source: {
+        before: "Como exportar: ",
+        link: { href: `${localHref("/support", "pt")}#export`, label: "suporte" },
+        after: ".",
+      },
+    },
+    {
+      key: "licence",
+      figure: "AGPL",
+      text: "v3.0 ou posterior: o código do servidor, da aplicação web e das aplicações móveis é público, e o Cloud corre o mesmo código.",
+      source: {
+        before: "A licença: ",
+        link: { href: LICENSE_URL, label: "LICENSE no GitHub" },
+        after: ".",
+      },
+    },
+    {
+      key: "languages",
+      figure: String(inputs.languages.length),
+      text: `idiomas na aplicação: ${listText(
+        inputs.languages.map((locale) => APP_LANGUAGE_NAMES_PT[locale]),
+        "pt",
+      )}.`,
+      source: {
+        before: "A lista de idiomas da aplicação: ",
+        link: {
+          href: `${GITHUB_URL}/blob/main/${APP_LOCALES_FILE}`,
+          label: "locales.ts no GitHub",
+        },
+        after: ".",
+      },
+    },
+  ];
+}
+
 /** The facts from the repository's data. */
-export function homeFacts(releases: readonly ReleaseNotes[]): HomeFact[] {
+export function homeFacts(releases: readonly ReleaseNotes[], locale: Locale = "en"): HomeFact[] {
   const counts = platformDeviceCounts();
-  return buildHomeFacts({
-    devices: { android: counts.android.sync, ios: counts.ios.sync },
-    releases,
-    languages: APP_LOCALES,
-  });
+  return buildHomeFacts(
+    {
+      devices: { android: counts.android.sync, ios: counts.ios.sync },
+      releases,
+      languages: APP_LOCALES,
+    },
+    locale,
+  );
 }

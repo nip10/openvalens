@@ -7,6 +7,10 @@
  * (`src/data/lastmod.json`), never the build date.
  *
  * The default slot goes after the document, `before` between the dates and it.
+ *
+ * It also renders a pt-PT page written in Markdown (`src/content/pt`, #595),
+ * whose title is in its front matter; the frame's words follow the page's
+ * language.
  */
 import { render, type CollectionEntry } from "astro:content";
 
@@ -14,7 +18,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
 import SiteFooter from "./SiteFooter.astro";
 import SiteHeader from "./SiteHeader.astro";
-import { formatReleaseDate } from "../lib/changelog";
+import { formatDate, localeOfPath, UI } from "../i18n";
 import { DOC_SECTIONS, docAppliesTo, docDescription, docTitle } from "../lib/docs";
 import { fileLastmod } from "../lib/lastmod";
 import { GITHUB_URL } from "../lib/site";
@@ -23,7 +27,8 @@ import { breadcrumbSchema, type Crumb, type JsonLd } from "../lib/structuredData
 type DocEntry =
   | CollectionEntry<"aiApps">
   | CollectionEntry<"aiAppGuides">
-  | CollectionEntry<"selfHosting">;
+  | CollectionEntry<"selfHosting">
+  | CollectionEntry<"ptPages">;
 
 interface Props {
   entry: DocEntry;
@@ -42,18 +47,26 @@ interface Props {
 const { entry, crumbs, pageTitle, description, jsonLd = [], lastmodFiles = [] } =
   Astro.props;
 
-const sourceFile = `${DOC_SECTIONS[entry.collection].dir}/${entry.id}`;
+const locale = localeOfPath(Astro.url.pathname);
+const ui = UI[locale];
+const sourceFile =
+  entry.collection === "ptPages"
+    ? `apps/site/${entry.filePath}`
+    : `${DOC_SECTIONS[entry.collection].dir}/${entry.id}`;
 const markdown = entry.body ?? "";
-const title = docTitle(markdown);
+const title = entry.collection === "ptPages" ? entry.data.title : docTitle(markdown);
 const appliesTo = docAppliesTo(markdown);
 const updated = fileLastmod(sourceFile);
 const { Content } = await render(entry);
+const source = locale === "pt" ? "Fonte no GitHub" : "Source on GitHub";
+const applies = locale === "pt" ? "Aplica-se ao OpenValens" : "Applies to OpenValens";
 ---
 
 <BaseLayout
   title={pageTitle ?? `${title} · OpenValens`}
-  description={description ?? docDescription(markdown)}
-  jsonLd={[breadcrumbSchema(crumbs), ...jsonLd]}
+  description={description ??
+    (entry.collection === "ptPages" ? entry.data.description : docDescription(markdown))}
+  jsonLd={[breadcrumbSchema(crumbs, locale), ...jsonLd]}
   lastmodFiles={[sourceFile, ...lastmodFiles]}
 >
   <SiteHeader />
@@ -62,9 +75,9 @@ const { Content } = await render(entry);
       <Breadcrumbs trail={crumbs} />
       <h1>{title}</h1>
       <p class="meta">
-        {appliesTo && <span>Applies to OpenValens {appliesTo} · </span>}
-        Last updated <time datetime={updated}>{formatReleaseDate(updated)}</time> ·
-        <a href={`${GITHUB_URL}/blob/main/${sourceFile}`}>Source on GitHub</a>
+        {appliesTo && <span>{applies} {appliesTo} · </span>}
+        {ui.lastUpdated} <time datetime={updated}>{formatDate(updated, locale)}</time> ·
+        <a href={`${GITHUB_URL}/blob/main/${sourceFile}`}>{source}</a>
       </p>
       <slot name="before" />
       <div class="doc-body">

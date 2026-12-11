@@ -1,0 +1,39 @@
+---
+/**
+ * `/pt/preventive-care/portugal` (#595): the DGS checklist in pt-PT, from
+ * `src/content/pt/preventive-care/portugal.md`. It states the same item, ages,
+ * interval and source as the English page (`docs/help/preventive-care/portugal.md`).
+ */
+import { getEntry } from "astro:content";
+
+import HelpPage from "../../../components/HelpPage.astro";
+import { signupUrl } from "../../../lib/site";
+
+const entry = await getEntry("ptPages", "preventive-care/portugal");
+if (!entry) throw new Error("src/content/pt/preventive-care/portugal.md is missing");
+---
+
+<HelpPage
+  entry={entry}
+  title={`${entry.data.title} · OpenValens`}
+  heading="Lista de cuidados preventivos: Portugal"
+  eyebrow="Cuidados preventivos"
+  crumbs={[
+    { name: "Cuidados preventivos em Portugal", path: "/pt/preventive-care/portugal" },
+  ]}
+  related={[
+    { href: "/preventive-care", label: "As listas dos outros países (em inglês)" },
+    {
+      href: "/templates/doctor-visit-summary",
+      label: "Modelo de resumo para a consulta médica (em inglês)",
+    },
+    { href: "/templates/blood-test-tracker", label: "Modelo de registo de análises (em inglês)" },
+  ]}
+  cta={{
+    heading: "Guarde-o como registo no OpenValens",
+    text: "Na aplicação OpenValens, os Cuidados preventivos mostram estes itens para a sua região e faixa etária, e permitem-lhe registar quando fez cada um.",
+    href: signupUrl("preventive-care-portugal"),
+    label: "Criar a sua conta OpenValens",
+  }}
+  alternates={{ en: "/preventive-care/portugal", pt: "/pt/preventive-care/portugal" }}
+/>

@@ -3,17 +3,19 @@
  * The visible breadcrumb trail, Home first and the page itself last. The page
  * passes the same trail (without Home) to `breadcrumbSchema` for its JSON-LD.
  */
-import type { Crumb } from "../lib/structuredData";
+import { localeOfPath, UI } from "../i18n";
+import { homeCrumb, type Crumb } from "../lib/structuredData";
 
 interface Props {
   trail: readonly Crumb[];
 }
 
 const { trail } = Astro.props;
-const crumbs = [{ name: "Home", path: "/" }, ...trail];
+const locale = localeOfPath(Astro.url.pathname);
+const crumbs = [homeCrumb(locale), ...trail];
 ---
 
-<nav class="breadcrumbs" aria-label="Breadcrumb">
+<nav class="breadcrumbs" aria-label={UI[locale].breadcrumb}>
   <ol>
     {
       crumbs.map((crumb, index) =>

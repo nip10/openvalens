@@ -591,6 +591,8 @@ export function keepAndLose(family: DirectDeviceFamily): { keep: string[]; lose:
 /** Gadgetbridge's pages for a family's devices (category and vendor), most models first. */
 export function gadgetbridgeFamilyPages(
   family: DirectDeviceFamily,
+  labelOf: (vendor: string, category: string) => string = (vendor, category) =>
+    `${vendorLabel(vendor)} ${CATEGORY_LABELS[category] ?? category.replaceAll("-", " ")}`,
 ): { href: string; label: string }[] {
   const pages = new Map<string, { href: string; label: string; count: number }>();
   for (const model of familyModels(family)) {
@@ -599,7 +601,7 @@ export function gadgetbridgeFamilyPages(
     const key = `${device.category}/${device.resolvedVendor}`;
     const entry = pages.get(key) ?? {
       href: `https://gadgetbridge.org/gadgets/${key}/`,
-      label: `${vendorLabel(device.resolvedVendor)} ${CATEGORY_LABELS[device.category] ?? device.category.replaceAll("-", " ")}`,
+      label: labelOf(device.resolvedVendor, device.category),
       count: 0,
     };
     entry.count += 1;
@@ -635,7 +637,7 @@ const VENDOR_LABELS: Readonly<Record<string, string>> = {
   gloryfit: "GloryFit",
 };
 
-function vendorLabel(vendor: string): string {
+export function vendorLabel(vendor: string): string {
   return (
     VENDOR_LABELS[vendor] ??
     vendor
@@ -722,12 +724,17 @@ export function platformCell(support: PlatformSupport): string {
  */
 export const DEVICE_PAGE_FILES = [...DEVICE_DATA_FILES, "src/lib/device-pages.ts"] as const;
 
-/** The date a device page shows as "Last updated": the same date as its sitemap `lastmod`. */
-export function devicePageLastmod(sourceFile: string): string {
+/**
+ * The date a device page shows as "Last updated": the same date as its sitemap
+ * `lastmod`. `extra` are more repository paths the page is built from (its
+ * component and string table, #595).
+ */
+export function devicePageLastmod(sourceFile: string, extra: readonly string[] = []): string {
   return latestDate(
     [
       sourceFile,
       ...DEVICE_PAGE_FILES.map((file) => (file.startsWith("src/") ? `apps/site/${file}` : file)),
+      ...extra,
     ],
     [deviceCatalogDate()],
   );

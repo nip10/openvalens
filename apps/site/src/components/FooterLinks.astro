@@ -1,0 +1,62 @@
+---
+/**
+ * The footer's page links (`lib/nav.ts`) and the copyright line, shared by
+ * `SiteFooter` and the home page's footer. On a pt-PT page the links to
+ * English-only pages (the legal pages, the export guides, the changelog) come
+ * after "Disponível em inglês:" and carry `hreflang="en"` (#595).
+ */
+import { UI } from "../i18n";
+import { footerLinks, type NavLink } from "../lib/nav";
+import type { Locale } from "../lib/site";
+
+interface Props {
+  locale: Locale;
+  /** Links the home page adds after the site's own (contributing, security, trademark). */
+  extra?: readonly NavLink[];
+}
+
+const { locale, extra = [] } = Astro.props;
+const links = footerLinks(locale);
+const local = links.filter((link) => !link.englishOnly);
+const english = links.filter((link) => link.englishOnly);
+const ui = UI[locale];
+/** A link to an English-only page, marked as English. */
+const inEnglish = (link: NavLink) => ({ href: link.href, hreflang: "en" });
+---
+
+<ul class="footer-links">
+  {
+    local.map((link) => (
+      <li>
+        <a href={link.href}>{link.label}</a>
+      </li>
+    ))
+  }
+  {
+    english.length === 0 &&
+      extra.map((link) => (
+        <li>
+          <a href={link.href}>{link.label}</a>
+        </li>
+      ))
+  }
+  {english.length === 0 && <li>{ui.copyright}</li>}
+</ul>
+{
+  english.length > 0 && (
+    <ul class="footer-links footer-english" aria-label={ui.englishOnly}>
+      <li class="footer-english-label">{ui.englishOnly}:</li>
+      {english.map((link) => (
+        <li>
+          <a {...inEnglish(link)}>{link.label}</a>
+        </li>
+      ))}
+      {extra.map((link) => (
+        <li>
+          <a {...inEnglish(link)}>{link.label}</a>
+        </li>
+      ))}
+      <li>{ui.copyright}</li>
+    </ul>
+  )
+}

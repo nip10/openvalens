@@ -74,6 +74,84 @@ export const ALLOWED_PHRASES = [
 ];
 
 /**
+ * The same rules in European Portuguese, for the pt-PT pages (#595) and the
+ * pt-PT store listing: each pattern mirrors an English one above. A pt-PT
+ * page is scanned against both lists (product and device names stay English).
+ *
+ * "Rastreio" (a screening programme, as the DGS and the app name them: "Rastreio
+ * do colo do útero") is allowed as a noun; the verb "rastrear" (to screen for)
+ * is not. "Preventivo" ("Cuidados preventivos", the app's section) is allowed;
+ * "prevenir" and "prevenção" are not. "Tratar dados" (the GDPR's "processing")
+ * is allowed; "tratar" a condition and "tratamento" are not.
+ */
+/** A whole word or phrase, case-insensitive: `\b` does not see accented letters. */
+function ptWord(source: string): RegExp {
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${source})(?![\\p{L}\\p{N}])`, "iu");
+}
+
+export const BANNED_TERMS_PT = [
+  /diagn[oó]stic/iu,
+  ptWord("dete(t|c|ç)\\p{L}*"),
+  ptWord("rastre(ar|a|am|amos|e|ie|iem)"),
+  ptWord("prev(er|ê|eem|emos|isão|isões)"),
+  ptWord("interpret\\p{L}*"),
+  ptWord("trat(ar|a|e|am|amos|amentos?)"),
+  ptWord("cura(r|s)?"),
+  /(aviso|deteção|detecção) precoce/iu,
+  /(grau|qualidade|nível) (clínic|médic)|de (nível|grau) médico/iu,
+  /clinicamente (validad|comprovad)/iu,
+  /aprovad[oa]s? por médicos/iu,
+  ptWord("anorma(l|is)"),
+  ptWord("em risco"),
+  /(pontuação|índice) de risco/iu,
+  /idade biológica/iu,
+  /médico (de|com) IA|IA médica/iu,
+  /(aconselhamento|conselho)s? médico/iu,
+  /melhora(r|rá)? (a sua |o seu )?(saúde|bem-estar)/iu,
+  ptWord("mais saudáve(l|is)"),
+  ptWord("monitoriz\\p{L}*"),
+  ptWord("prev(en|in)(ir|ção|ções|e|em|ido|ida|imos)"),
+  /o que (está|há) de errado/iu,
+  /(?<![\p{L}])vend(e|em|emos|er|a|am)(?![\p{L}]).{0,40}(?<![\p{L}])dados(?![\p{L}])/iu,
+  /longevidade/iu,
+  /otimiz(e|ar|a) (o seu|a sua|os seus|as suas)/iu,
+  ptWord("revert(er|e|a)"),
+  /(conforme|em conformidade) com o RGPD|RGPD[- ]?(certificad|conform)|certificad[oa] (pelo )?RGPD/iu,
+  /nunca partilhamos/iu,
+  /(grau|nível) (bancário|militar)/iu,
+  /100 ?% (segur|privad)/iu,
+  ptWord("inviolável"),
+  /impossível de piratear/iu,
+  ptWord("em tempo real"),
+];
+
+/** Allowed exact phrases that contain a banned pt-PT term: the disclaimer, the FAQ question, the GDPR term. */
+export const ALLOWED_PHRASES_PT = [
+  /Não é aconselhamento médico e pode estar errado\./g,
+  /É aconselhamento médico\?/g,
+  // The GDPR's "processing": the subprocessors "tratam dados pessoais".
+  /tratam dados pessoais/g,
+];
+
+/**
+ * Common Brazilian Portuguese words a pt-PT page must not use (#595), with
+ * the Portugal word in the comment: the site is written for Portugal.
+ */
+export const PT_BR_MARKERS = [
+  ptWord("vocês?"), // o utilizador, or no pronoun
+  ptWord("celular(es)?"), // telemóvel
+  ptWord("telas?"), // ecrã
+  ptWord("arquivos?"), // ficheiro
+  ptWord("usuári[oa]s?"), // utilizador
+  ptWord("baixar"), // transferir
+  ptWord("registros?"), // registo
+  ptWord("aplicativos?"), // aplicação
+  ptWord("senhas?"), // palavra-passe
+  ptWord("contatos?"), // contacto
+  ptWord("equipe"), // equipa
+];
+
+/**
  * Competitors that are never named anywhere (#445): only a generic "closed
  * apps / OpenValens" contrast. Assembled from parts so this file does not name
  * one either. Matched case-insensitively, also inside domains. The help guides
@@ -116,6 +194,8 @@ export const COMPARED_PRODUCTS: readonly { name: string; pattern: RegExp }[] = [
 export const COMPARED_PRODUCT_MENTIONS: readonly RegExp[] = [
   /\bwithout Garmin Connect\b/gi,
   /\bno Garmin Connect app\b/gi,
+  // The same answer on the pt-PT home page (#595).
+  /\bsem (o|a aplicação) Garmin Connect\b/gi,
 ];
 
 /** The site section where compared products may be named. */

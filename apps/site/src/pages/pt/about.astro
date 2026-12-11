@@ -1,0 +1,14 @@
+---
+/** `/pt/about` (#595): `ArticlePage.astro` with `src/i18n/pt-PT/about.ts`. */
+import ArticlePage from "../../components/pages/ArticlePage.astro";
+import { about } from "../../i18n/pt-PT/about";
+import { aboutPageSchema } from "../../lib/structuredData";
+---
+
+<ArticlePage
+  locale="pt"
+  path="/about"
+  article={about}
+  stringsFile="src/i18n/pt-PT/about.ts"
+  jsonLd={[aboutPageSchema("pt")]}
+/>

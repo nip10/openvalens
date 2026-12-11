@@ -28,6 +28,8 @@ interface Props {
   ogImageAlt?: string;
   /** Other-locale versions of this page, by locale (from `pages.ts`). */
   alternates?: Partial<Record<Locale, string>>;
+  /** The page's language (`og:locale`). */
+  locale?: Locale;
   noindex?: boolean;
   jsonLd?: readonly JsonLd[];
   /** `YYYY-MM-DD`: when the page's content last changed. */
@@ -42,6 +44,7 @@ const {
   ogDescription = description,
   ogImageAlt = OG_IMAGE_ALT,
   alternates = {},
+  locale = "en",
   noindex = false,
   jsonLd = [],
   lastmod,
@@ -54,6 +57,9 @@ const alternateLinks = (Object.entries(alternates) as [Locale, string][]).map(([
   href: siteUrl(href),
 }));
 const xDefault = alternates.en ? siteUrl(alternates.en) : undefined;
+const ogAlternates = (Object.keys(alternates) as Locale[])
+  .filter((other) => other !== locale)
+  .map((other) => LOCALES[other].og);
 ---
 
 <meta name="description" content={description} />
@@ -65,6 +71,8 @@ const xDefault = alternates.en ? siteUrl(alternates.en) : undefined;
 {lastmod && <meta name="dcterms.modified" content={lastmod} />}
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:locale" content={LOCALES[locale].og} />
+{ogAlternates.map((og) => <meta property="og:locale:alternate" content={og} />)}
 <meta property="og:title" content={ogTitle} />
 <meta property="og:description" content={ogDescription} />
 <meta property="og:url" content={canonical} />

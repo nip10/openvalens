@@ -89,6 +89,20 @@ export const LLMS_SECTIONS: readonly Section[] = [
     title: "Legal",
     entries: [{ page: "/privacy" }, { page: "/terms" }, { page: "/subprocessors" }],
   },
+  // The main pt-PT pages (#595); each English page above links its own translation.
+  {
+    title: "Português",
+    entries: [
+      { page: "/pt" },
+      { page: "/pt/devices" },
+      { page: "/pt/self-hosting" },
+      { page: "/pt/ai-apps" },
+      { page: "/pt/preventive-care/portugal" },
+      { page: "/pt/about" },
+      { page: "/pt/editorial-policy" },
+      { page: "/pt/support" },
+    ],
+  },
 ];
 
 /** The sections whose pages `/llms-full.txt` holds: guides and reference rendered from docs/. */

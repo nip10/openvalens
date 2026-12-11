@@ -7,16 +7,20 @@
  * Ported from Wonder Money's `HomeFacts.astro` (#932).
  */
 import type { HomeFact } from "../lib/homeFacts";
+import type { Locale } from "../lib/site";
 
 interface Props {
   facts: readonly HomeFact[];
+  locale?: Locale;
 }
 
-const { facts } = Astro.props;
+const { facts, locale = "en" } = Astro.props;
 ---
 
 <section class="wrap home-facts" aria-labelledby="home-facts-title">
-  <h2 id="home-facts-title" class="eyebrow">OpenValens in figures</h2>
+  <h2 id="home-facts-title" class="eyebrow">
+    {locale === "pt" ? "O OpenValens em números" : "OpenValens in figures"}
+  </h2>
   <ul class="facts">
     {
       facts.map((fact) => (
