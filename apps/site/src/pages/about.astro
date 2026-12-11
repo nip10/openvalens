@@ -6,12 +6,6 @@ import SiteHeader from "../components/SiteHeader.astro";
 import { aboutPageSchema, breadcrumbSchema } from "../lib/structuredData";
 import { CLOUD_PRICES, CONTACT_EMAIL, GITHUB_URL, LEGAL_ENTITY, LICENSE_URL } from "../lib/site";
 
-const nav = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About", current: true },
-  { href: "/support", label: "Support" },
-  { href: GITHUB_URL, label: "Source" },
-];
 ---
 
 <BaseLayout
@@ -19,7 +13,7 @@ const nav = [
   title="About OpenValens: who builds it, where it runs and how it is funded"
   description="Who builds OpenValens, where OpenValens Cloud is hosted, how the project is funded, its open-source licence, how to reach us, and the projects and public sources it builds on."
 >
-  <SiteHeader links={nav} />
+  <SiteHeader />
   <main id="top" class="wrap legal">
     <article class="prose">
       <p class="eyebrow">About</p>
@@ -113,5 +107,5 @@ const nav = [
       </p>
     </article>
   </main>
-  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+  <SiteFooter />
 </BaseLayout>

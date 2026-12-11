@@ -82,12 +82,12 @@ server is restarted.
 1. Invite people as usual. They join with the emailed token and code.
 2. Each person signs in with their email link, opens **Settings → Sign-in
    methods** and chooses **Connect**.
-3. From then on **Continue with <name>** on the sign-in page signs them in.
+3. From then on **Continue with …** (your `OIDC_DISPLAY_NAME`) on the sign-in page signs them in.
 
 ## Not supported
 
 More than one OIDC provider, other named social buttons (GitHub), SAML,
 SCIM and roles from IdP claims. Google and Apple have their own page:
-[Google and Apple sign-in](google-apple-sign-in.md). The mobile app shows **Continue with <name>**
+[Google and Apple sign-in](google-apple-sign-in.md). The mobile app shows **Continue with …** (your `OIDC_DISPLAY_NAME`)
 when OIDC is configured (#295), but signing in with OIDC on a phone is not yet
 verified on devices.

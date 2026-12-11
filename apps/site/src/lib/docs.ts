@@ -159,11 +159,14 @@ export function docDescription(markdown: string, max = 160): string {
     .filter((block) => block && !/^(#|>|\||[-*] |\d+\. |\*\*Applies to)/.test(block));
   const text = plainText(paragraphs[0] ?? "");
   if (text.length <= max) return text;
-  const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [text];
+  // A sentence ends at ".", "!" or "?" before a space or the end, so "claude.ai"
+  // and "setup.sh" stay inside theirs.
+  const sentences = text.match(/\S.*?[.!?]+(?=\s|$)/g) ?? [text];
   let out = "";
   for (const sentence of sentences) {
-    if ((out + sentence).trim().length > max) break;
-    out += sentence;
+    const next = out ? `${out} ${sentence}` : sentence;
+    if (next.length > max) break;
+    out = next;
   }
-  return (out.trim() || `${text.slice(0, max - 1).replace(/\s+\S*$/, "")}…`).trim();
+  return out || `${text.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
 }

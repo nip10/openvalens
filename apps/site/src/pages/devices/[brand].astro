@@ -38,7 +38,6 @@ import {
 } from "../../lib/device-pages";
 import { deviceCatalogDate } from "../../lib/devices";
 import { pageSourceFile } from "../../lib/pages";
-import { GITHUB_URL } from "../../lib/site";
 import { breadcrumbSchema, itemListSchema } from "../../lib/structuredData";
 import { deviceCapabilities } from "../../../../../packages/health-record/src/device-capabilities";
 import type { DirectDeviceFamily } from "../../../../../packages/health-record/src/direct-device-models";
@@ -70,12 +69,6 @@ const trail = [
   { name: label, path: hubPath(family) },
 ];
 
-const nav = [
-  { href: "/", label: "Home" },
-  { href: "/devices", label: "Devices", current: true },
-  { href: "/support", label: "Support" },
-  { href: GITHUB_URL, label: "Source" },
-];
 ---
 
 <BaseLayout
@@ -94,7 +87,7 @@ const nav = [
   lastmodFiles={DEVICE_PAGE_FILES}
   lastmodDates={[deviceCatalogDate()]}
 >
-  <SiteHeader links={nav} />
+  <SiteHeader />
   <main id="top" class="wrap legal devices device-page">
     <Breadcrumbs trail={trail} />
     <div class="prose">
@@ -266,5 +259,5 @@ const nav = [
       <p><a href="/devices">All supported devices</a></p>
     </div>
   </main>
-  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+  <SiteFooter />
 </BaseLayout>

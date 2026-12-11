@@ -4,7 +4,6 @@ import { breadcrumbSchema, itemListSchema } from "../lib/structuredData";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import LastUpdated from "../components/LastUpdated.astro";
-import { GITHUB_URL } from "../lib/site";
 import {
   DEVICE_DATA_FILES,
   deviceCatalogDate,
@@ -16,12 +15,6 @@ import {
 
 const platforms = platformDeviceCounts();
 
-const nav = [
-  { href: "/", label: "Home" },
-  { href: "/devices", label: "Devices", current: true },
-  { href: "/support", label: "Support" },
-  { href: GITHUB_URL, label: "Source" },
-];
 ---
 
 <BaseLayout
@@ -34,7 +27,7 @@ const nav = [
   lastmodFiles={DEVICE_DATA_FILES}
   lastmodDates={[deviceCatalogDate()]}
 >
-  <SiteHeader links={nav} />
+  <SiteHeader />
   <main id="top" class="wrap legal devices">
     <div class="prose">
       <p class="eyebrow">Devices</p>
@@ -81,5 +74,5 @@ const nav = [
       </p>
     </div>
   </main>
-  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+  <SiteFooter />
 </BaseLayout>

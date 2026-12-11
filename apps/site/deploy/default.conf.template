@@ -4,17 +4,32 @@
 # devices.html. Any path the site does not have gets the 404 page with status
 # 404, except the web app's old paths on this domain, which redirect to the app
 # (bookmarks, emailed sign-in links, old clients' /rpc and /api calls).
+#
+# Every indexable page has a Markdown copy at <page>.md (/index.md for the home
+# page, #594). A request whose Accept header names text/markdown gets that
+# copy at the page's own URL; `$markdown_suffix` is ".md" for those requests.
+map $http_accept $markdown_suffix {
+    default "";
+    "~*text/markdown" ".md";
+}
+
 server {
     listen 80;
     server_name _;
     root /usr/share/nginx/html;
     index index.html;
+    # The image's MIME types, plus Markdown (the http block's `types` would be
+    # replaced, not extended, by a `types` block here alone).
+    include /etc/nginx/mime.types;
+    types {
+        text/markdown md;
+    }
     # Relative Location headers: TLS ends at the proxy in front of this server.
     absolute_redirect off;
     charset utf-8;
-    charset_types text/plain text/csv text/css text/xml application/xml application/atom+xml application/javascript text/javascript application/json image/svg+xml;
+    charset_types text/plain text/markdown text/csv text/css text/xml application/xml application/atom+xml application/javascript text/javascript application/json image/svg+xml;
     gzip on;
-    gzip_types text/plain text/csv text/css text/xml application/xml application/atom+xml application/javascript text/javascript application/json image/svg+xml;
+    gzip_types text/plain text/markdown text/csv text/css text/xml application/xml application/atom+xml application/javascript text/javascript application/json image/svg+xml;
     error_page 404 /404.html;
 
     # www.<domain> → <domain>, keeping the path.
@@ -38,7 +53,34 @@ server {
     location = / {
         include /etc/nginx/site-security-headers.conf;
         add_header Cache-Control "public, max-age=3600";
-        try_files /index.html =404;
+        add_header Vary "Accept";
+        try_files /index$markdown_suffix /index.html =404;
+    }
+
+    # The MCP Registry's domain check (#592): the public key that proves
+    # openvalens.com publishes com.openvalens/* servers. Plain text, never the app.
+    location = /.well-known/mcp-registry-auth {
+        include /etc/nginx/site-security-headers.conf;
+        add_header Cache-Control "public, max-age=3600";
+        types { }
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
+    # A page's Markdown copy (#594), opened by its .md URL: the HTML page is the
+    # canonical one, so search engines index that and not the copy.
+    location = /index.md {
+        include /etc/nginx/site-security-headers.conf;
+        add_header Cache-Control "public, max-age=3600";
+        add_header Link "<https://$host/>; rel=\"canonical\"";
+        try_files $uri =404;
+    }
+
+    location ~ ^(/.+)\.md$ {
+        include /etc/nginx/site-security-headers.conf;
+        add_header Cache-Control "public, max-age=3600";
+        add_header Link "<https://$host$1>; rel=\"canonical\"";
+        try_files $uri =404;
     }
 
     # The not-found page is only ever served with status 404.
@@ -102,9 +144,11 @@ server {
 
     # Pages without .html, and every other built file: robots.txt, llms.txt,
     # /.well-known/*, the IndexNow key, images and styles. Anything else is a 404.
+    # With Accept: text/markdown, a page's Markdown copy comes first.
     location / {
         include /etc/nginx/site-security-headers.conf;
         add_header Cache-Control "public, max-age=3600";
-        try_files $uri $uri.html =404;
+        add_header Vary "Accept";
+        try_files $uri$markdown_suffix $uri $uri.html =404;
     }
 }

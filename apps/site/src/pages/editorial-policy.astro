@@ -7,12 +7,6 @@ import SiteHeader from "../components/SiteHeader.astro";
 import { breadcrumbSchema } from "../lib/structuredData";
 import { CONTACT_EMAIL, GITHUB_URL, LEGAL_ENTITY } from "../lib/site";
 
-const nav = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/support", label: "Support" },
-  { href: GITHUB_URL, label: "Source" },
-];
 const SITE_SOURCE = `${GITHUB_URL}/tree/main/apps/site`;
 ---
 
@@ -22,7 +16,7 @@ const SITE_SOURCE = `${GITHUB_URL}/tree/main/apps/site`;
   description="How OpenValens checks what its website says: figures counted from the code, wording rules, primary sources for health facts, dated pages and corrections."
   lastmodFiles={["src/components/IntendedPurpose.astro"]}
 >
-  <SiteHeader links={nav} />
+  <SiteHeader />
   <main id="top" class="wrap legal">
     <article class="prose">
       <p class="eyebrow">About</p>
@@ -140,5 +134,5 @@ const SITE_SOURCE = `${GITHUB_URL}/tree/main/apps/site`;
       </p>
     </article>
   </main>
-  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+  <SiteFooter />
 </BaseLayout>

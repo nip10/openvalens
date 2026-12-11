@@ -8,14 +8,22 @@
  * 2. `_headers` with the security headers, whose CSP is the pages' `<meta>`
  *    policy plus the inline hashes of every page and `frame-ancestors`.
  *    The Dockerfile turns it into nginx `add_header` lines.
- * 3. The checks; any finding fails the build:
+ * 3. The Markdown copy of every indexable page (`<page>.md`, #594), which the
+ *    page announces with `<link rel="alternate" type="text/markdown">`, and
+ *    `llms.txt` / `llms-full.txt` from them (`lib/llmsTxt.ts`). A listed page
+ *    that is not built, or a page without its copy, is a finding.
+ * 4. The checks; any finding fails the build:
  *    - the third-party audit (`audit.ts`);
  *    - the JSON-LD (#581): every block parses and its prices, version and URLs
  *      match `site.ts`, the root `package.json`, the built pages and the page's
  *      visible text.
  */
-import { readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { existsSync } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+
+import { buildLlmsFullTxt, buildLlmsTxt, LLMS_ABOUT, type LlmsPage } from "../src/lib/llmsTxt";
+import { markdownPath, pageMarkdown } from "../src/lib/pageMarkdown";
 
 import { CLOUD_PRICES, PRICE_CURRENCY, SITE_NAME, SITE_URL, siteUrl } from "../src/lib/site";
 import {
@@ -77,7 +85,7 @@ export type SitemapEntry = {
 export function sitemapEntries(pages: readonly BuiltPage[], findings: Finding[]): SitemapEntry[] {
   const entries: SitemapEntry[] = [];
   for (const page of pages) {
-    if (page.path === "/404" || isNoindex(page.html) || isRedirect(page.html)) continue;
+    if (!isIndexable(page)) continue;
     const loc = siteUrl(page.path);
     const canonical = canonicalOf(page.html);
     if (canonical !== loc) {
@@ -334,14 +342,122 @@ export function hoistCspMeta(html: string): string {
   return without.replace(/(<meta charset="utf-8">)/, `$1\n    ${meta.trim()}`);
 }
 
-/** Writes `sitemap.xml` and `_headers` into `dir`, moves each page's CSP `<meta>` up, and runs every check. */
-export async function postbuild(dir: string): Promise<PostbuildResult> {
+/** Whether a page belongs in the sitemap, llms.txt and the Markdown copies. */
+export function isIndexable(page: BuiltPage): boolean {
+  return page.path !== "/404" && !isNoindex(page.html) && !isRedirect(page.html);
+}
+
+/** The `href` of the page's `<link rel="alternate" type="text/markdown">`, if any. */
+export function markdownAlternateOf(html: string): string | undefined {
+  return /<link\s+rel="alternate"\s+type="text\/markdown"\s+href="([^"]+)"/.exec(html)?.[1];
+}
+
+/** `docs/brand.md`'s text between the `<!-- brand:<key> -->` markers, on one line. */
+export function brandText(markdown: string, key: string): string {
+  const match = new RegExp(`<!-- brand:${key} -->([\\s\\S]*?)<!-- /brand:${key} -->`).exec(
+    markdown,
+  );
+  if (!match) throw new Error(`docs/brand.md has no brand:${key} block`);
+  return match[1]!.trim().replace(/\s+/g, " ");
+}
+
+/**
+ * Writes each indexable page's Markdown copy next to it. A page without the
+ * `<link rel="alternate" type="text/markdown">`, or with one to another path,
+ * is a finding. Returns the copies by page path.
+ */
+export async function writeMarkdownCopies(
+  dir: string,
+  pages: readonly BuiltPage[],
+  findings: Finding[],
+): Promise<Map<string, string>> {
+  const copies = new Map<string, string>();
+  for (const page of pages) {
+    const alternate = markdownAlternateOf(page.html);
+    if (!isIndexable(page)) {
+      if (alternate) {
+        findings.push({
+          file: page.file,
+          problem: "a page kept out of search names a Markdown copy",
+        });
+      }
+      continue;
+    }
+    if (alternate !== markdownPath(page.path)) {
+      findings.push({
+        file: page.file,
+        problem: `the Markdown alternate is ${alternate ?? "missing"}, not ${markdownPath(page.path)}`,
+      });
+      continue;
+    }
+    const markdown = pageMarkdown(page.html, page.path);
+    await mkdir(dirname(join(dir, alternate)), { recursive: true });
+    await writeFile(join(dir, alternate), markdown);
+    copies.set(page.path, markdown);
+  }
+  return copies;
+}
+
+/** What llms.txt needs from a built page: its title, description, `<main>` links and ids. */
+export function llmsPageOf(page: BuiltPage): LlmsPage {
+  const title = visibleText(/<title>([\s\S]*?)<\/title>/.exec(page.html)?.[1] ?? "").replace(
+    /\s+[·|]\s+OpenValens$/,
+    "",
+  );
+  const description = visibleText(metaContent(page.html, "description") ?? "");
+  const main = /<main\b[\s\S]*?<\/main>/.exec(page.html)?.[0] ?? "";
+  const links = [...main.matchAll(/<a\b[^>]*\shref="(\/[^"#?]*)/g)].map((match) => match[1]!);
+  const ids = [...page.html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]!);
+  return { title, description, links, ids };
+}
+
+/**
+ * Writes `llms.txt` and `llms-full.txt` (#594) and returns llms.txt. Every
+ * link in it to this site must be a built file (a Markdown copy, or an anchor
+ * of a built page), or the build fails.
+ */
+export async function writeLlmsFiles(
+  dir: string,
+  pages: readonly BuiltPage[],
+  copies: ReadonlyMap<string, string>,
+  oneLiner: string,
+  findings: Finding[],
+): Promise<string> {
+  const llmsPages = new Map(pages.filter(isIndexable).map((page) => [page.path, llmsPageOf(page)]));
+  const llms = buildLlmsTxt(llmsPages, oneLiner, LLMS_ABOUT);
+  for (const problem of llms.problems) findings.push({ file: "llms.txt", problem });
+  await writeFile(
+    join(dir, "llms-full.txt"),
+    buildLlmsFullTxt(llms.paths, (path) => copies.get(path) ?? "", oneLiner),
+  );
+  await writeFile(join(dir, "llms.txt"), llms.text);
+  for (const [, url] of llms.text.matchAll(/\]\((https:\/\/openvalens\.com[^)]*)\)/g)) {
+    const file = new URL(url!).pathname;
+    if (file !== "/" && !existsSync(join(dir, file))) {
+      findings.push({ file: "llms.txt", problem: `links ${url}, which is not a built file` });
+    }
+  }
+  return llms.text;
+}
+
+/** The repository root, for `docs/brand.md`. */
+const REPO_ROOT = join(import.meta.dirname, "..", "..", "..");
+
+/**
+ * Moves each page's CSP `<meta>` up; writes the Markdown copies, `llms.txt`,
+ * `llms-full.txt`, `sitemap.xml` and `_headers` into `dir`; runs every check.
+ */
+export async function postbuild(dir: string, repoRoot = REPO_ROOT): Promise<PostbuildResult> {
   for (const page of await builtPages(dir)) {
     const hoisted = hoistCspMeta(page.html);
     if (hoisted !== page.html) await writeFile(join(dir, page.file), hoisted);
   }
   const pages = await builtPages(dir);
-  const findings = await auditSite(dir);
+  const findings: Finding[] = [];
+  const copies = await writeMarkdownCopies(dir, pages, findings);
+  const brand = await readFile(join(repoRoot, "docs", "brand.md"), "utf8");
+  await writeLlmsFiles(dir, pages, copies, brandText(brand, "one-liner"), findings);
+  findings.push(...(await auditSite(dir)));
   const sitemap = sitemapEntries(pages, findings);
   await writeFile(join(dir, "sitemap.xml"), renderSitemap(sitemap));
   await writeFile(join(dir, "_headers"), renderHeaders(headerCsp(pages)));

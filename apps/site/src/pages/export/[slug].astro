@@ -49,7 +49,6 @@ const heading = exportGuideHeading(entry.data.title);
     { name, path: route },
     { name: exportGuideName(entry.data.title), path: `${route}/${slug}` },
   ]}
-  section={{ href: route, label: name }}
   related={exportGuideRelated(slug, hasPageRoute("/devices/[brand]"))}
   cta={helpCta("export", slug, signupUrl(`export-${slug}`))}
 />

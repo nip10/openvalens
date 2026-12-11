@@ -55,6 +55,7 @@ import {
   modelPageModels,
   modelPath,
 } from "../src/lib/device-pages";
+import { DOC_SECTIONS } from "../src/lib/docs";
 import { latestDate, LASTMOD_MANIFEST } from "../src/lib/lastmod";
 import { readAllResearch } from "../src/lib/comparisonResearch";
 import { comparisons } from "../src/lib/comparisons";
@@ -86,12 +87,19 @@ import { findChrome, runViewer, serveSite } from "./export-viewer-browser";
 import { syntheticAppleZip, syntheticHealthConnectZip } from "./fixtures/synthetic-exports";
 import { pageSources, staleEntries } from "./lastmod";
 import {
+  brandText,
   builtPages,
   checkStructuredData,
+  isIndexable,
   jsonLdBlocks,
+  markdownAlternateOf,
   pathOfHtmlFile,
+  visibleText,
   type BuiltPage,
 } from "./postbuild";
+import { buildLlmsTxt, LLMS_ABOUT, LLMS_SECTIONS } from "../src/lib/llmsTxt";
+import { FOOTER_LINKS, HEADER_LINKS } from "../src/lib/nav";
+import { markdownPath, pageMarkdown } from "../src/lib/pageMarkdown";
 
 const SITE_DIR = join(import.meta.dir, "..");
 const REPO_ROOT = join(SITE_DIR, "..", "..");
@@ -574,7 +582,11 @@ describe("robots.txt (#577)", () => {
     expect(robots).toContain("\nUser-agent: *\nAllow: /\n");
     expect(robots).toContain("User-agent: MistralAI-User\nUser-agent: GPTBot");
     expect(
-      robots.trimEnd().endsWith("Allow: /\n\nSitemap: https://openvalens.com/sitemap.xml"),
+      robots
+        .trimEnd()
+        .endsWith(
+          "Allow: /\n\nSitemap: https://openvalens.com/sitemap.xml\n# llms.txt: https://openvalens.com/llms.txt",
+        ),
     ).toBe(true);
   });
 
@@ -819,7 +831,9 @@ describe("nginx (#577)", () => {
   test("serves every built file from the site and 404s the rest, with no catch-all to the app", async () => {
     const conf = await readNginx();
     expect(conf).toContain("error_page 404 /404.html;");
-    expect(conf).toMatch(/location \/ \{[^}]*try_files \$uri \$uri\.html =404;/);
+    expect(conf).toMatch(
+      /location \/ \{[^}]*try_files \$uri\$markdown_suffix \$uri \$uri\.html =404;/,
+    );
     expect(conf).not.toMatch(/location \/ \{\s*return 301/);
     expect(conf).toMatch(/location = \/404\.html \{\s*internal;/);
     // The security headers on every location that serves content.
@@ -1066,10 +1080,8 @@ describe("positioning (#445)", () => {
     );
     expect(text).toContain("Cycle data and progress photos are never shared.");
     expect(text).toContain("Once an AI app has your data, its own terms apply.");
-    // The link goes to the member help pages the app links to (AI_APPS_HELP_BASE_URL).
-    expect(pillar).toContain(
-      'href="https://github.com/nip10/openvalens/blob/main/docs/help/ai-apps/README.md"',
-    );
+    // The link goes to /ai-apps, the site page of the help the app links to (AI_APPS_HELP_BASE_URL).
+    expect(pillar).toContain('href="/ai-apps"');
     // Reading and adding to records, never a health claim about what the app does.
     expect(text).not.toMatch(/analy[sz]e your health|insights? into your health|health advice/i);
   });
@@ -1082,7 +1094,10 @@ describe("positioning (#445)", () => {
     );
     const base = /AI_APPS_HELP_BASE_URL =\s*"([^"]+)"/.exec(presenter)?.[1];
     expect(base).toBeDefined();
-    expect(await html()).toContain(`href="${base}/README.md"`);
+    // The home page links /ai-apps, which renders that same README (#587).
+    expect(base).toBe(`${GITHUB_URL}/blob/main/${DOC_SECTIONS.aiApps.dir}`);
+    expect(await html()).toContain('href="/ai-apps"');
+    expect(await pageText(outDir, "ai-apps.html")).toContain("Connect");
   });
 
   test("the devices headline counts Supported models, rounded down, and every brand is in the allowlist", async () => {
@@ -1814,7 +1829,11 @@ describe("help pages from docs/help (#590)", () => {
 
   test("relative Markdown links become site pages, other repository files go to GitHub", async () => {
     for (const doc of await helpDocs()) {
-      const markup = await html(fileOf(doc.route));
+      // The page's own Markdown copy (#594) is the one .md link it should have.
+      const markup = (await html(fileOf(doc.route))).replace(
+        `<link rel="alternate" type="text/markdown" href="${doc.route}.md">`,
+        "",
+      );
       for (const [, href] of markup.matchAll(/href="([^"]*)"/g)) {
         expect({
           route: doc.route,
@@ -2135,4 +2154,352 @@ describe("health export viewer (#596)", () => {
     },
     180_000,
   );
+});
+
+describe("site navigation", () => {
+  test("every page has the same short header menu, with its section marked", async () => {
+    const pages = await builtPages(outDir);
+    for (const page of pages) {
+      const nav =
+        /<header class="wrap site-header">[\s\S]*?<nav aria-label="Site">([\s\S]*?)<\/nav>/.exec(
+          page.html,
+        )?.[1];
+      const labels = [...(nav ?? "").matchAll(/<a [^>]*>\s*([^<]*?)\s*<\/a>/g)].map((m) => m[1]);
+      expect({ page: page.file, labels }).toEqual({
+        page: page.file,
+        labels: HEADER_LINKS.map((link) => link.label),
+      });
+    }
+    expect(HEADER_LINKS.length).toBeLessThanOrEqual(6);
+    const garmin = await html("devices/garmin.html");
+    expect(garmin).toContain('<a href="/devices" aria-current="page">');
+    const template = await html("templates/blood-test-tracker.html");
+    expect(template).toContain('<a href="/export" aria-current="page">');
+    // Pricing is an anchor of the home page: in-page there, /#pricing elsewhere.
+    expect(await html()).toContain('<a href="#pricing">');
+    expect(garmin).toContain('<a href="/#pricing">');
+    expect(await html()).toContain('id="pricing"');
+  });
+
+  test("every footer lists the site's sections and legal pages", async () => {
+    for (const page of (await builtPages(outDir)).filter((built) => built.path !== "/404")) {
+      const footer = page.html.slice(page.html.lastIndexOf("<footer"));
+      for (const link of FOOTER_LINKS) {
+        const linked = footer.includes(`href="${link.href}"`);
+        expect({ page: page.file, href: link.href, linked }).toEqual({
+          page: page.file,
+          href: link.href,
+          linked: true,
+        });
+      }
+    }
+  });
+
+  test("the home page links the self-hosting and AI-app pages, not GitHub's copies (#587, #588)", async () => {
+    const home = await html();
+    for (const href of [
+      "/self-hosting",
+      "/self-hosting/install",
+      "/self-hosting#guides",
+      "/ai-apps",
+    ]) {
+      expect(home).toContain(`href="${href}"`);
+    }
+    expect(home).not.toContain('href="#install"');
+    expect(home).not.toContain(`href="${GITHUB_URL}/tree/main/docs/self-hosting"`);
+    expect(home).not.toContain(`href="${GITHUB_URL}/blob/main/docs/self-hosting/install.md"`);
+  });
+});
+
+describe("llms.txt and Markdown copies (#594)", () => {
+  const llms = () => readFile(join(outDir, "llms.txt"), "utf8");
+
+  test("llms.txt: the name, docs/brand.md's one-liner, a paragraph, then the sections", async () => {
+    const text = await llms();
+    const brand = await readFile(join(REPO_ROOT, "docs", "brand.md"), "utf8");
+    const lines = text.split("\n");
+    expect(lines[0]).toBe("# OpenValens");
+    expect(lines[2]).toBe(`> ${brandText(brand, "one-liner")}`);
+    expect(lines[4]).toBe(LLMS_ABOUT);
+    const sections = [...text.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
+    expect(sections).toEqual([...LLMS_SECTIONS.map((section) => section.title), "Optional"]);
+    for (const line of lines.filter((candidate) => candidate.startsWith("- "))) {
+      expect(line).toMatch(/^- \[[^\]]+\]\([^)\s]+\)(: \S.*)?$/);
+    }
+  });
+
+  test("llms.txt links the Markdown copies of the pages #594 names, each one built", async () => {
+    const text = await llms();
+    const urls = [...text.matchAll(/\]\((https:\/\/openvalens\.com[^)]*)\)/g)].map((m) => m[1]!);
+    for (const path of [
+      "/index.md",
+      "/about.md",
+      "/editorial-policy.md",
+      "/changelog.md",
+      "/devices.md",
+      "/devices/garmin.md",
+      "/ai-apps.md",
+      "/ai-apps/mcp.md",
+      "/ai-apps/claude.md",
+      "/self-hosting.md",
+      "/self-hosting/install.md",
+      "/compare.md",
+      "/compare/garmin-connect.md",
+      "/export.md",
+      "/export/garmin.md",
+      "/templates/blood-test-tracker.md",
+      "/privacy.md",
+      "/terms.md",
+      "/subprocessors.md",
+    ]) {
+      expect(urls).toContain(`https://openvalens.com${path}`);
+    }
+    expect(urls).toContain("https://openvalens.com/#pricing");
+    expect(text).toContain("(https://app.openvalens.com/api/mcp)");
+    for (const url of urls) {
+      const file = new URL(url).pathname;
+      if (file === "/") continue;
+      const built = await Bun.file(join(outDir, file)).exists();
+      expect({ url, built }).toEqual({ url, built: true });
+    }
+    // Kept out of search, so out of llms.txt: the Gadgetbridge page and the 404 page.
+    expect(text).not.toContain("/compare/gadgetbridge");
+    expect(text).not.toContain("/404");
+  });
+
+  test("a listed page that is not built fails the build", () => {
+    const page = { title: "Home", description: "d", links: [], ids: ["pricing"] };
+    const { problems } = buildLlmsTxt(new Map([["/", page]]), "one", "about");
+    expect(problems).toContain("llms.txt links /about, which is not built (or not indexable)");
+    expect(problems).toContain("llms.txt lists the pages under /devices, and none is built");
+    const noPricing = buildLlmsTxt(new Map([["/", { ...page, ids: [] }]]), "one", "about");
+    expect(noPricing.problems).toContain("llms.txt links /#pricing, but / has no #pricing");
+  });
+
+  test("every indexable page names its Markdown copy, and the copy is built from it", async () => {
+    let copies = 0;
+    for (const page of await builtPages(outDir)) {
+      const alternate = markdownAlternateOf(page.html);
+      if (!isIndexable(page)) {
+        expect({ page: page.file, alternate }).toEqual({ page: page.file, alternate: undefined });
+        continue;
+      }
+      expect({ page: page.file, alternate }).toEqual({
+        page: page.file,
+        alternate: markdownPath(page.path),
+      });
+      const markdown = await readFile(join(outDir, alternate!), "utf8");
+      expect(markdown).toBe(pageMarkdown(page.html, page.path));
+      copies++;
+    }
+    expect(copies).toBeGreaterThan(100);
+  });
+
+  test("a copy says what its page says: the same words, nothing added", async () => {
+    const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+    for (const page of (await builtPages(outDir)).filter(isIndexable)) {
+      const main = /<main\b[\s\S]*?<\/main>/.exec(page.html)![0];
+      const shown = words(visibleText(main));
+      const markdown = await readFile(join(outDir, markdownPath(page.path)), "utf8");
+      // Link and image URLs are the page's own hrefs, an image's text its alt text, "1."
+      // the Markdown of an <ol> and "```bash" a code block's language class.
+      const copy = words(
+        markdown
+          .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+          .replace(/\]\([^)]*\)/g, "]")
+          .replace(/<https?:[^>]+>/g, " ")
+          .replace(/^\s*\d+\.\s/gm, " ")
+          .replace(/^(\s*)```\S+$/gm, "$1```"),
+      );
+      const shownSet = new Set(shown);
+      const added = [...new Set(copy)].filter((word) => !shownSet.has(word));
+      expect({ page: page.file, added }).toEqual({ page: page.file, added: [] });
+      // Only the breadcrumb trail and decorative marks are left out.
+      const kept = copy.length / shown.length;
+      expect({ page: page.file, mostKept: kept > 0.9 }).toEqual({
+        page: page.file,
+        mostKept: true,
+      });
+    }
+  });
+
+  test("llms-full.txt holds the guide and reference pages, not the legal ones", async () => {
+    const full = await readFile(join(outDir, "llms-full.txt"), "utf8");
+    for (const path of [
+      "/ai-apps/mcp",
+      "/self-hosting/install",
+      "/export/garmin",
+      "/templates/blood-test-tracker",
+    ]) {
+      expect(full).toContain(`Source: https://openvalens.com${path} `);
+      expect(full).toContain(await readFile(join(outDir, markdownPath(path)), "utf8"));
+    }
+    for (const path of [
+      "/privacy",
+      "/terms",
+      "/subprocessors",
+      "/compare/zepp",
+      "/devices/garmin",
+    ]) {
+      expect(full).not.toContain(`Source: https://openvalens.com${path} `);
+    }
+  });
+
+  test("the sitemap lists pages only, never the .md copies or the .txt files", async () => {
+    const sitemap = await readFile(join(outDir, "sitemap.xml"), "utf8");
+    expect(sitemap).not.toMatch(/<loc>[^<]*\.(md|txt)<\/loc>/);
+  });
+
+  test("robots.txt names llms.txt in a comment, not a directive", async () => {
+    const robots = await readFile(join(outDir, "robots.txt"), "utf8");
+    expect(robots).toContain("\n# llms.txt: https://openvalens.com/llms.txt\n");
+    expect(robots).not.toMatch(/^llms/im);
+  });
+
+  test("the MCP Registry key is built as one line", async () => {
+    const key = await readFile(join(outDir, ".well-known", "mcp-registry-auth"), "utf8");
+    expect(key).toBe(`${MCP_REGISTRY_AUTH}\n`);
+  });
+});
+
+/** The public key line the MCP Registry fetches for the com.openvalens namespace (#592). */
+const MCP_REGISTRY_AUTH = "v=MCPv1; k=ed25519; p=u+FXw27+SU6/pxBmQNmRkHTEUeGGKD/DdlGxsfbeR8E=";
+
+/** The image's nginx, read from the Dockerfile so the test runs the same version. */
+const NGINX_IMAGE = /^FROM (nginx:\S+) AS runner$/m.exec(
+  await readFile(join(SITE_DIR, "Dockerfile"), "utf8"),
+)![1]!;
+
+/**
+ * The built site behind the real nginx config, in the image's nginx, so the
+ * rewrites are tested as they run (Wonder Money's silently returned 404 until a
+ * test caught them). Needs Docker; CI has it, so there it never skips.
+ */
+const hasDocker = Bun.spawnSync(["docker", "info"], { stdout: "ignore", stderr: "ignore" }).success;
+if (!hasDocker && process.env.CI) throw new Error("the nginx tests need Docker on CI");
+
+describe.skipIf(!hasDocker)("nginx serves the agent files (#592, #594)", () => {
+  let container = "";
+  let base = "";
+
+  beforeAll(async () => {
+    const confDir = await mkdtemp(join(tmpdir(), "openvalens-nginx-"));
+    // The Dockerfile's awk step: `_headers` → nginx add_header lines.
+    const headers = (await readFile(join(outDir, "_headers"), "utf8"))
+      .split("\n")
+      .filter((line) => /^ {2}[A-Za-z-]+: /.test(line))
+      .map((line) => {
+        const [name, ...rest] = line.trim().split(": ");
+        return `add_header ${name} "${rest.join(": ").replaceAll('"', '\\"')}" always;`;
+      });
+    await Bun.write(join(confDir, "security-headers.conf"), `${headers.join("\n")}\n`);
+    const run = Bun.spawnSync([
+      "docker",
+      "run",
+      "-d",
+      "--rm",
+      "-p",
+      "127.0.0.1::80",
+      "-e",
+      "SITE_APP_URL=https://app.openvalens.com",
+      "-v",
+      `${outDir}:/usr/share/nginx/html:ro`,
+      "-v",
+      `${join(SITE_DIR, "deploy", "default.conf.template")}:/etc/nginx/templates/default.conf.template:ro`,
+      "-v",
+      `${join(confDir, "security-headers.conf")}:/etc/nginx/site-security-headers.conf:ro`,
+      NGINX_IMAGE,
+    ]);
+    if (!run.success) throw new Error(`docker run failed: ${run.stderr.toString()}`);
+    container = run.stdout.toString().trim();
+    const port = Bun.spawnSync(["docker", "port", container, "80/tcp"])
+      .stdout.toString()
+      .trim()
+      .split(":")
+      .at(-1);
+    base = `http://127.0.0.1:${port}`;
+    for (let attempt = 0; attempt < 150; attempt++) {
+      try {
+        if ((await fetch(`${base}/robots.txt`)).ok) return;
+      } catch {
+        // not listening yet
+      }
+      await Bun.sleep(100);
+    }
+    const logs = Bun.spawnSync(["docker", "logs", container]);
+    throw new Error(`nginx did not start:\n${logs.stdout}${logs.stderr}`);
+  }, 180_000);
+
+  afterAll(() => {
+    if (container) Bun.spawnSync(["docker", "rm", "-f", container]);
+  });
+
+  const get = (path: string, accept?: string) =>
+    fetch(`${base}${path}`, {
+      redirect: "manual",
+      headers: { Host: "openvalens.test", ...(accept ? { Accept: accept } : {}) },
+    });
+  const built = (file: string) => readFile(join(outDir, file), "utf8");
+
+  test("/llms.txt and /llms-full.txt are plain text", async () => {
+    for (const file of ["llms.txt", "llms-full.txt"]) {
+      const response = await get(`/${file}`);
+      expect({ file, status: response.status }).toEqual({ file, status: 200 });
+      expect(response.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+      expect(await response.text()).toBe(await built(file));
+    }
+  });
+
+  test("a .md copy is text/markdown, with the HTML page as its canonical URL", async () => {
+    for (const [path, canonical] of [
+      ["/devices.md", "/devices"],
+      ["/self-hosting/install.md", "/self-hosting/install"],
+      ["/index.md", "/"],
+    ] as const) {
+      const response = await get(path);
+      expect({ path, status: response.status }).toEqual({ path, status: 200 });
+      expect(response.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+      expect(response.headers.get("link")).toBe(
+        `<https://openvalens.test${canonical}>; rel="canonical"`,
+      );
+      expect(response.headers.get("content-security-policy")).toBeTruthy();
+      expect(await response.text()).toBe(await built(path.slice(1)));
+    }
+    expect((await get("/nope.md")).status).toBe(404);
+  });
+
+  test("Accept: text/markdown on a page URL gets its copy; other requests get the HTML", async () => {
+    for (const [path, file] of [
+      ["/devices", "devices.md"],
+      ["/ai-apps/mcp", "ai-apps/mcp.md"],
+      ["/", "index.md"],
+    ] as const) {
+      const markdown = await get(path, "text/markdown, text/html;q=0.9");
+      expect({ path, status: markdown.status }).toEqual({ path, status: 200 });
+      expect(markdown.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+      expect(markdown.headers.get("vary")).toContain("Accept");
+      expect(await markdown.text()).toBe(await built(file));
+      const page = await get(path, "text/html");
+      expect({ path, type: page.headers.get("content-type") }).toEqual({
+        path,
+        type: "text/html; charset=utf-8",
+      });
+      expect(page.headers.get("vary")).toContain("Accept");
+    }
+    // A file with no copy is served as itself; an unknown page is still a 404.
+    const robots = await get("/robots.txt", "text/markdown");
+    expect(robots.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+    expect((await get("/nope", "text/markdown")).status).toBe(404);
+  });
+
+  test("/.well-known/mcp-registry-auth is the key, as plain text, with no redirect", async () => {
+    for (const accept of [undefined, "text/plain", "text/markdown"]) {
+      const response = await get("/.well-known/mcp-registry-auth", accept);
+      expect({ accept, status: response.status }).toEqual({ accept, status: 200 });
+      expect(response.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+      expect((await response.text()).trim()).toBe(MCP_REGISTRY_AUTH);
+    }
+    // The API's discovery documents still go to the app.
+    expect((await get("/.well-known/openvalens")).status).toBe(301);
+  });
 });

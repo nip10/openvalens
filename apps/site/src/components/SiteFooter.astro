@@ -1,33 +1,16 @@
 ---
 /**
- * The footer of every page but the home page: who we are, the export
- * guides, the comparisons (`/compare`, #589), the support and legal links.
- * `links` puts extra links before them, such as the changelog.
+ * The footer of every page but the home page (which adds its licence and
+ * trademark notes around the same links): the site's page links from
+ * `lib/nav.ts`, the export guides and `/compare` (#589) among them.
  */
-type FooterLink = { href: string; label: string };
-
-interface Props {
-  links?: readonly FooterLink[];
-}
-
-const { links = [] } = Astro.props;
-
-const LEGAL_LINKS: readonly FooterLink[] = [
-  { href: "/about", label: "About" },
-  { href: "/editorial-policy", label: "Editorial policy" },
-  { href: "/export", label: "Export guides" },
-  { href: "/compare", label: "Compare" },
-  { href: "/support", label: "Support" },
-  { href: "/terms", label: "Terms" },
-  { href: "/privacy", label: "Privacy policy" },
-  { href: "/subprocessors", label: "Subprocessors" },
-];
+import { FOOTER_LINKS } from "../lib/nav";
 ---
 
 <footer class="wrap site-footer">
   <ul class="footer-links">
     {
-      [...links, ...LEGAL_LINKS].map((link) => (
+      FOOTER_LINKS.map((link) => (
         <li>
           <a href={link.href}>{link.label}</a>
         </li>

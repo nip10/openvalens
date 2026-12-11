@@ -31,6 +31,8 @@ export const NAMED_AGENTS = {
 } as const;
 
 export const SITEMAP_URL = `${SITE_URL}/sitemap.xml`;
+/** The llms.txt index for agents (#594); named in a comment, as robots.txt has no directive for it. */
+export const LLMS_TXT_URL = `${SITE_URL}/llms.txt`;
 
 export const POLICY_RECHECK = "2027-06";
 
@@ -56,6 +58,7 @@ export function renderRobotsTxt(): string {
     "Allow: /",
     "",
     `Sitemap: ${SITEMAP_URL}`,
+    `# llms.txt: ${LLMS_TXT_URL}`,
     "",
   ].join("\n");
 }

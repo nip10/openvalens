@@ -30,12 +30,6 @@ const checklists = (await getCollection("preventiveCare"))
       ["/us", "/england", "/portugal"].findIndex((end) => b.path.endsWith(end)),
   );
 const cta = helpCta("preventive-care", undefined, signupUrl("preventive-care-index"));
-const nav = [
-  { href: "/", label: "Home" },
-  { href: route, label: "Preventive care", current: true },
-  { href: "/support", label: "Support" },
-  { href: GITHUB_URL, label: "Source" },
-];
 ---
 
 <BaseLayout
@@ -51,7 +45,7 @@ const nav = [
   lastmodFiles={checklists.map((checklist) => checklist.file)}
   lastmodDates={checklists.map((checklist) => checklist.updated)}
 >
-  <SiteHeader links={nav} />
+  <SiteHeader />
   <main id="top" class="wrap legal help-page">
     <article class="prose">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -116,5 +110,5 @@ const nav = [
       </section>
     </article>
   </main>
-  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+  <SiteFooter />
 </BaseLayout>

@@ -14,7 +14,6 @@ import SiteFooter from "../../components/SiteFooter.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import { formatReleaseDate, readReleases } from "../../lib/changelog";
 import { docPath, docTitle } from "../../lib/docs";
-import { sectionFooterLinks, sectionNav } from "../../lib/sections";
 import {
   IMAGE_REGISTRY,
   imageArchitectures,
@@ -70,7 +69,7 @@ const guide = (file: string) => docPath("selfHosting", file);
   lastmodFiles={[SELF_HOSTING_README, INSTALL_GUIDE]}
   lastmodDates={[latest.date]}
 >
-  <SiteHeader links={sectionNav("self-hosting")} />
+  <SiteHeader />
   <main id="top" class="wrap legal self-hosting">
     <div class="prose">
       <Breadcrumbs trail={crumbs} />
@@ -282,5 +281,5 @@ AI_MODEL=&lt;a model the endpoint serves&gt;</code></pre>
       </ul>
     </div>
   </main>
-  <SiteFooter links={sectionFooterLinks()} />
+  <SiteFooter />
 </BaseLayout>
