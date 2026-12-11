@@ -11,7 +11,7 @@
  * Chrome is installed (`export-viewer-browser.ts`), and is skipped otherwise.
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { chmod, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -2384,6 +2384,9 @@ describe.skipIf(!hasDocker)("nginx serves the agent files (#592, #594)", () => {
 
   beforeAll(async () => {
     const confDir = await mkdtemp(join(tmpdir(), "openvalens-nginx-"));
+    // mkdtemp makes 0700 directories: on Linux, nginx's worker (uid 101)
+    // could not enter the mounted site and answered 403.
+    await Promise.all([chmod(outDir, 0o755), chmod(confDir, 0o755)]);
     // The Dockerfile's awk step: `_headers` → nginx add_header lines.
     const headers = (await readFile(join(outDir, "_headers"), "utf8"))
       .split("\n")
