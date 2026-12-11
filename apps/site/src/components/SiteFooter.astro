@@ -1,7 +1,7 @@
 ---
 /**
- * The footer of every page but the home page: who we are, the support and
- * legal links.
+ * The footer of every page but the home page: who we are, the export
+ * guides, the support and legal links.
  * `links` puts extra links before them, such as the changelog.
  */
 type FooterLink = { href: string; label: string };
@@ -15,6 +15,7 @@ const { links = [] } = Astro.props;
 const LEGAL_LINKS: readonly FooterLink[] = [
   { href: "/about", label: "About" },
   { href: "/editorial-policy", label: "Editorial policy" },
+  { href: "/export", label: "Export guides" },
   { href: "/support", label: "Support" },
   { href: "/terms", label: "Terms" },
   { href: "/privacy", label: "Privacy policy" },

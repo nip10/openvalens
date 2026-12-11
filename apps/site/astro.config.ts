@@ -11,38 +11,18 @@
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { satteri } from "@astrojs/markdown-satteri";
 import react from "@astrojs/react";
 import { defineConfig } from "astro/config";
 import type { AstroIntegration } from "astro";
 
 import { postbuild } from "./scripts/postbuild";
 import { docsMarkdownPlugin } from "./src/lib/docs-markdown";
+import { helpPagesMdastPlugin, helpTablesHastPlugin } from "./src/lib/helpMarkdown";
 import { CSP_DIRECTIVES, SITE_URL } from "./src/lib/site";
 
 /** The repository root, for pages that read files at build time (the release notes). */
 const REPO_ROOT = join(import.meta.dirname, "..", "..");
-
-/**
- * Adds the step that rewrites the links of the guides rendered from `docs/`
- * (#587, #588) to Astro's default Markdown processor (Sätteri), whose options
- * integrations may extend in place.
- */
-function docsMarkdown(): AstroIntegration {
-  return {
-    name: "openvalens-docs-markdown",
-    hooks: {
-      "astro:config:setup": ({ config }) => {
-        const processor = config.markdown.processor as
-          | { name: string; options: { mdastPlugins: unknown[] } }
-          | undefined;
-        if (processor?.name !== "satteri") {
-          throw new Error("the docs pages need Astro's default Markdown processor (Sätteri)");
-        }
-        processor.options.mdastPlugins.push(docsMarkdownPlugin);
-      },
-    },
-  };
-}
 
 function siteFiles(): AstroIntegration {
   return {
@@ -85,8 +65,17 @@ export default defineConfig({
     },
   },
   // Shiki highlights with inline styles, which the CSP refuses; Prism uses classes.
-  markdown: { syntaxHighlight: "prism" },
-  integrations: [react(), docsMarkdown(), siteFiles()],
+  markdown: {
+    syntaxHighlight: "prism",
+    // Pages rendered from docs/: the AI-app and self-hosting guides (#587, #588)
+    // and the help pages in docs/help (#590). Site links, no Markdown H1,
+    // scrolling tables. Each plugin returns nothing for files outside its folders.
+    processor: satteri({
+      mdastPlugins: [docsMarkdownPlugin, helpPagesMdastPlugin],
+      hastPlugins: [helpTablesHastPlugin],
+    }),
+  },
+  integrations: [react(), siteFiles()],
   vite: {
     // Bundled pages lose their own location, so file reads go through this.
     define: { __REPO_ROOT__: JSON.stringify(REPO_ROOT) },

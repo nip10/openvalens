@@ -1,0 +1,204 @@
+/**
+ * The help pages the site renders from `docs/help` (#590): the export guides,
+ * the templates and the preventive-care checklists. The Markdown in `docs/help`
+ * is the source of truth (it also syncs to the wiki), so this module maps its
+ * repository paths to site URLs and back, rewrites its relative links, and
+ * holds what each page adds around the Markdown: its H1, its source labels,
+ * its related links and its call to action.
+ *
+ * Pure: no Astro or Vite APIs, so the Markdown plugins (`helpMarkdown.ts`) and
+ * the tests can use it.
+ */
+import { GITHUB_URL, SITE_URL } from "./site";
+
+/** A `docs/help` folder and the site path its pages live under. */
+export const HELP_SECTIONS = {
+  export: { dir: "docs/help/export", route: "/export", name: "Export guides" },
+  templates: { dir: "docs/help/templates", route: "/templates", name: "Templates" },
+  "preventive-care": {
+    dir: "docs/help/preventive-care",
+    route: "/preventive-care",
+    name: "Preventive care checklists",
+  },
+} as const;
+
+export type HelpSection = keyof typeof HELP_SECTIONS;
+
+/** The blood test tracker download, as the page links it and nginx serves it. */
+export const BLOOD_TEST_TRACKER_CSV = {
+  file: "docs/help/templates/blood-test-tracker.csv",
+  path: "/templates/blood-test-tracker.csv",
+  filename: "blood-test-tracker.csv",
+} as const;
+
+/** Files besides `.md` pages that the site serves from a help folder, by repository path. */
+export const HELP_DOWNLOADS: Readonly<Record<string, string>> = {
+  [BLOOD_TEST_TRACKER_CSV.file]: BLOOD_TEST_TRACKER_CSV.path,
+};
+
+/** Joins and normalises a POSIX path (`a/b/../c` → `a/c`). */
+function normalizePath(path: string): string {
+  const parts: string[] = [];
+  for (const part of path.split("/")) {
+    if (part === "" || part === ".") continue;
+    if (part === "..") parts.pop();
+    else parts.push(part);
+  }
+  return parts.join("/");
+}
+
+/**
+ * The site path of a repository file under `docs/help`, or undefined when the
+ * site has no page for it: `docs/help/export/garmin.md` → `/export/garmin`,
+ * `docs/help/export/README.md` → `/export`.
+ */
+export function helpRoute(repoPath: string): string | undefined {
+  if (HELP_DOWNLOADS[repoPath]) return HELP_DOWNLOADS[repoPath];
+  for (const { dir, route } of Object.values(HELP_SECTIONS)) {
+    const prefix = `${dir}/`;
+    if (!repoPath.startsWith(prefix)) continue;
+    const name = repoPath.slice(prefix.length);
+    if (name.includes("/") || !name.endsWith(".md")) return undefined;
+    const slug = name.slice(0, -".md".length);
+    // The templates and preventive-care folders have no README; their index
+    // pages are written for the site.
+    if (slug === "README") return dir === HELP_SECTIONS.export.dir ? route : undefined;
+    return `${route}/${slug}`;
+  }
+  return undefined;
+}
+
+/**
+ * A link in a help page, as the site should render it:
+ * - a relative link to another help page or download → its site path;
+ * - a relative link to any other repository file → the file on GitHub;
+ * - an absolute link to this site → a root-relative path, so the build checks it;
+ * - anything else (other sites, `mailto:`, `#anchors`) unchanged.
+ */
+export function siteHref(href: string, fromRepoPath: string): string {
+  if (href.startsWith("#") || /^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith("//")) {
+    if (href === SITE_URL || href.startsWith(`${SITE_URL}/`)) {
+      return href.slice(SITE_URL.length) || "/";
+    }
+    return href;
+  }
+  const [pathPart = "", ...rest] = href.split("#");
+  const hash = rest.length > 0 ? `#${rest.join("#")}` : "";
+  const fromDir = fromRepoPath.split("/").slice(0, -1).join("/");
+  const target = normalizePath(pathPart.startsWith("/") ? pathPart : `${fromDir}/${pathPart}`);
+  const route = helpRoute(target);
+  if (route) return `${route}${hash}`;
+  return `${GITHUB_URL}/blob/main/${target}${hash}`;
+}
+
+/** The repository path of a help file from its absolute path on disk, if it is one. */
+export function helpRepoPath(absolutePath: string): string | undefined {
+  const match = /(?:^|[\\/])(docs[\\/]help[\\/].+)$/.exec(absolutePath);
+  return match?.[1]?.split("\\").join("/");
+}
+
+/** One entry of a page's "Sources" list. */
+export type SourceLink = { href: string; label: string };
+
+/**
+ * A page's front-matter sources, each labelled with the text the page itself
+ * gives that link (`[USPSTF: Breast Cancer: Screening](…)`), or the address's
+ * host when the page never links it. The URL itself is never the label: some
+ * addresses contain words the wording rules keep out of the copy
+ * (`nhs.uk/tests-and-treatments/…`), and link targets are not copy.
+ */
+export function sourceLinks(sources: readonly string[], markdown: string): SourceLink[] {
+  const labels = new Map<string, string>();
+  for (const match of markdown.matchAll(/\[([^\]]+)\]\(\s*<?([^)\s>]+)>?\s*\)/g)) {
+    const label = match[1]!.replace(/\s+/g, " ").replace(/[`*_]/g, "").trim();
+    if (!labels.has(match[2]!)) labels.set(match[2]!, label);
+  }
+  return sources.map((href) => ({
+    href,
+    label: labels.get(href) ?? new URL(href).hostname.replace(/^www\./, ""),
+  }));
+}
+
+/**
+ * The visible heading of an export guide: "Export your Garmin data" →
+ * "How to export your Garmin data", the way people search for it.
+ */
+export function exportGuideHeading(title: string): string {
+  return title.replace(/^Export /, "How to export ");
+}
+
+/** What a guide's name is in a list: "Export your Garmin data" → "Garmin". */
+export function exportGuideName(title: string): string {
+  return title.replace(/^Export your /, "").replace(/ data$/, "");
+}
+
+/**
+ * The device hub (`/devices/<slug>`, #586) for an export guide whose maker's
+ * devices sync with the OpenValens app over Bluetooth.
+ */
+export const EXPORT_DEVICE_HUBS: Readonly<Record<string, { slug: string; brand: string }>> = {
+  garmin: { slug: "garmin", brand: "Garmin" },
+  "huawei-health": { slug: "huawei", brand: "Huawei and Honor" },
+  zepp: { slug: "amazfit", brand: "Amazfit" },
+};
+
+/** A related-page link under a help page. */
+export type RelatedLink = { href: string; label: string };
+
+/**
+ * The related pages of an export guide. The device hub is linked only when the
+ * site builds hubs (`hasDeviceHubs`); otherwise the devices list stands in.
+ */
+export function exportGuideRelated(slug: string, hasDeviceHubs: boolean): RelatedLink[] {
+  const hub = EXPORT_DEVICE_HUBS[slug];
+  const links: RelatedLink[] = [];
+  if (hub) {
+    links.push(
+      hasDeviceHubs
+        ? {
+            href: `/devices/${hub.slug}`,
+            label: `Use your ${hub.brand} with OpenValens over Bluetooth`,
+          }
+        : { href: "/devices", label: "Devices that sync with the OpenValens app over Bluetooth" },
+    );
+  }
+  links.push(
+    { href: "/export", label: "Export guides for other apps" },
+    { href: "/templates/blood-test-tracker", label: "Blood test tracker template" },
+    { href: "/templates/doctor-visit-summary", label: "Doctor visit summary template" },
+  );
+  return links;
+}
+
+/** The "Keep it as a record in OpenValens" box under a help page. */
+export type HelpCta = { heading: string; text: string; href: string; label: string };
+
+const CTA_HEADING = "Keep it as a record in OpenValens";
+const CTA_LABEL = "Create your OpenValens account";
+
+/**
+ * The call to action of a help page, honest about what OpenValens can bring
+ * in: no export file or spreadsheet can be imported today (the guides say so
+ * where it matters). `href` is the sign-up link with the page's
+ * `?src=site-<section>-<slug>` (#584).
+ */
+export function helpCta(section: HelpSection, slug: string | undefined, href: string): HelpCta {
+  const cta = (text: string): HelpCta => ({ heading: CTA_HEADING, text, href, label: CTA_LABEL });
+  if (section === "export") {
+    return cta(
+      slug
+        ? "OpenValens is a private health record you control, on OpenValens Cloud in the EU or on your own server. It can’t import this export file yet: “Bring it into OpenValens” above says what can come in today. Keep the file as your own copy."
+        : "OpenValens is a private health record you control, on OpenValens Cloud in the EU or on your own server. It can’t import export files yet. It can read your phone’s health store, sync supported devices over Bluetooth, and keep the lab results you enter.",
+    );
+  }
+  if (section === "templates") {
+    return cta(
+      slug === "doctor-visit-summary"
+        ? "OpenValens makes a printable page from your own records for an appointment: lab results, medications, supplements and more, for the period you choose."
+        : "OpenValens can’t import this sheet. In the app you log each result under Labs, with the reference range your lab printed, and see each marker’s readings over time.",
+    );
+  }
+  return cta(
+    "In the OpenValens app, Preventive care lists these items for your region and age band, and lets you record when you had each one.",
+  );
+}

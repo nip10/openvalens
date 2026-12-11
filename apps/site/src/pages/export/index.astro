@@ -1,0 +1,30 @@
+---
+/** `/export` (#590): the export guides' index, rendered from `docs/help/export/README.md`. */
+import { getCollection } from "astro:content";
+
+import HelpPage from "../../components/HelpPage.astro";
+import { helpCta, helpRepoPath, HELP_SECTIONS } from "../../lib/help";
+import { signupUrl } from "../../lib/site";
+
+const entries = await getCollection("exportGuides");
+const index = entries.find((entry) => entry.filePath?.endsWith("/README.md"));
+if (!index) throw new Error("docs/help/export/README.md is missing");
+const guides = entries.filter((entry) => entry !== index);
+const { name, route } = HELP_SECTIONS.export;
+const heading = `Export your health data: guides for ${guides.length} apps`;
+---
+
+<HelpPage
+  entry={index}
+  title={`${heading} · OpenValens`}
+  heading={heading}
+  eyebrow={name}
+  crumbs={[{ name, path: route }]}
+  section={{ href: route, label: name }}
+  lastmodFiles={guides.flatMap((guide) => helpRepoPath(guide.filePath ?? "") ?? [])}
+  related={[
+    { href: "/preventive-care", label: "Preventive care checklists by country" },
+    { href: "/devices", label: "Devices that sync with the OpenValens app over Bluetooth" },
+  ]}
+  cta={helpCta("export", undefined, signupUrl("export-index"))}
+/>

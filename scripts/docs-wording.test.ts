@@ -120,6 +120,19 @@ describe("help page front matter", () => {
     });
   }
 
+  // The site reads the front matter with a full YAML parser (Astro content
+  // collections, #590): an unquoted value with ": " in it is not valid YAML.
+  for (const file of PAGES) {
+    test(`${file} front matter is valid YAML that matches the simple reading`, () => {
+      const block = /^---\n([\s\S]*?)\n---\n/.exec(read(file))?.[1] ?? "";
+      const yaml = Bun.YAML.parse(block) as Record<string, unknown>;
+      const meta = parseFrontMatter(read(file))!;
+      expect(yaml.title).toBe(meta.title);
+      expect(yaml.description).toBe(meta.description);
+      expect(yaml.sources ?? []).toEqual(meta.sources ?? []);
+    });
+  }
+
   test("export guides and checklists cite at least one source", () => {
     const cited = PAGES.filter((file) => !file.startsWith("docs/help/templates/"));
     for (const file of cited) {

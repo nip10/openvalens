@@ -1,6 +1,6 @@
 ---
 title: Export your Oura data
-description: How to export your Oura Ring data (2026): request it in the Membership Hub, how long it takes, and how to bring Oura data into OpenValens.
+description: "How to export your Oura Ring data (2026): request it in the Membership Hub, how long it takes, and how to bring Oura data into OpenValens."
 updated: 2026-12-11
 sources:
   - https://support.ouraring.com/hc/en-us/articles/360025441594

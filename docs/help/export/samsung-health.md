@@ -1,6 +1,6 @@
 ---
 title: Export your Samsung Health data
-description: How to export Samsung Health data (2026): Download personal data in the app settings, where the files land, and what OpenValens can read.
+description: "How to export Samsung Health data (2026): Download personal data in the app settings, where the files land, and what OpenValens can read."
 updated: 2026-12-11
 sources:
   - https://www.samsung.com/us/support/answer/ANS10001379

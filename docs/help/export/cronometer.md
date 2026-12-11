@@ -1,6 +1,6 @@
 ---
 title: Export your Cronometer data
-description: How to export your Cronometer data (2026): Export Data in Account settings on the web, the CSV export types, and what OpenValens can bring in.
+description: "How to export your Cronometer data (2026): Export Data in Account settings on the web, the CSV export types, and what OpenValens can bring in."
 updated: 2026-12-11
 sources:
   - https://support.cronometer.com/hc/en-us/articles/360018760151

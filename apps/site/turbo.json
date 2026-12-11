@@ -7,6 +7,7 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/package.json",
         "$TURBO_ROOT$/docs/releases/**",
+        "$TURBO_ROOT$/docs/help/**",
         "$TURBO_ROOT$/scripts/release-notes.ts",
         "$TURBO_ROOT$/packages/health-record/src/**",
         "$TURBO_ROOT$/packages/i18n/src/locales.ts",

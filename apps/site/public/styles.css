@@ -1364,7 +1364,7 @@ pre {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.5rem;
-  margin: 0 0 1.5rem;
+  margin: 0 0 1.25rem;
   padding: 0;
   list-style: none;
   color: var(--color-ink-3);
@@ -1532,4 +1532,57 @@ pre {
 
 .page-end .meta {
   margin-bottom: 1rem;
+}
+
+/* Help pages from docs/help (/export, /templates, /preventive-care, #590) */
+
+.help-page h3 {
+  margin: 2rem 0 0.75rem;
+}
+
+.help-page hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+.help-page .task-list-item {
+  list-style: none;
+}
+
+.help-page .task-list-item input {
+  margin: 0 0.4rem 0 -1.4rem;
+}
+
+.help-page .meta {
+  color: var(--color-ink-3);
+  font-size: 0.9rem;
+}
+
+.help-list li {
+  margin-bottom: 0.75rem;
+}
+
+.help-cta {
+  margin-top: 3rem;
+}
+
+.help-cta h2 {
+  margin-top: 0.25rem;
+}
+
+/* The templates and checklists are meant to be printed: just the page's content. */
+@media print {
+  .site-header,
+  .site-footer,
+  .skip,
+  .breadcrumbs,
+  .help-cta,
+  .help-page .button {
+    display: none;
+  }
+
+  .help-page .table-scroll {
+    overflow: visible;
+  }
 }

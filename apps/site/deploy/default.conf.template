@@ -12,9 +12,9 @@ server {
     # Relative Location headers: TLS ends at the proxy in front of this server.
     absolute_redirect off;
     charset utf-8;
-    charset_types text/plain text/css text/xml application/xml application/atom+xml application/javascript text/javascript application/json image/svg+xml;
+    charset_types text/plain text/csv text/css text/xml application/xml application/atom+xml application/javascript text/javascript application/json image/svg+xml;
     gzip on;
-    gzip_types text/plain text/css text/xml application/xml application/atom+xml application/javascript text/javascript application/json image/svg+xml;
+    gzip_types text/plain text/csv text/css text/xml application/xml application/atom+xml application/javascript text/javascript application/json image/svg+xml;
     error_page 404 /404.html;
 
     # www.<domain> → <domain>, keeping the path.
@@ -23,8 +23,9 @@ server {
     }
 
     # The web app's paths before it moved to its own subdomain: the API and
-    # auth, sign-in links and every top-level route of apps/web/src/routes.
-    location ~ ^/(rpc|api|api-reference|auth|oauth|login|signup|sign-in|verify|invite|reset-password|accept-invitation|join|setup|unsubscribe|welcome|dashboard|settings|admin|body|body-map|clinical|coach|cycle|exercise-library|exports|food-draft|foods|goals|micronutrients|nutrition|nutrition-targets|preventive-care|private-measurements|profile|recipe-drafts|records|scores|sharing|supplements|trackers|workouts|dev)(/|$) {
+    # auth, sign-in links and every top-level route of apps/web/src/routes,
+    # except /preventive-care, which is the site's own checklists now (#590).
+    location ~ ^/(rpc|api|api-reference|auth|oauth|login|signup|sign-in|verify|invite|reset-password|accept-invitation|join|setup|unsubscribe|welcome|dashboard|settings|admin|body|body-map|clinical|coach|cycle|exercise-library|exports|food-draft|foods|goals|micronutrients|nutrition|nutrition-targets|private-measurements|profile|recipe-drafts|records|scores|sharing|supplements|trackers|workouts|dev)(/|$) {
         return 301 ${SITE_APP_URL}$request_uri;
     }
 
@@ -73,6 +74,16 @@ server {
         add_header Cache-Control "public, max-age=3600";
         types { }
         default_type application/xml;
+        try_files $uri =404;
+    }
+
+    # Downloadable templates (#590), as text/csv and saved as a file.
+    location ~ ^/templates/[a-z0-9-]+\.csv$ {
+        include /etc/nginx/site-security-headers.conf;
+        add_header Cache-Control "public, max-age=3600";
+        add_header Content-Disposition "attachment";
+        types { }
+        default_type text/csv;
         try_files $uri =404;
     }
 
