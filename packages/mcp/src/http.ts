@@ -14,7 +14,14 @@ import { safeTimeZone, ToolInputError } from "./format";
 import type { AiAppAuthFailure, AiAppGrantPrincipal, AiAppsService } from "./grants";
 import { hasScope } from "./scopes";
 import type { McpDataSources } from "./sources";
-import { findTool, toolsForScopes, type McpToolContext, type McpToolDefinition } from "./tools";
+import { mcpServerInfo } from "./server-info";
+import {
+  findTool,
+  mcpToolConfig,
+  toolsForScopes,
+  type McpToolContext,
+  type McpToolDefinition,
+} from "./tools";
 import { AiWriteLimitError, type AiAppWrites } from "./writes";
 
 /**
@@ -40,7 +47,7 @@ import { AiWriteLimitError, type AiAppWrites } from "./writes";
  * the server mounts them on Hono.
  */
 
-export const MCP_SERVER_NAME = "openvalens";
+export { MCP_SERVER_NAME } from "./server-info";
 
 /** The intended-purpose statement every MCP client receives (`instructions`). */
 export const MCP_SERVER_INSTRUCTIONS = [
@@ -59,6 +66,11 @@ export type AiAppsHttpOptions = {
   config: McpConfig;
   /** Reported as the server version to MCP clients. */
   version: string;
+  /**
+   * The API's public origin (`BETTER_AUTH_URL`). `serverInfo.icons` point at
+   * the icon routes there; without it `serverInfo` carries no icons.
+   */
+  serverUrl?: string | null;
   logger?: StructuredLogger;
   now?: () => Date;
   /**
@@ -278,6 +290,7 @@ export function createAiAppsHttp(options: AiAppsHttpOptions) {
   }
 
   const writesOffered = Boolean(options.writes);
+  const serverInfo = mcpServerInfo({ version: options.version, serverUrl: options.serverUrl });
   const availableTool = (name: string): McpToolDefinition | undefined => {
     const tool = findTool(name);
     return tool && (!tool.write || writesOffered) ? tool : undefined;
@@ -393,27 +406,10 @@ export function createAiAppsHttp(options: AiAppsHttpOptions) {
     principal: AiAppGrantPrincipal,
     correlationId: string | undefined,
   ): McpServer {
-    const server = new McpServer(
-      { name: MCP_SERVER_NAME, title: "OpenValens", version: options.version },
-      { instructions: MCP_SERVER_INSTRUCTIONS },
-    );
+    const server = new McpServer(serverInfo, { instructions: MCP_SERVER_INSTRUCTIONS });
     for (const tool of toolsForScopes(principal.scopes, { writes: writesOffered })) {
-      server.registerTool(
-        tool.name,
-        {
-          title: tool.title,
-          description: tool.description,
-          inputSchema: tool.input,
-          annotations: {
-            readOnlyHint: !tool.write,
-            destructiveHint: tool.write === "delete",
-            // Writes are idempotent per mutation id: a retry writes nothing again.
-            idempotentHint: true,
-            openWorldHint: false,
-          },
-        },
-        async (args: unknown) =>
-          toCallToolResult(await invoke(tool, principal, args, "mcp", correlationId)),
+      server.registerTool(tool.name, mcpToolConfig(tool), async (args: unknown) =>
+        toCallToolResult(await invoke(tool, principal, args, "mcp", correlationId)),
       );
     }
     return server;

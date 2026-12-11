@@ -70,7 +70,7 @@ const READING_OVERLAP_NOTE =
 const RETURNS_NOTE =
   "Returns an entryId per entry. Needs a mutationId; at most 100 entries per call by default.";
 const DRAFT_NOTE =
-  "Each entry is a draft labelled with this app's name (status pending_review) that the member confirms or discards in the app; nothing is saved to their records before that. Tell the member it is waiting for their review.";
+  "Each entry is a draft labelled with this app's name (status pending_review) that the member confirms or discards in the app; nothing is saved to their records before that. The result marks each draft as waiting for the member's review.";
 
 const DELETE_NOTE =
   "Deletes only entries this same app wrote, by the entryIds its log calls returned. Any other id (the member's own entries, another app's, unknown) is answered not_found and left alone. Needs a mutationId.";
@@ -375,7 +375,7 @@ export const WRITE_TOOLS: readonly McpToolDefinition[] = Object.freeze([
     title: "Log pain",
     scope: "pain:write",
     description:
-      "Adds pain ratings the member gives, one entry per body region: the region id, the rating from 0 to 10 and an optional type. Record only what the member said, as they said it; this is a self-recorded log, not a diagnosis. Refused unless the member turned on the pain log and let AI apps read it.",
+      "Adds pain ratings the member gives, one entry per body region: the region id, the rating from 0 to 10 and an optional type. Takes only ratings the member gave, saved as they gave them in their self-recorded log. Refused unless the member turned on the pain log and let AI apps read it.",
     overlapNote: "",
     entry: z.strictObject({
       at,
@@ -453,7 +453,7 @@ export const WRITE_TOOLS: readonly McpToolDefinition[] = Object.freeze([
     title: "Suggest lab results",
     scope: "labs:write",
     description:
-      "Adds lab results the member gives, one entry per marker: one of the member's own lab markers (its code, e.g. ferritin, or its name), the value, and the unit exactly as written on the report. The unit must be one the marker already uses; otherwise the call fails and lists the accepted units. Never convert a value to another unit yourself. Give referenceRange only when the report printed one; it is saved labelled as the range from the report, and nothing else is added. Each result waits on the member's Labs screen until they confirm it.",
+      "Adds lab results the member gives, one entry per marker: one of the member's own lab markers (its code, e.g. ferritin, or its name), the value, and the unit exactly as written on the report. The unit must be one the marker already uses; otherwise the call fails and lists the accepted units. Values are saved as given and never converted, so the value must be the one printed with that unit. Give referenceRange only when the report printed one; it is saved labelled as the range from the report, and nothing else is added. Each result waits on the member's Labs screen until they confirm it.",
     savedNote: DRAFT_NOTE,
     overlapNote: "",
     entry: z.strictObject({

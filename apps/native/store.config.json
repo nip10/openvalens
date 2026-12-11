@@ -19,7 +19,7 @@
           "privacy",
           "nutrition"
         ],
-        "promoText": "Lab results, meals, workouts, sleep and body measurements in one private record. Use OpenValens Cloud or connect the app to your own server.",
+        "promoText": "Labs, sleep, workouts, food and your watch, in one private health record. OpenValens is open source, hosted in the EU or on your own server.",
         "releaseNotes": "What's new in 1.3:\n\n• Sign up for OpenValens Cloud and sign in without leaving the app: type the six-digit code from the email.\n• Before AI is turned on, the app shows what is sent to the Coach's AI service and who receives it, and asks you first. Nothing is sent until you agree.\n• Lab readings above or below your lab's own range are marked.\n• Daily meal totals show a band with your target range and where today is.\n• Goals suggests ideas from your own records and shows an estimated date for one-time targets. A weight goal can follow your weigh-ins.\n• Heart rate variability and today's Mood rating count toward the readiness index when you have them.\n• Family history links to related lab markers, Vitals and Preventive care.\n• Settings › Devices shows when your phone last sent records.\n• Try the demo: a read-only sample record, no account needed.",
         "marketingUrl": "https://openvalens.com",
         "supportUrl": "https://openvalens.com/support",
@@ -39,7 +39,7 @@
           "privacidade",
           "nutrição"
         ],
-        "promoText": "Análises, refeições, treinos, sono e medidas corporais num registo privado. Use o OpenValens Cloud ou ligue a aplicação ao seu próprio servidor.",
+        "promoText": "Análises, sono, treinos, refeições e o seu relógio num registo de saúde privado. O OpenValens é de código aberto, alojado na UE ou no seu próprio servidor.",
         "releaseNotes": "Novidades da versão 1.3:\n\n• Crie conta no OpenValens Cloud e inicie sessão sem sair da aplicação: introduza o código de seis dígitos do email.\n• Antes de ligar a IA, a aplicação mostra o que é enviado ao serviço de IA do Coach e quem o recebe, e pede-lhe primeiro. Nada é enviado até que aceite.\n• As análises acima ou abaixo do intervalo do próprio laboratório ficam assinaladas.\n• Os totais diários das refeições mostram uma faixa com o intervalo do seu objetivo e onde está hoje.\n• Os Objetivos sugerem ideias a partir dos seus registos e mostram uma data estimada para objetivos com meta única. Um objetivo de peso pode seguir as suas pesagens.\n• A variabilidade da frequência cardíaca e a classificação de humor de hoje contam para o índice de prontidão quando as tem.\n• Os antecedentes familiares ligam a marcadores de análises, Sinais vitais e Cuidados preventivos relacionados.\n• Definições › Dispositivos mostra quando o telemóvel enviou registos pela última vez.\n• Experimente a demonstração: um registo de exemplo, só de leitura, sem precisar de conta.",
         "marketingUrl": "https://openvalens.com",
         "supportUrl": "https://openvalens.com/support",

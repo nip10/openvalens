@@ -1,12 +1,10 @@
 # OpenValens
 
-**Open-source, private health record. Your data stays on your server.**
+**Labs, sleep, workouts, food and your watch, in one private health record. OpenValens is open source, hosted in the EU or on your own server.**
 
-OpenValens keeps your labs, body measurements, vitals, workouts, nutrition and
-sleep in one record that you host yourself: record, organize, visualize and
-export it on a server you control. "Open" means open source (AGPL-3.0); it
-never means your records are public. An instance has no public sign-up, and
-every workspace is invite-only.
+OpenValens is an open-source (AGPL) private health record for labs, sleep, workouts, food and body measurements. Use OpenValens Cloud, hosted in the EU, or self-host it with Docker. The iPhone, Android and web apps share one record; the phone apps sync 280+ wearables over Bluetooth without the maker's cloud. AI apps connect over MCP, only if you turn it on.
+"Open" means open source; it never means your records are public. Every
+workspace is invite-only, and you can export all of it at any time.
 
 > **Status.** The current version is 1.3.0
 > ([Releases](https://github.com/nip10/openvalens/releases)). Self-hosting is

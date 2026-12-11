@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.openvalens/openvalens",
+  "title": "OpenValens",
+  "description": "Labs, sleep, workouts, food and your watch, in one private health record.",
+  "version": "1.3.0",
+  "websiteUrl": "https://openvalens.com",
+  "repository": {
+    "url": "https://github.com/nip10/openvalens",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://app.openvalens.com/api/brand/icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    },
+    {
+      "src": "https://app.openvalens.com/api/brand/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://app.openvalens.com/api/mcp"
+    }
+  ]
+}

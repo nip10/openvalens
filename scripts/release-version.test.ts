@@ -19,7 +19,7 @@ import {
 const repo = join(import.meta.dir, "..");
 const temps: string[] = [];
 
-/** A copy of the three version files in a throwaway directory. */
+/** A copy of the four version files in a throwaway directory. */
 function copyRepo(): string {
   const dir = mkdtempSync(join(tmpdir(), "openvalens-release-version-"));
   temps.push(dir);
@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 describe("release version (#306)", () => {
-  test("root package.json, app.json and SERVER_VERSION agree in this checkout", () => {
+  test("root package.json, app.json, SERVER_VERSION and server.json agree in this checkout", () => {
     expect(versionProblems(readVersions(repo))).toEqual([]);
   });
 
@@ -52,7 +52,7 @@ describe("release version (#306)", () => {
     expect(versionFromTag("v1.2.3-beta")).toBeNull();
   });
 
-  test("setVersion bumps all three files and keeps the rest byte for byte", () => {
+  test("setVersion bumps all four files and keeps the rest byte for byte", () => {
     const dir = copyRepo();
     const before = Object.fromEntries(
       Object.entries(VERSION_FILES).map(([key, file]) => [
@@ -61,7 +61,12 @@ describe("release version (#306)", () => {
       ]),
     );
     setVersion(dir, "9.8.7");
-    expect(readVersions(dir)).toEqual({ root: "9.8.7", app: "9.8.7", server: "9.8.7" });
+    expect(readVersions(dir)).toEqual({
+      root: "9.8.7",
+      app: "9.8.7",
+      server: "9.8.7",
+      registry: "9.8.7",
+    });
     expect(versionProblems(readVersions(dir), "9.8.7")).toEqual([]);
     for (const [key, file] of Object.entries(VERSION_FILES)) {
       const after = readFileSync(join(dir, file), "utf8");
@@ -118,8 +123,13 @@ describe("release version (#306)", () => {
   });
 
   test("a mismatch names the file and the expected version", () => {
-    const problems = versionProblems({ root: "1.0.0", app: "0.9.0", server: "1.0.0" });
+    const problems = versionProblems({
+      root: "1.0.0",
+      app: "0.9.0",
+      server: "1.0.0",
+      registry: "1.0.0",
+    });
     expect(problems).toEqual([`${VERSION_FILES.app} has "0.9.0", expected "1.0.0"`]);
-    expect(versionProblems(readVersions(repo), "999.0.0")).toHaveLength(3);
+    expect(versionProblems(readVersions(repo), "999.0.0")).toHaveLength(4);
   });
 });

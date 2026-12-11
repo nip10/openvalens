@@ -263,6 +263,19 @@ the connection's scopes without reconnecting). No scope is reserved any more.
 | `GET /.well-known/oauth-protected-resource/api/mcp`               | RFC 9728 protected resource metadata (also at the root)   |
 | `GET /.well-known/oauth-authorization-server/api/auth`            | RFC 8414 authorization server metadata (also at the root) |
 | `/api/auth/oauth2/authorize`, `…/token`, `…/register`, `…/revoke` | OAuth endpoints (issuer `https://<server>/api/auth`)      |
+| `GET /api/brand/icon.svg`, `GET /api/brand/icon-512.png`          | The app icon `serverInfo.icons` points at (always on)     |
+| `GET /.well-known/openai-apps-challenge`                          | OpenAI's domain check; 404 unless `OPENAI_APPS_CHALLENGE` |
+
+The `initialize` answer's `serverInfo` carries the name, title, version, the
+one-liner from [docs/brand.md](brand.md) as `description`, `websiteUrl`
+(`https://openvalens.com`) and `icons` on this server's own origin
+(`BETTER_AUTH_URL`). Every tool has a `title` and the `readOnlyHint`,
+`destructiveHint`, `idempotentHint` and `openWorldHint` annotations: reads are
+read-only, only deletes are destructive (`packages/mcp/src/tools.test.ts`).
+The full list, with scopes and input schemas, is generated into
+[docs/reference/mcp-tools.json](reference/mcp-tools.json) (`bun run mcp:catalog`).
+Directory listings (MCP Registry, Claude, ChatGPT, Glama, mcp.so):
+[MCP directories](mcp-directories.md).
 
 `/api/mcp` takes `Authorization: Bearer ov_…` or `Bearer ovat_…`; the REST API
 takes personal keys only. An unauthenticated MCP request gets `401` with

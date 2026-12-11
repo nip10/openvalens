@@ -277,6 +277,7 @@ describe("actual server schema sensitive coverage", () => {
           "MCP_WRITE_ENTRIES_PER_CALL",
           "MCP_WRITE_ENTRIES_PER_DAY",
           "NODE_ENV",
+          "OPENAI_APPS_CHALLENGE",
           "OIDC_CLIENT_ID",
           "OIDC_DISCOVERY_URL",
           "OIDC_DISPLAY_NAME",

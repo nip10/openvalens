@@ -2,20 +2,21 @@
 /**
  * Issue #306 — one release version for the repository.
  *
- * The root `package.json` version is the source of truth. Three places carry
+ * The root `package.json` version is the source of truth. Four places carry
  * it and must agree:
  *
  * - `package.json` → `version` (the release; the tag is `v<version>`);
  * - `apps/native/app.json` → `expo.version` (the store "marketing" version);
  * - `packages/api/src/server-meta.ts` → `SERVER_VERSION` (what
- *   `GET /.well-known/openvalens` reports as `serverVersion`).
+ *   `GET /.well-known/openvalens` reports as `serverVersion`);
+ * - `server.json` → `version` (the official MCP Registry entry, #591).
  *
  * Build numbers are not here: EAS keeps them (`appVersionSource: remote`).
  *
- *   bun run release:version 1.2.3          # set all three to 1.2.3, the
+ *   bun run release:version 1.2.3          # set all four to 1.2.3, the
  *                                          # "Applies to" line of versioned docs
  *                                          # and the README's current version
- *   bun run release:version --check        # fail unless all three agree
+ *   bun run release:version --check        # fail unless all four agree
  *   bun run release:version --check v1.2.3 # ...and equal the tag
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -25,6 +26,7 @@ export const VERSION_FILES = {
   root: "package.json",
   app: "apps/native/app.json",
   server: "packages/api/src/server-meta.ts",
+  registry: "server.json",
 } as const;
 
 export type VersionSource = keyof typeof VERSION_FILES;
@@ -55,10 +57,12 @@ export function readVersions(repo: string): Versions {
   const root = JSON.parse(read(repo, "root")) as { version?: unknown };
   const app = JSON.parse(read(repo, "app")) as { expo?: { version?: unknown } };
   const server = SERVER_VERSION_LINE.exec(read(repo, "server"));
+  const registry = JSON.parse(read(repo, "registry")) as { version?: unknown };
   return {
     root: typeof root.version === "string" ? root.version : null,
     app: typeof app.expo?.version === "string" ? app.expo.version : null,
     server: server ? server[2]! : null,
+    registry: typeof registry.version === "string" ? registry.version : null,
   };
 }
 
@@ -89,8 +93,9 @@ function replaceJsonVersion(
   version: string,
   pick: (json: VersionedJson) => unknown,
 ): string {
-  // The first `"version": "..."` in both files is the one we want: in the root
-  // package.json it is the third line, in app.json the third key under `expo`.
+  // The first `"version": "..."` in each file is the one we want: in the root
+  // package.json it is the third line, in app.json the third key under `expo`,
+  // in server.json the top-level key before `remotes`.
   const next = text.replace(/("version"\s*:\s*")[^"]*(")/, `$1${version}$2`);
   if (pick(JSON.parse(next) as VersionedJson) !== version)
     throw new Error("could not update the version field");
@@ -148,9 +153,11 @@ export function setVersion(repo: string, version: string): void {
   if (!SERVER_VERSION_LINE.test(serverText))
     throw new Error(`${VERSION_FILES.server} has no SERVER_VERSION constant`);
   const server = serverText.replace(SERVER_VERSION_LINE, `$1${version}$3`);
+  const registry = replaceJsonVersion(read(repo, "registry"), version, (json) => json.version);
   writeFileSync(join(repo, VERSION_FILES.root), root);
   writeFileSync(join(repo, VERSION_FILES.app), app);
   writeFileSync(join(repo, VERSION_FILES.server), server);
+  writeFileSync(join(repo, VERSION_FILES.registry), registry);
 }
 
 function main(argv: string[]): number {
