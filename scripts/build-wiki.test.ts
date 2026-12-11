@@ -8,6 +8,7 @@ import {
   buildWiki,
   rewriteLinks,
   rewriteTarget,
+  stripFrontMatter,
   validateManifest,
   type RewriteContext,
   type WikiPage,
@@ -160,11 +161,17 @@ describe("validateManifest", () => {
 });
 
 describe("the manifest", () => {
-  test("publishes every self-hosting page, the AI app guides and the env reference", () => {
+  test("publishes every self-hosting page, the help guides and the env reference", () => {
     const sources = new Set(WIKI_PAGES.map((page) => page.source));
+    const helpDirs = [
+      "docs/help/ai-apps",
+      "docs/help/export",
+      "docs/help/templates",
+      "docs/help/preventive-care",
+    ];
     const required = [
       ...readdirSync(join(repo, "docs/self-hosting")).map((name) => `docs/self-hosting/${name}`),
-      ...readdirSync(join(repo, "docs/help/ai-apps")).map((name) => `docs/help/ai-apps/${name}`),
+      ...helpDirs.flatMap((dir) => readdirSync(join(repo, dir)).map((name) => `${dir}/${name}`)),
       "docs/reference/env.md",
     ].filter((path) => path.endsWith(".md"));
     expect(required.filter((path) => !sources.has(path))).toEqual([]);
@@ -181,8 +188,43 @@ describe("the manifest", () => {
   });
 });
 
+describe("stripFrontMatter", () => {
+  test("drops the front matter and keeps the date under the title", () => {
+    const page = [
+      "---",
+      "title: Export your Garmin data",
+      "updated: 2026-12-11",
+      "sources:",
+      "  - https://example.com/a",
+      "---",
+      "",
+      "# Export your Garmin data",
+      "",
+      "Body.",
+      "",
+    ].join("\n");
+    expect(stripFrontMatter(page)).toBe(
+      "# Export your Garmin data\n\n_Last updated: 2026-12-11._\n\nBody.\n",
+    );
+  });
+
+  test("leaves a page without front matter alone", () => {
+    expect(stripFrontMatter("# Title\n\n---\n\nBody\n")).toBe("# Title\n\n---\n\nBody\n");
+  });
+});
+
 describe("buildWiki", () => {
   const files = buildWiki(repo);
+
+  test("no page shows raw front matter", () => {
+    for (const [name, contents] of files) {
+      expect({ name, frontMatter: /^---\n[a-z]+:/.test(contents) }).toEqual({
+        name,
+        frontMatter: false,
+      });
+    }
+    expect(files.get("Export-Garmin-data.md")).toMatch(/_Last updated: \d{4}-\d{2}-\d{2}\._/);
+  });
 
   test("writes one page per doc plus Home and the sidebar", () => {
     expect([...files.keys()].sort()).toEqual(
