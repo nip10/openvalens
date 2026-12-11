@@ -136,6 +136,29 @@ v1.0.1 for about an hour, #358 fixed it, and the pin was removed.
 - **Coolify:** turn on email notifications for failed deployments and failed
   backups in Coolify › Notifications, sending to the same address.
 
+## IndexNow (search engines)
+
+Bing, Copilot and the other IndexNow engines hear about changed site pages
+from `.github/workflows/indexnow.yml` (#582). The site deploys from Coolify,
+outside GitHub, so nothing runs after a deploy; the workflow runs every 6 hours
+and on demand (**Actions → IndexNow → Run workflow**, with a dry-run option).
+
+- `scripts/indexnow.ts` reads the live `https://openvalens.com/sitemap.xml`
+  (or `sitemap-index.xml` and its children), compares it with the snapshot the
+  last successful run cached (`indexnow-sitemap-*` in the Actions cache) and
+  POSTs only the added, changed (`<lastmod>`) and removed URLs to
+  `https://api.indexnow.org/indexnow`. Nothing changed: nothing is sent. With no
+  snapshot (first run, or the cache was evicted), every URL is sent once.
+- The key is `7fdd063fd999ac84e52b7e5d101ebf00`; the site serves it at
+  `https://openvalens.com/7fdd063fd999ac84e52b7e5d101ebf00.txt`. It is not a
+  secret. Until that file is live, the run submits nothing and says so.
+- A network failure or a refused submission is logged and the job still
+  passes; the old snapshot stays, so the next run retries. Read the job log
+  for `IndexNow: submitted … answered 200` (or `202`), and Bing Webmaster
+  Tools → IndexNow for what Bing received.
+- Pages need a `<lastmod>` that moves when their content changes, or a change
+  is only seen when the URL is added or removed.
+
 ## Onboarding totals
 
 How new accounts get started (#444) is on

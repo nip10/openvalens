@@ -1,0 +1,57 @@
+# IndexNow for openvalens.com (#582).
+#
+# The site deploys from Coolify, outside GitHub, so this cannot run after a
+# deploy. Instead it runs every 6 hours (GitHub may delay scheduled runs) and
+# on demand: scripts/indexnow.ts compares the live sitemap with the snapshot
+# cached by the last successful run and submits only the added, changed
+# (lastmod) and removed URLs to api.indexnow.org. Nothing changed: nothing is
+# submitted. A network failure is logged and the job still succeeds; the
+# snapshot is only replaced after IndexNow accepted the URLs, so the next run
+# retries. See docs/cloud-operations.md.
+name: IndexNow
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List the URLs that would be submitted, submit nothing
+        type: boolean
+        default: false
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    name: Submit changed site URLs
+    if: github.repository == 'nip10/openvalens'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      # The newest snapshot: cache keys are immutable, so each run that
+      # submits saves a new key and restore picks the latest by prefix.
+      - name: Restore the last submitted sitemap
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow
+          key: indexnow-sitemap-${{ github.run_id }}
+          restore-keys: indexnow-sitemap-
+      - name: Diff the live sitemap and submit
+        id: indexnow
+        run: bun scripts/indexnow.ts --state .indexnow/sitemap.json ${{ inputs.dry_run && '--dry-run' || '' }}
+      - name: Save the new snapshot
+        if: steps.indexnow.outputs.snapshot == 'new'
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow
+          key: indexnow-sitemap-${{ github.run_id }}
