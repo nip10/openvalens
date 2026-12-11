@@ -80,6 +80,7 @@ export const LLMS_SECTIONS: readonly Section[] = [
       { page: "/export" },
       { childrenOf: "/export" },
       { childrenOf: "/templates", orderedBy: "/export" },
+      { page: "/tools/health-export-viewer" },
       { page: "/preventive-care" },
       { childrenOf: "/preventive-care" },
     ],
