@@ -16,7 +16,8 @@ import { localeOfRoute, routeInLocale } from "../lib/locales";
 import { pageSourceFile, translatedLocales } from "../lib/pages";
 import { markdownPath } from "../lib/pageMarkdown";
 import { LOCALES, type Locale } from "../lib/site";
-import type { JsonLd } from "../lib/structuredData";
+import { webPageSchema, type JsonLd } from "../lib/structuredData";
+import { UI } from "../i18n";
 
 interface Props {
   title: string;
@@ -75,6 +76,13 @@ const pageDate = () =>
     lastmodDates,
   );
 const lastmod = noindex ? undefined : pageDate();
+// The header's language switch (`SiteHeader.astro`) renders inside the slot, after this.
+Astro.locals.pageAlternates = alternates;
+// A translated page says its language in its structured data too (#595).
+const blocks =
+  locale !== "en" && !noindex && !(jsonLd ?? []).some((block) => block["@type"] === "AboutPage")
+    ? [...(jsonLd ?? []), webPageSchema(path, title, description, locale)]
+    : jsonLd;
 // The same date for the page's visible "Last updated" line (`LastUpdated.astro`),
 // which renders inside this layout's slot, after this runs. A noindex page that
 // names the data it shows (a `/compare` page held back from search) is dated
@@ -98,8 +106,9 @@ Astro.locals.pageLastmod =
       ogDescription={ogDescription}
       ogImageAlt={ogImageAlt}
       alternates={alternates}
+      locale={locale}
       noindex={noindex}
-      jsonLd={jsonLd}
+      jsonLd={blocks}
       lastmod={lastmod}
     />
     {
@@ -114,7 +123,7 @@ Astro.locals.pageLastmod =
     <slot name="head" />
   </head>
   <body>
-    <a class="skip" href="#top">Skip to content</a>
+    <a class="skip" href="#top">{UI[locale].skip}</a>
     <slot />
   </body>
 </html>

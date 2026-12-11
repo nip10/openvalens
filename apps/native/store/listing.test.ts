@@ -8,36 +8,16 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { ALLOWED_PHRASES, BANNED_TERMS } from "../../site/scripts/wording-rules";
+import {
+  ALLOWED_PHRASES,
+  ALLOWED_PHRASES_PT,
+  BANNED_TERMS,
+  BANNED_TERMS_PT,
+} from "../../site/scripts/wording-rules";
 import storeConfig from "../store.config.json";
 
 const LOCALES = ["en-US", "pt-PT"] as const;
 type Locale = (typeof LOCALES)[number];
-
-/** Portuguese counterparts of the banned terms in `wording-rules.ts`. */
-const BANNED_TERMS_PT = [
-  /diagnóstic|diagnostic/i,
-  /\bdetet|\bdetect/i,
-  /\brastre(ar|io)\b/i,
-  /\bprev(er|ê|isão|isões)\b/i,
-  /\btrat(ar|amento)/i,
-  /\bcura(r)?\b/i,
-  /aviso precoce/i,
-  /(grau|qualidade) (clínic|médic)/i,
-  /clinicamente (validad|comprovad)/i,
-  /\banormal/i,
-  /\bem risco\b/i,
-  /(pontuação|índice) de risco/i,
-  /idade biológica/i,
-  /médico (de|com) IA/i,
-  /aconselhamento médico/i,
-  /melhora(r)? a sua saúde/i,
-  /longevidade/i,
-  /otimiz/i,
-  /\breverter/i,
-  /nunca partilhamos/i,
-];
-const ALLOWED_PHRASES_PT = [/Não é aconselhamento médico e pode estar errado\./g];
 
 /** Prices and calls to purchase; the store apps have no purchase flow. */
 const PURCHASE_TERMS = [

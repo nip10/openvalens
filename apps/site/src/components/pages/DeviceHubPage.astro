@@ -1,0 +1,247 @@
+---
+/**
+ * A brand hub in either language, one per device family (#586, #595): what
+ * syncs, iPhone and Android, setup, what stays with the maker's app, the
+ * models and a short FAQ, all generated from the allowlist and the device
+ * data, with the words of `src/i18n/<locale>/devices.ts`.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import PlatformCards from "../PlatformCards.astro";
+import SiteFooter from "../SiteFooter.astro";
+import SiteHeader from "../SiteHeader.astro";
+import { devices as en } from "../../i18n/en/devices";
+import { devices as pt } from "../../i18n/pt-PT/devices";
+import { formatDate } from "../../i18n";
+import { deviceCatalogDate } from "../../lib/devices";
+import {
+  DEVICE_PAGE_FILES,
+  devicePageLastmod,
+  familyModels,
+  hasModelPage,
+  modelAnchor,
+} from "../../lib/device-pages";
+import { pageSourceFile } from "../../lib/pages";
+import type { Locale } from "../../lib/site";
+import { breadcrumbSchema, itemListSchema } from "../../lib/structuredData";
+import { deviceCapabilities } from "../../../../../packages/health-record/src/device-capabilities";
+import type { DirectDeviceFamily } from "../../../../../packages/health-record/src/direct-device-models";
+
+interface Props {
+  family: DirectDeviceFamily;
+  locale: Locale;
+}
+
+const { family, locale } = Astro.props;
+const t = locale === "pt" ? pt : en;
+const STRINGS_FILE = locale === "pt" ? "src/i18n/pt-PT/devices.ts" : "src/i18n/en/devices.ts";
+const COMPONENT = "src/components/pages/DeviceHubPage.astro";
+const label = t.list.familyLabels[family];
+const heading = t.familyHeading(family);
+const syncNote = t.syncNote(family);
+const models = familyModels(family);
+const caps = deviceCapabilities(family);
+const summaries = t.familyPlatformSummaries(family);
+const explanations = t.platformExplanations(models);
+const { keep, lose } = t.keepAndLose(family);
+const faqs = t.familyFaqs(family);
+const gadgetbridgePages = t.gadgetbridgeFamilyPages(family);
+const updated = devicePageLastmod(pageSourceFile(Astro.routePattern), [
+  `apps/site/${COMPONENT}`,
+  `apps/site/${STRINGS_FILE}`,
+]);
+const trail = [
+  { name: t.index.crumb, path: t.list.hubPath(family).replace(/\/[^/]+$/, "") },
+  { name: label, path: t.list.hubPath(family) },
+];
+---
+
+<BaseLayout
+  title={t.pageTitle(heading)}
+  description={t.familyDescription(family)}
+  jsonLd={[
+    breadcrumbSchema(trail, locale),
+    itemListSchema(
+      t.ui.familyModels(label),
+      models.map((model) => ({
+        name: model.displayName,
+        path: hasModelPage(model)
+          ? t.modelPath(model)
+          : `${t.list.hubPath(family)}#${modelAnchor(model)}`,
+      })),
+    ),
+  ]}
+  lastmodFiles={[...DEVICE_PAGE_FILES, COMPONENT, STRINGS_FILE]}
+  lastmodDates={[deviceCatalogDate()]}
+>
+  <SiteHeader />
+  <main id="top" class="wrap legal devices device-page">
+    <Breadcrumbs trail={trail} />
+    <div class="prose">
+      <p class="eyebrow">{label}</p>
+      <h1>{heading}</h1>
+      <p class="lede">{t.familyAnswer(family)}</p>
+    </div>
+
+    <section aria-labelledby="what-syncs">
+      <h2 id="what-syncs">{t.ui.whatSyncs}</h2>
+      <ul class="metric-chips">
+        {t.metricLabels(caps.metrics).map((metric) => <li>{metric}</li>)}
+      </ul>
+      <p class="section-note">
+        {t.captureText[caps.capture]}
+        {syncNote ? ` ${syncNote}` : ""}
+      </p>
+    </section>
+
+    <section aria-labelledby="iphone-android">
+      <h2 id="iphone-android">{t.ui.iphoneAndroid}</h2>
+      <PlatformCards
+        locale={locale}
+        cards={summaries.map((summary) => ({
+          platform: summary.platform,
+          level: summary.level,
+          limited: summary.platform === "ios" && summary.withCaveat > 0 && summary.level === "sync",
+          line: summary.line,
+        }))}
+      />
+      {
+        explanations.length > 0 && (
+          <ul class="plain-list">
+            {explanations.map((text) => (
+              <li>{text}</li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="setup">
+      <h2 id="setup">{t.ui.setUp}</h2>
+      <ol class="setup-steps">
+        {
+          t.setupSteps(family).map((step) => (
+            <li>
+              {step.text}
+              {step.link && (
+                <>
+                  {" "}
+                  <a href={step.link.href}>{step.link.label}</a>
+                </>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section aria-labelledby="keep-lose">
+      <h2 id="keep-lose">{t.keepLoseHeading(family)}</h2>
+      <div class="keep-lose">
+        <div>
+          <h3>{t.ui.youKeep}</h3>
+          <ul class="plain-list">{keep.map((item) => <li>{item}</li>)}</ul>
+        </div>
+        {
+          lose.length > 0 && (
+            <div>
+              <h3>{t.ui.notInOpenValens}</h3>
+              <ul class="plain-list">
+                {lose.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="models">
+      <h2 id="models">{t.ui.modelsHeading(models.length)}</h2>
+      <div class="table-scroll">
+        <table class="model-table">
+          <thead>
+            <tr>
+              <th scope="col">{t.ui.columns.model}</th>
+              <th scope="col">{t.ui.columns.status}</th>
+              <th scope="col">{t.ui.columns.iphone}</th>
+              <th scope="col">{t.ui.columns.android}</th>
+              <th scope="col">{t.ui.columns.note}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              models.map((model) => (
+                <tr id={modelAnchor(model)}>
+                  <th scope="row">
+                    {hasModelPage(model) ? (
+                      <a href={t.modelPath(model)}>{model.displayName}</a>
+                    ) : (
+                      model.displayName
+                    )}
+                  </th>
+                  <td>
+                    <span class={`status status-${model.support.status}`}>
+                      {t.list.statusLabels[model.support.status]}
+                    </span>
+                  </td>
+                  <td data-platform="ios" data-level={model.platforms.ios.level}>
+                    {t.platformCell(model.platforms.ios)}
+                  </td>
+                  <td data-platform="android" data-level={model.platforms.android.level}>
+                    {t.platformCell(model.platforms.android)}
+                  </td>
+                  <td>{t.modelRowNote(model)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="section-note">{t.ui.legend}</p>
+    </section>
+
+    <section aria-labelledby="questions">
+      <h2 id="questions">{t.ui.questions}</h2>
+      <div class="device-faq">
+        {
+          faqs.map((faq) => (
+            <div>
+              <h3>{faq.question}</h3>
+              <p>{faq.answer}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <div class="prose page-end">
+      <p class="meta">
+        <Fragment set:html={t.ui.credit} />{" "}
+        {
+          gadgetbridgePages.length > 0 && (
+            <>
+              {t.ui.creditPages}{" "}
+              {gadgetbridgePages.map((link, index) => (
+                <>
+                  {index > 0 && ", "}
+                  <a href={link.href}>{link.label}</a>
+                </>
+              ))}
+              .
+            </>
+          )
+        }
+        {t.ui.owners}
+      </p>
+      <p class="meta">
+        {t.ui.lastUpdated} <time datetime={updated}
+          >{locale === "en" ? updated : formatDate(updated, locale)}</time
+        >. <Fragment set:html={t.ui.hubReport} />
+      </p>
+      <p><a href={t.list.hubPath(family).replace(/\/[^/]+$/, "")}>{t.ui.allDevices}</a></p>
+    </div>
+  </main>
+  <SiteFooter />
+</BaseLayout>

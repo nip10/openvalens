@@ -23,6 +23,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 import { buildLlmsFullTxt, buildLlmsTxt, LLMS_ABOUT, type LlmsPage } from "../src/lib/llmsTxt";
+import { localeOfRoute } from "../src/lib/locales";
 import { markdownPath, pageMarkdown } from "../src/lib/pageMarkdown";
 
 import { CLOUD_PRICES, PRICE_CURRENCY, SITE_NAME, SITE_URL, siteUrl } from "../src/lib/site";
@@ -283,12 +284,18 @@ export function checkStructuredData(pages: readonly BuiltPage[], findings: Findi
             problem(`offer currency ${String(node.priceCurrency)} is not ${PRICE_CURRENCY}`);
           }
           const known = Object.values(CLOUD_PRICES).find((plan) => plan.amount === price);
+          // A pt-PT page (#595) states the same prices as Portugal writes them.
+          const pt = localeOfRoute(page.path) === "pt";
           if (price === "0") {
-            if (!/\bfree\b/i.test(text)) problem("a free offer on a page that never says free");
+            if (!(pt ? /\bgratuit[oa]s?\b/i : /\bfree\b/i).test(text)) {
+              problem("a free offer on a page that never says free");
+            }
           } else if (!known) {
             problem(`offer price ${price} is not a price in site.ts`);
-          } else if (!text.includes(known.label)) {
-            problem(`offer price ${price}: the page does not show "${known.label}"`);
+          } else if (!text.includes(pt ? known.labelPt : known.label)) {
+            problem(
+              `offer price ${price}: the page does not show "${pt ? known.labelPt : known.label}"`,
+            );
           }
         }
         if (types.includes("BreadcrumbList")) {

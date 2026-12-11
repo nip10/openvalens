@@ -1,0 +1,37 @@
+---
+/**
+ * `/pt/ai-apps` (#595): connecting an AI app, in pt-PT, from
+ * `src/content/pt/ai-apps.md`. The per-app pages and the device guides it
+ * links stay in English.
+ */
+import { getCollection, getEntry } from "astro:content";
+
+import DocPage from "../../../components/DocPage.astro";
+import { docPath, docTitle } from "../../../lib/docs";
+import { itemListSchema } from "../../../lib/structuredData";
+
+const entry = await getEntry("ptPages", "ai-apps");
+if (!entry) throw new Error("src/content/pt/ai-apps.md is missing");
+
+const guides = (await getCollection("aiAppGuides")).map((guide) => ({
+  name: docTitle(guide.body ?? ""),
+  path: docPath("aiAppGuides", guide.id),
+}));
+---
+
+<DocPage
+  entry={entry}
+  pageTitle="Registos de saúde no Claude, no ChatGPT ou num modelo local · OpenValens"
+  crumbs={[{ name: "Aplicações de IA", path: "/pt/ai-apps" }]}
+  jsonLd={[itemListSchema("Guias por dispositivo (em inglês)", guides)]}
+>
+  <section class="doc-aside" aria-labelledby="mcp-reference-title">
+    <h2 id="mcp-reference-title">Para programadores: a referência MCP</h2>
+    <p>
+      A <a href="/ai-apps/mcp" hreflang="en">referência MCP</a> (em inglês) indica o endereço do
+      servidor, como as aplicações iniciam sessão, os âmbitos, cada ferramenta com a sua anotação
+      de leitura ou escrita, os limites de pedidos e como funciona a revogação. É gerada a partir do
+      registo de ferramentas do servidor.
+    </p>
+  </section>
+</DocPage>

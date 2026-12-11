@@ -6,12 +6,18 @@
  *
  * No ratings, reviews or FAQ entries: the site shows none, and Google stopped
  * showing FAQ rich results in 2026.
+ *
+ * A pt-PT page (#595) states the same facts and prices, with its names in
+ * Portuguese and `inLanguage: "pt-PT"`; the nodes it shares with the English
+ * pages (organization, website, application) keep their `@id`.
  */
 import rootPackage from "../../../../package.json";
 import {
   APP_STORE_URL,
   CLOUD_PRICES,
   CONTACT_EMAIL,
+  LOCALES,
+  type Locale,
   GITHUB_URL,
   LEGAL_ENTITY,
   LICENSE_SPDX,
@@ -61,6 +67,16 @@ export function organizationSchema(): JsonLd {
   };
 }
 
+/** The site's languages, as `inLanguage` names them. */
+const SITE_LANGUAGES = Object.values(LOCALES).map((locale) => locale.hreflang);
+
+/** A locale's path for an English path: `/about` → `/pt/about` in pt-PT. */
+function localPath(path: string, locale: Locale): string {
+  const prefix: string = LOCALES[locale].path;
+  if (!prefix) return path;
+  return path === "/" ? prefix : `${prefix}${path}`;
+}
+
 export function webSiteSchema(): JsonLd {
   return {
     "@context": "https://schema.org",
@@ -68,26 +84,52 @@ export function webSiteSchema(): JsonLd {
     "@id": WEBSITE_ID,
     name: SITE_NAME,
     url: siteUrl("/"),
-    inLanguage: "en",
+    inLanguage: SITE_LANGUAGES,
     publisher: { "@id": ORGANIZATION_ID },
     publishingPrinciples: siteUrl(EDITORIAL_POLICY_PATH),
   };
 }
 
 /** `/about`: the page about the organization. */
-export function aboutPageSchema(): JsonLd {
+export function aboutPageSchema(locale: Locale = "en"): JsonLd {
   const { "@context": _context, ...organization } = organizationSchema();
   return {
     "@context": "https://schema.org",
     "@type": "AboutPage",
-    url: siteUrl(ABOUT_PATH),
-    name: `About ${SITE_NAME}`,
+    url: siteUrl(localPath(ABOUT_PATH, locale)),
+    name: locale === "pt" ? `Sobre o ${SITE_NAME}` : `About ${SITE_NAME}`,
+    ...(locale !== "en" && { inLanguage: LOCALES[locale].hreflang }),
     mainEntity: organization,
     isPartOf: { "@id": WEBSITE_ID },
   };
 }
 
-function cloudOffer(price: (typeof CLOUD_PRICES)[keyof typeof CLOUD_PRICES], name: string): JsonLd {
+/**
+ * A translated page (#595) as a WebPage in its language, part of the site.
+ * `BaseLayout` adds it to every pt-PT page that has no page node of its own.
+ */
+export function webPageSchema(
+  path: string,
+  title: string,
+  description: string,
+  locale: Locale,
+): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    url: siteUrl(path),
+    name: title,
+    description,
+    inLanguage: LOCALES[locale].hreflang,
+    isPartOf: { "@id": WEBSITE_ID },
+  };
+}
+
+function cloudOffer(
+  price: (typeof CLOUD_PRICES)[keyof typeof CLOUD_PRICES],
+  name: string,
+  locale: Locale,
+): JsonLd {
   return {
     "@type": "Offer",
     name,
@@ -100,7 +142,7 @@ function cloudOffer(price: (typeof CLOUD_PRICES)[keyof typeof CLOUD_PRICES], nam
       billingDuration: price.billingDuration,
       valueAddedTaxIncluded: true,
     },
-    url: siteUrl("/") + "#pricing",
+    url: siteUrl(localPath("/", locale)) + "#pricing",
   };
 }
 
@@ -108,27 +150,37 @@ function cloudOffer(price: (typeof CLOUD_PRICES)[keyof typeof CLOUD_PRICES], nam
  * OpenValens itself, on the home page: the apps and the web app, the Cloud
  * plans and the free self-hosted software, with its licence.
  */
-export function softwareApplicationSchema(): JsonLd {
+export function softwareApplicationSchema(locale: Locale = "en"): JsonLd {
+  const pt = locale === "pt";
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "@id": APPLICATION_ID,
     name: SITE_NAME,
-    url: siteUrl("/"),
+    url: siteUrl(localPath("/", locale)),
+    ...(locale !== "en" && { inLanguage: LOCALES[locale].hreflang }),
     applicationCategory: "HealthApplication",
     operatingSystem: "iOS, Android, Web, Linux (Docker)",
     softwareVersion: SOFTWARE_VERSION,
     license: LICENSE_SCHEMA_URL,
     downloadUrl: [APP_STORE_URL, PLAY_STORE_URL],
     offers: [
-      cloudOffer(CLOUD_PRICES.monthly, "OpenValens Cloud, monthly"),
-      cloudOffer(CLOUD_PRICES.yearly, "OpenValens Cloud, yearly"),
+      cloudOffer(
+        CLOUD_PRICES.monthly,
+        pt ? "OpenValens Cloud, mensal" : "OpenValens Cloud, monthly",
+        locale,
+      ),
+      cloudOffer(
+        CLOUD_PRICES.yearly,
+        pt ? "OpenValens Cloud, anual" : "OpenValens Cloud, yearly",
+        locale,
+      ),
       {
         "@type": "Offer",
-        name: "Self-hosted",
+        name: pt ? "Alojamento próprio" : "Self-hosted",
         price: "0",
         priceCurrency: PRICE_CURRENCY,
-        url: siteUrl("/") + "#install",
+        url: siteUrl(localPath("/", locale)) + "#install",
       },
     ],
     publisher: { "@id": ORGANIZATION_ID },
@@ -154,23 +206,30 @@ export function softwareSourceCodeSchema(): JsonLd {
 }
 
 /** The home page's blocks. */
-export function homeStructuredData(): JsonLd[] {
+export function homeStructuredData(locale: Locale = "en"): JsonLd[] {
   return [
     organizationSchema(),
     webSiteSchema(),
-    softwareApplicationSchema(),
+    softwareApplicationSchema(locale),
     softwareSourceCodeSchema(),
   ];
 }
 
 export type Crumb = { name: string; path: string };
 
+/** The first crumb of a trail: the home page in the page's language. */
+export function homeCrumb(locale: Locale = "en"): Crumb {
+  return locale === "pt"
+    ? { name: "Início", path: localPath("/", locale) }
+    : { name: "Home", path: "/" };
+}
+
 /** Home → … → this page, as the page's header and title show it. */
-export function breadcrumbSchema(trail: readonly Crumb[]): JsonLd {
+export function breadcrumbSchema(trail: readonly Crumb[], locale: Locale = "en"): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: [{ name: "Home", path: "/" }, ...trail].map((crumb, index) => ({
+    itemListElement: [homeCrumb(locale), ...trail].map((crumb, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: crumb.name,
@@ -237,23 +296,25 @@ export function releaseSchema(version: string, date: string): JsonLd {
  * The self-hosted software on `/self-hosting` (#588): the same application
  * node as the home page's, with the free self-hosted offer only.
  */
-export function selfHostedSoftwareSchema(): JsonLd {
+export function selfHostedSoftwareSchema(locale: Locale = "en"): JsonLd {
+  const url = siteUrl(localPath("/self-hosting", locale));
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "@id": APPLICATION_ID,
     name: SITE_NAME,
-    url: siteUrl("/self-hosting"),
+    url,
+    ...(locale !== "en" && { inLanguage: LOCALES[locale].hreflang }),
     applicationCategory: "HealthApplication",
     operatingSystem: "Linux (Docker)",
     softwareVersion: SOFTWARE_VERSION,
     license: LICENSE_SCHEMA_URL,
     offers: {
       "@type": "Offer",
-      name: "Self-hosted",
+      name: locale === "pt" ? "Alojamento próprio" : "Self-hosted",
       price: "0",
       priceCurrency: PRICE_CURRENCY,
-      url: siteUrl("/self-hosting"),
+      url,
     },
     publisher: { "@id": ORGANIZATION_ID },
   };

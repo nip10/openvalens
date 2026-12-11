@@ -4,16 +4,41 @@
  * decisions). It is the one place the site names what OpenValens is not
  * intended for, so `build.test.ts` drops it before running the wording rules.
  * Keep it the only copy of these words on any page.
+ *
+ * The pt-PT text is the one the store listings carry
+ * (`apps/native/store/play/pt-PT/full_description.txt`), also word for word.
  */
+import type { Locale } from "../lib/site";
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = "en" } = Astro.props;
 ---
 
-<p>
-  OpenValens is a personal record-keeping and general-wellness app. It helps you store, organise
-  and view your own health-related records (such as lab results you enter or import, body
-  measurements, workouts, nutrition, sleep and wearable data) and track healthy habits. It shows
-  publicly available guidance published by recognised public-health authorities, attributed and
-  unaltered, for your information. OpenValens is not a medical device. It is not intended to
-  diagnose, screen for, prevent, monitor, predict, treat or alleviate any disease or condition,
-  and it does not provide medical advice. Talk to a qualified healthcare professional about your
-  health.
-</p>
+{
+  locale === "pt" ? (
+    <p>
+      O OpenValens é uma aplicação de registo pessoal e de bem-estar geral. Ajuda-o a guardar,
+      organizar e consultar os seus próprios registos relacionados com a saúde (como resultados de
+      análises que introduz ou importa, medidas corporais, treinos, alimentação, sono e dados de
+      dispositivos vestíveis) e a acompanhar hábitos saudáveis. Mostra orientações publicadas por
+      autoridades de saúde pública reconhecidas, com a fonte indicada e sem alterações, para sua
+      informação. O OpenValens não é um dispositivo médico. Não se destina a diagnosticar, rastrear,
+      prevenir, monitorizar, prever, tratar ou aliviar qualquer doença ou condição, e não presta
+      aconselhamento médico. Fale com um profissional de saúde qualificado sobre a sua saúde.
+    </p>
+  ) : (
+    <p>
+      OpenValens is a personal record-keeping and general-wellness app. It helps you store,
+      organise and view your own health-related records (such as lab results you enter or import,
+      body measurements, workouts, nutrition, sleep and wearable data) and track healthy habits. It
+      shows publicly available guidance published by recognised public-health authorities,
+      attributed and unaltered, for your information. OpenValens is not a medical device. It is not
+      intended to diagnose, screen for, prevent, monitor, predict, treat or alleviate any disease or
+      condition, and it does not provide medical advice. Talk to a qualified healthcare
+      professional about your health.
+    </p>
+  )
+}

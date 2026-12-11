@@ -266,6 +266,33 @@ pre {
   color: var(--color-accent);
 }
 
+/* The language switch (#595): a plain link to the page in the other language. */
+.lang-switch {
+  margin-left: auto;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--color-rule-2);
+  border-radius: 999px;
+  color: var(--color-ink-2);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.lang-switch:hover {
+  color: var(--color-accent);
+}
+
+/* On a phone, the switch sits beside the brand and the menu wraps below them. */
+@media (max-width: 760px) {
+  .lang-switch {
+    order: 1;
+  }
+
+  .site-header nav {
+    order: 2;
+    flex-basis: 100%;
+  }
+}
+
 /* Buttons: pills, one filled primary recipe */
 
 .actions {
@@ -964,6 +991,15 @@ pre {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* On a pt-PT page, the links to pages that exist in English only (#595). */
+.footer-english {
+  margin-top: 0.75rem;
+}
+
+.footer-english-label {
+  color: var(--color-ink-3);
 }
 
 /* Legal and support pages (privacy, subprocessors, support) */

@@ -5,14 +5,16 @@
  * and sitemap `lastmod`, so the three never disagree; give the layout the
  * page's `lastmodFiles` and `lastmodDates`, not this component.
  */
-import { formatReleaseDate } from "../lib/changelog";
+import { formatDate, localeOfPath, UI } from "../i18n";
 
 interface Props {
-  /** Who wrote the page, such as "OpenValens team". */
-  author?: string;
+  /** Who wrote the page: true for the OpenValens team, in the page's language. */
+  author?: boolean;
 }
 
 const { author } = Astro.props;
+const locale = localeOfPath(Astro.url.pathname);
+const ui = UI[locale];
 const date = Astro.locals.pageLastmod;
 if (!date) {
   throw new Error(
@@ -22,7 +24,7 @@ if (!date) {
 ---
 
 <p class="meta last-updated">
-  {author && <span>By the {author} · </span>}Last updated <time datetime={date}
-    >{formatReleaseDate(date)}</time
+  {author && <span>{ui.by(ui.team)}</span>}{ui.lastUpdated} <time datetime={date}
+    >{formatDate(date, locale)}</time
   >
 </p>

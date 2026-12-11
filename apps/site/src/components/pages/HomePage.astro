@@ -1,0 +1,335 @@
+---
+/**
+ * The home page in either language (`/` and `/pt`, #595): the markup, with
+ * its text from `src/i18n/<locale>/home.ts` and its figures counted at build
+ * time. Strings that hold links are HTML (`set:html`); they come from the
+ * string tables only, never from outside the repository.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CloudSelfHostTable from "../CloudSelfHostTable.astro";
+import FooterLinks from "../FooterLinks.astro";
+import HomeFacts from "../HomeFacts.astro";
+import IntendedPurpose from "../IntendedPurpose.astro";
+import SiteHeader from "../SiteHeader.astro";
+import { home as en, type HomeFigures } from "../../i18n/en/home";
+import { home as pt } from "../../i18n/pt-PT/home";
+import { localHref } from "../../i18n";
+import { readReleases } from "../../lib/changelog";
+import { DEVICE_DATA_FILES, platformDeviceCounts, supportedDeviceCountLabel } from "../../lib/devices";
+import { APP_LOCALES_FILE, homeFacts } from "../../lib/homeFacts";
+import { APP_STORE_URL, demoUrl, PLAY_STORE_URL, signupUrl, type Locale } from "../../lib/site";
+import { homeStructuredData } from "../../lib/structuredData";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = locale === "pt" ? pt : en;
+/** A link to an English page, to its translation when there is one. */
+const to = (href: string) => localHref(href, locale);
+/** `hreflang="en"` on a pt-PT page's link to an English-only page. */
+const lang = (href: string) => (locale !== "en" && to(href) === href ? "en" : undefined);
+
+const platforms = platformDeviceCounts();
+const garmin = platformDeviceCounts("garmin");
+const figures: HomeFigures = {
+  androidCount: supportedDeviceCountLabel(platforms.android.sync),
+  iphoneCount: supportedDeviceCountLabel(platforms.ios.sync),
+  iosSync: platforms.ios.sync,
+  models: platforms.models,
+  garminAndroid: garmin.android.sync,
+  garminIos: garmin.ios.sync,
+};
+const releases = readReleases();
+const facts = homeFacts(releases, locale);
+const STRINGS_FILE = locale === "pt" ? "src/i18n/pt-PT/home.ts" : "src/i18n/en/home.ts";
+
+/** The pillars' icons, in the order of `why.pillars`. */
+const ICONS = [
+  { tone: "tone-plain", svg: '<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15" />' },
+  {
+    tone: "tone-steps",
+    svg: '<rect x="6" y="6" width="12" height="12" rx="3.5" /><path d="M9 6l.6-3h4.8l.6 3M9 18l.6 3h4.8l.6-3M12 9.5V12l1.6 1.2" />',
+  },
+  {
+    tone: "tone-water",
+    svg: '<path d="M9 3h6M10 3v6.5L5 18a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8.5V3M7.6 15h8.8" />',
+  },
+  {
+    tone: "tone-sleep",
+    svg: '<path d="M5 4.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z" />',
+  },
+] as const;
+
+/** The screenshots, in the order of `screens.shots`. */
+const SHOTS = ["sleep", "meal-diary", "labs", "dashboard-dark"] as const;
+---
+
+<BaseLayout
+  jsonLd={homeStructuredData(locale)}
+  title={t.title}
+  description={t.description}
+  lastmodFiles={[...DEVICE_DATA_FILES, APP_LOCALES_FILE, "src/components/pages/HomePage.astro", STRINGS_FILE]}
+  lastmodDates={releases.slice(0, 1).map((notes) => notes.date)}
+>
+  <SiteHeader />
+
+  <main id="top">
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <h1 id="hero-title">{t.hero.title}</h1>
+        <p class="lede home-answer" id="what-is-openvalens">{t.hero.answer}</p>
+        <div class="actions">
+          <a class="button primary" href={signupUrl("hero")}>{t.hero.trial}</a>
+          <a class="button" href={demoUrl("hero")}>{t.hero.demo}</a>
+          <a class="button" href={to("/self-hosting")}>{t.hero.selfHost}</a>
+        </div>
+        <p class="action-note">{t.hero.note}</p>
+      </div>
+      <figure class="hero-shot">
+        <picture>
+          <source srcset="/screenshots/dashboard-dark.webp" media="(prefers-color-scheme: dark)" />
+          <img
+            class="shot"
+            src="/screenshots/dashboard.webp"
+            width="2560"
+            height="1600"
+            alt={t.hero.shotAlt}
+          />
+        </picture>
+        <img
+          class="shot phone"
+          src="/screenshots/dashboard-phone.webp"
+          width="780"
+          height="1688"
+          alt={t.hero.phoneAlt}
+        />
+        <figcaption>{t.hero.caption}</figcaption>
+      </figure>
+    </section>
+
+    <HomeFacts facts={facts} locale={locale} />
+
+    <section id="why" class="wrap" aria-labelledby="why-title">
+      <p class="eyebrow">{t.why.eyebrow}</p>
+      <h2 id="why-title">{t.why.title}</h2>
+      <p class="section-lede">{t.why.lede}</p>
+      <ul class="pillars">
+        {
+          t.why.pillars.map((pillar, index) => (
+            <li class="pillar">
+              <span class={`icon ${ICONS[index]!.tone}`} aria-hidden="true">
+                <svg viewBox="0 0 24 24" set:html={ICONS[index]!.svg} />
+              </span>
+              <h3>{pillar.title}</h3>
+              {pillar.paragraphs.map((html) => (
+                <p set:html={html} />
+              ))}
+              {pillar.note && <p class="pillar-note">{pillar.note}</p>}
+              {pillar.link && (
+                <a class="text-link" href={pillar.link.href}>
+                  {pillar.link.label} <span aria-hidden="true">{pillar.link.arrow}</span>
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+
+      <h3 id="contrast-title" class="compare-title">{t.why.contrast.title}</h3>
+      <table class="compare" aria-labelledby="contrast-title">
+        <thead>
+          <tr>
+            <td></td>
+            <th scope="col">{t.why.contrast.closed}</th>
+            <th scope="col">{t.why.contrast.ours}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            t.why.contrast.rows.map(([label, closed, ours]) => (
+              <tr>
+                <th scope="row">{label}</th>
+                <td data-label={t.why.contrast.closedLabel}>{closed}</td>
+                <td data-label={t.why.contrast.oursLabel}>{ours}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="wrap" aria-labelledby="screens-title">
+      <h2 id="screens-title">{t.screens.title}</h2>
+      <p class="section-lede">{t.screens.lede}</p>
+      <div class="gallery">
+        {
+          t.screens.shots.map((shot, index) => (
+            <figure>
+              <img
+                class="shot"
+                src={`/screenshots/${SHOTS[index]}.webp`}
+                width="2560"
+                height="1600"
+                loading="lazy"
+                alt={shot.alt}
+              />
+              <figcaption>{shot.caption}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="devices" class="wrap split devices-intro" aria-labelledby="devices-title">
+      <div>
+        <p class="eyebrow">{t.devices.eyebrow}</p>
+        <h2 id="devices-title">{t.devices.title(figures)}</h2>
+      </div>
+      <div>
+        {t.devices.paragraphs.map((text) => <p>{text}</p>)}
+        <a class="button" href={to("/devices")}>{t.devices.button}</a>
+      </div>
+    </section>
+
+    <section id="ways-to-use" class="wrap" aria-labelledby="ways-title">
+      <p class="eyebrow">{t.ways.eyebrow}</p>
+      <h2 id="ways-title">{t.ways.title}</h2>
+      <p class="section-lede">{t.ways.lede}</p>
+      <div class="choice-grid">
+        <article class="choice-card cloud-card">
+          <span class="availability">{t.ways.cloud.availability}</span>
+          <h3>{t.ways.cloud.title}</h3>
+          <p>{t.ways.cloud.text}</p>
+          <p class="choice-note">{t.ways.cloud.note}</p>
+          <a class="text-link" href={signupUrl("cloud-card")}
+            >{t.ways.cloud.link} <span aria-hidden="true">→</span></a
+          >
+        </article>
+        <article class="choice-card">
+          <span class="availability">{t.ways.self.availability}</span>
+          <h3>{t.ways.self.title}</h3>
+          <p>{t.ways.self.text}</p>
+          <a class="text-link" href={to("/self-hosting")}
+            >{t.ways.self.link} <span aria-hidden="true">→</span></a
+          >
+        </article>
+      </div>
+      <p class="shared-note">{t.ways.shared}</p>
+
+      <CloudSelfHostTable
+        headingId="compare-title"
+        guidesHref={`${to("/self-hosting")}#guides`}
+        locale={locale}
+      />
+
+      <div class="apps">
+        <div>
+          <h3>{t.ways.apps.title}</h3>
+          <p>{t.ways.apps.text}</p>
+        </div>
+        <!--
+          Store badges (#309, #361): each store's official badge, served from badges/
+          (the CSP blocks remote images), linking to its store page. The footer carries
+          each store's trademark line.
+        -->
+        <ul class="store-badges" aria-label={t.ways.apps.label}>
+          <li>
+            <a class="store-badge-link app-store" href={APP_STORE_URL}
+              ><img
+                src="/badges/app-store.svg"
+                alt={t.ways.apps.appStore}
+                width="120"
+                height="40"
+            /></a>
+          </li>
+          <li>
+            <a class="store-badge-link" href={PLAY_STORE_URL}
+              ><img
+                src="/badges/google-play.png"
+                alt={t.ways.apps.googlePlay}
+                width="168"
+                height="65"
+            /></a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="install" class="wrap split install" aria-labelledby="install-title">
+      <div>
+        <h2 id="install-title">{t.install.title}</h2>
+        <p>{t.install.text}</p>
+        <div class="actions">
+          <a
+            class="button primary"
+            href={to("/self-hosting/install")}
+            hreflang={lang("/self-hosting/install")}>{t.install.guide}</a
+          >
+          <a class="button" href={`${to("/self-hosting")}#guides`}>{t.install.all}</a>
+        </div>
+      </div>
+      <pre><code>git clone https://github.com/nip10/openvalens.git
+cd openvalens
+git checkout "$(git tag -l 'v*' --sort=-v:refname | head -n 1)"  # {t.install.newestTag}
+deploy/setup.sh install</code></pre>
+    </section>
+
+    <section id="pricing" class="wrap pricing" aria-labelledby="pricing-title">
+      <div class="pricing-intro">
+        <p class="eyebrow">{t.pricing.eyebrow}</p>
+        <h2 id="pricing-title">{t.pricing.title}</h2>
+        <p>{t.pricing.text}</p>
+      </div>
+      <div class="price-card">
+        <div class="price-pair">
+          <p><strong>{t.pricing.monthly.amount}</strong><span>{t.pricing.monthly.per}</span></p>
+          <p><strong>{t.pricing.yearly.amount}</strong><span>{t.pricing.yearly.per}</span></p>
+        </div>
+        <p class="vat-note">{t.pricing.vat}</p>
+        <ul class="price-includes">
+          {t.pricing.includes.map((item) => <li>{item}</li>)}
+        </ul>
+        <a class="button primary" href={signupUrl("pricing")}>{t.pricing.button}</a>
+      </div>
+    </section>
+
+    <section id="limits" class="wrap split" aria-labelledby="limits-title">
+      <h2 id="limits-title">{t.limits.title}</h2>
+      <ul class="rows">
+        {t.limits.items.map((html) => <li set:html={html} />)}
+      </ul>
+    </section>
+
+    <section id="faq" class="wrap" aria-labelledby="faq-title">
+      <p class="eyebrow">{t.faq.eyebrow}</p>
+      <h2 id="faq-title">{t.faq.title}</h2>
+      <div class="faq">
+        {
+          t.faq.items(figures, signupUrl("faq")).map((item) => (
+            <article id={"id" in item ? item.id : undefined}>
+              <h3>{item.question}</h3>
+              {item.paragraphs.map((html) => (
+                <p set:html={html} />
+              ))}
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="purpose" class="wrap" aria-labelledby="purpose-title">
+      <div class="purpose">
+        <h2 id="purpose-title">{t.purpose.title}</h2>
+        <IntendedPurpose locale={locale} />
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <p set:html={t.footer.licence} />
+    <p class="footer-note">{t.footer.trademarks}</p>
+    <FooterLinks locale={locale} extra={t.footer.links} />
+  </footer>
+</BaseLayout>

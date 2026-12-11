@@ -1,0 +1,83 @@
+---
+/**
+ * A text page in either language (#595): `/about`, `/editorial-policy` and
+ * `/support`, and their pt-PT versions under `/pt`. The page's text is an
+ * `Article` from `src/i18n/<locale>/<page>.ts`; block strings are HTML from
+ * those tables only.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import IntendedPurpose from "../IntendedPurpose.astro";
+import LastUpdated from "../LastUpdated.astro";
+import SiteFooter from "../SiteFooter.astro";
+import SiteHeader from "../SiteHeader.astro";
+import type { Article } from "../../i18n/article";
+import { routeInLocale } from "../../lib/locales";
+import type { Locale } from "../../lib/site";
+import { breadcrumbSchema, type JsonLd } from "../../lib/structuredData";
+
+interface Props {
+  locale: Locale;
+  /** The English page's path, such as `/about`. */
+  path: string;
+  article: Article;
+  /** The string table's file (`src/i18n/…`), which dates the page. */
+  stringsFile: string;
+  /** JSON-LD blocks before the breadcrumb trail. */
+  jsonLd?: readonly JsonLd[];
+  /** More files the page shows, such as the intended-purpose statement. */
+  lastmodFiles?: readonly string[];
+}
+
+const { locale, path, article, stringsFile, jsonLd = [], lastmodFiles = [] } = Astro.props;
+const blocksOf = (section: { blocks: Article["intro"] }) => section.blocks;
+---
+
+<BaseLayout
+  jsonLd={[
+    ...jsonLd,
+    breadcrumbSchema([{ name: article.crumb, path: routeInLocale(path, locale) }], locale),
+  ]}
+  title={article.title}
+  description={article.description}
+  lastmodFiles={["src/components/pages/ArticlePage.astro", stringsFile, ...lastmodFiles]}
+>
+  <SiteHeader />
+  <main id="top" class="wrap legal">
+    <article class="prose">
+      <p class="eyebrow">{article.eyebrow}</p>
+      <h1>{article.heading}</h1>
+      {article.byline && <LastUpdated author />}
+      {
+        [{ id: "", heading: "", blocks: article.intro }, ...article.sections].map((section) => (
+          <>
+            {section.heading && <h2 id={section.id}>{section.heading}</h2>}
+            {blocksOf(section).map((block) =>
+              "p" in block ? (
+                <p class={block.note ? "note" : undefined} set:html={block.p} />
+              ) : "ul" in block ? (
+                <ul>
+                  {block.ul.map((item) => (
+                    <li set:html={item} />
+                  ))}
+                </ul>
+              ) : "ol" in block ? (
+                <ol>
+                  {block.ol.map((item) => (
+                    <li set:html={item} />
+                  ))}
+                </ol>
+              ) : "h3" in block ? (
+                <h3>{block.h3}</h3>
+              ) : (
+                <blockquote>
+                  <IntendedPurpose locale={locale} />
+                </blockquote>
+              ),
+            )}
+          </>
+        ))
+      }
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

@@ -1,0 +1,160 @@
+---
+/**
+ * A model page in either language (#586, #595), only for models that pass
+ * the minimum-content bar (`hasModelPage` in `lib/device-pages.ts`):
+ * Supported, with at least one fact of its own that its brand hub's defaults
+ * don't state. The build fails when a generated page has none.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import PlatformCards from "../PlatformCards.astro";
+import SiteFooter from "../SiteFooter.astro";
+import SiteHeader from "../SiteHeader.astro";
+import { devices as en } from "../../i18n/en/devices";
+import { devices as pt } from "../../i18n/pt-PT/devices";
+import { formatDate } from "../../i18n";
+import { deviceCatalogDate } from "../../lib/devices";
+import {
+  DEVICE_PAGE_FILES,
+  devicePageLastmod,
+  gadgetbridgeModelUrl,
+  hasModelPage,
+  modelSetup,
+  type DeviceModel,
+} from "../../lib/device-pages";
+import { pageSourceFile } from "../../lib/pages";
+import type { Locale } from "../../lib/site";
+import { breadcrumbSchema } from "../../lib/structuredData";
+import {
+  deviceMetrics,
+  FAMILY_CAPABILITIES,
+} from "../../../../../packages/health-record/src/device-capabilities";
+
+interface Props {
+  model: DeviceModel;
+  locale: Locale;
+}
+
+const { model, locale } = Astro.props;
+const t = locale === "pt" ? pt : en;
+const STRINGS_FILE = locale === "pt" ? "src/i18n/pt-PT/devices.ts" : "src/i18n/en/devices.ts";
+const COMPONENT = "src/components/pages/DeviceModelPage.astro";
+const facts = t.modelPageFacts(model);
+if (!hasModelPage(model) || facts.length === 0) {
+  throw new Error(`${model.modelId} does not meet the model-page bar`);
+}
+const label = t.list.familyLabels[model.family];
+const heading = t.modelHeading(model);
+const gadgetbridge = gadgetbridgeModelUrl(model);
+const updated = devicePageLastmod(pageSourceFile(Astro.routePattern), [
+  `apps/site/${COMPONENT}`,
+  `apps/site/${STRINGS_FILE}`,
+]);
+const { capture } = FAMILY_CAPABILITIES[model.family];
+const hub = t.list.hubPath(model.family);
+const trail = [
+  { name: t.index.crumb, path: hub.replace(/\/[^/]+$/, "") },
+  { name: label, path: hub },
+  { name: model.displayName, path: t.modelPath(model) },
+];
+const platformLine = (platform: "ios" | "android") => {
+  const support = model.platforms[platform];
+  if (support.level === "sync") return support.caveat ? t.ui.seeLimit : t.ui.recordsSync;
+  return support.level === "connection_only" ? t.ui.connectionOnly : t.levelLabels[support.level];
+};
+---
+
+<BaseLayout
+  title={t.pageTitle(heading)}
+  description={t.modelDescription(model)}
+  jsonLd={[breadcrumbSchema(trail, locale)]}
+  lastmodFiles={[...DEVICE_PAGE_FILES, COMPONENT, STRINGS_FILE]}
+  lastmodDates={[deviceCatalogDate()]}
+>
+  <SiteHeader />
+  <main id="top" class="wrap legal devices device-page">
+    <Breadcrumbs trail={trail} />
+    <div class="prose">
+      <p class="eyebrow">{label}</p>
+      <h1>{heading}</h1>
+      <p class="lede">{t.modelAnswer(model)}</p>
+      <p class="model-status">
+        <span class={`status status-${model.support.status}`}>
+          {t.list.statusLabels[model.support.status]}
+        </span>
+        {" "}{t.list.statusDescriptions[model.support.status]}
+      </p>
+    </div>
+
+    <section aria-labelledby="what-syncs">
+      <h2 id="what-syncs">{t.ui.whatSyncs}</h2>
+      <ul class="metric-chips">
+        {t.metricLabels(deviceMetrics(model)).map((metric) => <li>{metric}</li>)}
+      </ul>
+    </section>
+
+    <section aria-labelledby="iphone-android">
+      <h2 id="iphone-android">{t.ui.iphoneAndroid}</h2>
+      <PlatformCards
+        locale={locale}
+        cards={(["ios", "android"] as const).map((platform) => ({
+          platform,
+          level: model.platforms[platform].level,
+          limited: Boolean(model.platforms[platform].caveat),
+          line: platformLine(platform),
+        }))}
+      />
+    </section>
+
+    <section aria-labelledby="limits">
+      <h2 id="limits">{t.ui.goodToKnow}</h2>
+      <ul class="plain-list model-facts">
+        {facts.map((fact) => <li data-fact={fact.kind}>{fact.text}</li>)}
+        <li>{t.ui.untried}</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="setup">
+      <h2 id="setup">{t.ui.setUp}</h2>
+      <ol class="setup-steps">
+        {
+          t.setupSteps(model.family, modelSetup(model), capture).map((step) => (
+            <li>
+              {step.text}
+              {step.link && (
+                <>
+                  {" "}
+                  <a href={step.link.href}>{step.link.label}</a>
+                </>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <div class="prose page-end">
+      <p>
+        <a href={hub}>{t.ui.backTo(label)}</a>
+        {
+          gadgetbridge && (
+            <>
+              {" · "}
+              <a href={gadgetbridge}>{t.ui.onGadgetbridge(model.displayName)}</a>
+            </>
+          )
+        }
+      </p>
+      <p class="meta">
+        <Fragment set:html={t.ui.credit} />
+        {t.ui.owners}
+      </p>
+      <p class="meta">
+        {t.ui.lastUpdated} <time datetime={updated}
+          >{locale === "en" ? updated : formatDate(updated, locale)}</time
+        >. <Fragment set:html={t.ui.modelReport} />
+      </p>
+    </div>
+  </main>
+  <SiteFooter />
+</BaseLayout>

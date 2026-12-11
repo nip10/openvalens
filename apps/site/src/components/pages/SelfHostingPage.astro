@@ -1,0 +1,215 @@
+---
+/**
+ * `/self-hosting` in either language (#588, #595): running OpenValens on
+ * your own server, answer first. Every number in the facts strip is read at
+ * build time (`lib/selfHosting.ts`, `lib/changelog.ts`), and the guides are
+ * the pages rendered from `docs/self-hosting` (`[slug].astro`, English only),
+ * listed in the README's order.
+ */
+import { getCollection } from "astro:content";
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import CloudSelfHostTable from "../CloudSelfHostTable.astro";
+import SiteFooter from "../SiteFooter.astro";
+import SiteHeader from "../SiteHeader.astro";
+import { selfHosting as en, type SelfHostingFacts } from "../../i18n/en/self-hosting";
+import { selfHosting as pt } from "../../i18n/pt-PT/self-hosting";
+import { formatDate, listText } from "../../i18n";
+import { readReleases } from "../../lib/changelog";
+import { docPath, docTitle } from "../../lib/docs";
+import { routeInLocale } from "../../lib/locales";
+import {
+  IMAGE_REGISTRY,
+  imageArchitectures,
+  imageNames,
+  INSTALL_COMMAND,
+  INSTALL_GUIDE,
+  plannedResources,
+  postgresMajor,
+  readmeGuides,
+  SELF_HOSTING_README,
+  UPGRADE_COMMAND,
+} from "../../lib/selfHosting";
+import type { Locale } from "../../lib/site";
+import {
+  breadcrumbSchema,
+  itemListSchema,
+  selfHostedSoftwareSchema,
+} from "../../lib/structuredData";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = locale === "pt" ? pt : en;
+const STRINGS_FILE =
+  locale === "pt" ? "src/i18n/pt-PT/self-hosting.ts" : "src/i18n/en/self-hosting.ts";
+const english = locale !== "en" ? "en" : undefined;
+/** A guide's link: the guides are English, which a pt-PT page says with `hreflang`. */
+const guideLink = (href: string) => ({ href, hreflang: english });
+const crumbs = [{ name: t.crumb, path: routeInLocale("/self-hosting", locale) }];
+const latest = readReleases()[0];
+if (!latest) throw new Error("no release notes in docs/releases");
+const architectures = imageArchitectures();
+const resources = plannedResources();
+
+const entries = await getCollection("selfHosting");
+const byFile = new Map(entries.map((entry) => [entry.id, entry]));
+const guides = readmeGuides().map(({ file, covers }) => {
+  const entry = byFile.get(file);
+  if (!entry) throw new Error(`${SELF_HOSTING_README} lists ${file}, which is not a guide`);
+  return { name: docTitle(entry.body ?? ""), path: docPath("selfHosting", file), covers };
+});
+const unlisted = entries.filter(
+  (entry) =>
+    entry.id !== "README.md" &&
+    !guides.some((guide) => guide.path === docPath("selfHosting", entry.id)),
+);
+if (unlisted.length > 0) {
+  throw new Error(
+    `${SELF_HOSTING_README} does not list ${unlisted.map((entry) => entry.id).join(", ")}`,
+  );
+}
+const facts: SelfHostingFacts = {
+  vcpu: resources.vcpu,
+  ramGb: resources.ramGb,
+  diskGb: resources.diskGb,
+  platforms: listText(
+    architectures.map((arch) => `linux/${arch}`),
+    locale,
+  ),
+  images: imageNames()
+    .map((name) => `openvalens-${name}`)
+    .join(", "),
+  registry: IMAGE_REGISTRY,
+  guides: guides.length,
+  guide: (file: string) => docPath("selfHosting", file),
+};
+---
+
+<BaseLayout
+  title={t.title}
+  description={t.description}
+  jsonLd={[
+    breadcrumbSchema(crumbs, locale),
+    selfHostedSoftwareSchema(locale),
+    itemListSchema(t.guides.listName, guides),
+  ]}
+  lastmodFiles={[
+    SELF_HOSTING_README,
+    INSTALL_GUIDE,
+    "src/components/pages/SelfHostingPage.astro",
+    STRINGS_FILE,
+  ]}
+  lastmodDates={[latest.date]}
+>
+  <SiteHeader />
+  <main id="top" class="wrap legal self-hosting">
+    <div class="prose">
+      <Breadcrumbs trail={crumbs} />
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h1>{t.heading}</h1>
+      <p class="lede">{t.lede}</p>
+    </div>
+
+    <dl class="facts" aria-label={t.facts.label}>
+      <div>
+        <dt>{t.facts.latest}</dt>
+        <dd>
+          <a href="/changelog" hreflang={english}>{t.facts.version(latest.version)}</a>,
+          <time datetime={latest.date}>{formatDate(latest.date, locale)}</time>
+        </dd>
+      </div>
+      <div>
+        <dt>{t.facts.images}</dt>
+        <dd>{t.facts.onGhcr(facts.platforms)}</dd>
+      </div>
+      <div>
+        <dt>{t.facts.database}</dt>
+        <dd>{t.facts.postgres(postgresMajor())}</dd>
+      </div>
+      <div>
+        <dt>{t.facts.planFor}</dt>
+        <dd>{t.facts.resources(facts)}</dd>
+      </div>
+      <div>
+        <dt>{t.facts.guides}</dt>
+        <dd><a href="#guides">{t.facts.guideCount(guides.length)}</a></dd>
+      </div>
+    </dl>
+
+    <div class="prose">
+      <h2 id="what-you-get">{t.whatYouGet.heading}</h2>
+      <ul>
+        {t.whatYouGet.items.map((html) => <li set:html={html} />)}
+      </ul>
+
+      <h2 id="requirements">{t.requirements.heading}</h2>
+      <ul>
+        {t.requirements.items(facts).map((html) => <li set:html={html} />)}
+      </ul>
+      <p set:html={t.requirements.more(facts)} />
+    </div>
+
+    <section id="install" class="split install" aria-labelledby="install-title">
+      <div>
+        <h2 id="install-title">{t.install.heading}</h2>
+        <p>{t.install.text}</p>
+        <div class="actions">
+          <a class="button primary" href={facts.guide("install.md")} hreflang={english}
+            >{t.install.button}</a
+          >
+        </div>
+      </div>
+      <pre><code>{INSTALL_COMMAND}</code></pre>
+    </section>
+
+    <div class="prose">
+      <h2 id="images">{t.images.heading}</h2>
+      <p set:html={t.images.text(facts)} />
+      <pre><code>gh attestation verify oci://ghcr.io/nip10/openvalens-server:&lt;{t.images.version}&gt; -R nip10/openvalens</code></pre>
+
+      <h2 id="upgrades-and-backups">{t.upgrades.heading}</h2>
+      <p set:html={t.upgrades.text(facts)} />
+      <pre><code>{UPGRADE_COMMAND}</code></pre>
+      <p set:html={t.upgrades.backups(facts)} />
+
+      <h2 id="local-ai">{t.localAi.heading}</h2>
+      <p set:html={t.localAi.text(facts)} />
+      <pre><code>AI_PROVIDER=openai-compatible
+AI_BASE_URL=http://ollama.internal:11434/v1
+AI_MODEL=&lt;{t.localAi.model}&gt;</code></pre>
+      <p set:html={t.localAi.apps} />
+
+      <h2 id="phone-app">{t.phoneApp.heading}</h2>
+      <p set:html={t.phoneApp.text(facts)} />
+
+      <h2 id="limits">{t.limits.heading}</h2>
+      <ul>
+        {t.limits.items(facts).map((html) => <li set:html={html} />)}
+      </ul>
+    </div>
+
+    <section id="compare" class="self-host-compare" aria-label={t.compareLabel}>
+      <CloudSelfHostTable headingId="compare-title" guidesHref="#guides" locale={locale} />
+    </section>
+
+    <div class="prose">
+      <h2 id="guides">{t.guides.heading}</h2>
+      <p set:html={t.guides.text} />
+      <ul class="guide-list">
+        {
+          guides.map((item) => (
+            <li>
+              <a {...guideLink(item.path)}>{item.name}</a>
+              <span>{item.covers}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </main>
+  <SiteFooter />
+</BaseLayout>

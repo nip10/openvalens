@@ -1,0 +1,21 @@
+---
+/** A model page in pt-PT (#595): `DeviceModelPage.astro` with `src/i18n/pt-PT/devices.ts`. */
+import DeviceModelPage from "../../../../components/pages/DeviceModelPage.astro";
+import { FAMILY_SLUGS } from "../../../../lib/devices";
+import { modelPageModels, modelSlug, type DeviceModel } from "../../../../lib/device-pages";
+
+export function getStaticPaths() {
+  return modelPageModels().map((model) => ({
+    params: { brand: FAMILY_SLUGS[model.family], model: modelSlug(model) },
+    props: { model },
+  }));
+}
+
+interface Props {
+  model: DeviceModel;
+}
+
+const { model } = Astro.props;
+---
+
+<DeviceModelPage model={model} locale="pt" />

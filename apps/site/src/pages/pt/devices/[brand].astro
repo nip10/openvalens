@@ -1,0 +1,22 @@
+---
+/** A brand hub in pt-PT (#595): `DeviceHubPage.astro` with `src/i18n/pt-PT/devices.ts`. */
+import DeviceHubPage from "../../../components/pages/DeviceHubPage.astro";
+import { FAMILY_SLUGS } from "../../../lib/devices";
+import { FAMILY_ORDER } from "../../../lib/device-pages";
+import type { DirectDeviceFamily } from "../../../../../../packages/health-record/src/direct-device-models";
+
+export function getStaticPaths() {
+  return FAMILY_ORDER.map((family) => ({
+    params: { brand: FAMILY_SLUGS[family] },
+    props: { family },
+  }));
+}
+
+interface Props {
+  family: DirectDeviceFamily;
+}
+
+const { family } = Astro.props;
+---
+
+<DeviceHubPage family={family} locale="pt" />

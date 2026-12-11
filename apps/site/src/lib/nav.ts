@@ -2,11 +2,19 @@
  * The site's navigation, in one place: the header menu every page shows (the
  * home page included) and the footer's page links. The header stays short
  * (six links; the brand links home); everything else is in the footer.
- * `/compare` is linked from the footer only (#589).
+ * `/compare` is linked from the footer only (#589). The pt-PT pages show the
+ * same links with Portuguese labels, to the pt-PT page where there is one (#595).
  */
-import { GITHUB_URL } from "./site";
+import { cleanPath, isEnglishOnly, localeOfPath, localHref } from "../i18n";
+import { GITHUB_URL, LOCALES, type Locale } from "./site";
 
-export type NavLink = { href: string; label: string; current?: boolean };
+export type NavLink = {
+  href: string;
+  label: string;
+  current?: boolean;
+  /** On a pt-PT page: the link leads to a page that exists in English only. */
+  englishOnly?: boolean;
+};
 
 /** The header menu. Pricing is a section of the home page. */
 export const HEADER_LINKS: readonly NavLink[] = [
@@ -36,28 +44,81 @@ export const FOOTER_LINKS: readonly NavLink[] = [
   { href: "/subprocessors", label: "Subprocessors" },
 ];
 
+/** The labels of the same links on the pt-PT pages, by English label. */
+const PT_LABELS: Readonly<Record<string, string>> = {
+  Devices: "Dispositivos",
+  "AI apps": "Aplicações de IA",
+  "Self-hosting": "Alojamento próprio",
+  "Export guides": "Guias de exportação",
+  Pricing: "Preços",
+  Source: "Código-fonte",
+  About: "Sobre",
+  "Editorial policy": "Política editorial",
+  "Supported devices": "Dispositivos suportados",
+  "Connect an AI app": "Ligar uma aplicação de IA",
+  "MCP reference": "Referência MCP",
+  "Preventive care": "Cuidados preventivos",
+  Compare: "Comparações",
+  Changelog: "Histórico de versões",
+  Support: "Suporte",
+  Terms: "Termos",
+  "Privacy policy": "Política de privacidade",
+  Subprocessors: "Subcontratantes",
+};
+
+/**
+ * pt-PT links that go somewhere else than the English link's translation: the
+ * preventive-care checklists are English, except Portugal's.
+ */
+const PT_TARGETS: Readonly<Record<string, NavLink>> = {
+  "/preventive-care": {
+    href: "/pt/preventive-care/portugal",
+    label: "Cuidados preventivos em Portugal",
+  },
+};
+
+/**
+ * A link as a page in `locale` shows it: the pt-PT label, and the pt-PT page
+ * when one exists. A link to an English-only page is marked, so the footer
+ * can say so.
+ */
+export function localizeLink(link: NavLink, locale: Locale): NavLink {
+  if (locale === "en") return link;
+  const target = PT_TARGETS[link.href];
+  if (target) return { ...link, ...target };
+  const label = PT_LABELS[link.label];
+  if (!label) throw new Error(`nav.ts has no pt-PT label for "${link.label}"`);
+  const englishOnly = isEnglishOnly(link.href, locale);
+  return {
+    ...link,
+    label,
+    href: localHref(link.href, locale),
+    ...(englishOnly && { englishOnly }),
+  };
+}
+
+/** The footer's page links on a page in `locale`. */
+export function footerLinks(locale: Locale): NavLink[] {
+  return FOOTER_LINKS.map((link) => localizeLink(link, locale));
+}
+
 /** Other sections a header link stands for: the templates sit with the export guides. */
 const ALSO_UNDER: Readonly<Record<string, readonly string[]>> = { "/export": ["/templates"] };
-
-/** A built page's path without `.html` or a trailing slash (`/devices/garmin`). */
-function cleanPath(pathname: string): string {
-  const path = pathname
-    .replace(/\.html$/, "")
-    .replace(/\/index$/, "")
-    .replace(/\/$/, "");
-  return path === "" ? "/" : path;
-}
 
 /**
  * The header menu for the page at `pathname`: the section the page is in is
  * marked current, and on the home page Pricing is the in-page `#pricing`.
  */
 export function headerLinks(pathname: string): NavLink[] {
+  const locale = localeOfPath(pathname);
+  const prefix: string = LOCALES[locale].path;
   const path = cleanPath(pathname);
-  return HEADER_LINKS.map((link) => {
-    if (link.href === "/#pricing") return path === "/" ? { ...link, href: "#pricing" } : link;
-    const current = [link.href, ...(ALSO_UNDER[link.href] ?? [])].some(
-      (section) => path === section || path.startsWith(`${section}/`),
+  const bare = prefix && path.startsWith(prefix) ? path.slice(prefix.length) || "/" : path;
+  return HEADER_LINKS.map((english) => {
+    const link = localizeLink(english, locale);
+    if (english.href === "/#pricing") return bare === "/" ? { ...link, href: "#pricing" } : link;
+    const current = [english.href, ...(ALSO_UNDER[english.href] ?? [])].some(
+      (section) => bare === section || bare.startsWith(`${section}/`),
     );
     return current ? { ...link, current } : link;
   });
