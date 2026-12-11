@@ -13,10 +13,10 @@ every workspace is invite-only.
 > one supported install; [OpenValens Cloud](https://app.openvalens.com) is the
 > hosted service, with sign-up on the web. You can
 > [try the demo](https://app.openvalens.com/login?demo=true) without an
-> account: a read-only synthetic record, refreshed daily. The Android app is on
-> [Google Play](https://play.google.com/store/apps/details?id=com.openvalens.app);
-> iOS app 1.3.0 is waiting for App Store review. The store app connects to Cloud or to
-> your own instance.
+> account: a read-only synthetic record, refreshed daily. The phone app is on the
+> [App Store](https://apps.apple.com/app/openvalens/id6829515766) and
+> [Google Play](https://play.google.com/store/apps/details?id=com.openvalens.app),
+> and connects to Cloud or to your own instance.
 
 ![The OpenValens dashboard: sleep, steps, heart rate and weight tiles over a 90-day weight chart](apps/site/src/screenshots/dashboard.webp)
 

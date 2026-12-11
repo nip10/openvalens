@@ -1,6 +1,6 @@
 # Store listings
 
-**Applies to:** the App Store and Google Play listings of `apps/native` · Last updated: 2026-11-29
+**Applies to:** the App Store and Google Play listings of `apps/native` · Last updated: 2026-12-11
 
 The listing text, App Privacy answers (Apple) and Data safety answers (Google)
 for the store app (#307). The text is in the repository so it is reviewed like
@@ -9,12 +9,12 @@ the wording rules. `[CONFIRM]` marks a fact the owner checks before submitting.
 
 ## Store pages
 
-| Store       | Public page                                                      | State (2026-11-29)                                                                                                                                                                                |
-| ----------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Google Play | https://play.google.com/store/apps/details?id=com.openvalens.app | 1.3.0 (version code 10) promoted to production at full rollout on 2026-11-29                                                                                                                      |
-| App Store   | Not public yet (App Store Connect app id `6829515766`)           | 1.2.1 rejected on 2026-11-28 (Guidelines 4, 5.1.1(iv), 5.1.1(i) and 5.1.2(i)); 1.3.0 (build 12) with the fixes has been waiting for review since 2026-11-29. Add the URL and badge after approval |
+| Store       | Public page                                                                                | State (2026-12-11)                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Google Play | https://play.google.com/store/apps/details?id=com.openvalens.app                           | 1.3.0 (version code 10) promoted to production at full rollout on 2026-11-29                                 |
+| App Store   | https://apps.apple.com/app/openvalens/id6829515766 (App Store Connect app id `6829515766`) | 1.3.0 (build 12) approved after an expedited review and on sale since 2026-12-11. China mainland is excluded |
 
-The landing site links each live store with its official badge, served from
+The landing site links both stores with their official badges, served from
 `apps/site/src/badges/` (#361).
 
 ## Where the text lives

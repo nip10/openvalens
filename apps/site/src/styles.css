@@ -409,20 +409,6 @@ pre {
   font-size: 0.95rem;
 }
 
-.soon-tag {
-  display: inline-block;
-  padding: 0.1rem 0.55rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-paper-2);
-  color: var(--color-accent-2);
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 650;
-  letter-spacing: 0.035em;
-  vertical-align: middle;
-  white-space: nowrap;
-}
-
 /* Cloud and self-host comparison: a table, stacked per row on phones */
 
 .compare-title {
@@ -550,19 +536,6 @@ pre {
   list-style: none;
 }
 
-.store-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 3rem;
-  padding: 0.6rem 1.1rem;
-  border: 1px solid var(--color-rule-2);
-  border-radius: var(--radius-control);
-  background: var(--color-sheet);
-  color: var(--color-ink);
-  font-weight: 600;
-}
-
 .store-badge-link {
   display: inline-block;
   border-radius: var(--radius-control);
@@ -570,9 +543,16 @@ pre {
 
 .store-badge-link img {
   display: block;
-  /* The official badge carries its own clear space; keep its proportions. */
+  /* Google's badge carries its own clear space; keep its proportions. */
   width: auto;
   height: 5rem;
+}
+
+/* Apple's badge has no built-in clear space: match the Google badge's visible
+   height and leave a quarter of the badge height around it (Apple's guidelines). */
+.store-badge-link.app-store img {
+  height: 3.35rem;
+  margin: 0.8rem;
 }
 
 .pricing {
