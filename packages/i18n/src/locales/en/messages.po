@@ -8489,8 +8489,8 @@ msgid "Experimental"
 msgstr "Experimental"
 
 #: apps/native/components/direct-device-settings.tsx
-msgid "Experimental direct Bluetooth support for several kinds of devices. Zepp OS devices sync per-minute steps, heart rate and sleep in the foreground (older models' sleep is estimated from activity minutes); Xiaomi devices sync step history. BLE GATT health sensors (heart rate, blood pressure, temperature) record live while connected, and a PineTime running InfiniTime reports live heart rate the same way. Bluetooth smart scales record weight live, and some also report stored measurements on connection. Colmi and Yawell smart rings sync stored step, heart-rate and sleep history on connection. Bangle.js watches sync stored step and heart-rate history on connection and keep reporting live heart rate. Moyoung/Da Fit watches sync stored heart-rate and sleep history on connection; they report steps as daily totals only, so steps are not synced. FitPro bands sync 15-minute step buckets, staged sleep and realtime heart rate on connection. GloryFit watches sync stored step, heart-rate and sleep history on connection. Legacy Huami (Amazfit/Mi Band) watches sync exact-minute steps, heart rate and sleep when you enter their 16-byte key. Huawei/Honor BLE bands and watches sync exact-minute steps, heart rate and sleep automatically; their Bluetooth-Classic models support connection checks only. Garmin wearables sync exact-minute steps, heart rate, sleep, nightly HRV, resting heart rate, blood oxygen, respiration and workouts from FIT files; other Garmin devices support connection checks only. Pebble Classic 2, Pebble 2 Duo and Pebble Time 2 sync stored steps, sleep and heart rate (the 2 Duo has no heart-rate sensor) when you tap “Sync steps”; on iPhone the watch must already be paired. Older Pebble models talk over Bluetooth Classic, which is not implemented here. Fossil Hybrid HR, Fossil Gen 6 Hybrid and Skagen Jorn Gen 6 sync per-minute steps and heart rate when you enter their 16-byte key; other Fossil hybrids are not supported. No hardware verification has been done. No vendor login is requested."
-msgstr "Experimental direct Bluetooth support for several kinds of devices. Zepp OS devices sync per-minute steps, heart rate and sleep in the foreground (older models' sleep is estimated from activity minutes); Xiaomi devices sync step history. BLE GATT health sensors (heart rate, blood pressure, temperature) record live while connected, and a PineTime running InfiniTime reports live heart rate the same way. Bluetooth smart scales record weight live, and some also report stored measurements on connection. Colmi and Yawell smart rings sync stored step, heart-rate and sleep history on connection. Bangle.js watches sync stored step and heart-rate history on connection and keep reporting live heart rate. Moyoung/Da Fit watches sync stored heart-rate and sleep history on connection; they report steps as daily totals only, so steps are not synced. FitPro bands sync 15-minute step buckets, staged sleep and realtime heart rate on connection. GloryFit watches sync stored step, heart-rate and sleep history on connection. Legacy Huami (Amazfit/Mi Band) watches sync exact-minute steps, heart rate and sleep when you enter their 16-byte key. Huawei/Honor BLE bands and watches sync exact-minute steps, heart rate and sleep automatically; their Bluetooth-Classic models support connection checks only. Garmin wearables sync exact-minute steps, heart rate, sleep, nightly HRV, resting heart rate, blood oxygen, respiration and workouts from FIT files; other Garmin devices support connection checks only. Pebble Classic 2, Pebble 2 Duo and Pebble Time 2 sync stored steps, sleep and heart rate (the 2 Duo has no heart-rate sensor) when you tap “Sync steps”; on iPhone the watch must already be paired. Older Pebble models talk over Bluetooth Classic, which is not implemented here. Fossil Hybrid HR, Fossil Gen 6 Hybrid and Skagen Jorn Gen 6 sync per-minute steps and heart rate when you enter their 16-byte key; other Fossil hybrids are not supported. No hardware verification has been done. No vendor login is requested."
+msgid "Experimental direct Bluetooth support for several kinds of devices. Zepp OS devices sync per-minute steps, heart rate and sleep in the foreground (older models' sleep is estimated from activity minutes); Xiaomi devices sync step history. BLE GATT health sensors (heart rate, blood pressure, temperature) record live while connected, and a PineTime running InfiniTime reports live heart rate the same way. Bluetooth smart scales record weight live, and some also report stored measurements on connection. Colmi and Yawell smart rings sync stored step, heart-rate and sleep history on connection. Bangle.js watches sync stored step and heart-rate history on connection and keep reporting live heart rate. Moyoung/Da Fit watches sync stored heart-rate and sleep history on connection; they report steps as daily totals only, so steps are not synced. FitPro bands sync 15-minute step buckets, staged sleep and realtime heart rate on connection. GloryFit watches sync stored step, heart-rate and sleep history on connection. Legacy Huami (Amazfit/Mi Band) watches sync exact-minute steps, heart rate and sleep when you enter their 16-byte key. Huawei/Honor BLE bands and watches sync exact-minute steps, heart rate and sleep automatically. {huaweiIntroNote} Garmin wearables sync exact-minute steps, heart rate, sleep, nightly HRV, resting heart rate, blood oxygen, respiration and workouts from FIT files. {garminIntroNote} Pebble Classic 2, Pebble 2 Duo and Pebble Time 2 sync stored steps, sleep and heart rate (the 2 Duo has no heart-rate sensor) when you tap “Sync steps”; on iPhone the watch must already be paired. Older Pebble models talk over Bluetooth Classic, which is not implemented here. Fossil Hybrid HR, Fossil Gen 6 Hybrid and Skagen Jorn Gen 6 sync per-minute steps and heart rate when you enter their 16-byte key; other Fossil hybrids are not supported. No hardware verification has been done. No vendor login is requested."
+msgstr "Experimental direct Bluetooth support for several kinds of devices. Zepp OS devices sync per-minute steps, heart rate and sleep in the foreground (older models' sleep is estimated from activity minutes); Xiaomi devices sync step history. BLE GATT health sensors (heart rate, blood pressure, temperature) record live while connected, and a PineTime running InfiniTime reports live heart rate the same way. Bluetooth smart scales record weight live, and some also report stored measurements on connection. Colmi and Yawell smart rings sync stored step, heart-rate and sleep history on connection. Bangle.js watches sync stored step and heart-rate history on connection and keep reporting live heart rate. Moyoung/Da Fit watches sync stored heart-rate and sleep history on connection; they report steps as daily totals only, so steps are not synced. FitPro bands sync 15-minute step buckets, staged sleep and realtime heart rate on connection. GloryFit watches sync stored step, heart-rate and sleep history on connection. Legacy Huami (Amazfit/Mi Band) watches sync exact-minute steps, heart rate and sleep when you enter their 16-byte key. Huawei/Honor BLE bands and watches sync exact-minute steps, heart rate and sleep automatically. {huaweiIntroNote} Garmin wearables sync exact-minute steps, heart rate, sleep, nightly HRV, resting heart rate, blood oxygen, respiration and workouts from FIT files. {garminIntroNote} Pebble Classic 2, Pebble 2 Duo and Pebble Time 2 sync stored steps, sleep and heart rate (the 2 Duo has no heart-rate sensor) when you tap “Sync steps”; on iPhone the watch must already be paired. Older Pebble models talk over Bluetooth Classic, which is not implemented here. Fossil Hybrid HR, Fossil Gen 6 Hybrid and Skagen Jorn Gen 6 sync per-minute steps and heart rate when you enter their 16-byte key; other Fossil hybrids are not supported. No hardware verification has been done. No vendor login is requested."
 
 #: packages/api/src/presenters/energy-estimate.ts
 msgid "Experimental estimate: not a target or a measure of what you ate."
@@ -9073,6 +9073,14 @@ msgstr "Gadgetbridge pairing help"
 #: apps/native/components/direct-device-settings.tsx
 msgid "Garmin connection checks are available, but step history sync is not implemented."
 msgstr "Garmin connection checks are available, but step history sync is not implemented."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "Garmin Edge bike computers sync recorded rides on Android only; on this phone they support connection checks only, like other Garmin devices."
+msgstr "Garmin Edge bike computers sync recorded rides on Android only; on this phone they support connection checks only, like other Garmin devices."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "Garmin Edge bike computers sync recorded rides; other Garmin devices support connection checks only."
+msgstr "Garmin Edge bike computers sync recorded rides; other Garmin devices support connection checks only."
 
 #: apps/native/components/direct-device-settings.tsx
 msgid "Garmin FIT files (exact-minute steps, heart rate, sleep, nightly HRV, resting heart rate, blood oxygen, respiration and workouts) sync when the watch connects. Records are saved in batches and sent only when you tap “Retry upload”."
@@ -14138,6 +14146,18 @@ msgstr "On"
 msgid "On for this workspace"
 msgstr "On for this workspace"
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "On iPhone, pair the watch with the phone first, for example in the Pebble app. The app can start pairing on Android only."
+msgstr "On iPhone, pair the watch with the phone first, for example in the Pebble app. The app can start pairing on Android only."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "On iPhone, some Huawei/Honor watches can't finish pairing, because iPhone hides the Bluetooth address they need. Those watches sync on Android only."
+msgstr "On iPhone, some Huawei/Honor watches can't finish pairing, because iPhone hides the Bluetooth address they need. Those watches sync on Android only."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "On iPhone, some of their Bluetooth LE watches can't finish pairing, because iPhone hides the Bluetooth address they need."
+msgstr "On iPhone, some of their Bluetooth LE watches can't finish pairing, because iPhone hides the Bluetooth address they need."
+
 #: packages/api/src/presenters/goal-ideas.ts
 msgid "On track for {date} (estimate)"
 msgstr "On track for {date} (estimate)"
@@ -16951,6 +16971,10 @@ msgstr "Save a binding for this device to sync its legacy Huami history."
 #: apps/native/components/direct-device-settings.tsx
 msgid "Save a binding for this watch to sync its Fossil activity."
 msgstr "Save a binding for this watch to sync its Fossil activity."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "Save a binding for this watch to sync its Huawei/Honor history."
+msgstr "Save a binding for this watch to sync its Huawei/Honor history."
 
 #: apps/native/components/direct-device-settings.tsx
 msgid "Save a binding for this watch to sync its Pebble health history."
@@ -19939,6 +19963,14 @@ msgstr "The workspace owner decides whether AI features can be used in this work
 msgid "The workspace owner has turned off connecting AI apps. Existing keys and connections in this workspace are paused until it is turned back on."
 msgstr "The workspace owner has turned off connecting AI apps. Existing keys and connections in this workspace are paused until it is turned back on."
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "Their Bluetooth Classic watches sync on Android only; on this phone they support connection checks only."
+msgstr "Their Bluetooth Classic watches sync on Android only; on this phone they support connection checks only."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "Their Bluetooth Classic watches sync the same data; the first sync may ask you to confirm pairing on the watch."
+msgstr "Their Bluetooth Classic watches sync the same data; the first sync may ask you to confirm pairing on the watch."
+
 #: apps/web/src/components/appearance-section.tsx
 #: apps/web/src/components/user-menu.tsx
 msgid "Theme"
@@ -20147,6 +20179,10 @@ msgstr "This food changed on another device"
 #: packages/api/src/presenters/custom-foods.ts
 msgid "This food was archived on another device. Restore it to edit."
 msgstr "This food was archived on another device. Restore it to edit."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "This Garmin Edge syncs recorded rides over Bluetooth Classic, which works on Android only; here it supports connection checks only."
+msgstr "This Garmin Edge syncs recorded rides over Bluetooth Classic, which works on Android only; here it supports connection checks only."
 
 #: apps/native/components/direct-device-settings.tsx
 msgid "This Garmin model is registered for connection checks only; it carries no health-monitoring FIT files."
