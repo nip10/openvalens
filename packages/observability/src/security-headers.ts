@@ -65,6 +65,14 @@ export type SecurityHeadersOptions = {
   additionalScriptSrc?: readonly string[];
 };
 
+/**
+ * `X-Robots-Tag` on every app and API response (#578). The web app and the
+ * API hold private health records behind a sign-in, on Cloud and on every
+ * self-hosted instance, so nothing they serve belongs in a search index. The
+ * public website (`apps/site`) does not use this builder.
+ */
+export const ROBOTS_TAG = "noindex, nofollow";
+
 /** Allowlisted third-party origins the app connects to. */
 export const CSP_CONNECT_SRC = ["'self'", "api.resend.com", "api.telegram.org"] as const;
 
@@ -130,6 +138,7 @@ export function buildSecurityHeaders({
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Resource-Policy": "same-origin",
+    "X-Robots-Tag": ROBOTS_TAG,
   };
 
   if (reportingGroup && reportToUrl) {

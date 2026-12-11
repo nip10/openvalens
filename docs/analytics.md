@@ -42,3 +42,81 @@ fails without writing an enabled preference.
 Availability or a successful HTTP acknowledgement is not evidence that the
 PostHog project has the promised privacy configuration. Operators must verify
 the EU project's IP-capture setting independently before attesting.
+
+## Search and AI visibility
+
+This section is about OpenValens Cloud and the website (`openvalens.com`).
+Self-hosted instances have none of it. Every instance, Cloud or self-hosted,
+serves a disallow-all `robots.txt` and `X-Robots-Tag: noindex, nofollow`, so
+it stays out of search results (#578).
+
+The website loads no analytics script and sends `Referrer-Policy: no-referrer`,
+so the app never sees where a sign-up came from. These measures work within
+those rules (#584):
+
+| What                                    | Where                                                                                               |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Google search queries, clicks, indexing | [Google Search Console](https://search.google.com/search-console), property `openvalens.com` (#579) |
+| Bing and Copilot citations              | [Bing Webmaster Tools](https://www.bing.com/webmasters), the **AI Performance** report              |
+| Visits by referrer class, AI crawlers   | Daily counts from the website's nginx access log (below)                                            |
+| Sign-up page arrivals by website link   | The same counts from the web app's access log: `/signup` page views by `src`                        |
+| Whether AI answers mention OpenValens   | The monthly [AI answer panel](research/ai-answer-panel.md)                                          |
+
+### Daily counts from the access log
+
+[`scripts/site-traffic-report.ts`](../scripts/site-traffic-report.ts) reads
+nginx access-log lines and prints daily counts (UTC):
+
+- page views per page, by referrer class: `ai_assistant` (chatgpt.com,
+  `utm_source=chatgpt.com`, perplexity.ai, claude.ai, gemini.google.com,
+  copilot.microsoft.com, …), `search`, `social`, `direct`, `internal` (from an
+  OpenValens page) and `other`;
+- the `utm_source` and `src` values of those page views;
+- fetches by crawler and page: `OAI-SearchBot`, `ChatGPT-User`, `GPTBot`,
+  `Claude-SearchBot`, `Claude-User`, `ClaudeBot`, `PerplexityBot`,
+  `Perplexity-User`, `DuckAssistBot`, `Applebot`, `CCBot`, `Googlebot` and
+  `Bingbot`. Other automation is one unnamed total. `Google-Extended` and
+  `Applebot-Extended` are robots.txt names only and never fetch.
+
+It never outputs IP addresses, people's user agents, query values other than
+`utm_source` and `src`, or path segments that look like ids or tokens (they
+become `:id`). The report holds no personal data, so it can be kept and shared.
+
+Run it on the server against the container's stdout. Coolify names each
+container after its resource's uuid, which the Coolify UI shows. Access lines go
+to stdout and errors to stderr.
+
+```sh
+# The website: visits by referrer class and crawler fetches, last 7 days
+docker logs --since 168h "$(docker ps -q --filter name=<openvalens-site uuid>)" 2>/dev/null \
+  | bun scripts/site-traffic-report.ts --json-out "site-$(date -u +%F).json"
+
+# The web app: /signup arrivals by src (the website's sign-up links carry src=site-<section>)
+docker logs --since 168h "$(docker ps -q --filter name=<openvalens-web uuid>)" 2>/dev/null \
+  | bun scripts/site-traffic-report.ts --json-out "app-$(date -u +%F).json"
+```
+
+Without Bun on the host, save the log first (`docker logs … > site.log`) and
+run `bun scripts/site-traffic-report.ts site.log` from a checkout. The script
+prints Markdown by default; `--format json` prints JSON instead, and
+`--json-out <file>` also writes the JSON. A container's log is gone once the
+container is replaced on the next deploy, so run it weekly and keep the JSON.
+
+How to read it:
+
+- The website sends no referrer, so a click from one website page to the next
+  counts as `direct`. On the home page `direct` is mostly real; on inner pages
+  it is mostly clicks from the home page.
+- AI assistants often send no referrer either. ChatGPT adds
+  `utm_source=chatgpt.com` to its links, which counts as `ai_assistant`.
+- `ChatGPT-User`, `Claude-User` and `Perplexity-User` fetch a page while a
+  person is asking that assistant something. `OAI-SearchBot`,
+  `Claude-SearchBot` and `PerplexityBot` build the engines' search indexes.
+  An engine that never fetches the website cannot cite it.
+
+### Sign-ups by website link
+
+`src` counts the people who reached `/signup` from each website link. Whether
+they finished signing up is not linked to `src`: a new account has not turned
+on analytics yet, so the consent-gated events above cannot carry it. The
+onboarding totals in **Admin › Settings** count all sign-ups.

@@ -36,6 +36,14 @@ describe("renderSnippet", () => {
     );
   });
 
+  test("keeps every web response out of search results in both modes (#578)", () => {
+    for (const mode of ["enforce", "report-only"] as const) {
+      expect(renderSnippet(mode, ORIGIN)).toContain(
+        'add_header X-Robots-Tag "noindex, nofollow" always;',
+      );
+    }
+  });
+
   test("allows no inline or eval scripts in either mode (#308)", () => {
     for (const mode of ["enforce", "report-only"] as const) {
       const snippet = renderSnippet(mode, ORIGIN);

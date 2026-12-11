@@ -21,3 +21,4 @@ These documents inform product decisions. They are not clinical guidance and not
 | [Gadgetbridge algorithms and data handling](reports/Gadgetbridge%20algorithms%20and%20data%20handling.md) | #419–#430                                                   |
 | [Legal and clinical gate decisions](reports/Legal%20and%20clinical%20gate%20decisions.md)                 | #56, #66, #70, #72, #76, #78, #80, #82, #89, #97, #99, #102 |
 | [Trademark knockout search, 2026-10-25](trademark-knockout-2026-10-25.md)                                 | #102                                                        |
+| [AI answer panel](ai-answer-panel.md) (monthly)                                                           | #584                                                        |

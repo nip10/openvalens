@@ -5,15 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>OpenValens</title>
-    <meta name="description" content="OpenValens is an open-source, private health record" />
-    <link rel="canonical" href="https://app.openvalens.com/" />
+    <meta
+      name="description"
+      content="OpenValens is an open-source, private health record for labs, sleep, workouts, food and your watch. Hosted in the EU or on your own server."
+    />
+    <!-- The app is private on every instance (#578): no canonical, never indexed.
+         public/robots.txt and the X-Robots-Tag header say the same to crawlers. -->
+    <meta name="robots" content="noindex, nofollow" />
     <!-- Social previews; crawlers do not run JS, so these stay static. public/og.png is
          rendered from apps/site/og/app.html by apps/site/scripts/render-og.ts. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="OpenValens" />
     <meta property="og:title" content="OpenValens" />
-    <meta property="og:description" content="OpenValens is an open-source, private health record" />
-    <meta property="og:url" content="https://app.openvalens.com/" />
+    <meta
+      property="og:description"
+      content="OpenValens is an open-source, private health record for labs, sleep, workouts, food and your watch. Hosted in the EU or on your own server."
+    />
     <meta property="og:image" content="https://app.openvalens.com/og.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -26,7 +33,7 @@
     <meta name="twitter:title" content="OpenValens" />
     <meta
       name="twitter:description"
-      content="OpenValens is an open-source, private health record"
+      content="OpenValens is an open-source, private health record for labs, sleep, workouts, food and your watch. Hosted in the EU or on your own server."
     />
     <meta name="twitter:image" content="https://app.openvalens.com/og.png" />
     <meta

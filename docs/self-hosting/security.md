@@ -64,6 +64,10 @@ instance [up to date](upgrading.md).
 - Logs are structured JSON without health values, email bodies, tokens or
   provider keys; each line carries a correlation id. No error-reporting or
   analytics service is configured, so nothing is sent off the host by default.
+- The instance asks search engines to stay away: its `robots.txt` disallows
+  everything except the OAuth/MCP metadata under `/.well-known/` and the
+  link-preview image, and every web and API response carries
+  `X-Robots-Tag: noindex, nofollow`.
 - Optional providers are off until you add a key. AI features send data only
   after the user consents in the app.
 - Containers run with `no-new-privileges`; the server runs as a non-root user.

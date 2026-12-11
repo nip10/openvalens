@@ -1,0 +1,9 @@
+# OpenValens web app (#578). Every instance, OpenValens Cloud or self-hosted,
+# holds private health records behind a sign-in: nothing here belongs in a
+# search index. The public website is https://openvalens.com/.
+# Still fetchable: the OAuth and MCP metadata that AI apps read, and the
+# link-preview image.
+User-agent: *
+Allow: /.well-known/
+Allow: /og.png
+Disallow: /
