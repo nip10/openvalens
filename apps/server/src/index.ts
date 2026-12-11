@@ -47,7 +47,9 @@ import { reportError } from "./error-reporting";
 import { ENV } from "./env.server";
 import { SCALAR_CONFIG, SCALAR_SCRIPT_URL } from "./api-reference";
 import { aiAppsAllowedOriginHosts, registerAiAppsRoutes } from "./ai-apps-routes";
+import { registerBrandIconRoutes } from "./brand-icon-route";
 import { registerHealthRoute } from "./health-route";
+import { registerOpenAiAppsChallengeRoute } from "./openai-apps-challenge-route";
 import { registerServerMetaRoute } from "./server-meta-route";
 import { createDataExportWorker, cleanupExportArtifacts } from "./data-export-worker";
 import { openAuthorizedExportArchive } from "./data-export-download";
@@ -212,7 +214,10 @@ app.use("/*", async (c, next) => {
   const path = c.req.path;
   if (
     c.req.method === "GET" &&
-    (path === "/.well-known/openvalens" || path.startsWith("/api/exercise-assets/"))
+    (path === "/.well-known/openvalens" ||
+      path === "/.well-known/openai-apps-challenge" ||
+      path.startsWith("/api/brand/") ||
+      path.startsWith("/api/exercise-assets/"))
   )
     return next();
   if (path.startsWith("/rpc/") || path.startsWith("/api-reference/")) return next();
@@ -405,6 +410,12 @@ registerAiAppsRoutes(app, {
   allowedOriginHosts: aiAppsAllowedOriginHosts([ENV.CORS_ORIGIN, ENV.BETTER_AUTH_URL]),
   oauth: mcpOAuthConsent ? createMcpOAuthMetadata(auth) : null,
 });
+
+// Issue #591 — the app icon the MCP server's `serverInfo.icons` point at, and
+// OpenAI's domain check for the ChatGPT app (404 unless OPENAI_APPS_CHALLENGE
+// is set). Public, mounted whether or not connected AI apps are on.
+registerBrandIconRoutes(app);
+registerOpenAiAppsChallengeRoute(app, { token: () => ENV.OPENAI_APPS_CHALLENGE });
 
 // Issue #308 — GET liveness with a database ping, for uptime monitors.
 registerHealthRoute(app, { pingDatabase: () => pingDatabase(db) });

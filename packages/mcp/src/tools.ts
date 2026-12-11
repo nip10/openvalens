@@ -580,7 +580,7 @@ const trackersEntries: McpToolDefinition = {
 const painEntriesTool: McpToolDefinition = {
   name: "pain.entries",
   title: "Pain log",
-  description: `${RECORDED}: the pain ratings the member recorded in a date range (at most 365 days, paginated, newest first), each with the body region, the rating from 0 to 10, the optional type and the time. These are self-recorded ratings, not a diagnosis: report them as recorded, with no causes, conditions or advice that changes with the rating. Empty unless the member turned on the pain log and let AI apps read it. Notes are included only when the key has the notes scope. Needs the pain scope.`,
+  description: `${RECORDED}: the pain ratings the member recorded in a date range (at most 365 days, paginated, newest first), each with the body region, the rating from 0 to 10, the optional type and the time. The ratings are the member's own self-reports, returned as recorded, with no causes, conditions or advice attached. Empty unless the member turned on the pain log and let AI apps read it. Notes are included only when the key has the notes scope. Needs the pain scope.`,
   scope: "pain:read",
   input: rangeInput,
   run: async (context, input) => {
@@ -741,6 +741,30 @@ export const MCP_TOOLS: readonly McpToolDefinition[] = Object.freeze([
   exercisesSearch,
   ...WRITE_TOOLS,
 ]);
+
+/**
+ * What `tools/list` shows for one tool (#591): its title, description, input
+ * schema and annotations. The Claude connectors directory requires a title and
+ * `readOnlyHint` or `destructiveHint` on every tool; ChatGPT's guidelines ask
+ * for all three hints. Reads are read-only; a write is never read-only, and
+ * only a delete is destructive. `tools.test.ts` checks every tool.
+ */
+export function mcpToolConfig(tool: McpToolDefinition) {
+  return {
+    title: tool.title,
+    description: tool.description,
+    inputSchema: tool.input,
+    annotations: {
+      title: tool.title,
+      readOnlyHint: !tool.write,
+      destructiveHint: tool.write === "delete",
+      // Writes are idempotent per mutation id: a retry writes nothing again.
+      idempotentHint: true,
+      // Every tool reads or writes the member's own bounded record.
+      openWorldHint: false,
+    },
+  };
+}
 
 export function findTool(name: string): McpToolDefinition | undefined {
   return MCP_TOOLS.find((tool) => tool.name === name);

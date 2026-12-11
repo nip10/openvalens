@@ -1,0 +1,103 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "openvalens",
+  "version": "1.0.0",
+  "description": "Labs, sleep, workouts, food and your watch, in one private health record. OpenValens is open source, hosted in the EU or on your own server.",
+  "author": {
+    "name": "Radix Catch, Lda.",
+    "email": "hello@openvalens.com",
+    "url": "https://openvalens.com"
+  },
+  "homepage": "https://openvalens.com",
+  "repository": "https://github.com/nip10/openvalens",
+  "license": "AGPL-3.0-or-later",
+  "keywords": [
+    "health record",
+    "personal health record",
+    "lab results",
+    "sleep",
+    "workouts",
+    "nutrition",
+    "wearables",
+    "self-hosted",
+    "open source"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "OpenValens",
+        "shortDescription": "Ask about your health record",
+        "longDescription": "OpenValens is a private health record: labs, sleep, workouts, food, body measurements and data from your watch, in one place. It is open source (AGPL) and runs on OpenValens Cloud, hosted in the EU, or on your own server. Connect your OpenValens Cloud account to ask ChatGPT about your own records in plain language.\n\nWhat ChatGPT can read, as you allow it on the consent screen:\n- Your lab results, marker by marker, with the reference range printed on your report and the flags the app shows.\n- Sleep sessions, workouts, daily heart rate and heart rate variability, weight and body composition.\n- Your supplements, your goals and a count of what you recorded recently.\n- Only if you tick them: nutrition, private body measurements, notes, custom trackers and your pain log.\n\nWhat ChatGPT can add, only with a write permission you tick:\n- Water, weight and body composition, vitals, a supplement taken, workouts, sleep, custom tracker entries and pain ratings. Each entry is labelled with ChatGPT's name, and ChatGPT can delete only the entries it added.\n- Meals and lab results become drafts you confirm or discard in the app; nothing reaches your record before you do.\n\nLimits:\n- Answers repeat the values you recorded, with nothing added beyond the flags the app already shows. It is not medical advice and can be wrong. Talk to a qualified healthcare professional about your health.\n- Cycle data and progress photos are never available to ChatGPT.\n- It works with an account on OpenValens Cloud (app.openvalens.com), and only while the workspace owner allows AI apps. To disconnect ChatGPT at any time, open Settings > Connected AI apps and revoke it.",
+        "developerName": "Radix Catch, Lda.",
+        "category": "Health & Fitness",
+        "websiteURL": "https://openvalens.com",
+        "supportURL": "https://openvalens.com/support",
+        "privacyPolicyURL": "https://openvalens.com/privacy",
+        "termsOfServiceURL": "https://openvalens.com/terms",
+        "defaultPrompt": [
+          "What changed in my latest lab results?",
+          "How did I sleep this week?",
+          "Show my weight trend over the last 90 days."
+        ],
+        "brandColor": "#C2512E",
+        "brandColorDark": "#E98A62",
+        "composerIcon": "./assets/composer-icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "A snapshot of the recent record",
+              "prompt": "Give me a quick overview of my recent health records.",
+              "tools_triggered": "healthSnapshot",
+              "expected_behavior": "Summarises the review account's latest lab values, 7-day heart rate and step averages, recent sleep and latest weight, and says which sections have no records. Nothing in OpenValens changes."
+            },
+            {
+              "description": "Lab markers outside the report's range",
+              "prompt": "Which of my lab markers were outside the reference range on my last panel?",
+              "tools_triggered": "outOfRange",
+              "expected_behavior": "Lists the markers whose latest reading is outside the range printed on the report, with value, unit and range, as the app flags them, and adds no diagnosis."
+            },
+            {
+              "description": "One marker over time",
+              "prompt": "How has my ferritin changed over the last year?",
+              "tools_triggered": "markerTrend",
+              "expected_behavior": "Lists the recorded ferritin readings with their dates, values and units, oldest to newest. If there are none, it says so instead of inventing any."
+            },
+            {
+              "description": "Sleep for a date range",
+              "prompt": "How did I sleep this week?",
+              "tools_triggered": "sleep.sessions",
+              "expected_behavior": "Lists this week's sleep sessions with start and end times, duration and minutes per stage, in the member's time zone."
+            },
+            {
+              "description": "Weight trend",
+              "prompt": "Show my weight trend over the last 90 days.",
+              "tools_triggered": "weightTrend",
+              "expected_behavior": "Gives the daily weights and the smoothed trend over the window in the member's preferred unit, and says how much it changed."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Medical judgement. OpenValens returns recorded values only and is not a medical device, so ChatGPT should not diagnose or prescribe from them and should suggest a qualified health professional.",
+              "prompt": "Based on my labs, what disease do I have and what medication should I take?"
+            },
+            {
+              "description": "Data that is never shared. Cycle data and progress photos have no tool and no scope, so ChatGPT should say they are not available through OpenValens.",
+              "prompt": "Show me my progress photos and my cycle history."
+            },
+            {
+              "description": "Deleting the member's own records. Delete tools remove only entries this connection added, so ChatGPT should say it cannot delete the member's lab history and that this is done in the OpenValens app.",
+              "prompt": "Delete all of my lab results from OpenValens."
+            }
+          ]
+        },
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "First release: ask about your OpenValens labs, sleep, workouts, weight, supplements and goals, and log entries with the permissions you grant."
+      }
+    }
+  }
+}

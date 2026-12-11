@@ -407,6 +407,8 @@ describe("deploy/Caddyfile", () => {
       "/.well-known/oauth-protected-resource/*",
       "/.well-known/oauth-authorization-server",
       "/.well-known/oauth-authorization-server/*",
+      // #591 — OpenAI's domain check for the ChatGPT app.
+      "/.well-known/openai-apps-challenge",
     ]) {
       expect(matcher.split(" ")).toContain(path);
     }

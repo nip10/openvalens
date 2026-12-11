@@ -41,7 +41,8 @@ git fetch origin && git switch -c release/vX.Y.Z origin/main
 bun run release:version X.Y.Z
 ```
 
-This sets `package.json`, `apps/native/app.json` and `SERVER_VERSION`, and the
+This sets `package.json`, `apps/native/app.json`, `SERVER_VERSION` and the MCP
+Registry `server.json`, and the
 **Applies to** line of every page in `docs/self-hosting` and `docs/reference`,
 and "The current version is" in the root `README.md`. It lists those files: read the ones the release changed and update what no
 longer holds. `bun run release:version --check` (or `--check vX.Y.Z`) checks

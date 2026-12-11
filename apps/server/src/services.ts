@@ -523,6 +523,8 @@ export const aiAppsHttp = aiAppsService
       service: aiAppsService,
       config: mcpConfig,
       version: "1.0.0",
+      // `serverInfo.icons` point at this server's own icon routes (#591).
+      serverUrl: ENV.BETTER_AUTH_URL,
       writes: aiAppWrites,
       // Cloud read-only (#298): reads keep working, write tools are refused.
       ...(deploymentConfig.mode === "cloud"

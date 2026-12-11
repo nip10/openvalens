@@ -27,6 +27,9 @@ project.
 
 A new path the API must answer on `app.openvalens.com` has to be added to the
 `openvalens-api` domains. Otherwise the web app's catch-all serves it.
+`/api/brand/*` (the MCP server's icons) is under `/api` already. Before the
+ChatGPT app's domain check, add `/.well-known/openai-apps-challenge` and set
+`OPENAI_APPS_CHALLENGE` ([MCP directories](mcp-directories.md)).
 
 ## Deploy
 

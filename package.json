@@ -69,6 +69,8 @@
     "docs:generate": "bun scripts/generate-env-docs.ts && oxfmt docs/reference/env.md",
     "docs:check": "bun run docs:generate && git ls-files --error-unmatch docs/reference/env.md && git diff --exit-code -- docs/reference/env.md",
     "licenses:check": "bun scripts/license-audit.ts",
+    "mcp:catalog": "bun packages/mcp/scripts/tool-catalog.ts && oxfmt docs/reference/mcp-tools.json",
+    "chatgpt-app:check": "bun scripts/chatgpt-app.ts",
     "release:version": "bun scripts/release-version.ts",
     "check": "oxlint && oxfmt --write",
     "test:offsite": "bash scripts/offsite-backup.integration.sh",
