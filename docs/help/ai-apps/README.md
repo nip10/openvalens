@@ -22,6 +22,16 @@ access.
 | [ChatGPT](chatgpt.md)                  | Sign in with OpenValens                | Yes                         |
 | [A local model or app](local-model.md) | A personal key                         | No                          |
 
+## Guides by device
+
+From your watch or phone to an AI app, step by step:
+
+- [Your Garmin data in Claude, without Garmin's cloud](guides/garmin-claude.md)
+- [Amazfit (Zepp) data in ChatGPT](guides/amazfit-zepp-chatgpt.md)
+- [Apple Health data in Claude](guides/apple-health-claude.md)
+- [Health Connect data in Claude on Android](guides/health-connect-claude.md)
+- [Huawei watch data in ChatGPT](guides/huawei-chatgpt.md)
+
 ## Before you start
 
 - **Your server address.** It ends in `/api/mcp`, for example

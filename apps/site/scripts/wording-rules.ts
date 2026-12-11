@@ -67,7 +67,10 @@ export const ALLOWED_PHRASES = [
   /Is it medical advice\?/g,
   // Device and tool names, not health claims.
   /\bBlood Pressure Monitor\b/g,
-  /\buptime monitors\b/g,
+  /\buptime monitors?\b/g,
+  // Operator and client wording in the guides rendered from docs/ (#587, #588).
+  /\breverse prox(y|ies)\b/gi,
+  /\bClaude marks Detected\b/g,
 ];
 
 /**

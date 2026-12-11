@@ -1,0 +1,39 @@
+---
+/**
+ * One self-hosting guide (`/self-hosting/install`, `/self-hosting/backup`, …),
+ * rendered from `docs/self-hosting/<file>.md` (#588). The folder's README is
+ * the guide list on `/self-hosting` itself.
+ */
+import { getCollection, type CollectionEntry } from "astro:content";
+
+import DocPage from "../../components/DocPage.astro";
+import { docSlug, docTitle } from "../../lib/docs";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("selfHosting");
+  return entries
+    .filter((entry) => entry.id !== "README.md")
+    .map((entry) => ({ params: { slug: docSlug("selfHosting", entry.id) }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<"selfHosting">;
+}
+
+const { entry } = Astro.props;
+const title = docTitle(entry.body ?? "");
+---
+
+<DocPage
+  entry={entry}
+  section="self-hosting"
+  pageTitle={`${title} · Self-hosting OpenValens`}
+  crumbs={[
+    { name: "Self-hosting", path: "/self-hosting" },
+    { name: title, path: `/self-hosting/${docSlug("selfHosting", entry.id)}` },
+  ]}
+>
+  <p class="meta doc-next">
+    All guides: <a href="/self-hosting#guides">self-hosting OpenValens</a>.
+  </p>
+</DocPage>

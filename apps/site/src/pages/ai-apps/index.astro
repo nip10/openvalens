@@ -1,0 +1,38 @@
+---
+/**
+ * `/ai-apps` (#587): connecting an AI app to your own records, rendered from
+ * `docs/help/ai-apps/README.md`, which also lists the per-app pages and the
+ * guides by device.
+ */
+import { getCollection, getEntry } from "astro:content";
+
+import DocPage from "../../components/DocPage.astro";
+import { docPath, docTitle } from "../../lib/docs";
+import { itemListSchema } from "../../lib/structuredData";
+
+const entry = await getEntry("aiApps", "README.md");
+if (!entry) throw new Error("docs/help/ai-apps/README.md is missing");
+
+const guides = (await getCollection("aiAppGuides")).map((guide) => ({
+  name: docTitle(guide.body ?? ""),
+  path: docPath("aiAppGuides", guide.id),
+}));
+---
+
+<DocPage
+  entry={entry}
+  section="ai-apps"
+  pageTitle="Your health records in Claude, ChatGPT or a local model · OpenValens"
+  description="Let Claude, ChatGPT, Cursor or a local model read your own OpenValens records over MCP: you choose what each app sees, and you can revoke it at any time."
+  crumbs={[{ name: "AI apps", path: "/ai-apps" }]}
+  jsonLd={[itemListSchema("Guides by device", guides)]}
+>
+  <section class="doc-aside" aria-labelledby="mcp-reference-title">
+    <h2 id="mcp-reference-title">For developers: the MCP reference</h2>
+    <p>
+      The <a href="/ai-apps/mcp">MCP reference</a> lists the server address, how apps sign in, the
+      scopes, every tool with its read or write annotation, the rate limits and how revoking
+      works. It is generated from the server’s tool registry.
+    </p>
+  </section>
+</DocPage>

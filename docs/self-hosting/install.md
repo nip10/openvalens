@@ -411,7 +411,7 @@ excluded from the image build context.
 
 Keep a private copy of `deploy/.env` and `deploy/secrets/` alongside your
 database dumps: rebuilding an instance from a dump is simplest with the same
-settings and secrets. Treat that copy like the secrets themselves.
+settings and secrets. Protect that copy like the secrets themselves.
 
 ## Next steps
 

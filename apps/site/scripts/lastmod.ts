@@ -21,10 +21,18 @@ import type { LastmodManifest } from "../src/lib/lastmod";
 
 export const REPO_ROOT = join(import.meta.dir, "..", "..", "..");
 export const MANIFEST_PATH = join(import.meta.dir, "..", "src", "data", "lastmod.json");
-/** Page sources, and the entries of content collections that pages render. */
+/**
+ * Page sources, and the entries of content collections that pages render:
+ * those in `src/content` and the guides in `docs/` the site renders
+ * (`src/lib/docs.ts`, #587, #588), with the MCP tool catalog the reference
+ * page is generated from.
+ */
 const SOURCE_DIRS = [
   { dir: join(import.meta.dir, "..", "src", "pages"), pattern: /\.(astro|md|mdx)$/ },
   { dir: join(import.meta.dir, "..", "src", "content"), pattern: /\.(md|mdx|json|ya?ml)$/ },
+  { dir: join(REPO_ROOT, "docs", "help", "ai-apps"), pattern: /\.md$/ },
+  { dir: join(REPO_ROOT, "docs", "self-hosting"), pattern: /\.md$/ },
+  { dir: join(REPO_ROOT, "docs", "reference"), pattern: /^mcp-tools\.json$/ },
 ];
 
 export function sha256(path: string): string {

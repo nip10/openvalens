@@ -64,7 +64,7 @@ is kept ([Applying a change](configuration.md#applying-a-change)).
 | `EMAIL_REPLY_TO`       | `deploy/.env` (optional)  | Reply-to address. Defaults to the `EMAIL_FROM` address.                                                                                            |
 | `EMAIL_AUDIT_BCC_FILE` | `deploy/.env` (automatic) | Set by `install` when `deploy/secrets/server/EMAIL_AUDIT_BCC` exists: a compliance mailbox that receives a BCC of sensitive access-control emails. |
 
-The audit mailbox is treated as a secret, so it lives in a file like the API
+The audit mailbox is handled as a secret, so it lives in a file like the API
 key: write the address to `deploy/secrets/server/EMAIL_AUDIT_BCC` (mode
 `0444`) and re-run `deploy/setup.sh install`.
 

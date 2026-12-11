@@ -1,0 +1,333 @@
+---
+/**
+ * `/ai-apps/mcp` (#587): the public reference of the OpenValens MCP server,
+ * generated from the tool catalog (`docs/reference/mcp-tools.json`) and the
+ * server's own constants (`lib/mcpReference.ts`). A test fails when this page
+ * and the catalog disagree.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import { formatReleaseDate } from "../../lib/changelog";
+import { fileLastmod } from "../../lib/lastmod";
+import {
+  accessLabel,
+  CLOUD_MCP_URL,
+  MCP_CATALOG_FILE,
+  MCP_LIMITS,
+  MCP_SCOPES,
+  MCP_SERVER,
+  MCP_TOOLS,
+  SCOPE_LABELS,
+  SELF_HOSTED_MCP_URL,
+} from "../../lib/mcpReference";
+import { sectionFooterLinks, sectionNav } from "../../lib/sections";
+import { GITHUB_URL } from "../../lib/site";
+import { breadcrumbSchema } from "../../lib/structuredData";
+
+const crumbs = [
+  { name: "AI apps", path: "/ai-apps" },
+  { name: "MCP reference", path: "/ai-apps/mcp" },
+];
+const updated = fileLastmod(MCP_CATALOG_FILE);
+const readTools = MCP_TOOLS.filter((tool) => tool.access === "read").length;
+const writeTools = MCP_TOOLS.length - readTools;
+const keyExpiry = MCP_LIMITS.keyExpiryDays
+  .map((value) => (value === null ? "never" : `${value} days`))
+  .join(", ");
+---
+
+<BaseLayout
+  title="OpenValens MCP server reference: tools, scopes and sign-in"
+  description={`The OpenValens MCP server: its address, OAuth 2.1 sign-in, personal keys, scopes, all ${MCP_TOOLS.length} tools with their read or write annotation, rate limits and revoking access.`}
+  jsonLd={[breadcrumbSchema(crumbs)]}
+  lastmodFiles={[MCP_CATALOG_FILE]}
+>
+  <SiteHeader links={sectionNav("ai-apps")} />
+  <main id="top" class="wrap legal">
+    <article class="prose doc mcp-reference">
+      <Breadcrumbs trail={crumbs} />
+      <h1>MCP server reference</h1>
+      <p class="meta">
+        Last updated <time datetime={updated}>{formatReleaseDate(updated)}</time> · Generated from
+        <a href={`${GITHUB_URL}/blob/main/${MCP_CATALOG_FILE}`}>the tool catalog</a>
+      </p>
+
+      <p class="lede" id="summary">
+        OpenValens runs a remote MCP server at <code>{CLOUD_MCP_URL}</code> (on your own server:
+        <code>{SELF_HOSTED_MCP_URL}</code>). Apps sign in with OAuth 2.1, or use a personal key. A
+        connection reads one member’s own records in one workspace, only what that member allowed:
+        {MCP_TOOLS.length} tools, {readTools} that read and {writeTools} that add or delete entries
+        the app itself wrote. Cycle data and progress photos are never reachable.
+      </p>
+      <p>
+        For step-by-step setup in Claude, ChatGPT, Cursor or a local model, see
+        <a href="/ai-apps">Connect an AI app</a>.
+      </p>
+
+      <h2 id="server">Server</h2>
+      <div class="table-scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th scope="row">Endpoint</th>
+              <td>
+                <code>{CLOUD_MCP_URL}</code> on OpenValens Cloud; <code>{SELF_HOSTED_MCP_URL}</code>
+                on a self-hosted server
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Transport</th>
+              <td>MCP Streamable HTTP, <code>POST {MCP_SERVER.endpoint}</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Server name</th>
+              <td>
+                <code>{MCP_SERVER.name}</code> (“{MCP_SERVER.title}”); in the MCP Registry,
+                <code>com.openvalens/openvalens</code>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">REST tool API</th>
+              <td>
+                <code>GET /api/v1/tools</code> lists the tools a key may call, with JSON Schemas;
+                <code>POST {MCP_SERVER.restEndpoint}</code> calls one. Personal keys only.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Every tool has a <code>title</code> and the <code>readOnlyHint</code>,
+        <code>destructiveHint</code>, <code>idempotentHint</code> and <code>openWorldHint</code>
+        annotations: reads are read-only, and only deletes are destructive. The input schemas are in
+        <a href={`${GITHUB_URL}/blob/main/${MCP_CATALOG_FILE}`}>the catalog</a>.
+      </p>
+
+      <h2 id="authentication">Authentication</h2>
+      <h3 id="oauth">OAuth 2.1</h3>
+      <ul>
+        <li>
+          Unauthenticated requests get <code>401</code> with a <code>WWW-Authenticate</code> header
+          pointing at the protected resource metadata (RFC 9728),
+          <code>/.well-known/oauth-protected-resource/api/mcp</code>. The authorization server
+          metadata (RFC 8414) is at <code>/.well-known/oauth-authorization-server/api/auth</code>;
+          the issuer is <code>https://&lt;server&gt;/api/auth</code>.
+        </li>
+        <li>
+          Clients identify themselves with a <strong>Client ID Metadata Document</strong> (CIMD),
+          as Claude and ChatGPT do, or by <strong>dynamic client registration</strong> (RFC 7591),
+          limited to {MCP_LIMITS.registrationsPerMinute} registrations a minute per IP. A registered
+          client that never completes a connection is deleted after {MCP_LIMITS.abandonedClientHours}
+          hours.
+        </li>
+        <li>
+          PKCE with <code>S256</code>, the RFC 9207 <code>iss</code> parameter, and the
+          <code>none</code> and <code>private_key_jwt</code> token endpoint methods.
+        </li>
+        <li>
+          Tokens are opaque, not JWTs. Access tokens (<code>ovat_…</code>) last {
+            MCP_LIMITS.accessTokenMinutes
+          } minutes. Refresh tokens (<code>ovrt_…</code>) rotate on every use and expire after {
+            MCP_LIMITS.refreshTokenDays
+          } days unused; presenting a rotated refresh token again revokes the connection.
+        </li>
+        <li>
+          Every token is bound to the <code>https://&lt;server&gt;/api/mcp</code> resource (RFC
+          8707). OAuth tokens are not accepted on the REST API, and the server never passes a token
+          on.
+        </li>
+        <li>
+          The member approves each connection on a consent screen that names the app as unverified,
+          shows its host, and asks them to pick the workspace and the scopes. Nothing is
+          pre-approved.
+        </li>
+      </ul>
+      <h3 id="personal-keys">Personal keys</h3>
+      <p>
+        For clients that can send a header (Claude Code, Cursor, local models, scripts):
+        <code>Authorization: Bearer {MCP_LIMITS.keyPrefix}…</code>. Members create keys in Settings
+        → Connected AI apps. A key is shown once and stored only as a SHA-256 digest; it expires
+        after {keyExpiry} (default {MCP_LIMITS.defaultKeyExpiryDays} days), and a member can hold
+        {MCP_LIMITS.maxActiveKeys} active keys. ChatGPT cannot use keys; it always signs in.
+      </p>
+
+      <h2 id="scopes">Scopes</h2>
+      <p>
+        <code>records:read</code> is the base scope. Every other scope is off until the member
+        ticks it on the consent screen or the key form.
+      </p>
+      <div class="table-scroll">
+        <table class="mcp-scopes">
+          <thead>
+            <tr>
+              <th scope="col">Scope</th>
+              <th scope="col">On the consent screen</th>
+              <th scope="col">Kind</th>
+              <th scope="col">Tools</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              MCP_SCOPES.map((scope) => (
+                <tr id={`scope-${scope.scope.replace(":", "-")}`}>
+                  <td>
+                    <code>{scope.scope}</code>
+                  </td>
+                  <td>{SCOPE_LABELS[scope.scope] ?? scope.scope}</td>
+                  <td>{scope.kind}</td>
+                  <td>
+                    {scope.tools.length === 0
+                      ? "None of its own: adds note fields to other tools’ results"
+                      : scope.tools.map((name, index) => (
+                          <>
+                            {index > 0 && ", "}
+                            <a href={`#tool-${name}`}>
+                              <code>{name}</code>
+                            </a>
+                          </>
+                        ))}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="tools">Tools</h2>
+      <div class="table-scroll">
+        <table class="mcp-tools">
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">Title</th>
+              <th scope="col">Access</th>
+              <th scope="col">Scope</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              MCP_TOOLS.map((tool) => (
+                <tr id={`tool-${tool.name}`} data-tool={tool.name}>
+                  <td>
+                    <code>{tool.name}</code>
+                  </td>
+                  <td data-field="title">{tool.title}</td>
+                  <td data-field="access">{accessLabel(tool)}</td>
+                  <td data-field="scope">
+                    <code>{tool.scope}</code>
+                  </td>
+                  <td data-field="description">{tool.description}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="data-handling">Data handling</h2>
+      <ul>
+        <li>
+          A connection (a <em>grant</em>) reads one member’s own records in one workspace they own.
+          Reads go through an explicit allowlist of tables; cycle data, progress photos and stored
+          files are outside it, and a test fails if any tool code reaches them.
+        </li>
+        <li>
+          Range reads cover at most {MCP_LIMITS.maxRangeDays} days and page with
+          <code>nextCursor</code>. Times are ISO 8601 with the member’s UTC offset.
+        </li>
+        <li>
+          Each call keeps a usage record (grant, tool, time, status, row count) for {
+            MCP_LIMITS.usageRecordDays
+          } days. Arguments and results are never stored.
+        </li>
+        <li>
+          Write tools need a <code>mutationId</code>: a retry with the same id returns the first
+          result and writes nothing. Meals, lab results and workouts with exercises outside the
+          catalog are saved as drafts the member reviews in the app. An entry never overwrites device
+          data.
+        </li>
+        <li>
+          Before a connection or key is made, the member sees that the app is a third party, that
+          once it has their data its own terms and privacy policy apply, and that disconnecting
+          stops new reads but doesn’t delete what the app already has. OpenValens Cloud is hosted in
+          the EU, with our hosting provider in Germany.
+        </li>
+      </ul>
+
+      <h2 id="rate-limits">Rate limits</h2>
+      <div class="table-scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th scope="row">Tool calls per connection</th>
+              <td>{MCP_LIMITS.perGrantPerMinute} a minute</td>
+            </tr>
+            <tr>
+              <th scope="row">Tool calls per member, all connections</th>
+              <td>{MCP_LIMITS.perMemberPerMinute} a minute</td>
+            </tr>
+            <tr>
+              <th scope="row">Entries per write call</th>
+              <td>{MCP_LIMITS.writeEntriesPerCall}</td>
+            </tr>
+            <tr>
+              <th scope="row">Entries added per connection</th>
+              <td>{MCP_LIMITS.writeEntriesPerDay.toLocaleString("en")} in any 24 hours</td>
+            </tr>
+            <tr>
+              <th scope="row">Client registrations</th>
+              <td>{MCP_LIMITS.registrationsPerMinute} a minute per IP</td>
+            </tr>
+            <tr>
+              <th scope="row">Authorization requests</th>
+              <td>{MCP_LIMITS.authorizePerMinute} a minute per IP</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Over a limit, the server answers <code>429</code> with <code>Retry-After</code>. Each tool
+        call in a JSON-RPC batch counts as one call. These are the defaults; a self-hosted server
+        can change the call and write limits.
+      </p>
+
+      <h2 id="errors">Missing scopes</h2>
+      <p>
+        Calling a tool the connection has no scope for answers <code>403</code> with
+        <code>error="insufficient_scope"</code> and the scope to ask for. Approving the app again
+        adds the scope to the same connection.
+      </p>
+
+      <h2 id="revoking">Revoking access</h2>
+      <ul>
+        <li>
+          The member revokes a connection or key in Settings → Connected AI apps (web or mobile).
+          The app’s next request is refused.
+        </li>
+        <li>
+          Expiry, leaving the workspace, losing ownership of it, or the owner turning off
+          <strong>Members can connect AI apps</strong> also stop the next call.
+        </li>
+        <li>
+          Apps can revoke their own tokens at <code>/api/auth/oauth2/revoke</code>. What an app
+          wrote stays after revoking, until the member deletes it with “Delete everything this app
+          wrote”.
+        </li>
+      </ul>
+
+      <h2 id="self-hosted">On a self-hosted server</h2>
+      <p>
+        The MCP server is off until the operator sets <code>MCP_ENABLED=true</code>; until then
+        <code>/api/mcp</code> and the OAuth endpoints answer <code>404</code>. claude.ai and ChatGPT
+        connect from their vendors’ clouds, so they need the server on a public HTTPS address;
+        Claude Code, Cursor and local models work with a personal key on a home network or VPN. See
+        <a href="/self-hosting">self-hosting OpenValens</a>.
+      </p>
+    </article>
+  </main>
+  <SiteFooter links={sectionFooterLinks()} />
+</BaseLayout>

@@ -124,7 +124,7 @@ optional analytics ([docs/analytics.md](../analytics.md)) is not involved.
 The minimum of 5 keeps one small group from showing what a few people did. It
 does not stop someone comparing two windows (30 and 90 days) to narrow things
 down, and an administrator with database access can see the records anyway.
-Treat the figures as a rough signal on a small instance.
+Take the figures as a rough signal on a small instance.
 
 ## Not covered yet
 

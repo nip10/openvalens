@@ -1,0 +1,39 @@
+---
+/**
+ * A device × AI app guide (`/ai-apps/guides/garmin-claude`, …), rendered from
+ * `docs/help/ai-apps/guides/<file>.md` (#587). The same Markdown is a wiki page.
+ */
+import { getCollection, type CollectionEntry } from "astro:content";
+
+import DocPage from "../../../components/DocPage.astro";
+import { docSlug, docTitle } from "../../../lib/docs";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("aiAppGuides");
+  return entries.map((entry) => ({
+    params: { slug: docSlug("aiAppGuides", entry.id) },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<"aiAppGuides">;
+}
+
+const { entry } = Astro.props;
+const title = docTitle(entry.body ?? "");
+---
+
+<DocPage
+  entry={entry}
+  section="ai-apps"
+  crumbs={[
+    { name: "AI apps", path: "/ai-apps" },
+    { name: title, path: `/ai-apps/guides/${docSlug("aiAppGuides", entry.id)}` },
+  ]}
+>
+  <p class="meta doc-next">
+    More: <a href="/ai-apps#guides-by-device">all guides by device</a>, the
+    <a href="/ai-apps/mcp">MCP reference</a> and the <a href="/devices">supported devices</a>.
+  </p>
+</DocPage>
