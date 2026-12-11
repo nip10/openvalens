@@ -1,0 +1,551 @@
+---
+/**
+ * Free health export viewer (#596): Apple Health's export.zip / export.xml and
+ * Health Connect's ZIP, read in a Web Worker on the visitor's device. The
+ * page text is static for crawlers; the viewer is a React island.
+ *
+ * CSP: like every page, no connections at all (`connect-src 'none'`, site.ts).
+ * This page alone adds `'wasm-unsafe-eval'` to `script-src`, for the SQLite
+ * reader that opens Health Connect's database (sql.js, WebAssembly).
+ */
+import HealthExportViewer from "../../components/HealthExportViewer";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { APP_STORE_URL, GITHUB_URL, PLAY_STORE_URL } from "../../lib/site";
+import { breadcrumbSchema, webApplicationSchema } from "../../lib/structuredData";
+
+Astro.csp?.insertScriptResource("'wasm-unsafe-eval'");
+
+const PATH = "/tools/health-export-viewer";
+const NAME = "Health export viewer";
+const DESCRIPTION =
+  "Open your Apple Health or Health Connect export in your browser and see steps, sleep, heart rate, weight and workouts by day. Free. Nothing is uploaded.";
+
+/** The export guide for each format (/export/<slug>, #590). */
+const guide = (slug: "apple-health" | "health-connect") => `/export/${slug}`;
+---
+
+<BaseLayout
+  title="Apple Health and Health Connect export viewer · OpenValens"
+  description={DESCRIPTION}
+  ogTitle="Free Apple Health and Health Connect export viewer"
+  ogDescription="Open your health export in your browser. Nothing is uploaded."
+  lastmodFiles={[
+    "src/components/HealthExportViewer.tsx",
+    "src/components/viewer/Chart.tsx",
+    "src/export-viewer/model.ts",
+    "src/export-viewer/apple.ts",
+    "src/export-viewer/health-connect.ts",
+  ]}
+  jsonLd={[
+    webApplicationSchema({
+      name: NAME,
+      path: PATH,
+      description: DESCRIPTION,
+      featureList: [
+        "Opens Apple Health export.zip and export.xml",
+        "Opens Health Connect export ZIP files",
+        "Daily steps, sleep, resting heart rate, weight and workouts",
+        "CSV download of the daily totals",
+        "Runs on your device; the file is never uploaded",
+      ],
+    }),
+    breadcrumbSchema([{ name: NAME, path: PATH }]),
+  ]}
+>
+  <SiteHeader />
+  <main id="top" class="wrap tool">
+    <section class="tool-intro" aria-labelledby="tool-title">
+      <p class="eyebrow">Free tool</p>
+      <h1 id="tool-title">{NAME}</h1>
+      <p class="lede">
+        Open your Apple Health or Health Connect export in your browser. Nothing is uploaded.
+      </p>
+      <p>
+        See steps, sleep, resting heart rate, weight and workouts by day, and download them as CSV.
+        Free, with no account.
+      </p>
+    </section>
+
+    <section class="tool-app" aria-label="Viewer">
+      <HealthExportViewer client:visible />
+      <noscript><p class="note">The viewer needs JavaScript to read your file.</p></noscript>
+    </section>
+
+    <section id="get-export" aria-labelledby="get-export-title">
+      <h2 id="get-export-title">Get your export</h2>
+      <div class="tool-steps">
+        <div>
+          <h3>Apple Health (iPhone)</h3>
+          <ol>
+            <li>Open the <strong>Health</strong> app.</li>
+            <li>Tap your picture in the top right.</li>
+            <li>Tap <strong>Export All Health Data</strong> and save the file.</li>
+          </ol>
+          <p>
+            You get <code>export.zip</code>. Open it here as it is, or the
+            <code>export.xml</code> inside. <a href={guide("apple-health")}>Full guide</a>
+          </p>
+        </div>
+        <div>
+          <h3>Health Connect (Android 14 or later)</h3>
+          <ol>
+            <li>Open <strong>Settings</strong> and search for <strong>Health Connect</strong>.</li>
+            <li>
+              Tap <strong>Manage data › Backup and restore › Scheduled export</strong> and turn it
+              on.
+            </li>
+            <li>Pick a cloud storage app, then download the ZIP from there.</li>
+          </ol>
+          <p>
+            Open <code>Health Connect.zip</code> here.
+            <a href={guide("health-connect")}>Full guide</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy" aria-labelledby="privacy-title" class="tool-privacy">
+      <h2 id="privacy-title">Your file stays on this device</h2>
+      <p>
+        Your browser reads the file on this device. The page's security policy blocks every network
+        connection, so the file cannot be sent anywhere, and there are no analytics or cookies. Close
+        the tab and everything is gone. The code is open source on
+        <a href={GITHUB_URL}>GitHub</a>.
+      </p>
+    </section>
+
+    <section id="keep" aria-labelledby="keep-title" class="tool-keep">
+      <h2 id="keep-title">Keep it as a record</h2>
+      <p>
+        This viewer forgets your data when you close the tab. The OpenValens app keeps it: it reads
+        Apple Health on iPhone and Health Connect on Android directly, under
+        <strong>Settings › Health data</strong>, so you don't need the export. On iPhone the first
+        sync reads your whole history; on Android, the last 30 days.
+      </p>
+      <div class="actions">
+        <a class="button primary" href={APP_STORE_URL}>Sync it with the OpenValens app</a>
+        <a class="button" href={PLAY_STORE_URL}>Get it on Google Play</a>
+        <a class="button" href="/devices">Supported devices</a>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <div>
+          <h3>Is it free?</h3>
+          <p>Yes. No account, no limits and no ads.</p>
+        </div>
+        <div>
+          <h3>Is my file uploaded?</h3>
+          <p>
+            No. The file is read by your browser, in the background of this page. The page is not
+            allowed to open any network connection, so it could not send your data even by mistake.
+          </p>
+        </div>
+        <div>
+          <h3>Why do my totals differ from the Health app?</h3>
+          <p>
+            Your phone and your watch often count the same steps. Instead of adding them up, the
+            viewer takes, for each day, the one app or device with the highest total. Active energy
+            works the same way, unless the file has Apple's own daily Activity total, which is used
+            instead. The Health app merges sources by a priority list, so totals may differ slightly
+            from the Health app.
+          </p>
+        </div>
+        <div>
+          <h3>How is sleep counted?</h3>
+          <p>
+            Time asleep, not time in bed. A night counts toward the day you wake up: sleep that
+            starts after 6 pm counts toward the next day. When two apps record the same night, the
+            viewer uses the one with more sleep.
+          </p>
+        </div>
+        <div>
+          <h3>How large a file can it open?</h3>
+          <p>
+            Apple's export is read as a stream, a piece at a time, so a file of several gigabytes
+            works; a 1 GB export takes under a minute on a recent laptop. The Health Connect file
+            is a database that has to fit in memory, so very large ones are easier on a computer.
+          </p>
+        </div>
+        <div>
+          <h3>Does every Health Connect export work?</h3>
+          <p>
+            Google does not document the export's layout. The viewer reads the database inside the
+            ZIP by the table names Android itself uses, as open-source tools describe them. If your
+            export is laid out differently, the viewer tells you which part it skipped.
+          </p>
+        </div>
+        <div>
+          <h3>Can OpenValens import this file?</h3>
+          <p>
+            Not yet. The OpenValens app reads Apple Health and Health Connect directly instead, so
+            you don't need the file.
+          </p>
+        </div>
+        <div>
+          <h3>Which browsers work?</h3>
+          <p>Recent versions of Chrome, Edge, Firefox and Safari, on a computer or a phone.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<style is:global>
+  .tool {
+    padding-block: 1.5rem 4rem;
+  }
+
+  .tool > section {
+    padding-block: 2rem;
+  }
+
+  .tool-intro {
+    max-width: 46rem;
+  }
+
+  .tool-intro h1 {
+    margin-block: 0.25rem 1rem;
+    font-size: clamp(2.3rem, 4.6vw, 3.4rem);
+  }
+
+  .tool-intro .lede {
+    color: var(--color-ink);
+    font-size: 1.25rem;
+  }
+
+  .tool-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 2rem 3rem;
+  }
+
+  .tool-steps h3 {
+    margin-bottom: 0.75rem;
+  }
+
+  .tool-steps ol {
+    margin: 0 0 1rem;
+    padding-left: 1.3rem;
+  }
+
+  .tool-privacy p,
+  .tool-keep p {
+    max-width: 46rem;
+  }
+
+  .tool-keep .actions {
+    margin-top: 1.25rem;
+  }
+
+  .viewer {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .viewer-drop {
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+    justify-items: center;
+    padding: clamp(2rem, 6vw, 3.5rem) 1.5rem;
+    border: 2px dashed var(--color-rule-2);
+    border-radius: var(--radius-card);
+    background: var(--color-sheet);
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .viewer-drop:hover,
+  .viewer-drop.is-dragging {
+    border-color: var(--color-accent);
+  }
+
+  .viewer-drop:focus-within {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .viewer-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .viewer-input:disabled {
+    cursor: progress;
+  }
+
+  .viewer-drop-title {
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+
+  .viewer-drop-hint {
+    max-width: 30rem;
+    color: var(--color-ink-3);
+    font-size: 0.95rem;
+  }
+
+  .viewer-progress p {
+    margin-bottom: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .viewer-progress progress {
+    width: 100%;
+    height: 0.75rem;
+    accent-color: var(--color-accent);
+  }
+
+  .viewer-error {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-heart);
+    border-radius: var(--radius-control);
+    background: var(--color-heart-soft);
+    color: var(--color-ink);
+  }
+
+  .viewer-results {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .viewer-file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .viewer-file p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .viewer-range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem 1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .viewer-range legend {
+    margin-bottom: 0.5rem;
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .viewer-range label {
+    display: grid;
+    gap: 0.2rem;
+    color: var(--color-ink-3);
+    font-size: 0.85rem;
+  }
+
+  .viewer-range input {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-control);
+    background: var(--color-sheet);
+    color: var(--color-ink);
+    font: inherit;
+  }
+
+  .viewer-range .button {
+    min-height: 2.75rem;
+    margin-left: auto;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+  }
+
+  .viewer-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .viewer-chip {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.95rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-ink-2);
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .viewer-chip[aria-pressed="true"] {
+    border-color: var(--color-fill);
+    background: var(--color-fill);
+    color: var(--color-accent-ink);
+  }
+
+  .viewer-chip:focus-visible,
+  .viewer-file .button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .viewer-file .button {
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+  }
+
+  .viewer-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .viewer-card {
+    display: grid;
+    gap: 0.2rem;
+    align-content: start;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--color-rule);
+    border-top: 4px solid var(--tone);
+    border-radius: var(--radius-control);
+    background: var(--color-sheet);
+  }
+
+  .viewer-card strong {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    line-height: 1.2;
+  }
+
+  .viewer-card-label,
+  .viewer-card-note {
+    color: var(--color-ink-3);
+    font-size: 0.85rem;
+  }
+
+  .viewer-tone-steps {
+    --tone: var(--color-steps);
+  }
+
+  .viewer-tone-sleep {
+    --tone: var(--color-sleep);
+  }
+
+  .viewer-tone-heart {
+    --tone: var(--color-heart);
+  }
+
+  .viewer-tone-weight {
+    --tone: var(--color-weight);
+  }
+
+  .viewer-tone-plain {
+    --tone: var(--color-rule-2);
+  }
+
+  .viewer-charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 1rem;
+  }
+
+  .viewer-chart {
+    margin: 0;
+    padding: 1rem 1rem 0.5rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-sheet);
+  }
+
+  .viewer-chart figcaption {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .viewer-chart figcaption span {
+    color: var(--color-ink-3);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+
+  .viewer-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .viewer-chart .mark {
+    fill: var(--tone);
+  }
+
+  .viewer-chart .line {
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .viewer-chart .axis {
+    stroke: var(--color-rule-2);
+  }
+
+  .viewer-chart .grid {
+    stroke: var(--color-rule);
+    stroke-dasharray: 4 4;
+  }
+
+  .viewer-chart .tick {
+    fill: var(--color-ink-3);
+    font-size: 15px;
+  }
+
+  .viewer-empty {
+    margin: 1rem 0;
+    color: var(--color-ink-3);
+  }
+
+  .viewer-workouts caption {
+    padding: 0.65rem 0.85rem;
+    color: var(--color-ink);
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .viewer-workouts table {
+    min-width: 0;
+  }
+
+  .viewer-sources summary {
+    color: var(--color-ink-3);
+    cursor: pointer;
+  }
+
+  .viewer-sources p {
+    margin: 0.5rem 0 0;
+    color: var(--color-ink-3);
+    font-size: 0.9rem;
+  }
+</style>

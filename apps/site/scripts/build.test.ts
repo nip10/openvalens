@@ -6,8 +6,9 @@
  *
  * Builds the site once into a temporary directory, in its own process (other
  * test files replace globals Vite relies on) with the clock set far in the
- * future, so any date taken from the build time would show. No network, no
- * browser.
+ * future, so any date taken from the build time would show. No network. The
+ * health export viewer's check opens the built page in headless Chrome when
+ * Chrome is installed (`export-viewer-browser.ts`), and is skipped otherwise.
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
@@ -81,6 +82,8 @@ import {
   helpRoute,
 } from "../src/lib/help";
 import { auditCss, auditMarkup, auditSite, cspHash, type Finding } from "./audit";
+import { findChrome, runViewer, serveSite } from "./export-viewer-browser";
+import { syntheticAppleZip, syntheticHealthConnectZip } from "./fixtures/synthetic-exports";
 import { pageSources, staleEntries } from "./lastmod";
 import {
   builtPages,
@@ -2060,4 +2063,76 @@ describe("/compare pages (#589)", () => {
     const body = home.slice(home.indexOf("<main"), home.indexOf("</main>"));
     expect(body).not.toContain('href="/compare');
   });
+});
+
+describe("health export viewer (#596)", () => {
+  const page = "tools/health-export-viewer.html";
+
+  test("only the viewer's page allows WebAssembly; no page allows connections", async () => {
+    for (const built of await builtPages(outDir)) {
+      const csp = /<meta http-equiv="content-security-policy" content="([^"]+)"/.exec(
+        built.html,
+      )![1]!;
+      expect(csp).toContain("connect-src 'none'");
+      expect({ file: built.file, wasm: csp.includes("'wasm-unsafe-eval'") }).toEqual({
+        file: built.file,
+        wasm: built.file === page,
+      });
+    }
+    // A worker follows the header policy, not the page's <meta>: no connections there either.
+    const headers = await readFile(join(outDir, "_headers"), "utf8");
+    expect(headers).toContain("connect-src 'none'");
+    expect(headers).not.toMatch(/connect-src[^;]*'self'/);
+  });
+
+  test("the page states what the tool does, honestly, as text and JSON-LD", async () => {
+    const markup = await html(page);
+    const text = await pageText(outDir, page);
+    expect(text).toContain(
+      "Open your Apple Health or Health Connect export in your browser. Nothing is uploaded.",
+    );
+    expect(text).toContain("totals may differ slightly from the Health app");
+    expect(text).toContain("Sync it with the OpenValens app");
+    expect(text).toContain("Can OpenValens import this file? Not yet.");
+    const types = jsonLdBlocks(markup).map((json) => JSON.parse(json)["@type"]);
+    expect(types).toEqual(["WebApplication", "BreadcrumbList"]);
+    expect(markup).toContain('client="visible"');
+  });
+
+  const chrome = findChrome();
+  test.skipIf(!chrome)(
+    "opens synthetic Apple and Health Connect exports in headless Chrome without a network request",
+    async () => {
+      const server = await serveSite(outDir);
+      const dir = await mkdtemp(join(tmpdir(), "openvalens-viewer-"));
+      try {
+        const apple = join(dir, "export.zip");
+        const healthConnect = join(dir, "Health Connect.zip");
+        await Bun.write(apple, syntheticAppleZip(40));
+        await Bun.write(healthConnect, syntheticHealthConnectZip(10));
+        for (const [file, source] of [
+          [apple, "Apple Health"],
+          [healthConnect, "Health Connect"],
+        ] as const) {
+          const run = await runViewer(chrome!, `http://127.0.0.1:${server.port}`, file, 60_000);
+          expect({ status: run.status, source: run.text.includes(source) }).toEqual({
+            status: "done",
+            source: true,
+          });
+          expect(run.text).toContain("7 h 30 min");
+          expect(run.requestsAfterReady).toEqual([]);
+          expect(run.cspViolations).toEqual([]);
+          const origin = `http://127.0.0.1:${server.port}/`;
+          expect(run.requests.filter((url) => !url.startsWith(origin))).toEqual([]);
+          // connect-src 'none' holds in the page and in its worker.
+          expect(run.pageFetch).toBe("refused");
+          expect(run.workerFetch).toBe("refused");
+        }
+      } finally {
+        await server.stop(true);
+        await rm(dir, { recursive: true, force: true });
+      }
+    },
+    180_000,
+  );
 });

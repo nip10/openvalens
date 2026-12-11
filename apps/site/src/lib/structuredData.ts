@@ -179,6 +179,29 @@ export function breadcrumbSchema(trail: readonly Crumb[]): JsonLd {
   };
 }
 
+/** A free tool that runs in the browser, such as the health export viewer (#596). */
+export function webApplicationSchema(tool: {
+  name: string;
+  path: string;
+  description: string;
+  featureList: readonly string[];
+}): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: tool.name,
+    url: siteUrl(tool.path),
+    description: tool.description,
+    applicationCategory: "HealthApplication",
+    operatingSystem: "Any (runs in a web browser)",
+    browserRequirements: "Requires JavaScript and WebAssembly.",
+    isAccessibleForFree: true,
+    featureList: [...tool.featureList],
+    offers: { "@type": "Offer", price: "0", priceCurrency: PRICE_CURRENCY },
+    publisher: { "@id": ORGANIZATION_ID },
+  };
+}
+
 /** A list of named links on a page, such as the device families on `/devices`. */
 export function itemListSchema(name: string, items: readonly Crumb[]): JsonLd {
   return {
