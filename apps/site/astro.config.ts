@@ -16,10 +16,33 @@ import { defineConfig } from "astro/config";
 import type { AstroIntegration } from "astro";
 
 import { postbuild } from "./scripts/postbuild";
+import { docsMarkdownPlugin } from "./src/lib/docs-markdown";
 import { CSP_DIRECTIVES, SITE_URL } from "./src/lib/site";
 
 /** The repository root, for pages that read files at build time (the release notes). */
 const REPO_ROOT = join(import.meta.dirname, "..", "..");
+
+/**
+ * Adds the step that rewrites the links of the guides rendered from `docs/`
+ * (#587, #588) to Astro's default Markdown processor (Sätteri), whose options
+ * integrations may extend in place.
+ */
+function docsMarkdown(): AstroIntegration {
+  return {
+    name: "openvalens-docs-markdown",
+    hooks: {
+      "astro:config:setup": ({ config }) => {
+        const processor = config.markdown.processor as
+          | { name: string; options: { mdastPlugins: unknown[] } }
+          | undefined;
+        if (processor?.name !== "satteri") {
+          throw new Error("the docs pages need Astro's default Markdown processor (Sätteri)");
+        }
+        processor.options.mdastPlugins.push(docsMarkdownPlugin);
+      },
+    },
+  };
+}
 
 function siteFiles(): AstroIntegration {
   return {
@@ -63,7 +86,7 @@ export default defineConfig({
   },
   // Shiki highlights with inline styles, which the CSP refuses; Prism uses classes.
   markdown: { syntaxHighlight: "prism" },
-  integrations: [react(), siteFiles()],
+  integrations: [react(), docsMarkdown(), siteFiles()],
   vite: {
     // Bundled pages lose their own location, so file reads go through this.
     define: { __REPO_ROOT__: JSON.stringify(REPO_ROOT) },

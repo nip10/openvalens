@@ -150,7 +150,7 @@ Select it in `deploy/.env` ([Configuration](configuration.md#deployenv)):
 
 `hook` and `none` change only the pre-migrate backup; the daily backups keep
 running. A hook runs inside the `backup` service with the `backups` volume at
-`/backups` and no internet access; if it writes unencrypted dumps, treat that
+`/backups` and no internet access; if it writes unencrypted dumps, handle that
 volume as health data. `deploy/hooks/pre-migrate` is git-ignored.
 
 ## What is in a backup

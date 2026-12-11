@@ -9,7 +9,15 @@
         "$TURBO_ROOT$/docs/releases/**",
         "$TURBO_ROOT$/scripts/release-notes.ts",
         "$TURBO_ROOT$/packages/health-record/src/**",
-        "$TURBO_ROOT$/packages/i18n/src/locales.ts"
+        "$TURBO_ROOT$/packages/i18n/src/locales.ts",
+        "$TURBO_ROOT$/docs/help/ai-apps/**",
+        "$TURBO_ROOT$/docs/self-hosting/**",
+        "$TURBO_ROOT$/docs/reference/mcp-tools.json",
+        "$TURBO_ROOT$/packages/mcp/src/config.ts",
+        "$TURBO_ROOT$/packages/mcp/src/keys.ts",
+        "$TURBO_ROOT$/packages/auth/src/mcp-oauth/tokens.ts",
+        "$TURBO_ROOT$/.github/workflows/publish-images.yml",
+        "$TURBO_ROOT$/deploy/compose.yml"
       ],
       "outputs": ["dist/**"]
     }

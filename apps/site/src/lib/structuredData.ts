@@ -210,6 +210,32 @@ export function releaseSchema(version: string, date: string): JsonLd {
   };
 }
 
+/**
+ * The self-hosted software on `/self-hosting` (#588): the same application
+ * node as the home page's, with the free self-hosted offer only.
+ */
+export function selfHostedSoftwareSchema(): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": APPLICATION_ID,
+    name: SITE_NAME,
+    url: siteUrl("/self-hosting"),
+    applicationCategory: "HealthApplication",
+    operatingSystem: "Linux (Docker)",
+    softwareVersion: SOFTWARE_VERSION,
+    license: LICENSE_SCHEMA_URL,
+    offers: {
+      "@type": "Offer",
+      name: "Self-hosted",
+      price: "0",
+      priceCurrency: PRICE_CURRENCY,
+      url: siteUrl("/self-hosting"),
+    },
+    publisher: { "@id": ORGANIZATION_ID },
+  };
+}
+
 /** Serialises a block for a `<script type="application/ld+json">`, safe inside HTML. */
 export function serializeJsonLd(data: JsonLd): string {
   return JSON.stringify(data)

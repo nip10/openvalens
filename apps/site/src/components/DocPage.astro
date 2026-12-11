@@ -1,0 +1,80 @@
+---
+/**
+ * A page rendered from a Markdown document in `docs/` (#587, #588): the AI-app
+ * help pages, the device guides and the self-hosting guides. The document's
+ * title and "Applies to" version come from the Markdown (`lib/docs.ts`); the
+ * "Last updated" date is the day the document last changed
+ * (`src/data/lastmod.json`), never the build date.
+ *
+ * The default slot goes after the document, `before` between the dates and it.
+ */
+import { render, type CollectionEntry } from "astro:content";
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import SiteFooter from "./SiteFooter.astro";
+import SiteHeader from "./SiteHeader.astro";
+import { formatReleaseDate } from "../lib/changelog";
+import { DOC_SECTIONS, docAppliesTo, docDescription, docTitle } from "../lib/docs";
+import { fileLastmod } from "../lib/lastmod";
+import { GITHUB_URL } from "../lib/site";
+import { breadcrumbSchema, type Crumb, type JsonLd } from "../lib/structuredData";
+import { sectionFooterLinks, sectionNav, type SiteSection } from "../lib/sections";
+
+type DocEntry =
+  | CollectionEntry<"aiApps">
+  | CollectionEntry<"aiAppGuides">
+  | CollectionEntry<"selfHosting">;
+
+interface Props {
+  entry: DocEntry;
+  /** Where the trail starts: Home → section → this page. The last crumb is the page. */
+  crumbs: readonly Crumb[];
+  /** Which top-level section the header marks as current. */
+  section: SiteSection;
+  /** The `<title>`; defaults to the document's title and the site name. */
+  pageTitle?: string;
+  /** The meta description; defaults to the document's first paragraph. */
+  description?: string;
+  /** More JSON-LD blocks besides the breadcrumbs. */
+  jsonLd?: readonly JsonLd[];
+  /** More files the page is generated from (repository-relative). */
+  lastmodFiles?: readonly string[];
+}
+
+const { entry, crumbs, section, pageTitle, description, jsonLd = [], lastmodFiles = [] } =
+  Astro.props;
+
+const sourceFile = `${DOC_SECTIONS[entry.collection].dir}/${entry.id}`;
+const markdown = entry.body ?? "";
+const title = docTitle(markdown);
+const appliesTo = docAppliesTo(markdown);
+const updated = fileLastmod(sourceFile);
+const { Content } = await render(entry);
+---
+
+<BaseLayout
+  title={pageTitle ?? `${title} · OpenValens`}
+  description={description ?? docDescription(markdown)}
+  jsonLd={[breadcrumbSchema(crumbs), ...jsonLd]}
+  lastmodFiles={[sourceFile, ...lastmodFiles]}
+>
+  <SiteHeader links={sectionNav(section)} />
+  <main id="top" class="wrap legal">
+    <article class="prose doc">
+      <Breadcrumbs trail={crumbs} />
+      <h1>{title}</h1>
+      <p class="meta">
+        {appliesTo && <span>Applies to OpenValens {appliesTo} · </span>}
+        Last updated <time datetime={updated}>{formatReleaseDate(updated)}</time> ·
+        <a href={`${GITHUB_URL}/blob/main/${sourceFile}`}>Source on GitHub</a>
+      </p>
+      <slot name="before" />
+      <div class="doc-body">
+        <Content />
+      </div>
+      <slot />
+    </article>
+  </main>
+  <SiteFooter links={sectionFooterLinks()} />
+</BaseLayout>

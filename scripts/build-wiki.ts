@@ -90,6 +90,27 @@ const SECTIONS: Record<WikiGroup, readonly (readonly [string, string, string])[]
     ["docs/help/ai-apps/cursor.md", "Connect-Cursor", "Cursor"],
     ["docs/help/ai-apps/chatgpt.md", "Connect-ChatGPT", "ChatGPT"],
     ["docs/help/ai-apps/local-model.md", "Connect-a-local-model", "A local model or app"],
+    ["docs/help/ai-apps/guides/garmin-claude.md", "Garmin-data-in-Claude", "Garmin data in Claude"],
+    [
+      "docs/help/ai-apps/guides/amazfit-zepp-chatgpt.md",
+      "Amazfit-Zepp-data-in-ChatGPT",
+      "Amazfit (Zepp) data in ChatGPT",
+    ],
+    [
+      "docs/help/ai-apps/guides/apple-health-claude.md",
+      "Apple-Health-data-in-Claude",
+      "Apple Health data in Claude",
+    ],
+    [
+      "docs/help/ai-apps/guides/health-connect-claude.md",
+      "Health-Connect-data-in-Claude",
+      "Health Connect data in Claude",
+    ],
+    [
+      "docs/help/ai-apps/guides/huawei-chatgpt.md",
+      "Huawei-watch-data-in-ChatGPT",
+      "Huawei watch data in ChatGPT",
+    ],
     ["docs/ai-apps.md", "MCP-server-and-tool-API", "MCP server and REST tool API"],
   ],
   "Export guides and templates": [

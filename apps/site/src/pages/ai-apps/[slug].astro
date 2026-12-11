@@ -1,0 +1,38 @@
+---
+/**
+ * One AI app's connection guide (`/ai-apps/claude`, `/ai-apps/chatgpt`, …),
+ * rendered from `docs/help/ai-apps/<file>.md` (#587).
+ */
+import { getCollection, type CollectionEntry } from "astro:content";
+
+import DocPage from "../../components/DocPage.astro";
+import { docSlug, docTitle } from "../../lib/docs";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("aiApps");
+  return entries
+    .filter((entry) => entry.id !== "README.md")
+    .map((entry) => ({ params: { slug: docSlug("aiApps", entry.id) }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<"aiApps">;
+}
+
+const { entry } = Astro.props;
+const title = docTitle(entry.body ?? "");
+---
+
+<DocPage
+  entry={entry}
+  section="ai-apps"
+  crumbs={[
+    { name: "AI apps", path: "/ai-apps" },
+    { name: title, path: `/ai-apps/${docSlug("aiApps", entry.id)}` },
+  ]}
+>
+  <p class="meta doc-next">
+    Next: <a href="/ai-apps">all AI apps</a>, the <a href="/ai-apps/mcp">MCP reference</a> and
+    <a href="/ai-apps#guides-by-device">guides by device</a>.
+  </p>
+</DocPage>

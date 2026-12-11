@@ -200,6 +200,18 @@ function main(argv: string[]): number {
       `Docs version set to ${version} in ${pages.length} files; review that they still hold:`,
     );
     for (const page of pages) console.log(`  ${page}`);
+    // The site renders the self-hosting docs and dates them (#588): record the change.
+    const lastmod = Bun.spawnSync(["bun", "apps/site/scripts/lastmod.ts", "--write"], {
+      cwd: repo,
+      stdout: "inherit",
+      stderr: "inherit",
+    });
+    if (lastmod.exitCode !== 0) {
+      console.error(
+        "Could not update apps/site/src/data/lastmod.json: run `bun run --cwd apps/site lastmod`.",
+      );
+      return 1;
+    }
   }
   console.log(`Next: commit, merge, then tag v${version} (docs/releasing.md).`);
   return 0;

@@ -10,7 +10,10 @@ WORKDIR /app
 # tsconfig files of the packages the site imports extend). The build reads the release notes (/changelog, #446), the
 # device allowlist, statuses, platform support and capabilities (/devices and
 # the hubs and model pages under it, #445, #586) and the root package.json
-# (the version in the JSON-LD, #581) from the repository.
+# (the version in the JSON-LD, #581) from the repository, and renders the guides
+# in docs/help/ai-apps, docs/self-hosting and docs/reference/mcp-tools.json
+# (#587, #588), with facts from .github/workflows/publish-images.yml and
+# deploy/compose.yml: `COPY . .` brings them all (.dockerignore keeps docs/).
 COPY . .
 RUN --mount=type=cache,target=/root/.bun/install/cache \
   bun install --frozen-lockfile --filter openvalens --filter site --ignore-scripts

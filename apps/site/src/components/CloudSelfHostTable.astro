@@ -1,0 +1,75 @@
+---
+/**
+ * "Cloud and self-host, side by side": the comparison table of the home page's
+ * "Two ways to use OpenValens" section, as a component so other pages show the
+ * same rows (`/self-hosting`, #588). The home page still has its own copy
+ * (another lane owns `index.astro`); it can switch to this component.
+ */
+import { GITHUB_URL } from "../lib/site";
+
+interface Props {
+  /** The id of the heading the table is labelled by. */
+  headingId: string;
+  /** Where the self-hosting guides link points. */
+  guidesHref?: string;
+}
+
+const { headingId, guidesHref = `${GITHUB_URL}/tree/main/docs/self-hosting` } = Astro.props;
+---
+
+<h3 id={headingId} class="compare-title">Cloud and self-host, side by side</h3>
+<table class="compare" aria-labelledby={headingId}>
+  <thead>
+    <tr>
+      <td></td>
+      <th scope="col">Cloud</th>
+      <th scope="col">Self-host</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Who runs the server</th>
+      <td data-label="Cloud">We do, with updates and daily database backups</td>
+      <td data-label="Self-host">
+        You do, on a server you choose, with built-in upgrade and backup commands
+      </td>
+    </tr>
+    <tr>
+      <th scope="row">Where your records live</th>
+      <td data-label="Cloud">In the EU, with our hosting provider in Germany</td>
+      <td data-label="Self-host">In your server’s database, wherever you host it</td>
+    </tr>
+    <tr>
+      <th scope="row">Price</th>
+      <td data-label="Cloud">€7.99/month or €69/year, VAT included, after a 30-day free trial</td>
+      <td data-label="Self-host">The software is free; you pay for your own hosting</td>
+    </tr>
+    <tr>
+      <th scope="row">The app</th>
+      <td data-label="Cloud">The same web and mobile app</td>
+      <td data-label="Self-host">The same web and mobile app</td>
+    </tr>
+    <tr>
+      <th scope="row">AI provider</th>
+      <td data-label="Cloud">Anthropic, with a monthly cap</td>
+      <td data-label="Self-host">
+        Your choice: Anthropic, any OpenAI-compatible service or a local model
+      </td>
+    </tr>
+    <tr>
+      <th scope="row">Who is responsible for the data</th>
+      <td data-label="Cloud">
+        We are, under the <a href="/privacy">privacy policy</a> and the
+        <a href="/subprocessors">subprocessors</a> it lists
+      </td>
+      <td data-label="Self-host">You are, as the operator of your server</td>
+    </tr>
+    <tr>
+      <th scope="row">Help</th>
+      <td data-label="Cloud">Email <a href="/support">support</a>, with replies on working days</td>
+      <td data-label="Self-host">
+        The <a href={guidesHref}>guides</a> and GitHub issues
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -16,6 +16,22 @@
       "date": "2026-12-11",
       "sha256": "10c5d17755f5ae88b2a33a4543d210c530d9dcbe00f5453e3d730e9fc5a13102"
     },
+    "apps/site/src/pages/ai-apps/[slug].astro": {
+      "date": "2026-12-11",
+      "sha256": "26bd41ddbb79f938a53dafbd56955ade3f05e41eac38acab43cb5430e79e042b"
+    },
+    "apps/site/src/pages/ai-apps/guides/[slug].astro": {
+      "date": "2026-12-11",
+      "sha256": "688f19757ba5e9d401c90d8b7abdcec523304854ee6511920197d63921ec5a6f"
+    },
+    "apps/site/src/pages/ai-apps/index.astro": {
+      "date": "2026-12-11",
+      "sha256": "cb9d6b0578633dd6fcf1eb5cef385c14a5197d597f7b5df0e492467a8728f30e"
+    },
+    "apps/site/src/pages/ai-apps/mcp.astro": {
+      "date": "2026-12-11",
+      "sha256": "045b678205429d222f36fdd327ad5ca0481d7d1c194808f66f01b83b2c4cb4b2"
+    },
     "apps/site/src/pages/changelog.astro": {
       "date": "2026-11-13",
       "sha256": "1a895a94f8dc588029b156954f31ebe88db16296ec569a794bf3d4d23d8e09d3"
@@ -44,6 +60,14 @@
       "date": "2026-11-15",
       "sha256": "79d7732cb037824d920e4423bbb0c20e53a812cc771058acfabd4d502c11a64c"
     },
+    "apps/site/src/pages/self-hosting/[slug].astro": {
+      "date": "2026-12-11",
+      "sha256": "fd42b5a80cf4ce7981f60f63925fe27d238c48a13ee405e31bdaf85007bca771"
+    },
+    "apps/site/src/pages/self-hosting/index.astro": {
+      "date": "2026-12-11",
+      "sha256": "22a4b46b13248cb2c5531dfc85b5efe168ba4e9a2c54127cf2852d434c830e68"
+    },
     "apps/site/src/pages/subprocessors.astro": {
       "date": "2026-11-02",
       "sha256": "e29b28a32b2fa3203b304117b0b6778418a282d3b42a39c21ba816a2c2be2b3c"
@@ -55,6 +79,110 @@
     "apps/site/src/pages/terms.astro": {
       "date": "2026-12-11",
       "sha256": "b73e512c8857a9e4d08fc735e62aaf58b1038cef1f93122bd8664047e34c4a9c"
+    },
+    "docs/help/ai-apps/README.md": {
+      "date": "2026-12-11",
+      "sha256": "27d8e2e01545cc51c7fb0fad51a2758362a36421b580befc65c0cea1cc6c0468"
+    },
+    "docs/help/ai-apps/chatgpt.md": {
+      "date": "2026-11-14",
+      "sha256": "364be1bbaf9696d1723017dc7d45655583fe5d8e36edc71d36ee53b5698800d1"
+    },
+    "docs/help/ai-apps/claude-ai.md": {
+      "date": "2026-11-14",
+      "sha256": "61084ee4114ac64c14d41e90c30b5819bca0a0363a4e3e2ee78ce50aee48d323"
+    },
+    "docs/help/ai-apps/claude-code.md": {
+      "date": "2026-11-14",
+      "sha256": "4ad2d7cf09a1fe1224777a9b473c7151dc6e13561e7e918184fd44dd6b152c8f"
+    },
+    "docs/help/ai-apps/claude-desktop.md": {
+      "date": "2026-11-13",
+      "sha256": "17f895cc6bc698b2e4ad4e107b2a5a9ba522e7810c78102f979f140745f3727a"
+    },
+    "docs/help/ai-apps/cursor.md": {
+      "date": "2026-11-13",
+      "sha256": "6f6d81498b07fe1c1974fd45c72abbc2e7a708ec1b79e1dfde761f97b0c5611d"
+    },
+    "docs/help/ai-apps/guides/amazfit-zepp-chatgpt.md": {
+      "date": "2026-12-11",
+      "sha256": "e2e61c8a0b32ed8a57dc0efc2f9e5ea1fb311b7baa47868632fa330bf67b7c63"
+    },
+    "docs/help/ai-apps/guides/apple-health-claude.md": {
+      "date": "2026-12-11",
+      "sha256": "41f55ca75dd53b6099487cedf0d8b99380166d856c1c8878c424efa634549713"
+    },
+    "docs/help/ai-apps/guides/garmin-claude.md": {
+      "date": "2026-12-11",
+      "sha256": "3f8e85f39ad9a3bf686d4062f75d0b23b4c30978d39a70f398232b343aaccc73"
+    },
+    "docs/help/ai-apps/guides/health-connect-claude.md": {
+      "date": "2026-12-11",
+      "sha256": "276a2bc264a35d2e7e4f5d72544132a893901bc0dae2b781453ea92f8cd416dd"
+    },
+    "docs/help/ai-apps/guides/huawei-chatgpt.md": {
+      "date": "2026-12-11",
+      "sha256": "29006eaad290d38b0a0cd70a58f7fd8e3c2932814ce77b7749876a590eed6ca3"
+    },
+    "docs/help/ai-apps/local-model.md": {
+      "date": "2026-11-13",
+      "sha256": "51bfd0a970876bbe72d1141c6496f86cb9a687983f5b52f841c67c2cdc29e0b6"
+    },
+    "docs/reference/mcp-tools.json": {
+      "date": "2026-12-11",
+      "sha256": "35a58d4349ae0a491abe94004f8954725168c578363fa29dd26747042f2c943b"
+    },
+    "docs/self-hosting/README.md": {
+      "date": "2026-11-29",
+      "sha256": "c637b6cce646ceb051e0c67ae73b32d95eb2e454ec8a9cb27e9e547e0db47afa"
+    },
+    "docs/self-hosting/backup.md": {
+      "date": "2026-12-11",
+      "sha256": "c14e54f778a7782a25f11d999ebda0b6b30f566f06e425815673bcf82183c00a"
+    },
+    "docs/self-hosting/configuration.md": {
+      "date": "2026-12-11",
+      "sha256": "fa40f256fa07eefa95b4e87a24df4adb8e6f7629ba32c6a386662dd0148218fa"
+    },
+    "docs/self-hosting/email.md": {
+      "date": "2026-12-11",
+      "sha256": "5b6c75a3588afd6ff62b62d75ba332c574ee135aff3e7af9e4409a548a79b616"
+    },
+    "docs/self-hosting/food-catalogs.md": {
+      "date": "2026-11-29",
+      "sha256": "1932de7eaeca797a689e22178a749c5320a16b0de438cc43349ede7785efb7a9"
+    },
+    "docs/self-hosting/google-apple-sign-in.md": {
+      "date": "2026-11-29",
+      "sha256": "8222718d191b5f2d31f0d505330fb7f902adf7eba119ee0519df53a9fe1df40d"
+    },
+    "docs/self-hosting/install.md": {
+      "date": "2026-12-11",
+      "sha256": "c79f3a14720d858616ccb4ff042c95ec6ea01bee04942308361b7e372425361c"
+    },
+    "docs/self-hosting/licensing.md": {
+      "date": "2026-11-29",
+      "sha256": "b1dc11d8bef7c3fa1f341953242ae42bbba5f223557413eaed1cac2745c4c5a5"
+    },
+    "docs/self-hosting/mobile-app.md": {
+      "date": "2026-12-11",
+      "sha256": "19987d86669e7218e06118d851db61f35cddc81219a95be6317908e77532907f"
+    },
+    "docs/self-hosting/oidc.md": {
+      "date": "2026-11-29",
+      "sha256": "cec59f78688493953138dd0f60afccb5df9e5f160f0486f5d8deecf9987da9da"
+    },
+    "docs/self-hosting/privacy.md": {
+      "date": "2026-12-11",
+      "sha256": "298afd44afbdd45a36566724c2253317ab487fb8f72c03618489700c900a3852"
+    },
+    "docs/self-hosting/security.md": {
+      "date": "2026-12-11",
+      "sha256": "263dc9f27838afa332daa7a11337c24af5d8c0bd0d4657a2866df3ff4ce8fff9"
+    },
+    "docs/self-hosting/upgrading.md": {
+      "date": "2026-11-29",
+      "sha256": "121ce4ee8ad3780e1f8731fcdb7f5aa6a9adf1a0ef6f8a8ec22489f989bff9e2"
     },
     "packages/health-record/src/device-capabilities.ts": {
       "date": "2026-12-11",
