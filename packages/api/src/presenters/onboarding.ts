@@ -154,8 +154,13 @@ export function turnsOnWater(kindId: string, plainWaterEnabled: boolean | null |
 
 // ─── Screen 3: connect ─────────────────────────────────────────
 
-/** The phone app's stores. The App Store listing is not public yet. */
+/** The phone app's stores. */
 export const PHONE_APP_STORES = [
+  {
+    id: "app_store",
+    label: "App Store",
+    url: "https://apps.apple.com/app/openvalens/id6829515766",
+  },
   {
     id: "google_play",
     label: "Google Play",

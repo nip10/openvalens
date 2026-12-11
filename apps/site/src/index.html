@@ -411,14 +411,21 @@
             <p>Sign in to Cloud or to your own server from the same app.</p>
           </div>
           <!--
-            Store badges (#309, #361): a live app gets its store's official badge, served
-            from badges/ (the CSP blocks remote images), linking to its store page. The
-            App Store stays a plain label until Apple approves the app; then add its
-            badge and drop the "iPhone app" line under "Not there yet".
+            Store badges (#309, #361): each store's official badge, served from badges/
+            (the CSP blocks remote images), linking to its store page. The footer carries
+            each store's trademark line.
           -->
           <ul class="store-badges" aria-label="Mobile apps">
-            <li class="store-badge">
-              <span>App Store</span> <span class="soon-tag">coming soon</span>
+            <li>
+              <a
+                class="store-badge-link app-store"
+                href="https://apps.apple.com/app/openvalens/id6829515766"
+                ><img
+                  src="badges/app-store.svg"
+                  alt="Download on the App Store"
+                  width="120"
+                  height="40"
+              /></a>
             </li>
             <li>
               <a
@@ -492,10 +499,6 @@ deploy/setup.sh install</code></pre>
           <li>
             <strong>Off-site backups are opt-in.</strong> Encrypted daily backups stay on the host
             until you add a bucket.
-          </li>
-          <li>
-            <strong>iOS app 1.3.0 is waiting for App Store review.</strong> The Android app is on
-            Google Play.
           </li>
           <li>
             <strong>Wearable accounts need setup.</strong> Connecting a maker’s online account is
@@ -587,7 +590,11 @@ deploy/setup.sh install</code></pre>
           >app-store permission</a
         >.
       </p>
-      <p class="footer-note">Google Play and the Google Play logo are trademarks of Google LLC.</p>
+      <p class="footer-note">
+        Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other
+        countries. App Store is a service mark of Apple Inc. Google Play and the Google Play logo
+        are trademarks of Google LLC.
+      </p>
       <ul class="footer-links">
         <li><a href="/devices">Supported devices</a></li>
         <li><a href="/changelog">Changelog</a></li>

@@ -207,5 +207,5 @@ available ([Licensing and trademark](licensing.md)).
 The server check was tested against the server's route and the app's parsing
 in unit tests. Connecting the published store app to a self-hosted instance,
 OIDC sign-in on the phone, and push from a self-hosted server to the store app
-have not been verified on a device yet. The Android app is on Google Play; the
-iOS app 1.3.0 is waiting for App Store review.
+have not been verified on a device yet. The app is on the App Store and Google
+Play.
