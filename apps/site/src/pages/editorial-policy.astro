@@ -104,6 +104,25 @@ const SITE_SOURCE = `${GITHUB_URL}/tree/main/apps/site`;
         links the product’s own documentation or pricing page, with the date we checked it. If the
         product changes, we update the comparison.
       </p>
+      <ul>
+        <li>
+          Other products are named only in the <a href="/compare">comparisons</a>. Each one says
+          where the other product is better, and who should pick which.
+        </li>
+        <li>
+          We check every statement again each quarter. The site build warns when a comparison’s
+          statements are more than 120 days old and fails at 180 days, so a stale page can’t be
+          published.
+        </li>
+        <li>
+          About what another company does with your data, we say only what its own policy says,
+          and link it.
+        </li>
+        <li>
+          The research behind each comparison, with a quote for every statement, is public in
+          <a href={`${GITHUB_URL}/tree/main/docs/research/comparisons`}>the repository</a>.
+        </li>
+      </ul>
 
       <h2 id="writing">Who writes these pages?</h2>
       <p>

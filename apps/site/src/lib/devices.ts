@@ -211,6 +211,21 @@ export function supportedDeviceCount(): number {
 }
 
 /**
+ * How many registered models have `status`, of one family (its key in
+ * `direct-device-models.ts`) or of all. Fills the device-figure tokens of the
+ * comparison research (`{{supported:garmin}}`, `comparisonResearch.ts`), so
+ * the `/compare` pages state the live counts.
+ */
+export function deviceFigures(status: DeviceSupportStatus, family?: string): number {
+  if (family !== undefined && !(family in FAMILY_LABELS)) {
+    throw new Error(`unknown device family "${family}" (one of ${FAMILY_ORDER.join(", ")})`);
+  }
+  return directDeviceSupportList().filter(
+    (model) => model.support.status === status && (family === undefined || model.family === family),
+  ).length;
+}
+
+/**
  * The home page's device count (`__SUPPORTED_DEVICE_COUNT__`), rounded down to
  * a multiple of ten with a "+", so it never overstates: 284 → "280+".
  */

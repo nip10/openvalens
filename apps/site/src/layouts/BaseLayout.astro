@@ -65,18 +65,21 @@ const alternates =
   Object.fromEntries(
     translatedLocales(Astro.routePattern).map((other) => [other, routeInLocale(path, other)]),
   );
-const lastmod = noindex
-  ? undefined
-  : latestDate(
-      [
-        pageSourceFile(Astro.routePattern),
-        ...lastmodFiles.map((file) => (file.startsWith("src/") ? `apps/site/${file}` : file)),
-      ],
-      lastmodDates,
-    );
+const pageDate = () =>
+  latestDate(
+    [
+      pageSourceFile(Astro.routePattern),
+      ...lastmodFiles.map((file) => (file.startsWith("src/") ? `apps/site/${file}` : file)),
+    ],
+    lastmodDates,
+  );
+const lastmod = noindex ? undefined : pageDate();
 // The same date for the page's visible "Last updated" line (`LastUpdated.astro`),
-// which renders inside this layout's slot, after this runs.
-Astro.locals.pageLastmod = lastmod;
+// which renders inside this layout's slot, after this runs. A noindex page that
+// names the data it shows (a `/compare` page held back from search) is dated
+// too, though search engines never see the date.
+Astro.locals.pageLastmod =
+  lastmod ?? (lastmodFiles.length + lastmodDates.length > 0 ? pageDate() : undefined);
 ---
 
 <!doctype html>

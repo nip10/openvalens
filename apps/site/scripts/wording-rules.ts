@@ -74,8 +74,99 @@ export const ALLOWED_PHRASES = [
 ];
 
 /**
- * Competitors are never named (#445): only a generic "closed apps /
- * OpenValens" contrast. Assembled from parts so this file does not name one
- * either. Matched case-insensitively, also inside domains.
+ * Competitors that are never named anywhere (#445): only a generic "closed
+ * apps / OpenValens" contrast. Assembled from parts so this file does not name
+ * one either. Matched case-insensitively, also inside domains. The help guides
+ * (`scripts/docs-wording.test.ts`) are scanned against this list too.
  */
 export const COMPETITOR_NAMES: readonly string[] = [["health", "maxx"].join("")];
+
+/**
+ * The products the `/compare` section compares OpenValens with (#589). On
+ * 2026-12-11 the owner lifted the #445 rule for that section only: these names
+ * may appear on `/compare` pages (and in their research,
+ * `docs/research/comparisons`), and otherwise only on pages that are about the
+ * product itself (`PRODUCT_SUBJECT_SECTIONS`): never on the home page, pricing,
+ * about or the legal pages.
+ *
+ * Patterns name the product, not the device brand: "Garmin", "Huawei" and
+ * "Zepp OS" are device families the site lists, so only "Garmin Connect",
+ * "Huawei Health" and Zepp's apps are matched. Gadgetbridge is not here: it is
+ * the open-source project OpenValens's Bluetooth support builds on, credited
+ * on the home, about and devices pages.
+ */
+export const COMPARED_PRODUCTS: readonly { name: string; pattern: RegExp }[] = [
+  { name: "Garmin Connect", pattern: /\bgarmin connect\b/i },
+  { name: "Zepp app", pattern: /\bzepp (app|aura|flow|health|coach)\b/i },
+  { name: "Huawei Health", pattern: /\bhuawei health\b/i },
+  { name: "MyFitnessPal", pattern: /\bmyfitnesspal\b/i },
+  { name: "Cronometer", pattern: /\bcronometer\b/i },
+  { name: "Exist", pattern: /\bexist\.io\b/i },
+  { name: "Bearable", pattern: /\bbearable\b/i },
+  { name: "Fasten Health", pattern: /\bfasten ?(health|onprem)\b|\bfastenhealth\b/i },
+  { name: "Oura", pattern: /\boura\b/i },
+  { name: "WHOOP", pattern: /\bwhoop\b/i },
+];
+
+/**
+ * Mentions of a compared product allowed outside `/compare`: the home page's
+ * answer that a Garmin watch syncs "with no Garmin Connect app" names the
+ * maker's own companion app only to say it is not needed (#583).
+ */
+export const COMPARED_PRODUCT_MENTIONS: readonly RegExp[] = [
+  /\bwithout Garmin Connect\b/gi,
+  /\bno Garmin Connect app\b/gi,
+];
+
+/** The site section where compared products may be named. */
+export const COMPARE_SECTION = "/compare";
+
+/**
+ * Sections whose pages are about a named product, so they must name it: the
+ * export guides ("How to export your Oura data", #590), the device hubs and
+ * model pages (what stays in the maker's app, #586), the AI-app guides that
+ * start from a maker's app (#587) and the self-hosting configuration of the
+ * wearable integrations (#588). They still never name `COMPETITOR_NAMES`.
+ */
+export const PRODUCT_SUBJECT_SECTIONS = ["/export", "/devices", "/ai-apps", "/self-hosting"];
+
+/**
+ * Built files that only list other pages (their titles and URLs): a product
+ * named there comes from a page in one of the sections above.
+ */
+export const PAGE_INDEX_FILES = ["/sitemap.xml", "/llms.txt", "/llms-full.txt"];
+
+/** Whether a site path (`/compare/zepp`, `/pt/compare`) is in the `/compare` section. */
+export function isComparePath(path: string): boolean {
+  return /^(\/[a-z]{2})?\/compare(\/|$)/.test(path);
+}
+
+/** Whether compared products may be named at `path` (see `PRODUCT_SUBJECT_SECTIONS`). */
+export function mayNameComparedProducts(path: string): boolean {
+  if (isComparePath(path) || PAGE_INDEX_FILES.includes(path)) return true;
+  const unlocalized = path.replace(/^\/[a-z]{2}(?=\/)/, "").replace(/\.md$/, "");
+  return PRODUCT_SUBJECT_SECTIONS.some(
+    (section) => unlocalized === section || unlocalized.startsWith(`${section}/`),
+  );
+}
+
+/**
+ * The competitor names `text` uses that the page at `path` may not: the
+ * never-named list anywhere, and compared products outside `/compare` and the
+ * sections about a named product (`mayNameComparedProducts`). Links
+ * to `/compare` pages are allowed everywhere (the sitemap lists them, footers
+ * link the hub), so their URLs are not scanned.
+ */
+export function competitorNameHits(text: string, path: string): string[] {
+  const hits = COMPETITOR_NAMES.filter((name) => text.toLowerCase().includes(name));
+  if (mayNameComparedProducts(path)) return hits;
+  let scanned = text.replace(
+    /(https:\/\/openvalens\.com)?(\/[a-z]{2})?\/compare\/[a-z0-9-]+/g,
+    " ",
+  );
+  for (const mention of COMPARED_PRODUCT_MENTIONS) scanned = scanned.replace(mention, " ");
+  return [
+    ...hits,
+    ...COMPARED_PRODUCTS.filter(({ pattern }) => pattern.test(scanned)).map(({ name }) => name),
+  ];
+}

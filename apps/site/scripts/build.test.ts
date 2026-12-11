@@ -14,7 +14,13 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { ALLOWED_PHRASES, BANNED_TERMS, COMPETITOR_NAMES } from "./wording-rules";
+import {
+  ALLOWED_PHRASES,
+  BANNED_TERMS,
+  COMPARED_PRODUCTS,
+  COMPETITOR_NAMES,
+  competitorNameHits,
+} from "./wording-rules";
 
 import { readAllReleaseNotes } from "../../../scripts/release-notes";
 import { directDeviceSupportList } from "../../../packages/health-record/src/device-support-status";
@@ -49,6 +55,8 @@ import {
   modelPath,
 } from "../src/lib/device-pages";
 import { latestDate, LASTMOD_MANIFEST } from "../src/lib/lastmod";
+import { readAllResearch } from "../src/lib/comparisonResearch";
+import { comparisons } from "../src/lib/comparisons";
 import { localeOfRoute, routeInLocale } from "../src/lib/locales";
 import { NAMED_AGENTS, renderRobotsTxt } from "../src/lib/robots";
 import {
@@ -95,7 +103,12 @@ beforeAll(async () => {
     ["bun", "--preload", "./scripts/fixtures/fixed-clock.ts", "scripts/build.ts", outDir],
     {
       cwd: SITE_DIR,
-      env: { ...process.env, SITE_TEST_NOW: BUILD_CLOCK.toISOString() },
+      env: {
+        ...process.env,
+        SITE_TEST_NOW: BUILD_CLOCK.toISOString(),
+        // The stale-claim guard (#589) measures from the real day, not the fixed clock.
+        SITE_CLAIMS_TODAY: new Date().toISOString().slice(0, 10),
+      },
       stdout: "pipe",
       stderr: "pipe",
     },
@@ -1329,28 +1342,72 @@ describe("the 404 page", () => {
   });
 });
 
-describe("no competitor is named (#445)", () => {
-  test("in any built page, the feed or the OG card sources", async () => {
+describe("competitors are named only under /compare and the pages about them (#445, #589)", () => {
+  test("in any other built page, the feed or the OG card sources", async () => {
     const files = (await readdir(outDir, { recursive: true }))
       .map(String)
       .filter((file) => /\.(html|xml|txt|css|svg)$/.test(file));
     const sources = await Promise.all([
-      ...files.map(async (file) => [file, await readFile(join(outDir, file), "utf8")] as const),
+      ...files.map(
+        async (file) =>
+          [file, pathOfHtmlFile(file), await readFile(join(outDir, file), "utf8")] as const,
+      ),
       ...["site.html", "app.html"].map(
-        async (file) => [`og/${file}`, await readFile(join(SITE_DIR, "og", file), "utf8")] as const,
+        async (file) =>
+          [
+            `og/${file}`,
+            `/og/${file}`,
+            await readFile(join(SITE_DIR, "og", file), "utf8"),
+          ] as const,
       ),
     ]);
-    const hits = sources.flatMap(([file, text]) =>
-      COMPETITOR_NAMES.filter((name) => text.toLowerCase().includes(name)).map(
-        (name) => `${file}: ${name}`,
-      ),
+    expect(sources.some(([file]) => file.startsWith("compare/"))).toBe(true);
+    const hits = sources.flatMap(([file, path, text]) =>
+      competitorNameHits(text, path).map((name) => `${file}: ${name}`),
     );
     expect(hits).toEqual([]);
   });
 
-  test("the guard itself matches the name", () => {
+  test("the guard catches a compared product outside /compare, and allows it inside", async () => {
+    const page = await html("compare/myfitnesspal.html");
+    expect(competitorNameHits(page, "/compare/myfitnesspal")).toEqual([]);
+    expect(competitorNameHits(page, "/about")).toContain("MyFitnessPal");
+    expect(competitorNameHits("Sync without Oura.", "/")).toEqual(["Oura"]);
+    // Device families and links to the section stay allowed everywhere.
+    expect(competitorNameHits("Amazfit (Zepp OS), Huawei and Garmin watches", "/devices")).toEqual(
+      [],
+    );
+    expect(competitorNameHits('<a href="/compare/cronometer">Compare</a>', "/")).toEqual([]);
+    expect(competitorNameHits("favourable", "/terms")).toEqual([]);
+    // Pages about the product itself name it: export guides, device hubs, AI-app guides.
+    expect(competitorNameHits("Export your Oura data", "/export/oura")).toEqual([]);
+    expect(competitorNameHits("Export your Oura data", "/export/oura.md")).toEqual([]);
+    expect(competitorNameHits("without Huawei Health", "/devices/huawei/band-4")).toEqual([]);
+    expect(competitorNameHits("Export your Oura data", "/llms.txt")).toEqual([]);
+    expect(competitorNameHits("Export your Oura data", "/about")).toEqual(["Oura"]);
+    expect(competitorNameHits("Export your Oura data", "/exporter")).toEqual(["Oura"]);
+  });
+
+  test("the guard itself matches the names", () => {
     expect(COMPETITOR_NAMES.length).toBeGreaterThan(0);
     for (const name of COMPETITOR_NAMES) expect(name).toMatch(/^[a-z0-9.-]+$/);
+    const names = COMPARED_PRODUCTS.map(({ name }) => name);
+    for (const sample of [
+      "Garmin Connect",
+      "the Zepp app",
+      "Huawei Health",
+      "MyFitnessPal",
+      "Cronometer",
+      "exist.io",
+      "Bearable",
+      "Fasten Health",
+      "Oura",
+      "WHOOP",
+    ]) {
+      const matched = COMPARED_PRODUCTS.filter(({ pattern }) => pattern.test(sample));
+      expect({ sample, matched: matched.length }).toEqual({ sample, matched: 1 });
+    }
+    expect(new Set(names).size).toBe(names.length);
   });
 });
 
@@ -1852,5 +1909,155 @@ describe("help pages from docs/help (#590)", () => {
     const text = await pageText(outDir, "preventive-care.html");
     expect(text).toContain("It is not advice for you personally");
     for (const country of ["United States", "England", "Portugal"]) expect(text).toContain(country);
+  });
+});
+
+describe("/compare pages (#589)", () => {
+  const pages = comparisons();
+
+  /** The value of an attribute as it appears in built HTML. */
+  const attr = (value: string) => value.replaceAll("&", "&amp;");
+  const textOf = (markup: string) =>
+    markup
+      .replace(/<[^>]+>/g, " ")
+      .replaceAll("&#39;", "'")
+      .replaceAll("&quot;", '"')
+      .replaceAll("&lt;", "<")
+      .replaceAll("&gt;", ">")
+      .replaceAll("&amp;", "&")
+      .replace(/\s+/g, " ");
+
+  test("there is a page for every research file, and at least four are indexed", () => {
+    expect(pages.length).toBe(readAllResearch().size);
+    expect(pages.filter((page) => !page.noindex).length).toBeGreaterThanOrEqual(4);
+  });
+
+  test("every page renders every claim with its source link and checked date", async () => {
+    for (const { slug, research } of pages) {
+      const markup = await html(`compare/${slug}.html`);
+      for (const claim of research.claims) {
+        const start = markup.indexOf(`data-claim="${attr(claim.attribute)}"`);
+        expect({ slug, claim: claim.attribute, found: start > -1 }).toEqual({
+          slug,
+          claim: claim.attribute,
+          found: true,
+        });
+        const row = markup.slice(start, markup.indexOf("</tr>", start));
+        expect(row).toContain(`href="${attr(claim.source)}"`);
+        expect(row).toContain(`<time datetime="${claim.checked}">`);
+        expect(textOf(row)).toContain(textOf(claim.theirs).trim().slice(0, 60));
+        expect(textOf(row)).toContain(textOf(claim.ours).trim().slice(0, 60));
+      }
+    }
+  });
+
+  test("every page says where the other product is better, from its research", async () => {
+    for (const { slug, shortName, verb, research } of pages) {
+      const markup = await html(`compare/${slug}.html`);
+      expect(markup).toContain(
+        `<h2 id="where-they-are-better">Where ${shortName} ${verb ?? "is"} better</h2>`,
+      );
+      const start = markup.indexOf("data-better");
+      const list = textOf(markup.slice(start, markup.indexOf("</ul>", start)));
+      expect(research.better.length).toBeGreaterThan(0);
+      for (const item of research.better) expect(list).toContain(textOf(item).trim());
+    }
+  });
+
+  test("each page answers first, then has its sections, questions, date and policy link", async () => {
+    for (const { slug, faq, research } of pages) {
+      const markup = await html(`compare/${slug}.html`);
+      const afterH1 = markup.slice(markup.indexOf("</h1>") + "</h1>".length);
+      const answer = /^\s*<p class="lede compare-answer" data-answer>([\s\S]*?)<\/p>/.exec(
+        afterH1,
+      )?.[1];
+      expect({ slug, answer: answer !== undefined }).toEqual({ slug, answer: true });
+      const sentences = answer!.trim().split(/(?<=\.)\s+(?=[A-Z])/).length;
+      expect({ slug, sentences: sentences >= 2 && sentences <= 3 }).toEqual({
+        slug,
+        sentences: true,
+      });
+      for (const id of [
+        "who-should-pick",
+        "compared",
+        "where-they-are-better",
+        "where-openvalens-is-different",
+        "switching",
+        "questions",
+      ]) {
+        expect(markup).toContain(`id="${id}"`);
+      }
+      expect(faq.length).toBeGreaterThanOrEqual(3);
+      expect(faq.length).toBeLessThanOrEqual(5);
+      for (const entry of faq) expect(markup).toContain(`<h3>${entry.question}</h3>`);
+      expect(markup).toContain('class="meta last-updated"');
+      expect(markup).toContain('href="/editorial-policy#comparisons"');
+      const text = textOf(markup);
+      for (const item of research.whoShouldPick) expect(text).toContain(textOf(item).trim());
+    }
+  });
+
+  test("titles and descriptions match the search and fit the snippet", async () => {
+    for (const { slug, title, description, research } of pages) {
+      const markup = await html(`compare/${slug}.html`);
+      expect({ slug, length: description.length <= 160 }).toEqual({ slug, length: true });
+      expect(textOf(/<title>(.*?)<\/title>/.exec(markup)?.[1] ?? "")).toBe(title);
+      expect(title.toLowerCase()).toContain(research.column.split(" / ")[0]!.toLowerCase());
+    }
+    expect(pages.find((page) => page.slug === "garmin-connect")!.title).toBe(
+      "Garmin Connect alternative: OpenValens vs Garmin Connect",
+    );
+    expect(pages.find((page) => page.slug === "myfitnesspal")!.title).toStartWith(
+      "Open-source MyFitnessPal alternative",
+    );
+  });
+
+  test("structured data is a breadcrumb trail, with no review or rating markup", async () => {
+    for (const { slug, h1 } of pages) {
+      const blocks = jsonLdBlocks(await html(`compare/${slug}.html`)).map((json) =>
+        JSON.parse(json),
+      );
+      expect(blocks.map((block) => block["@type"])).toEqual(["BreadcrumbList"]);
+      expect(blocks[0].itemListElement.map((item: { name: string }) => item.name)).toEqual([
+        "Home",
+        "Compare",
+        h1,
+      ]);
+    }
+    for (const file of [...pages.map(({ slug }) => `compare/${slug}.html`), "compare.html"]) {
+      expect(await html(file)).not.toMatch(/"@type":"(Review|Rating|AggregateRating)"/);
+    }
+  });
+
+  test("Gadgetbridge's page stays out of search until its maintainers are asked", async () => {
+    const markup = await html("compare/gadgetbridge.html");
+    expect(markup).toContain('<meta name="robots" content="noindex">');
+    expect(markup).toContain("<h1>Gadgetbridge and OpenValens</h1>");
+    expect(markup).not.toMatch(/OpenValens vs Gadgetbridge|Gadgetbridge alternative/);
+    const sitemap = await readFile(join(outDir, "sitemap.xml"), "utf8");
+    expect(sitemap).not.toContain("/compare/gadgetbridge");
+    for (const page of pages.filter((candidate) => !candidate.noindex)) {
+      expect(sitemap).toContain(`<loc>https://openvalens.com/compare/${page.slug}</loc>`);
+    }
+  });
+
+  test("Fasten's page states the archive date", async () => {
+    const text = await pageText(outDir, "compare/fasten-health.html");
+    expect(text).toContain("archived (read-only) on 18 July 2026");
+  });
+
+  test("the hub lists every page; every footer links the hub, the home page body does not", async () => {
+    const hub = await html("compare.html");
+    for (const { slug } of pages) expect(hub).toContain(`href="/compare/${slug}"`);
+    for (const page of (await builtPages(outDir)).filter((built) => built.path !== "/404")) {
+      const footer = page.html.slice(page.html.lastIndexOf("<footer"));
+      expect({ page: page.file, compare: footer.includes('href="/compare"') }).toEqual({
+        page: page.file,
+        compare: true,
+      });
+    }
+    const home = await html();
+    const body = home.slice(home.indexOf("<main"), home.indexOf("</main>"));
+    expect(body).not.toContain('href="/compare');
   });
 });

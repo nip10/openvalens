@@ -59,7 +59,12 @@ beforeAll(async () => {
     ["bun", "--preload", "./scripts/fixtures/fixed-clock.ts", "scripts/build.ts", outDir],
     {
       cwd: SITE_DIR,
-      env: { ...process.env, SITE_TEST_NOW: BUILD_CLOCK.toISOString() },
+      env: {
+        ...process.env,
+        SITE_TEST_NOW: BUILD_CLOCK.toISOString(),
+        // The stale-claim guard (#589) measures from the real day, not the fixed clock.
+        SITE_CLAIMS_TODAY: new Date().toISOString().slice(0, 10),
+      },
       stdout: "pipe",
       stderr: "pipe",
     },

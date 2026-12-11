@@ -6,7 +6,8 @@
  *
  * After the build, `siteFiles` writes `sitemap.xml` and `_headers` and runs
  * the audit and the JSON-LD checks (`scripts/postbuild.ts`); a finding fails
- * the build.
+ * the build. Before the build, the `/compare` research is checked for stale
+ * claims (`src/lib/comparisonResearch.ts`, #589).
  */
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,6 +20,13 @@ import type { AstroIntegration } from "astro";
 import { postbuild } from "./scripts/postbuild";
 import { docsMarkdownPlugin } from "./src/lib/docs-markdown";
 import { helpPagesMdastPlugin, helpTablesHastPlugin } from "./src/lib/helpMarkdown";
+import {
+  CLAIM_FAIL_DAYS,
+  CLAIM_WARN_DAYS,
+  claimsToday,
+  readAllResearch,
+  staleClaims,
+} from "./src/lib/comparisonResearch";
 import { CSP_DIRECTIVES, SITE_URL } from "./src/lib/site";
 
 /** The repository root, for pages that read files at build time (the release notes). */
@@ -28,6 +36,24 @@ function siteFiles(): AstroIntegration {
   return {
     name: "openvalens-site-files",
     hooks: {
+      // The /compare claims (#589): a quarter's re-check is due at 120 days,
+      // and past 180 the pages would state facts nobody has checked.
+      "astro:build:start": ({ logger }) => {
+        const stale = staleClaims(readAllResearch(REPO_ROOT).values(), claimsToday());
+        for (const { file, checked, days, level } of stale) {
+          const message = `${file}: claims checked ${checked}, ${days} days ago; re-check them and update \`checked\``;
+          if (level === "warn") {
+            logger.warn(`${message} (the build fails after ${CLAIM_FAIL_DAYS} days)`);
+          } else {
+            logger.error(message);
+          }
+        }
+        if (stale.some(({ level }) => level === "fail")) {
+          throw new Error(
+            `Comparison claims older than ${CLAIM_FAIL_DAYS} days (warned from ${CLAIM_WARN_DAYS}): see docs/research/comparisons/README.md`,
+          );
+        }
+      },
       "astro:build:done": async ({ dir, logger }) => {
         const { findings, sitemap, jsonLdBlocks } = await postbuild(fileURLToPath(dir));
         if (findings.length > 0) {

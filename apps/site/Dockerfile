@@ -9,10 +9,11 @@ WORKDIR /app
 # dependencies are installed (the root links @openvalens/config, which the
 # tsconfig files of the packages the site imports extend). The build reads the release notes (/changelog, #446), the
 # device allowlist, statuses, platform support and capabilities (/devices and
-# the hubs and model pages under it, #445, #586) and the root package.json
-# (the version in the JSON-LD, #581) from the repository, and renders the guides
-# in docs/help/ai-apps, docs/self-hosting and docs/reference/mcp-tools.json
-# (#587, #588), with facts from .github/workflows/publish-images.yml and
+# the hubs and model pages under it, #445, #586), the root package.json
+# (the version in the JSON-LD, #581) and the comparison research
+# (docs/research/comparisons, /compare, #589) from the repository, and renders
+# the guides in docs/help and docs/self-hosting and docs/reference/mcp-tools.json
+# (#587, #588, #590), with facts from .github/workflows/publish-images.yml and
 # deploy/compose.yml: `COPY . .` brings them all (.dockerignore keeps docs/).
 COPY . .
 RUN --mount=type=cache,target=/root/.bun/install/cache \
