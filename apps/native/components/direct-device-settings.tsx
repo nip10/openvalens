@@ -1,7 +1,7 @@
 import { Button } from "heroui-native";
 import { Bluetooth, ShieldCheck } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Alert, AppState, Linking, Text, TextInput, View } from "react-native";
+import { Alert, AppState, Linking, Platform, Text, TextInput, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
@@ -11,7 +11,7 @@ import { Icon, Section, Sheet, StatusPill } from "@/components/bloom";
 import { ListRow } from "@/components/list-row";
 import { getHuaweiModel } from "@/lib/direct-devices/models/huawei";
 import type { HuaweiModel, HuaweiModelId } from "@/lib/direct-devices/models/huawei";
-import { getGarminModel } from "@/lib/direct-devices/models/garmin";
+import { getGarminModel, garminUsesRfcommFileTransfer } from "@/lib/direct-devices/models/garmin";
 import type { GarminModel, GarminModelId } from "@/lib/direct-devices/models/garmin";
 import { getBleGattModel } from "@/lib/direct-devices/models/ble-gatt";
 import type { BleGattModel, BleGattModelId } from "@/lib/direct-devices/models/ble-gatt";
@@ -45,15 +45,26 @@ import {
   detectBluetoothLeHardware,
   isDirectBluetoothUnavailable,
 } from "@/lib/direct-devices/setup/bluetooth-availability";
+import {
+  directDeviceIntroNotes,
+  phonePlatform,
+  platformSyncCaveat,
+} from "@/lib/direct-devices/platform-notes";
 import type { DirectDeviceFamily } from "@/lib/direct-devices/setup/types";
 import { describeDeviceSupport } from "@/lib/direct-devices/support-status";
 import type { OpenValensDeviceSupport } from "@/lib/direct-devices/support-status";
+import type { PlatformCaveat } from "@openvalens/health-record/device-platform-support";
 import { createHelioSyncController } from "@/lib/direct-devices/sync/controller";
 import type {
   HelioSyncContext,
   HelioSyncController,
   HelioSyncSnapshot,
 } from "@/lib/direct-devices/sync/types";
+
+/** This phone's platform; fixed for the app's lifetime. */
+const PHONE_PLATFORM = phonePlatform(Platform.OS);
+/** Platform-dependent clauses of the intro, from the shared iPhone/Android data. */
+const INTRO_NOTES = directDeviceIntroNotes(PHONE_PLATFORM);
 
 const initialSnapshot: HelioSyncSnapshot = Object.freeze({
   phase: "idle",
@@ -346,6 +357,27 @@ function HelioPanel({ controller }: { controller: HelioSyncController | null }) 
     fossil_hr_history_sync: t`Per-minute steps and heart rate sync when you enter the watch's 16-byte key and tap “Sync steps”. The watch's activity file is saved on this phone before the watch is told to delete it. Sleep is not synced for these watches. Not hardware-verified.`,
     pebble_bt_classic_unsupported: t`Not supported: this Pebble talks to phones over Bluetooth Classic, which this Bluetooth LE stack does not implement. Not hardware-verified.`,
   };
+  // iPhone limits on sync, from the shared platform data (see PLATFORM_CAVEATS).
+  const platformCaveatText: Record<PlatformCaveat, string> = {
+    mac_address_bonding: t`On iPhone, some Huawei/Honor watches can't finish pairing, because iPhone hides the Bluetooth address they need. Those watches sync on Android only.`,
+    already_paired: t`On iPhone, pair the watch with the phone first, for example in the Pebble app. The app can start pairing on Android only.`,
+  };
+  const focusCaveat = focus
+    ? platformSyncCaveat({ family: focus.family, modelId: focus.model.id }, PHONE_PLATFORM)
+    : null;
+  const huaweiIntroNote = [
+    INTRO_NOTES.huaweiBtClassicSyncs
+      ? t`Their Bluetooth Classic watches sync the same data; the first sync may ask you to confirm pairing on the watch.`
+      : t`Their Bluetooth Classic watches sync on Android only; on this phone they support connection checks only.`,
+    INTRO_NOTES.huaweiMacCaveat
+      ? t`On iPhone, some of their Bluetooth LE watches can't finish pairing, because iPhone hides the Bluetooth address they need.`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const garminIntroNote = INTRO_NOTES.garminEdgeSyncs
+    ? t`Garmin Edge bike computers sync recorded rides; other Garmin devices support connection checks only.`
+    : t`Garmin Edge bike computers sync recorded rides on Android only; on this phone they support connection checks only, like other Garmin devices.`;
   const upstreamLevelText = {
     high: t`high`,
     most: t`most`,
@@ -415,7 +447,7 @@ function HelioPanel({ controller }: { controller: HelioSyncController | null }) 
     <Section title={t`Direct devices`} icon={Bluetooth} tone="signal">
       <Sheet className="gap-3">
         <Text className="font-sans text-sm leading-relaxed text-ink-2">
-          {t`Experimental direct Bluetooth support for several kinds of devices. Zepp OS devices sync per-minute steps, heart rate and sleep in the foreground (older models' sleep is estimated from activity minutes); Xiaomi devices sync step history. BLE GATT health sensors (heart rate, blood pressure, temperature) record live while connected, and a PineTime running InfiniTime reports live heart rate the same way. Bluetooth smart scales record weight live, and some also report stored measurements on connection. Colmi and Yawell smart rings sync stored step, heart-rate and sleep history on connection. Bangle.js watches sync stored step and heart-rate history on connection and keep reporting live heart rate. Moyoung/Da Fit watches sync stored heart-rate and sleep history on connection; they report steps as daily totals only, so steps are not synced. FitPro bands sync 15-minute step buckets, staged sleep and realtime heart rate on connection. GloryFit watches sync stored step, heart-rate and sleep history on connection. Legacy Huami (Amazfit/Mi Band) watches sync exact-minute steps, heart rate and sleep when you enter their 16-byte key. Huawei/Honor BLE bands and watches sync exact-minute steps, heart rate and sleep automatically; their Bluetooth-Classic models support connection checks only. Garmin wearables sync exact-minute steps, heart rate, sleep, nightly HRV, resting heart rate, blood oxygen, respiration and workouts from FIT files; other Garmin devices support connection checks only. Pebble Classic 2, Pebble 2 Duo and Pebble Time 2 sync stored steps, sleep and heart rate (the 2 Duo has no heart-rate sensor) when you tap “Sync steps”; on iPhone the watch must already be paired. Older Pebble models talk over Bluetooth Classic, which is not implemented here. Fossil Hybrid HR, Fossil Gen 6 Hybrid and Skagen Jorn Gen 6 sync per-minute steps and heart rate when you enter their 16-byte key; other Fossil hybrids are not supported. No hardware verification has been done. No vendor login is requested.`}
+          {t`Experimental direct Bluetooth support for several kinds of devices. Zepp OS devices sync per-minute steps, heart rate and sleep in the foreground (older models' sleep is estimated from activity minutes); Xiaomi devices sync step history. BLE GATT health sensors (heart rate, blood pressure, temperature) record live while connected, and a PineTime running InfiniTime reports live heart rate the same way. Bluetooth smart scales record weight live, and some also report stored measurements on connection. Colmi and Yawell smart rings sync stored step, heart-rate and sleep history on connection. Bangle.js watches sync stored step and heart-rate history on connection and keep reporting live heart rate. Moyoung/Da Fit watches sync stored heart-rate and sleep history on connection; they report steps as daily totals only, so steps are not synced. FitPro bands sync 15-minute step buckets, staged sleep and realtime heart rate on connection. GloryFit watches sync stored step, heart-rate and sleep history on connection. Legacy Huami (Amazfit/Mi Band) watches sync exact-minute steps, heart rate and sleep when you enter their 16-byte key. Huawei/Honor BLE bands and watches sync exact-minute steps, heart rate and sleep automatically. ${huaweiIntroNote} Garmin wearables sync exact-minute steps, heart rate, sleep, nightly HRV, resting heart rate, blood oxygen, respiration and workouts from FIT files. ${garminIntroNote} Pebble Classic 2, Pebble 2 Duo and Pebble Time 2 sync stored steps, sleep and heart rate (the 2 Duo has no heart-rate sensor) when you tap “Sync steps”; on iPhone the watch must already be paired. Older Pebble models talk over Bluetooth Classic, which is not implemented here. Fossil Hybrid HR, Fossil Gen 6 Hybrid and Skagen Jorn Gen 6 sync per-minute steps and heart rate when you enter their 16-byte key; other Fossil hybrids are not supported. No hardware verification has been done. No vendor login is requested.`}
         </Text>
         <Text className="font-sans text-sm leading-relaxed text-ink-3">
           {t`Use the same saved device on both phones. Choose an existing binding to avoid duplicates, or add another only when you mean to create a separate binding. Nearby connection is a separate step.`}
@@ -434,6 +466,11 @@ function HelioPanel({ controller }: { controller: HelioSyncController | null }) 
             <Text className="font-sans text-sm leading-relaxed text-ink-2">
               {openValensStatusText[focusSupport.openValens]}
             </Text>
+            {focusCaveat ? (
+              <Text className="font-sans text-sm leading-relaxed text-ink-2">
+                {platformCaveatText[focusCaveat]}
+              </Text>
+            ) : null}
             <Text className="font-sans text-xs text-ink-3">{upstreamStatus}</Text>
             {"pairingHint" in focus.model && focus.model.pairingHint ? (
               <Text className="font-sans text-xs text-ink-3">{focus.model.pairingHint}</Text>
@@ -596,11 +633,16 @@ function HelioPanel({ controller }: { controller: HelioSyncController | null }) 
                 </Button>
               </View>
             </>
-          ) : connectedFamily === "huawei" ? (
+          ) : connectedFamily === "huawei" && !snapshot.capabilities.stepsHistory ? (
             <Text className="font-sans text-sm text-ink-3">
               {t`This Huawei/Honor model syncs over Bluetooth Classic, which works on Android only; here it supports connection checks only.`}
             </Text>
-          ) : connectedFamily === "fossil_hr" && canSyncSelected ? (
+          ) : connectedFamily === "huawei" && !isCompatibleBinding ? (
+            <Text className="font-sans text-sm text-ink-3">
+              {t`Save a binding for this watch to sync its Huawei/Honor history.`}
+            </Text>
+          ) : connectedFamily === "huawei" ? null : connectedFamily === "fossil_hr" &&
+            canSyncSelected ? (
             <>
               <Text className="font-sans text-sm text-ink-3">
                 {t`Fossil activity (per-minute steps and heart rate) downloads when you enter the watch's 16-byte key and tap “Sync steps”. The activity file is saved on this phone before the watch is told to delete it, then uploaded. Sleep is not synced for these watches.`}
@@ -624,9 +666,14 @@ function HelioPanel({ controller }: { controller: HelioSyncController | null }) 
             </Text>
           ) : !snapshot.capabilities.stepsHistory || !snapshot.canSync ? (
             <Text className="font-sans text-sm text-ink-3">
-              {connectedFamily === "garmin"
-                ? t`This Garmin model is registered for connection checks only; it carries no health-monitoring FIT files.`
-                : t`Step sync is unavailable for this unrecognized device model.`}
+              {connectedFamily === "garmin" &&
+              !snapshot.capabilities.stepsHistory &&
+              snapshot.connectedModelId &&
+              garminUsesRfcommFileTransfer(snapshot.connectedModelId)
+                ? t`This Garmin Edge syncs recorded rides over Bluetooth Classic, which works on Android only; here it supports connection checks only.`
+                : connectedFamily === "garmin"
+                  ? t`This Garmin model is registered for connection checks only; it carries no health-monitoring FIT files.`
+                  : t`Step sync is unavailable for this unrecognized device model.`}
             </Text>
           ) : canSyncSelected && (connectedFamily === "zepp_os" || connectedFamily === "xiaomi") ? (
             authKeyPanel
