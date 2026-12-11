@@ -1,0 +1,42 @@
+---
+/**
+ * iPhone and Android side by side on the device pages (#586): the level the
+ * data gives each platform and a short line under it. The level text comes
+ * from `LEVEL_LABELS`, so a page can't claim sync the data doesn't give.
+ */
+import { LEVEL_LABELS, PLATFORM_LABELS } from "../lib/device-pages";
+import type {
+  DevicePlatform,
+  PlatformSupportLevel,
+} from "../../../../packages/health-record/src/device-platform-support";
+
+type Card = {
+  platform: DevicePlatform;
+  level: PlatformSupportLevel;
+  /** True when the platform syncs with a limit the page explains. */
+  limited?: boolean;
+  line: string;
+};
+
+interface Props {
+  cards: readonly Card[];
+}
+
+const { cards } = Astro.props;
+---
+
+<div class="platform-cards">
+  {
+    cards.map((card) => (
+      <div class="platform-card" data-platform={card.platform} data-level={card.level}>
+        <p class="platform-name">{PLATFORM_LABELS[card.platform]}</p>
+        <p>
+          <span class={`level level-${card.level.replaceAll("_", "-")}`}>
+            {`${LEVEL_LABELS[card.level]}${card.limited ? ", with a limit" : ""}`}
+          </span>
+        </p>
+        <p class="platform-line">{card.line}</p>
+      </div>
+    ))
+  }
+</div>

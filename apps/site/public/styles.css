@@ -1197,3 +1197,190 @@ pre {
   font-size: 0.85rem;
   line-height: 1.4;
 }
+
+.platform-counts {
+  margin: 0 0 1.5rem;
+  font-size: 1rem;
+}
+
+.family-hub {
+  margin: -0.5rem 0 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* Device hubs and model pages (/devices/<brand>[/<model>], src/lib/device-pages.ts) */
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  color: var(--color-ink-3);
+  font-size: 0.9rem;
+}
+
+.breadcrumbs li + li::before {
+  content: "›";
+  margin-right: 0.5rem;
+}
+
+.device-page .lede {
+  max-width: 40rem;
+  color: var(--color-ink-2);
+  font-size: 1.15rem;
+  line-height: 1.55;
+}
+
+.device-page > section {
+  max-width: 52rem;
+  padding-block: 0;
+}
+
+.device-page section h2 {
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  margin: 2.75rem 0 1rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.device-page h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.section-note {
+  color: var(--color-ink-3);
+  font-size: 0.95rem;
+}
+
+.metric-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.metric-chips li {
+  padding: 0.3rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-heart-soft);
+  color: var(--color-ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.platform-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+
+.platform-card {
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-sheet);
+}
+
+.platform-card p {
+  margin: 0 0 0.5rem;
+}
+
+.platform-card .platform-name {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.platform-card .platform-line {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: 0.95rem;
+}
+
+.level {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.level-sync {
+  background: var(--color-weight-soft);
+}
+
+.level-connection-only {
+  background: var(--color-food-soft);
+}
+
+.level-unavailable {
+  background: var(--color-paper-3);
+}
+
+.plain-list {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+}
+
+.plain-list li,
+.setup-steps li {
+  margin-bottom: 0.45rem;
+}
+
+.setup-steps {
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.keep-lose {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem 2rem;
+}
+
+.model-table th[scope="row"] {
+  background: none;
+  font-weight: 600;
+}
+
+.model-table td:last-child {
+  color: var(--color-ink-3);
+}
+
+.model-table tr:target {
+  background: var(--color-glow-1);
+}
+
+.device-faq {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.5rem 2.5rem;
+}
+
+.device-faq p {
+  margin: 0;
+}
+
+.model-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.page-end {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.page-end .meta {
+  margin-bottom: 1rem;
+}

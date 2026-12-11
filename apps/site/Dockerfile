@@ -8,7 +8,8 @@ WORKDIR /app
 # The whole workspace, so the lockfile resolves; only the site's and the root's
 # dependencies are installed (the root links @openvalens/config, which the
 # tsconfig files of the packages the site imports extend). The build reads the release notes (/changelog, #446), the
-# device allowlist and statuses (/devices, #445) and the root package.json
+# device allowlist, statuses, platform support and capabilities (/devices and
+# the hubs and model pages under it, #445, #586) and the root package.json
 # (the version in the JSON-LD, #581) from the repository.
 COPY . .
 RUN --mount=type=cache,target=/root/.bun/install/cache \
