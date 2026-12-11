@@ -19,17 +19,35 @@ import { ALLOWED_PHRASES, BANNED_TERMS, COMPETITOR_NAMES } from "./wording-rules
 import { readAllReleaseNotes } from "../../../scripts/release-notes";
 import { directDeviceSupportList } from "../../../packages/health-record/src/device-support-status";
 import {
+  directDevicePlatformList,
+  familyPlatformSupport,
+} from "../../../packages/health-record/src/device-platform-support";
+import {
+  ANDROID_SYNC_NEW_NOTE,
+  experimentalNote,
   FAMILY_LABELS,
   platformDeviceCounts,
+  hubPath,
   registeredBrands,
   REASON_NOTES,
   STATUS_LABELS,
   supportedDeviceCount,
   supportedDeviceCountLabel,
+  supportedPlatformCounts,
 } from "../src/lib/devices";
 import { formatReleaseDate, readReleases, renderChangelogFeed } from "../src/lib/changelog";
 import { buildHomeFacts, EXPORT_FORMATS, homeFacts } from "../src/lib/homeFacts";
 import { LOCALES as APP_LOCALES } from "../../../packages/i18n/src/locales";
+import {
+  FAMILY_ORDER,
+  FAMILY_PAGES,
+  familyModels,
+  HARDWARE_REPORT_URL,
+  modelAnchor,
+  modelPageFacts,
+  modelPageModels,
+  modelPath,
+} from "../src/lib/device-pages";
 import { latestDate, LASTMOD_MANIFEST } from "../src/lib/lastmod";
 import { localeOfRoute, routeInLocale } from "../src/lib/locales";
 import { NAMED_AGENTS, renderRobotsTxt } from "../src/lib/robots";
@@ -1106,10 +1124,18 @@ describe("supported devices page (#445)", () => {
     const experimental = directDeviceSupportList().filter(
       (model) => model.support.status === "experimental",
     ).length;
-    const notes = Object.values(REASON_NOTES)
+    const notes = [...Object.values(REASON_NOTES), ANDROID_SYNC_NEW_NOTE]
       .map((note) => markup.split(`<span class="device-note">${note}</span>`).length - 1)
       .reduce((a, b) => a + b, 0);
     expect(notes).toBe(experimental);
+    // A model the code syncs on Android is never noted as syncing nothing.
+    for (const model of directDevicePlatformList()) {
+      if (model.support.status === "experimental" && model.platforms.android.level === "sync") {
+        expect(experimentalNote(model.support.reason, model.platforms)).not.toBe(
+          REASON_NOTES.no_records_yet,
+        );
+      }
+    }
     for (const label of Object.values(STATUS_LABELS)) expect(markup).toContain(label);
     for (const label of Object.values(FAMILY_LABELS)) {
       expect(markup).toContain(label.replaceAll("&", "&amp;"));
@@ -1132,6 +1158,153 @@ describe("supported devices page (#445)", () => {
       markup.indexOf('id="ways-to-use"'),
     );
     expect(devices).toContain('href="/devices"');
+  });
+
+  test("links every family section to its hub and states the iPhone and Android counts (#586)", async () => {
+    const markup = await html("devices.html");
+    for (const family of FAMILY_ORDER) {
+      const section = markup.slice(
+        markup.indexOf(`<section class="device-family" id="${family}"`),
+        markup.indexOf("</section>", markup.indexOf(`id="${family}"`)),
+      );
+      expect(section).toContain(`href="${hubPath(family)}"`);
+    }
+    const counts = supportedPlatformCounts();
+    const text = await pageText(outDir, "devices.html");
+    expect(text).toContain(`${counts.android} on Android`);
+    expect(text).toContain(`${counts.ios} on iPhone`);
+    expect(counts.ios).toBeLessThan(counts.android);
+  });
+});
+
+describe("device hubs and model pages (#586)", () => {
+  /** `<tr id="model-…">` rows of a hub: anchor → iPhone and Android levels. */
+  function rowLevels(markup: string): Map<string, { ios?: string; android?: string }> {
+    const rows = new Map<string, { ios?: string; android?: string }>();
+    for (const row of markup.matchAll(/<tr id="([^"]+)">([\s\S]*?)<\/tr>/g)) {
+      const levels: { ios?: string; android?: string } = {};
+      for (const cell of row[2]!.matchAll(
+        /data-platform="(ios|android)" data-level="([a-z_]+)"/g,
+      )) {
+        levels[cell[1] as "ios" | "android"] = cell[2]!;
+      }
+      rows.set(row[1]!, levels);
+    }
+    return rows;
+  }
+
+  function headMeta(markup: string): { title: string; description: string } {
+    return {
+      title: /<title>([^<]*)<\/title>/.exec(markup)?.[1] ?? "",
+      description: /<meta name="description" content="([^"]*)"/.exec(markup)?.[1] ?? "",
+    };
+  }
+
+  test("every family has a hub with its heading, models and JSON-LD", async () => {
+    for (const family of FAMILY_ORDER) {
+      const path = hubPath(family);
+      const markup = await html(`${path.slice(1)}.html`);
+      expect(/<h1>([^<]*)<\/h1>/.exec(markup)?.[1]).toBe(
+        FAMILY_PAGES[family].heading.replaceAll("&", "&amp;"),
+      );
+      const models = familyModels(family);
+      const rows = rowLevels(markup);
+      expect([...rows.keys()].sort()).toEqual(models.map(modelAnchor).sort());
+      const data = jsonLdBlocks(markup).map((json) => JSON.parse(json));
+      const crumbs = data.find((block) => block["@type"] === "BreadcrumbList");
+      expect(crumbs.itemListElement.map((item: { item: string }) => item.item)).toEqual([
+        "https://openvalens.com/",
+        "https://openvalens.com/devices",
+        `https://openvalens.com${path}`,
+      ]);
+      const list = data.find((block) => block["@type"] === "ItemList");
+      expect(list.numberOfItems).toBe(models.length);
+      // Credits Gadgetbridge, dates itself and links the hardware report.
+      expect(markup).toContain('href="https://gadgetbridge.org/"');
+      expect(markup).toContain(`href="${HARDWARE_REPORT_URL.replaceAll("&", "&amp;")}"`);
+      expect(await pageText(outDir, `${path.slice(1)}.html`)).toMatch(
+        /Last updated \d{4}-\d{2}-\d{2}/,
+      );
+      // A visible FAQ of four to six questions.
+      const faq = markup.slice(markup.indexOf('class="device-faq"'));
+      const questions = faq.slice(0, faq.indexOf("</section>")).match(/<h3>/g) ?? [];
+      expect(questions.length).toBeGreaterThanOrEqual(4);
+      expect(questions.length).toBeLessThanOrEqual(6);
+    }
+  });
+
+  test("every model row states iPhone and Android exactly as the data does", async () => {
+    for (const family of FAMILY_ORDER) {
+      const rows = rowLevels(await html(`${hubPath(family).slice(1)}.html`));
+      for (const model of familyModels(family)) {
+        expect({ model: model.modelId, ...rows.get(modelAnchor(model)) }).toEqual({
+          model: model.modelId,
+          ios: model.platforms.ios.level,
+          android: model.platforms.android.level,
+        });
+      }
+    }
+  });
+
+  test("model pages are built for exactly the models that meet the content bar", async () => {
+    const built = (await builtPages(outDir))
+      .map((page) => page.path)
+      .filter((path) => /^\/devices\/[^/]+\/[^/]+$/.test(path))
+      .sort();
+    const expected = modelPageModels().map(modelPath).sort();
+    expect(built).toEqual(expected);
+    expect(built.length).toBeGreaterThan(0);
+    for (const model of modelPageModels()) {
+      expect(model.support.status).toBe("supported");
+      const facts = modelPageFacts(model);
+      expect(facts.length).toBeGreaterThan(0);
+      const text = await pageText(outDir, `${modelPath(model).slice(1)}.html`);
+      for (const fact of facts) expect(text).toContain(fact.text);
+    }
+  });
+
+  test("no page says a model syncs on iPhone when the data says it doesn't", async () => {
+    for (const model of modelPageModels()) {
+      const markup = await html(`${modelPath(model).slice(1)}.html`);
+      const card = /data-platform="ios" data-level="([a-z_]+)"/.exec(markup)?.[1];
+      expect({ model: model.modelId, ios: card }).toEqual({
+        model: model.modelId,
+        ios: model.platforms.ios.level,
+      });
+      if (model.platforms.ios.level !== "sync") {
+        const text = await pageText(outDir, `${modelPath(model).slice(1)}.html`);
+        expect(text).not.toMatch(/on iPhone and Android|iPhone, with a limit|syncs on iPhone/);
+        expect(headMeta(markup).description).not.toContain("iPhone");
+      }
+    }
+    for (const family of FAMILY_ORDER) {
+      const markup = await html(`${hubPath(family).slice(1)}.html`);
+      const card = /data-platform="ios" data-level="([a-z_]+)"/.exec(markup)?.[1];
+      expect(card).toBe(familyPlatformSupport(family).ios);
+      const someIosGap = familyModels(family).some(
+        (model) => model.platforms.ios.level !== model.platforms.android.level,
+      );
+      if (someIosGap) {
+        expect(await pageText(outDir, `${hubPath(family).slice(1)}.html`)).not.toContain(
+          "It works on iPhone and Android.",
+        );
+      }
+    }
+  });
+
+  test("descriptions fit in 160 characters; titles over 60 are reported", async () => {
+    const pages = (await builtPages(outDir)).filter((page) => page.path.startsWith("/devices/"));
+    expect(pages.length).toBe(FAMILY_ORDER.length + modelPageModels().length);
+    const long: string[] = [];
+    for (const page of pages) {
+      const { title, description } = headMeta(page.html);
+      expect({ page: page.path, length: description.length <= 160 }).toEqual({
+        page: page.path,
+        length: true,
+      });
+      if (title.length > 60) long.push(`${page.path} (${title.length}): ${title}`);
+    }
+    if (long.length > 0) console.warn(`Device page titles over 60 characters:\n${long.join("\n")}`);
   });
 });
 

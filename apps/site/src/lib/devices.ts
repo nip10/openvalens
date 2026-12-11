@@ -16,6 +16,8 @@ import type { DirectDeviceFamily } from "../../../../packages/health-record/src/
 import { GADGETBRIDGE_CATALOG } from "../../../../packages/health-record/src/device-catalog";
 import {
   type PlatformCounts,
+  type DevicePlatformSupport,
+  directDevicePlatformList,
   platformSupportCounts,
 } from "../../../../packages/health-record/src/device-platform-support";
 
@@ -61,6 +63,63 @@ export const FAMILY_LABELS: Readonly<Record<DirectDeviceFamily, string>> = {
 
 const FAMILY_ORDER = Object.keys(FAMILY_LABELS) as DirectDeviceFamily[];
 
+/**
+ * Each family's hub, `/devices/<slug>` (#586). Readable and stable: changing a
+ * slug breaks indexed URLs.
+ */
+export const FAMILY_SLUGS: Readonly<Record<DirectDeviceFamily, string>> = {
+  garmin: "garmin",
+  huawei: "huawei",
+  zepp_os: "amazfit",
+  huami_legacy: "mi-band",
+  xiaomi: "xiaomi",
+  pebble: "pebble",
+  fossil_hr: "fossil",
+  casio: "casio",
+  bangle_js: "bangle-js",
+  colmi_ring: "colmi-rings",
+  gloryfit: "gloryfit",
+  moyoung: "moyoung",
+  fitpro: "fitpro",
+  ble_gatt: "sensors",
+  ble_scale: "scales",
+};
+
+export function hubPath(family: DirectDeviceFamily): string {
+  return `/devices/${FAMILY_SLUGS[family]}`;
+}
+
+/**
+ * The note of a "no records yet" model that the code syncs on Android anyway
+ * (the Huawei/Honor Bluetooth Classic watches): saying "no records sync"
+ * would contradict its Android column.
+ */
+export const ANDROID_SYNC_NEW_NOTE = "Android sync is new";
+
+/** Why an experimental model is experimental, consistent with where it syncs. */
+export function experimentalNote(
+  reason: ExperimentalReason,
+  platforms: DevicePlatformSupport,
+): string {
+  return reason === "no_records_yet" && platforms.android.level === "sync"
+    ? ANDROID_SYNC_NEW_NOTE
+    : REASON_NOTES[reason];
+}
+
+/**
+ * Supported models that sync on each phone (#586): `android` and `ios` count
+ * sync without a limit, `iosWithLimit` the ones that sync on iPhone with one.
+ * The home page's device headline can state both.
+ */
+export function supportedPlatformCounts(): { android: number; ios: number; iosWithLimit: number } {
+  const counts = platformSupportCounts({ status: "supported" });
+  return {
+    android: counts.android.sync + counts.android.syncWithCaveat,
+    ios: counts.ios.sync,
+    iosWithLimit: counts.ios.syncWithCaveat,
+  };
+}
+
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
 function escapeHtml(text: string): string {
@@ -105,10 +164,12 @@ export function renderDeviceSummary(): string {
     const size = list.filter((model) => model.family === family).length;
     return `<li><a href="#${family}">${escapeHtml(FAMILY_LABELS[family])}</a> <span class="status-count">${size}</span></li>`;
   });
+  const platforms = supportedPlatformCounts();
   return [
     `<dl class="status-legend">`,
     ...rows,
     `</dl>`,
+    `<p class="platform-counts">Supported models that sync: <strong>${platforms.android} on Android</strong> · <strong>${platforms.ios} on iPhone</strong>${platforms.iosWithLimit > 0 ? `, plus ${platforms.iosWithLimit} on iPhone with a limit` : ""}.</p>`,
     `<nav aria-label="Device families"><ul class="family-nav">`,
     ...families,
     `</ul></nav>`,
@@ -117,7 +178,7 @@ export function renderDeviceSummary(): string {
 
 /** One section per family, models in name order (`__DEVICE_FAMILIES__`). */
 export function renderDeviceFamilies(): string {
-  const list = directDeviceSupportList();
+  const list = directDevicePlatformList();
   return FAMILY_ORDER.map((family) => {
     const models = list
       .filter((model) => model.family === family)
@@ -125,14 +186,17 @@ export function renderDeviceFamilies(): string {
     const items = models.map((model) => {
       const note =
         model.support.status === "experimental"
-          ? `<span class="device-note">${REASON_NOTES[model.support.reason]}</span>`
+          ? `<span class="device-note">${experimentalNote(model.support.reason, model.platforms)}</span>`
           : "";
       return `<li><span class="device-name">${escapeHtml(model.displayName)}</span>${statusBadge(model.support.status)}${note}</li>`;
     });
+    const syncing = (platform: "ios" | "android") =>
+      models.filter((model) => model.platforms[platform].level === "sync").length;
     return [
       `<section class="device-family" id="${family}" aria-labelledby="${family}-title">`,
       `<h2 id="${family}-title">${escapeHtml(FAMILY_LABELS[family])}</h2>`,
-      `<p class="meta">${models.length} ${models.length === 1 ? "model" : "models"}: ${countsLine(countsOf(models.map((model) => model.support.status)))}</p>`,
+      `<p class="meta">${models.length} ${models.length === 1 ? "model" : "models"}: ${countsLine(countsOf(models.map((model) => model.support.status)))} · sync on iPhone: ${syncing("ios")}, on Android: ${syncing("android")}</p>`,
+      `<p class="family-hub"><a href="${hubPath(family)}">${escapeHtml(FAMILY_LABELS[family])}: what syncs, iPhone and Android, setup</a></p>`,
       `<ul class="device-list">`,
       ...items,
       `</ul>`,
@@ -178,13 +242,14 @@ export const DEVICE_DATA_FILES = [
   "packages/health-record/src/device-support-status.ts",
   "packages/health-record/src/direct-device-models.ts",
   "packages/health-record/src/device-platform-support.ts",
+  "packages/health-record/src/device-capabilities.ts",
 ] as const;
 
-/** Each family's section on `/devices`, in page order, for the page's ItemList. */
+/** Each family's hub, in page order, for the `/devices` ItemList. */
 export function deviceFamilyLinks(): { name: string; path: string }[] {
   return FAMILY_ORDER.map((family) => ({
     name: FAMILY_LABELS[family],
-    path: `/devices#${family}`,
+    path: hubPath(family),
   }));
 }
 

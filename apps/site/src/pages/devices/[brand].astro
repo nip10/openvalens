@@ -1,0 +1,270 @@
+---
+/**
+ * A brand hub, one per device family (#586): what syncs, iPhone and Android,
+ * setup, what stays with the maker's app, the models and a short FAQ, all
+ * generated from the allowlist and the device data (`lib/device-pages.ts`).
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import PlatformCards from "../../components/PlatformCards.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import { FAMILY_LABELS, FAMILY_SLUGS } from "../../lib/devices";
+import {
+  DEVICE_PAGE_FILES,
+  devicePageLastmod,
+  FAMILY_ORDER,
+  FAMILY_PAGES,
+  familyAnswer,
+  familyFaqs,
+  familyModels,
+  familyPlatformSummaries,
+  gadgetbridgeFamilyPages,
+  GADGETBRIDGE_URL,
+  HARDWARE_REPORT_URL,
+  hasModelPage,
+  hubPath,
+  keepAndLose,
+  metricLabels,
+  modelAnchor,
+  modelPath,
+  modelRowNote,
+  pageTitle,
+  platformCell,
+  platformExplanations,
+  setupSteps,
+  STATUS_LABELS,
+  CAPTURE_TEXT,
+} from "../../lib/device-pages";
+import { deviceCatalogDate } from "../../lib/devices";
+import { pageSourceFile } from "../../lib/pages";
+import { GITHUB_URL } from "../../lib/site";
+import { breadcrumbSchema, itemListSchema } from "../../lib/structuredData";
+import { deviceCapabilities } from "../../../../../packages/health-record/src/device-capabilities";
+import type { DirectDeviceFamily } from "../../../../../packages/health-record/src/direct-device-models";
+
+export function getStaticPaths() {
+  return FAMILY_ORDER.map((family) => ({
+    params: { brand: FAMILY_SLUGS[family] },
+    props: { family },
+  }));
+}
+
+interface Props {
+  family: DirectDeviceFamily;
+}
+
+const { family } = Astro.props;
+const page = FAMILY_PAGES[family];
+const label = FAMILY_LABELS[family];
+const models = familyModels(family);
+const caps = deviceCapabilities(family);
+const summaries = familyPlatformSummaries(family);
+const explanations = platformExplanations(models);
+const { keep, lose } = keepAndLose(family);
+const faqs = familyFaqs(family);
+const gadgetbridgePages = gadgetbridgeFamilyPages(family);
+const updated = devicePageLastmod(pageSourceFile(Astro.routePattern));
+const trail = [
+  { name: "Supported devices", path: "/devices" },
+  { name: label, path: hubPath(family) },
+];
+
+const nav = [
+  { href: "/", label: "Home" },
+  { href: "/devices", label: "Devices", current: true },
+  { href: "/support", label: "Support" },
+  { href: GITHUB_URL, label: "Source" },
+];
+---
+
+<BaseLayout
+  title={pageTitle(page.heading)}
+  description={page.description}
+  jsonLd={[
+    breadcrumbSchema(trail),
+    itemListSchema(
+      `${label} models`,
+      models.map((model) => ({
+        name: model.displayName,
+        path: hasModelPage(model) ? modelPath(model) : `${hubPath(family)}#${modelAnchor(model)}`,
+      })),
+    ),
+  ]}
+  lastmodFiles={DEVICE_PAGE_FILES}
+  lastmodDates={[deviceCatalogDate()]}
+>
+  <SiteHeader links={nav} />
+  <main id="top" class="wrap legal devices device-page">
+    <Breadcrumbs trail={trail} />
+    <div class="prose">
+      <p class="eyebrow">{label}</p>
+      <h1>{page.heading}</h1>
+      <p class="lede">{familyAnswer(family)}</p>
+    </div>
+
+    <section aria-labelledby="what-syncs">
+      <h2 id="what-syncs">What syncs</h2>
+      <ul class="metric-chips">
+        {metricLabels(caps.metrics).map((metric) => <li>{metric}</li>)}
+      </ul>
+      <p class="section-note">
+        {CAPTURE_TEXT[caps.capture]}
+        {page.syncNote ? ` ${page.syncNote}` : ""}
+      </p>
+    </section>
+
+    <section aria-labelledby="iphone-android">
+      <h2 id="iphone-android">iPhone and Android</h2>
+      <PlatformCards
+        cards={summaries.map((summary) => ({
+          platform: summary.platform,
+          level: summary.level,
+          limited: summary.platform === "ios" && summary.withCaveat > 0 && summary.level === "sync",
+          line: summary.line,
+        }))}
+      />
+      {
+        explanations.length > 0 && (
+          <ul class="plain-list">
+            {explanations.map((text) => (
+              <li>{text}</li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="setup">
+      <h2 id="setup">Set it up</h2>
+      <ol class="setup-steps">
+        {
+          setupSteps(family).map((step) => (
+            <li>
+              {step.text}
+              {step.link && (
+                <>
+                  {" "}
+                  <a href={step.link.href}>{step.link.label}</a>
+                </>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section aria-labelledby="keep-lose">
+      <h2 id="keep-lose">{page.makerApp ? `Compared with ${page.makerApp}` : "What you get"}</h2>
+      <div class="keep-lose">
+        <div>
+          <h3>You keep</h3>
+          <ul class="plain-list">{keep.map((item) => <li>{item}</li>)}</ul>
+        </div>
+        {
+          lose.length > 0 && (
+            <div>
+              <h3>Not in OpenValens</h3>
+              <ul class="plain-list">
+                {lose.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="models">
+      <h2 id="models">{models.length} {models.length === 1 ? "model" : "models"}</h2>
+      <div class="table-scroll">
+        <table class="model-table">
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Status</th>
+              <th scope="col">iPhone</th>
+              <th scope="col">Android</th>
+              <th scope="col">Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              models.map((model) => (
+                <tr id={modelAnchor(model)}>
+                  <th scope="row">
+                    {hasModelPage(model) ? (
+                      <a href={modelPath(model)}>{model.displayName}</a>
+                    ) : (
+                      model.displayName
+                    )}
+                  </th>
+                  <td>
+                    <span class={`status status-${model.support.status}`}>
+                      {STATUS_LABELS[model.support.status]}
+                    </span>
+                  </td>
+                  <td data-platform="ios" data-level={model.platforms.ios.level}>
+                    {platformCell(model.platforms.ios)}
+                  </td>
+                  <td data-platform="android" data-level={model.platforms.android.level}>
+                    {platformCell(model.platforms.android)}
+                  </td>
+                  <td>{modelRowNote(model)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="section-note">
+        Supported: records sync. Experimental: it may not work yet, and the note says why. Direct
+        Bluetooth support is new, so not every model has been tried on real hardware.
+      </p>
+    </section>
+
+    <section aria-labelledby="questions">
+      <h2 id="questions">Questions</h2>
+      <div class="device-faq">
+        {
+          faqs.map((faq) => (
+            <div>
+              <h3>{faq.question}</h3>
+              <p>{faq.answer}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <div class="prose page-end">
+      <p class="meta">
+        The protocol work and device data behind this page come from
+        <a href={GADGETBRIDGE_URL}>Gadgetbridge</a>, the free and open-source app for wearables
+        (AGPL).{" "}
+        {
+          gadgetbridgePages.length > 0 && (
+            <>
+              Its pages for these devices:{" "}
+              {gadgetbridgePages.map((link, index) => (
+                <>
+                  {index > 0 && ", "}
+                  <a href={link.href}>{link.label}</a>
+                </>
+              ))}
+              .
+            </>
+          )
+        }
+        Brand and model names belong to their owners; OpenValens is not affiliated with them.
+      </p>
+      <p class="meta">
+        Last updated <time datetime={updated}>{updated}</time>. A model doesn’t sync as it should?
+        Open a <a href={HARDWARE_REPORT_URL}>hardware report</a>.
+      </p>
+      <p><a href="/devices">All supported devices</a></p>
+    </div>
+  </main>
+  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+</BaseLayout>
