@@ -387,6 +387,61 @@ pre {
 .text-link {
   font-weight: 650;
 }
+
+/* What OpenValens is, in one paragraph under the h1 (#583) */
+
+.lede.home-answer {
+  max-width: 34rem;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+/* OpenValens in figures: sourced facts under the hero (#583) */
+
+main > section.home-facts {
+  padding-block: 0.5rem 1rem;
+}
+
+.home-facts h2 {
+  margin: 0 0 1rem;
+  font-family: var(--font-body);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: 1.5rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  min-width: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-rule-2);
+}
+
+.facts p {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: 0.98rem;
+}
+
+.fact-figure {
+  display: block;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.facts .fact-source {
+  margin-top: 0.6rem;
+  color: var(--color-ink-3);
+  font-size: 0.88rem;
+}
 .shared-note {
   margin: 1.5rem 0 0;
   color: var(--color-ink-3);
@@ -946,6 +1001,13 @@ pre {
 
 .prose li {
   margin-bottom: 0.4rem;
+}
+
+.prose blockquote {
+  margin: 0 0 1.25rem;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 3px solid var(--color-rule-2);
+  color: var(--color-ink-2);
 }
 
 .prose .note {

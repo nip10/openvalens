@@ -11,7 +11,9 @@ import rootPackage from "../../../../package.json";
 import {
   APP_STORE_URL,
   CLOUD_PRICES,
+  CONTACT_EMAIL,
   GITHUB_URL,
+  LEGAL_ENTITY,
   LICENSE_SPDX,
   PLAY_STORE_URL,
   PRICE_CURRENCY,
@@ -35,15 +37,27 @@ export const LICENSE_SCHEMA_URL = `https://spdx.org/licenses/${LICENSE_SPDX}.htm
 /** The profiles that identify OpenValens: the repository and the two store listings the site links. */
 export const ORGANIZATION_PROFILES = [GITHUB_URL, APP_STORE_URL, PLAY_STORE_URL] as const;
 
+/** The page that says who builds OpenValens, and the one that says how its claims are checked (#585). */
+export const ABOUT_PATH = "/about";
+export const EDITORIAL_POLICY_PATH = "/editorial-policy";
+
+/**
+ * OpenValens as an organization: the company that runs Cloud (`/terms`), its
+ * profiles, the page about it and its editorial policy.
+ */
 export function organizationSchema(): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": ORGANIZATION_ID,
     name: SITE_NAME,
+    legalName: LEGAL_ENTITY,
     url: siteUrl("/"),
     logo: `${SITE_URL}/favicon.svg`,
+    email: CONTACT_EMAIL,
     sameAs: [...ORGANIZATION_PROFILES],
+    mainEntityOfPage: siteUrl(ABOUT_PATH),
+    publishingPrinciples: siteUrl(EDITORIAL_POLICY_PATH),
   };
 }
 
@@ -56,6 +70,20 @@ export function webSiteSchema(): JsonLd {
     url: siteUrl("/"),
     inLanguage: "en",
     publisher: { "@id": ORGANIZATION_ID },
+    publishingPrinciples: siteUrl(EDITORIAL_POLICY_PATH),
+  };
+}
+
+/** `/about`: the page about the organization. */
+export function aboutPageSchema(): JsonLd {
+  const { "@context": _context, ...organization } = organizationSchema();
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    url: siteUrl(ABOUT_PATH),
+    name: `About ${SITE_NAME}`,
+    mainEntity: organization,
+    isPartOf: { "@id": WEBSITE_ID },
   };
 }
 

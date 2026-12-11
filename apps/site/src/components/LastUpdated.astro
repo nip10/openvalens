@@ -1,0 +1,28 @@
+---
+/**
+ * A content page's visible "Last updated" date (#585), with an optional byline.
+ * The date is the one `BaseLayout` computed for the page's `dcterms.modified`
+ * and sitemap `lastmod`, so the three never disagree; give the layout the
+ * page's `lastmodFiles` and `lastmodDates`, not this component.
+ */
+import { formatReleaseDate } from "../lib/changelog";
+
+interface Props {
+  /** Who wrote the page, such as "OpenValens team". */
+  author?: string;
+}
+
+const { author } = Astro.props;
+const date = Astro.locals.pageLastmod;
+if (!date) {
+  throw new Error(
+    `<LastUpdated /> on ${Astro.url.pathname}: the page has no change date (noindex pages have none)`,
+  );
+}
+---
+
+<p class="meta last-updated">
+  {author && <span>By the {author} · </span>}Last updated <time datetime={date}
+    >{formatReleaseDate(date)}</time
+  >
+</p>

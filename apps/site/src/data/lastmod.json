@@ -1,20 +1,32 @@
 {
   "files": {
+    "apps/site/src/components/IntendedPurpose.astro": {
+      "date": "2026-12-11",
+      "sha256": "524439b672374f20d0c3b0bcc2f246d82790fff37b7d4fd3981bbc981b83aaaf"
+    },
     "apps/site/src/pages/404.astro": {
       "date": "2026-12-11",
       "sha256": "d1e5ef3f69f5a32f88465b052bbc0b924363b49e894f519c4ad2fa1ec45a6670"
+    },
+    "apps/site/src/pages/about.astro": {
+      "date": "2026-12-11",
+      "sha256": "10c5d17755f5ae88b2a33a4543d210c530d9dcbe00f5453e3d730e9fc5a13102"
     },
     "apps/site/src/pages/changelog.astro": {
       "date": "2026-11-13",
       "sha256": "1a895a94f8dc588029b156954f31ebe88db16296ec569a794bf3d4d23d8e09d3"
     },
     "apps/site/src/pages/devices.astro": {
-      "date": "2026-11-15",
-      "sha256": "c80ca13c31b67688c29551fe03ddd14f3b6108d2d600652ef0ba03dddaeefbae"
+      "date": "2026-12-11",
+      "sha256": "931f9e22d3fcd445bc6428a0b3c71b7ef028ecea03540e92c24cf8751c4774db"
+    },
+    "apps/site/src/pages/editorial-policy.astro": {
+      "date": "2026-12-11",
+      "sha256": "03b93c6182be54b993fc909d8cefe721ddcfa72785606861432b7497d7ed36c1"
     },
     "apps/site/src/pages/index.astro": {
       "date": "2026-12-11",
-      "sha256": "8531212d309afca46622e090384cc78c47d9842071e8d8e6363dea4fe1625d91"
+      "sha256": "9f637960e38891b00b101dc654b407493abbae9222a59e3d4d00f238e5f21913"
     },
     "apps/site/src/pages/privacy.astro": {
       "date": "2026-11-15",
@@ -29,8 +41,12 @@
       "sha256": "91fd90fb376a9d1fe2fce909f1d5b97f15200a91d494679d722d9154f731aa55"
     },
     "apps/site/src/pages/terms.astro": {
-      "date": "2026-11-15",
-      "sha256": "ba16544a90b2ced8a222745f27cbb618190f8b48c5251e78dc7424c370b8c184"
+      "date": "2026-12-11",
+      "sha256": "b73e512c8857a9e4d08fc735e62aaf58b1038cef1f93122bd8664047e34c4a9c"
+    },
+    "packages/health-record/src/device-platform-support.ts": {
+      "date": "2026-12-11",
+      "sha256": "a793f4cc5e1c59e8c3f4e182858f8fa10d5f62117651188a531354bbff3018ee"
     },
     "packages/health-record/src/device-support-status.ts": {
       "date": "2026-11-15",
@@ -39,6 +55,10 @@
     "packages/health-record/src/direct-device-models.ts": {
       "date": "2026-11-12",
       "sha256": "98266477437bf895b04bb549dfca9719479ecc9d868416bbd793122f252b661c"
+    },
+    "packages/i18n/src/locales.ts": {
+      "date": "2026-10-23",
+      "sha256": "8816765c26e0845822b209d98faf6e07d0ca3c05a7c36dd69ec98ac39cd22906"
     }
   }
 }

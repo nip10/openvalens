@@ -12,6 +12,29 @@ export const APP_URL = "https://app.openvalens.com";
 export const CLOUD_SIGNUP_URL = `${APP_URL}/signup`;
 export const DEMO_URL = `${APP_URL}/login?demo=true`;
 
+/**
+ * Where a call to action sits on the site, sent to the app as `?src=site-<section>`
+ * (#584). The landing site sends `Referrer-Policy: no-referrer` and runs no
+ * analytics, so this static parameter is how the app's consent-gated analytics
+ * can tell which link a sign-up came from. It names a place on the page only:
+ * never a person, a health detail or free text.
+ */
+export type CtaSection = "hero" | "cloud-card" | "pricing" | "faq";
+
+/** The Cloud sign-up link for a call to action in `section`. */
+export function signupUrl(section: CtaSection): string {
+  return `${CLOUD_SIGNUP_URL}?src=site-${section}`;
+}
+
+/** The read-only demo link for a call to action in `section`. */
+export function demoUrl(section: CtaSection): string {
+  return `${DEMO_URL}&src=site-${section}`;
+}
+
+/** Who runs OpenValens Cloud, as `/terms` (section 19) and `/privacy` name it. */
+export const LEGAL_ENTITY = "Radix Catch, Lda.";
+export const CONTACT_EMAIL = "hello@openvalens.com";
+
 export const GITHUB_URL = "https://github.com/nip10/openvalens";
 export const LICENSE_URL = `${GITHUB_URL}/blob/main/LICENSE`;
 /** SPDX identifier of the project licence (root `package.json`). */

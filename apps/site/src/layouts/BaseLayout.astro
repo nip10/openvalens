@@ -6,7 +6,9 @@
  * route (`lib/pages.ts`), so a new page needs no registration anywhere.
  *
  * Pages add their header, `<main>` and footer themselves (`SiteHeader`,
- * `SiteFooter`). Extra `<head>` elements go in the `head` slot.
+ * `SiteFooter`). Extra `<head>` elements go in the `head` slot. A content page
+ * opts in to a visible "Last updated" date by placing `<LastUpdated />`, which
+ * shows the date this layout puts in `dcterms.modified` and the sitemap.
  */
 import SEO from "../components/SEO.astro";
 import { latestDate } from "../lib/lastmod";
@@ -72,6 +74,9 @@ const lastmod = noindex
       ],
       lastmodDates,
     );
+// The same date for the page's visible "Last updated" line (`LastUpdated.astro`),
+// which renders inside this layout's slot, after this runs.
+Astro.locals.pageLastmod = lastmod;
 ---
 
 <!doctype html>

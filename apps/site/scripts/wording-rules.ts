@@ -47,6 +47,17 @@ export const BANNED_TERMS = [
   /HIPAA/i,
   /GDPR[- ]certified/i,
   /we never share/i,
+  // Security and compliance guarantees nobody can check (#585, from Wonder Money's
+  // claims guard). The privacy policy names the GDPR as law, which stays allowed.
+  /GDPR[- ]?compliant/i,
+  /(GDPR|RGPD)[- ]conform/i,
+  /bank[- ](level|grade)/i,
+  /military[- ]grade/i,
+  /\b100 ?% (secure|safe|private)/i,
+  /\bunhackable\b/i,
+  // A freshness promise: records reach the server when a device syncs, not as
+  // they happen, so no copy claims real time (#585).
+  /\breal[- ]time\b/i,
 ];
 
 /** Allowed exact phrases that contain a banned term (gate decisions, "Allowed"). */

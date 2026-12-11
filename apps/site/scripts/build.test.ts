@@ -20,24 +20,32 @@ import { readAllReleaseNotes } from "../../../scripts/release-notes";
 import { directDeviceSupportList } from "../../../packages/health-record/src/device-support-status";
 import {
   FAMILY_LABELS,
+  platformDeviceCounts,
   registeredBrands,
   REASON_NOTES,
   STATUS_LABELS,
   supportedDeviceCount,
   supportedDeviceCountLabel,
 } from "../src/lib/devices";
-import { formatReleaseDate, renderChangelogFeed } from "../src/lib/changelog";
+import { formatReleaseDate, readReleases, renderChangelogFeed } from "../src/lib/changelog";
+import { buildHomeFacts, EXPORT_FORMATS, homeFacts } from "../src/lib/homeFacts";
+import { LOCALES as APP_LOCALES } from "../../../packages/i18n/src/locales";
 import { latestDate, LASTMOD_MANIFEST } from "../src/lib/lastmod";
 import { localeOfRoute, routeInLocale } from "../src/lib/locales";
 import { NAMED_AGENTS, renderRobotsTxt } from "../src/lib/robots";
 import {
   APP_STORE_URL,
+  APP_URL,
   CLOUD_PRICES,
   CLOUD_SIGNUP_URL,
+  CONTACT_EMAIL,
   CSP_DIRECTIVES,
+  demoUrl,
   GITHUB_URL,
   INDEXNOW_KEY,
+  LEGAL_ENTITY,
   PLAY_STORE_URL,
+  signupUrl,
 } from "../src/lib/site";
 import { SOFTWARE_VERSION } from "../src/lib/structuredData";
 import { auditCss, auditMarkup, auditSite, cspHash, type Finding } from "./audit";
@@ -294,9 +302,7 @@ describe("site copy", () => {
   test("states the name, the hero and the intended purpose", async () => {
     const text = await pageText();
     expect(text).toContain("Your whole health record, on your terms.");
-    expect(text).toContain(
-      "Labs, sleep, workouts, food and your watch, in one private record. Open source, hosted in the EU or on your own server.",
-    );
+    expect(text).toContain("OpenValens is an open-source (AGPL) private health record");
     expect(text).toContain("€7.99 / month");
     expect(text).toContain("€69 / year");
     expect(text).toContain("VAT included");
@@ -336,9 +342,14 @@ describe("site copy", () => {
     // Preventive-care packs exist for three regions only.
     expect(text).not.toContain("in your region");
     expect(text).toContain("for the US, England and Portugal");
-    // State the required app version without claiming both stores are still reviewing it.
-    expect(text).toContain("Direct Bluetooth support requires app 1.2.1.");
-    expect(text).not.toContain("Arrives with app 1.2.1, now in store review.");
+    // Both stores ship 1.3.0, which has direct Bluetooth: no "requires app 1.2.1" left (#580).
+    for (const page of ["index.html", "devices.html"]) {
+      const copy = await pageText(outDir, page);
+      expect({ page, stale: /(requires|arrives with) app \d/i.test(copy) }).toEqual({
+        page,
+        stale: false,
+      });
+    }
     // A self-host install downloads the exercise catalog on first start (#400).
     expect(text).toContain("downloads the public exercise catalog and its images");
   });
@@ -415,7 +426,7 @@ describe("Cloud sign-up (#309)", () => {
     const markup = await html();
     const text = await pageText();
     expect(markup).toContain(
-      `<a class="button primary" href="${CLOUD_SIGNUP_URL}">Start free trial</a>`,
+      `<a class="button primary" href="${CLOUD_SIGNUP_URL}?src=site-hero">Start free trial</a>`,
     );
     expect(text).toContain("Self-host it");
     expect(text).toContain("30-day free trial, no card required");
@@ -429,6 +440,33 @@ describe("Cloud sign-up (#309)", () => {
       expect(text).not.toContain(prelaunch);
     }
     expect(markup).not.toContain("future hosted service");
+  });
+
+  test("every link into the app's sign-up or demo names its place as ?src=site-<section> (#584)", async () => {
+    const pages = (await readdir(outDir, { recursive: true }))
+      .map(String)
+      .filter((file) => file.endsWith(".html"));
+    const sources: string[] = [];
+    for (const page of pages) {
+      const markup = await html(page);
+      for (const [, href] of markup.matchAll(/href="([^"]*)"/g)) {
+        const url = href!.replaceAll("&amp;", "&");
+        if (!url.startsWith(`${APP_URL}/signup`) && !url.startsWith(`${APP_URL}/login`)) continue;
+        const src = new URL(url).searchParams.get("src");
+        expect({ page, url, src: /^site-[a-z-]+$/.test(src ?? "") }).toEqual({
+          page,
+          url,
+          src: true,
+        });
+        sources.push(src!);
+      }
+    }
+    for (const section of ["hero", "cloud-card", "pricing", "faq"] as const) {
+      expect(sources).toContain(`site-${section}`);
+      expect(signupUrl(section)).toBe(`${CLOUD_SIGNUP_URL}?src=site-${section}`);
+    }
+    expect(demoUrl("hero")).toBe(`${APP_URL}/login?demo=true&src=site-hero`);
+    expect(await html()).toContain(`href="${APP_URL}/login?demo=true&amp;src=site-hero"`);
   });
 });
 
@@ -605,7 +643,16 @@ describe("structured data (#581)", () => {
   });
 
   test("every subpage has a breadcrumb that ends at itself", async () => {
-    for (const page of ["devices", "changelog", "privacy", "subprocessors", "support", "terms"]) {
+    for (const page of [
+      "devices",
+      "changelog",
+      "privacy",
+      "subprocessors",
+      "support",
+      "terms",
+      "about",
+      "editorial-policy",
+    ]) {
       const crumbs = (await blocks(`${page}.html`)).find(
         (block) => block["@type"] === "BreadcrumbList",
       );
@@ -892,7 +939,7 @@ describe("positioning (#445)", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  test("the four pillars and the four FAQ questions", async () => {
+  test("the four pillars and the FAQ questions, phrased as people ask them (#583)", async () => {
     const markup = await html();
     const pillars = [...markup.matchAll(/<li class="pillar">[\s\S]*?<h3>([^<]+)<\/h3>/g)].map(
       (m) => m[1],
@@ -905,11 +952,43 @@ describe("positioning (#445)", () => {
     ]);
     const faq = markup.slice(markup.indexOf('id="faq"'), markup.indexOf('id="purpose"'));
     expect([...faq.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1])).toEqual([
+      "Is OpenValens free?",
       "Is it really open source?",
+      "Does it work on iPhone?",
+      "Can I use my Garmin without Garmin Connect?",
+      "Can ChatGPT or Claude read my health data?",
+      "Where is my data stored?",
       "Can you read my data?",
+      "Can I self-host it?",
       "Is it medical advice?",
       "What happens if you shut down?",
     ]);
+    // Answer first: each answer's first sentence answers the question on its own.
+    const answers = [...faq.matchAll(/<h3>[^<]+<\/h3>\s*<p>\s*([^.<]+)/g)].map((m) => m[1]!);
+    expect(answers.map((answer) => answer.trim().split(/\s+/)[0])).toEqual([
+      "The",
+      "Yes",
+      "Yes",
+      "Yes,",
+      "Only",
+      "On",
+      "On",
+      "Yes",
+      "No",
+      "If",
+    ]);
+  });
+
+  test("the FAQ's device answers state iPhone and Android figures from the code", async () => {
+    const text = await pageText();
+    const all = platformDeviceCounts();
+    const garmin = platformDeviceCounts("garmin");
+    expect(text).toContain(
+      `On iPhone, ${all.ios.sync} of the ${all.models} Supported devices sync over Bluetooth.`,
+    );
+    expect(text).toContain(`Yes, for ${garmin.android.sync} Supported Garmin models.`);
+    expect(text).toContain(`${garmin.ios.sync} of them sync with the iPhone app too.`);
+    expect(text).toContain("ported from Gadgetbridge");
   });
 
   test("labs copy keeps results and compares them through Coach; AI copy names a local model", async () => {
@@ -964,8 +1043,12 @@ describe("positioning (#445)", () => {
   test("the devices headline counts Supported models, rounded down, and every brand is in the allowlist", async () => {
     const markup = await html();
     const headline = /<h2 id="devices-title">\s*([\s\S]*?)\s*<\/h2>/.exec(markup)?.[1];
+    // Android and iPhone figures, never the Android one alone (#580, #601).
+    const platforms = platformDeviceCounts();
+    expect(platforms.android.sync).toBe(supportedDeviceCount());
+    expect(platforms.ios.sync).toBeLessThan(platforms.android.sync);
     expect(headline?.replace(/\s+/g, " ")).toBe(
-      `Works with ${supportedDeviceCountLabel()} devices from Garmin, Huawei, Amazfit and more, without their apps.`,
+      `Works with ${supportedDeviceCountLabel(platforms.android.sync)} devices on Android and ${supportedDeviceCountLabel(platforms.ios.sync)} on iPhone, from Garmin, Huawei, Amazfit and more, without their apps.`,
     );
     expect(supportedDeviceCountLabel(284)).toBe("280+");
     expect(supportedDeviceCountLabel(7)).toBe("7");
@@ -979,10 +1062,14 @@ describe("positioning (#445)", () => {
     expect(markup).toContain('href="/devices"');
   });
 
-  test("Open Graph and Twitter descriptions match the new hero", async () => {
+  test("the meta, Open Graph and Twitter descriptions are docs/brand.md's one-liner (#580)", async () => {
     const markup = (await html()).replace(/\s+/g, " ");
-    const description =
-      "Labs, sleep, workouts, food and your watch, in one private health record. Open source, hosted in the EU or on your own server.";
+    const brand = await readFile(join(REPO_ROOT, "docs", "brand.md"), "utf8");
+    const description = /<!-- brand:one-liner -->\s*([\s\S]*?)\s*<!-- \/brand:one-liner -->/
+      .exec(brand)?.[1]
+      ?.replaceAll("'", "&#39;");
+    expect(description).toBeDefined();
+    expect(markup).toContain(`<meta name="description" content="${description}">`);
     expect(markup).toContain(`<meta property="og:description" content="${description}">`);
     expect(markup).toContain(`<meta name="twitter:description" content="${description}">`);
     expect(markup).toContain("OpenValens: Your whole health record, on your terms.");
@@ -1080,5 +1167,265 @@ describe("no competitor is named (#445)", () => {
   test("the guard itself matches the name", () => {
     expect(COMPETITOR_NAMES.length).toBeGreaterThan(0);
     for (const name of COMPETITOR_NAMES) expect(name).toMatch(/^[a-z0-9.-]+$/);
+  });
+});
+
+describe("answer-first home page (#583)", () => {
+  /** The visible text of the element right after the h1. */
+  async function answerParagraph(): Promise<string> {
+    const markup = await html();
+    const afterH1 = markup.slice(markup.indexOf("</h1>") + "</h1>".length);
+    const paragraph = /^\s*<p class="lede home-answer"[^>]*>([\s\S]*?)<\/p>/.exec(afterH1)?.[1];
+    expect(paragraph).toBeDefined();
+    return paragraph!
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  test("a 40-80 word 'What is OpenValens' paragraph follows the h1 in the static HTML", async () => {
+    const answer = await answerParagraph();
+    const words = answer.split(" ").length;
+    expect(words).toBeGreaterThanOrEqual(40);
+    expect(words).toBeLessThanOrEqual(80);
+    expect(answer.startsWith("OpenValens is an open-source (AGPL) private health record")).toBe(
+      true,
+    );
+    // What it is, who it's for, Cloud vs self-host, EU, the phone apps and devices, AI apps.
+    for (const part of [
+      "for people who want their health data in one place they control",
+      "OpenValens Cloud, hosted in the EU",
+      "self-host it with Docker",
+      "iPhone and Android apps",
+      "over Bluetooth",
+      "only if you connect them",
+    ]) {
+      expect(answer).toContain(part);
+    }
+  });
+
+  test("the In figures strip sits under the hero, every fact with a linked source", async () => {
+    const markup = await html();
+    const start = markup.indexOf('class="wrap home-facts"');
+    expect(start).toBeGreaterThan(markup.indexOf('id="hero-title"'));
+    expect(start).toBeLessThan(markup.indexOf('id="why"'));
+    const strip = markup.slice(start, markup.indexOf("</section>", start));
+    const items = [...strip.matchAll(/<li data-fact="([a-z]+)">([\s\S]*?)<\/li>/g)];
+    const facts = homeFacts(readReleases());
+    expect(items.map((item) => item[1])).toEqual(facts.map((fact) => fact.key));
+    expect(items.length).toBeGreaterThanOrEqual(4);
+    for (const [, key, body] of items) {
+      const source = /<p class="fact-source">([\s\S]*?)<\/p>/.exec(body!)?.[1] ?? "";
+      expect({ key, link: /<a href="[^"]+">[^<]+<\/a>/.test(source) }).toEqual({
+        key,
+        link: true,
+      });
+    }
+  });
+
+  test("a fact without a source link fails", () => {
+    for (const fact of homeFacts(readReleases())) {
+      expect({ key: fact.key, href: fact.source.link.href.length > 0 }).toEqual({
+        key: fact.key,
+        href: true,
+      });
+      expect(fact.source.link.label.length).toBeGreaterThan(0);
+      expect(fact.figure.length).toBeGreaterThan(0);
+    }
+  });
+
+  test("the figures are counted from the repository", () => {
+    const releases = readAllReleaseNotes();
+    const facts = new Map(homeFacts(readReleases()).map((fact) => [fact.key, fact]));
+    const platforms = platformDeviceCounts();
+    expect(facts.get("devices")?.figure).toBe(supportedDeviceCountLabel(platforms.android.sync));
+    expect(facts.get("devices")?.text).toContain(
+      `${supportedDeviceCountLabel(platforms.ios.sync)} with the iPhone app`,
+    );
+    expect(facts.get("releases")?.figure).toBe(String(releases.length));
+    expect(facts.get("releases")?.text).toContain(
+      `version ${releases[0]!.version}, came out on ${formatReleaseDate(releases[0]!.date)}`,
+    );
+    expect(facts.get("exports")?.figure).toBe(String(EXPORT_FORMATS.length));
+    expect(facts.get("languages")?.figure).toBe(String(APP_LOCALES.length));
+    expect(facts.get("licence")?.source.link.href).toBe(`${GITHUB_URL}/blob/main/LICENSE`);
+    // The figures follow their inputs, so they cannot go stale.
+    const built = buildHomeFacts({
+      devices: { android: 321, ios: 299 },
+      releases: [
+        { version: "2.0.0", date: "2027-01-02" },
+        { version: "1.0.0", date: "2026-11-02" },
+      ],
+      languages: ["en"],
+    });
+    expect(built.map((fact) => fact.figure)).toEqual(["320+", "2", "3", "AGPL", "1"]);
+    expect(built[0]!.text).toContain("290+ with the iPhone app");
+    expect(built[4]!.text).toBe("languages in the app: English.");
+  });
+
+  test("section headings ask the questions their sections answer", async () => {
+    const markup = await html();
+    const headings = [...markup.matchAll(/<h2 id="([a-z-]+)-title">([^<]+)<\/h2>/g)].map(
+      (match) => [match[1], match[2]!.replace(/\s+/g, " ").trim()],
+    );
+    expect(Object.fromEntries(headings)).toMatchObject({
+      why: "What makes OpenValens different from a closed health app?",
+      screens: "What can you keep in OpenValens?",
+      ways: "Should you use OpenValens Cloud or self-host it?",
+      install: "How do you self-host OpenValens?",
+      pricing: "How much does OpenValens cost?",
+      limits: "What can’t OpenValens do yet?",
+      faq: "Frequently asked questions",
+    });
+  });
+});
+
+describe("trust pages (#585)", () => {
+  async function dcModified(page: string): Promise<string> {
+    return /<meta name="dcterms\.modified" content="([^"]+)">/.exec(await html(page))?.[1] ?? "";
+  }
+
+  test("/about says who builds OpenValens, where it runs, how it is funded, its licence, contact and credits", async () => {
+    const text = await pageText(outDir, "about.html");
+    for (const fact of [
+      LEGAL_ENTITY,
+      "a company registered in Portugal",
+      "netcup GmbH in Nuremberg, Germany",
+      "By OpenValens Cloud subscriptions",
+      CLOUD_PRICES.monthly.label,
+      "GNU Affero General Public License, version 3.0 or later",
+      CONTACT_EMAIL,
+      "Gadgetbridge",
+      "USDA FoodData Central",
+      "Open Food Facts",
+      "USPSTF",
+      "NHS England",
+      "DGS",
+      "EFSA",
+      "NASEM",
+    ]) {
+      expect(text).toContain(fact);
+    }
+    // The same entity and host as the legal pages.
+    expect(await pageText(outDir, "terms.html")).toContain(`run by ${LEGAL_ENTITY}`);
+    expect(await pageText(outDir, "privacy.html")).toContain("netcup GmbH");
+  });
+
+  test("/editorial-policy covers claims checks, primary sources, comparisons, AI use and corrections", async () => {
+    const markup = await html("editorial-policy.html");
+    const text = await pageText(outDir, "editorial-policy.html");
+    expect(markup).toContain(`href="${GITHUB_URL}/tree/main/apps/site/scripts/wording-rules.ts"`);
+    for (const fact of [
+      "Figures are counted, not typed.",
+      "The device list is generated from the app’s code",
+      "iPhone and Android support are stated separately",
+      "OpenValens is not a medical device.",
+      "USPSTF",
+      "NICE",
+      "DGS",
+      "EFSA",
+      "NASEM",
+      "with the date we checked it",
+      "Drafts may be written with the help of AI tools.",
+      "it is checked against its sources",
+      CONTACT_EMAIL,
+    ]) {
+      expect(text).toContain(fact);
+    }
+  });
+
+  test("content pages show a Last updated date equal to their sitemap lastmod", async () => {
+    const xml = await readFile(join(outDir, "sitemap.xml"), "utf8");
+    for (const page of ["about", "editorial-policy", "devices"]) {
+      const markup = await html(`${page}.html`);
+      const shown =
+        /<p class="meta last-updated">[\s\S]*?<time datetime="([^"]+)">([^<]+)<\/time>/.exec(
+          markup,
+        );
+      expect(shown).not.toBeNull();
+      const modified = await dcModified(`${page}.html`);
+      expect(shown![1]).toBe(modified);
+      expect(shown![2]).toBe(formatReleaseDate(modified));
+      expect(xml).toContain(
+        `<loc>https://openvalens.com/${page}</loc>\n    <lastmod>${modified}</lastmod>`,
+      );
+    }
+    expect(await pageText(outDir, "about.html")).toContain("By the OpenValens team");
+  });
+
+  test("the Organization links /about and the editorial policy", async () => {
+    const blocks = jsonLdBlocks(await html()).map((json) => JSON.parse(json));
+    const organization = blocks.find((block) => block["@type"] === "Organization");
+    expect(organization).toMatchObject({
+      legalName: LEGAL_ENTITY,
+      url: "https://openvalens.com/",
+      mainEntityOfPage: "https://openvalens.com/about",
+      publishingPrinciples: "https://openvalens.com/editorial-policy",
+    });
+    expect(blocks.find((block) => block["@type"] === "WebSite")).toMatchObject({
+      publishingPrinciples: "https://openvalens.com/editorial-policy",
+    });
+    const about = jsonLdBlocks(await html("about.html")).map((json) => JSON.parse(json));
+    expect(about.find((block) => block["@type"] === "AboutPage")).toMatchObject({
+      url: "https://openvalens.com/about",
+      mainEntity: { "@type": "Organization", legalName: LEGAL_ENTITY },
+    });
+  });
+
+  test("every page's footer links About and the editorial policy", async () => {
+    for (const page of (await builtPages(outDir)).filter((built) => built.path !== "/404")) {
+      const footer = page.html.slice(page.html.lastIndexOf("<footer"));
+      expect({ page: page.file, about: footer.includes('href="/about"') }).toEqual({
+        page: page.file,
+        about: true,
+      });
+      expect(footer).toContain('href="/editorial-policy"');
+    }
+  });
+});
+
+describe("claims audit (#580)", () => {
+  test("/terms has its own meta description, and no two pages share one", async () => {
+    const pages = (await builtPages(outDir)).filter((page) => page.path !== "/404");
+    const descriptions = pages.map(
+      (page) => /<meta name="description" content="([^"]+)">/.exec(page.html)?.[1] ?? "",
+    );
+    expect(new Set(descriptions).size).toBe(descriptions.length);
+    const terms = descriptions[pages.findIndex((page) => page.path === "/terms")]!;
+    expect(terms).toContain("OpenValens Cloud");
+    expect(terms).not.toContain("service providers that process personal data");
+  });
+
+  test("/devices states iPhone and Android support separately", async () => {
+    const text = await pageText(outDir, "devices.html");
+    const platforms = platformDeviceCounts();
+    expect(text).not.toContain("The OpenValens app for iPhone and Android talks to these");
+    expect(platforms.android.sync).toBe(platforms.models);
+    expect(text).toContain(
+      `All ${platforms.android.sync} Supported models sync with the Android app; ${platforms.ios.sync} of them also sync with the iPhone app.`,
+    );
+    expect(text).toContain("Garmin Edge bike computers use Bluetooth Classic");
+  });
+});
+
+describe("wording rules (#585)", () => {
+  test("ban unverifiable security, compliance and freshness claims", () => {
+    for (const claim of [
+      "GDPR-compliant hosting",
+      "fully GDPR compliant",
+      "bank-level encryption",
+      "military-grade security",
+      "100% secure",
+      "an unhackable vault",
+      "real-time sync",
+      "updates in real time",
+    ]) {
+      expect({ claim, banned: BANNED_TERMS.some((term) => term.test(claim)) }).toEqual({
+        claim,
+        banned: true,
+      });
+    }
+    // Naming the law is not a compliance claim.
+    expect(BANNED_TERMS.some((term) => term.test("Legal basis (GDPR)"))).toBe(false);
   });
 });
