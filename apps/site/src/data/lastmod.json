@@ -4,6 +4,10 @@
       "date": "2026-12-11",
       "sha256": "524439b672374f20d0c3b0bcc2f246d82790fff37b7d4fd3981bbc981b83aaaf"
     },
+    "apps/site/src/lib/comparisons.ts": {
+      "date": "2026-12-11",
+      "sha256": "abb52eb44ea5bf68e31d7d7205b8bd545c49921a6d1b74bb9c40ad3ebe506974"
+    },
     "apps/site/src/lib/device-pages.ts": {
       "date": "2026-12-11",
       "sha256": "b4ab23eae98d187a5bf7c7c7d5f8595661c11f221d44b27357332c9ad53ce45d"
@@ -36,6 +40,14 @@
       "date": "2026-11-13",
       "sha256": "1a895a94f8dc588029b156954f31ebe88db16296ec569a794bf3d4d23d8e09d3"
     },
+    "apps/site/src/pages/compare/[slug].astro": {
+      "date": "2026-12-11",
+      "sha256": "b8890464cb37d0581196fb23a49a7421750ab188e0bf629b3f9a174d916cb364"
+    },
+    "apps/site/src/pages/compare/index.astro": {
+      "date": "2026-12-11",
+      "sha256": "5e04ea7378bf470745307af88373c3ff87df710526c98a68bf286e11244b2175"
+    },
     "apps/site/src/pages/devices.astro": {
       "date": "2026-12-11",
       "sha256": "931f9e22d3fcd445bc6428a0b3c71b7ef028ecea03540e92c24cf8751c4774db"
@@ -50,7 +62,7 @@
     },
     "apps/site/src/pages/editorial-policy.astro": {
       "date": "2026-12-11",
-      "sha256": "03b93c6182be54b993fc909d8cefe721ddcfa72785606861432b7497d7ed36c1"
+      "sha256": "ca23b0b410e84fc395555f21d54179ce5d0db4cdcf643397241730f4f7c7af7d"
     },
     "apps/site/src/pages/export/[slug].astro": {
       "date": "2026-12-11",
@@ -62,7 +74,7 @@
     },
     "apps/site/src/pages/index.astro": {
       "date": "2026-12-11",
-      "sha256": "c3e2b4ea6efaf1bb71386d70c8be02d0d87b79ade83ddfdced0db7ca5204455d"
+      "sha256": "a1568d631a128ad01e3be3b2871aa35d9f2176a720f80a8084a65e4c30e7d5bd"
     },
     "apps/site/src/pages/preventive-care/[region].astro": {
       "date": "2026-12-11",
@@ -223,6 +235,46 @@
     "docs/reference/mcp-tools.json": {
       "date": "2026-12-11",
       "sha256": "35a58d4349ae0a491abe94004f8954725168c578363fa29dd26747042f2c943b"
+    },
+    "docs/research/comparisons/bearable.md": {
+      "date": "2026-12-11",
+      "sha256": "0e9565d33430b19605f0d0ee01ba3f678967c0dac7899dfb600f280460e0f3d0"
+    },
+    "docs/research/comparisons/cronometer.md": {
+      "date": "2026-12-11",
+      "sha256": "4ff0dcbc3add963874e38b44f0136413ada51ca0590d25ecfc2e19f2c6211d7d"
+    },
+    "docs/research/comparisons/exist.md": {
+      "date": "2026-12-11",
+      "sha256": "6c74d602dcd40581d7a5149cfa617b6d26e368f12b29fe3d68fdfa67c7f9026b"
+    },
+    "docs/research/comparisons/fasten-health.md": {
+      "date": "2026-12-11",
+      "sha256": "9ce622ee0be9a9e3c69fa00867b011e15f5c16f538d03cedff08e91bca291cb2"
+    },
+    "docs/research/comparisons/gadgetbridge.md": {
+      "date": "2026-12-11",
+      "sha256": "3c9f960ecb2020e3c6c89df0afa64ef7b04dfb3bd57d1e60537ca930e4b74aed"
+    },
+    "docs/research/comparisons/garmin-connect.md": {
+      "date": "2026-12-11",
+      "sha256": "51b3816df03f2058f3a3bccd595629b6aaf4bdb344e8fcc43ff44a39e0be5aee"
+    },
+    "docs/research/comparisons/huawei-health.md": {
+      "date": "2026-12-11",
+      "sha256": "35a4675368f8bc4e41545b881684a1ca9e72492d51e95b12a2b56d180ed1c22c"
+    },
+    "docs/research/comparisons/myfitnesspal.md": {
+      "date": "2026-12-11",
+      "sha256": "8dd67f23158ada30933fb1cd258501f69dbe46179437c17e6c2801aa4b9dc49d"
+    },
+    "docs/research/comparisons/oura-whoop.md": {
+      "date": "2026-12-11",
+      "sha256": "a2549cdb39405d26aea1acf09c533a8b0af57e56f0be66c3d170315bcaa149fb"
+    },
+    "docs/research/comparisons/zepp.md": {
+      "date": "2026-12-11",
+      "sha256": "f7335931b0935dfea14fc3145d60b142961ec567deff610bec6c0f216a88de0d"
     },
     "docs/self-hosting/README.md": {
       "date": "2026-11-29",

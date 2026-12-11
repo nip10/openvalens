@@ -1051,7 +1051,7 @@ pre {
   border-bottom: 0;
 }
 
-/* Guides rendered from docs/ (AI apps, self-hosting), the MCP reference (#587, #588) */
+/* Breadcrumbs (device hubs, guides rendered from docs/, the MCP reference) */
 
 .breadcrumbs ol {
   display: flex;
@@ -1198,6 +1198,131 @@ pre {
 .guide-list span {
   color: var(--color-ink-3);
   font-size: 0.95rem;
+}
+
+/* Comparison pages (/compare, #589): the answer, the sourced claims table, the hub list */
+
+.compare-page .prose {
+  max-width: 52rem;
+}
+
+.compare-page .eyebrow a {
+  color: inherit;
+}
+
+.compare-page .lede {
+  max-width: none;
+  margin-bottom: 0.75rem;
+  font-size: 1.15rem;
+}
+
+.compare-checked {
+  color: var(--color-ink-2);
+}
+
+.table-scroll table.claims {
+  min-width: 44rem;
+}
+
+.claims tbody th {
+  width: 18%;
+  background: none;
+}
+
+.claims td {
+  width: 41%;
+}
+
+/* On phones each claim is a card: the attribute, then each product's cell under its name. */
+@media (max-width: 47.99rem) {
+  .table-scroll table.claims {
+    min-width: 0;
+  }
+
+  .claims thead {
+    display: none;
+  }
+
+  .claims tr,
+  .claims tbody th,
+  .claims td {
+    display: block;
+    width: auto;
+  }
+
+  .claims tbody th {
+    padding-bottom: 0.25rem;
+    border-bottom: 0;
+  }
+
+  .claims td {
+    padding-top: 0.4rem;
+    border-bottom: 0;
+  }
+
+  .claims td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--color-ink-3);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .claims tr {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .claims tr:last-child {
+    border-bottom: 0;
+  }
+}
+
+.claim-source {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--color-ink-3);
+  font-size: 0.85rem;
+}
+
+.compare-faq h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.compare-note {
+  margin-top: 2.5rem;
+  font-size: 0.95rem;
+}
+
+.prose .compare-list {
+  display: grid;
+  gap: 1rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .compare-list li {
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--color-rule-2);
+  border-radius: var(--radius-control);
+  background: var(--color-sheet);
+}
+
+.compare-list h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.3rem;
+}
+
+.compare-list p {
+  margin: 0 0 0.35rem;
+}
+
+.compare-list .meta {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: 0.9rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1359,22 +1484,6 @@ pre {
 }
 
 /* Device hubs and model pages (/devices/<brand>[/<model>], src/lib/device-pages.ts) */
-
-.breadcrumbs ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.5rem;
-  margin: 0 0 1.25rem;
-  padding: 0;
-  list-style: none;
-  color: var(--color-ink-3);
-  font-size: 0.9rem;
-}
-
-.breadcrumbs li + li::before {
-  content: "›";
-  margin-right: 0.5rem;
-}
 
 .device-page .lede {
   max-width: 40rem;

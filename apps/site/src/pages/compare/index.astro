@@ -1,0 +1,78 @@
+---
+/**
+ * The `/compare` hub (#589): every comparison page, in the order of fit the
+ * issue set, with the date its claims were checked. Linked from the footer.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LastUpdated from "../../components/LastUpdated.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import { formatReleaseDate } from "../../lib/changelog";
+import { comparisons } from "../../lib/comparisons";
+import { breadcrumbSchema, itemListSchema } from "../../lib/structuredData";
+import { GITHUB_URL } from "../../lib/site";
+
+const pages = comparisons();
+const indexed = pages.filter((page) => !page.noindex);
+
+const nav = [
+  { href: "/", label: "Home" },
+  { href: "/compare", label: "Compare", current: true },
+  { href: "/devices", label: "Devices" },
+  { href: GITHUB_URL, label: "Source" },
+];
+---
+
+<BaseLayout
+  jsonLd={[
+    breadcrumbSchema([{ name: "Compare", path: "/compare" }]),
+    itemListSchema(
+      "Comparisons",
+      indexed.map((page) => ({ name: page.h1, path: `/compare/${page.slug}` })),
+    ),
+  ]}
+  title="OpenValens compared: open-source alternatives to health and fitness apps"
+  description="How OpenValens compares with Garmin Connect, Zepp, Huawei Health, MyFitnessPal, Cronometer and others: sourced, dated, and honest about where they're better."
+  lastmodFiles={[...pages.map((page) => page.research.file), "src/lib/comparisons.ts"]}
+  lastmodDates={pages.map((page) => page.research.checked)}
+>
+  <SiteHeader links={nav} />
+  <main id="top" class="wrap legal compare-page">
+    <article class="prose">
+      <p class="eyebrow">Compare</p>
+      <h1>OpenValens compared</h1>
+      <p class="lede">
+        OpenValens is an open-source health record you can use on OpenValens Cloud, hosted in
+        Germany, or host yourself. These pages compare it with the apps people use for their watch
+        data, food diaries and trackers: who should pick which, where the other app is better, and
+        how to move your data.
+      </p>
+      <LastUpdated author="OpenValens team" />
+      <p>
+        Every statement about another product links the page we read it on, with the date we
+        checked it. We check them again every quarter; see our
+        <a href="/editorial-policy#comparisons">editorial policy</a>.
+      </p>
+
+      <ul class="compare-list">
+        {
+          pages.map((page) => (
+            <li>
+              <h2>
+                <a href={`/compare/${page.slug}`}>{page.h1}</a>
+              </h2>
+              <p>{page.hubSummary}</p>
+              <p class="meta">
+                {page.research.category} · claims checked{" "}
+                <time datetime={page.research.checked}>
+                  {formatReleaseDate(page.research.checked)}
+                </time>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </article>
+  </main>
+  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+</BaseLayout>

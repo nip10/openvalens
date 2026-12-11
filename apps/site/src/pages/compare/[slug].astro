@@ -1,0 +1,175 @@
+---
+/**
+ * One `/compare/<slug>` page (#589). What it says about the other product is
+ * the research file in `docs/research/comparisons/` (claims with a source and
+ * a checked date, where they're better, who should pick which); the page's own
+ * copy is `lib/comparisons.ts`. Answer first, then the sourced table.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LastUpdated from "../../components/LastUpdated.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import { formatReleaseDate } from "../../lib/changelog";
+import {
+  availableExportGuides,
+  claimOf,
+  comparisons,
+  inlineHtml,
+  sourceLabel,
+  type Comparison,
+} from "../../lib/comparisons";
+import { breadcrumbSchema } from "../../lib/structuredData";
+import { CONTACT_EMAIL, GITHUB_URL } from "../../lib/site";
+
+export function getStaticPaths() {
+  return comparisons().map((comparison) => ({
+    params: { slug: comparison.slug },
+    props: { comparison },
+  }));
+}
+
+interface Props {
+  comparison: Comparison;
+}
+
+const { comparison } = Astro.props;
+const { research } = comparison;
+const name = comparison.shortName;
+const verb = comparison.verb ?? "is";
+const checked = formatReleaseDate(research.checked);
+const exportClaim = claimOf(research, comparison.switching.exportClaim);
+const guides = availableExportGuides(comparison);
+const researchUrl = `${GITHUB_URL}/blob/main/${research.file}`;
+
+const nav = [
+  { href: "/", label: "Home" },
+  { href: "/compare", label: "Compare", current: true },
+  { href: "/devices", label: "Devices" },
+  { href: GITHUB_URL, label: "Source" },
+];
+---
+
+<BaseLayout
+  jsonLd={[
+    breadcrumbSchema([
+      { name: "Compare", path: "/compare" },
+      { name: comparison.h1, path: `/compare/${comparison.slug}` },
+    ]),
+  ]}
+  title={comparison.title}
+  description={comparison.description}
+  noindex={comparison.noindex}
+  lastmodFiles={[research.file, "src/lib/comparisons.ts"]}
+  lastmodDates={[research.checked]}
+>
+  <SiteHeader links={nav} />
+  <main id="top" class="wrap legal compare-page">
+    <article class="prose" data-compare={comparison.slug}>
+      <p class="eyebrow"><a href="/compare">Compare</a> · {research.category}</p>
+      <h1>{comparison.h1}</h1>
+      <p class="lede compare-answer" data-answer>{comparison.answer}</p>
+      <LastUpdated author="OpenValens team" />
+
+      <h2 id="who-should-pick">Who should pick which?</h2>
+      <ul>
+        {research.whoShouldPick.map((item) => <li>{item}</li>)}
+      </ul>
+
+      <h2 id="compared">{research.column} and OpenValens compared</h2>
+      <p class="compare-checked">
+        Every statement about {name} links the page we read it on. We checked them all on
+        <time datetime={research.checked}>{checked}</time>. Prices vary by country and change
+        often, so check them before you decide.
+      </p>
+      <div class="table-scroll">
+        <table class="claims">
+          <thead>
+            <tr>
+              <th scope="col">What</th>
+              <th scope="col">{research.column}</th>
+              <th scope="col">OpenValens</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              research.claims.map((claim) => (
+                <tr data-claim={claim.attribute}>
+                  <th scope="row">{claim.attribute}</th>
+                  <td data-label={research.column}>
+                    {claim.theirs}
+                    <span class="claim-source">
+                      <a href={claim.source}>{sourceLabel(claim.source)}</a>, checked{" "}
+                      <time datetime={claim.checked}>{formatReleaseDate(claim.checked)}</time>
+                    </span>
+                  </td>
+                  <td data-label="OpenValens">{claim.ours}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="where-they-are-better">Where {name} {verb} better</h2>
+      <ul data-better>
+        {research.better.map((item) => <li>{item}</li>)}
+      </ul>
+
+      <h2 id="where-openvalens-is-different">Where OpenValens is different</h2>
+      <ul>
+        {comparison.different.map((item) => <li set:html={inlineHtml(item)} />)}
+      </ul>
+
+      <h2 id="switching">Switching: how to move your data</h2>
+      <p>
+        {comparison.switching.exportText}
+        (<a href={exportClaim.source}>{sourceLabel(exportClaim.source)}</a>)
+      </p>
+      <ul>
+        {comparison.switching.intoOpenValens.map((item) => <li set:html={inlineHtml(item)} />)}
+      </ul>
+      {
+        guides.length > 0 && (
+          <p>
+            Step by step:{" "}
+            {guides.map((guide, index) => (
+              <>
+                {index > 0 && " · "}
+                <a href={`${GITHUB_URL}/blob/main/${guide.file}`}>{guide.label}</a>
+              </>
+            ))}
+            .
+          </p>
+        )
+      }
+      <p>
+        OpenValens can't import export files from other apps yet, so keep your export as your own
+        archive. Leaving OpenValens is the same in every plan: your whole record downloads as a ZIP
+        of JSON files, and chosen records as CSV or a printable page (<a href="/support#export"
+          >how to export</a
+        >).
+      </p>
+
+      <h2 id="questions">Questions</h2>
+      {
+        comparison.faq.map((entry) => (
+          <section class="compare-faq">
+            <h3>{entry.question}</h3>
+            <p set:html={inlineHtml(entry.answer)} />
+          </section>
+        ))
+      }
+
+      <p class="note compare-note">
+        OpenValens is not affiliated with {research.name}, and product names are trademarks of
+        their owners. The research behind this page, with a quote
+        for every claim, is <a href={researchUrl}>on GitHub</a>. How we check comparisons is in our
+        <a href="/editorial-policy#comparisons">editorial policy</a>. Something out of date? Open
+        an <a href={`${GITHUB_URL}/issues`}>issue</a> or email
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      </p>
+      <p><a href="/compare">All comparisons</a></p>
+    </article>
+  </main>
+  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+</BaseLayout>
