@@ -1,4 +1,4 @@
-<!-- Published at https://openvalens.com/privacy from apps/site/src/privacy.html, which is the
+<!-- Published at https://openvalens.com/privacy from apps/site/src/pages/privacy.astro, which is the
 source of truth. Change the page first, then regenerate this copy. The company's
 NIPC is still to be added to section 1. -->
 

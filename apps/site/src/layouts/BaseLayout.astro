@@ -1,0 +1,104 @@
+---
+/**
+ * Every page's document: the `<head>` (Astro adds the CSP `<meta>` with the
+ * hashes of anything it inlines; see `astro.config.ts`) and the body the page
+ * passes in. The page's own source file and translations are found from its
+ * route (`lib/pages.ts`), so a new page needs no registration anywhere.
+ *
+ * Pages add their header, `<main>` and footer themselves (`SiteHeader`,
+ * `SiteFooter`). Extra `<head>` elements go in the `head` slot.
+ */
+import SEO from "../components/SEO.astro";
+import { latestDate } from "../lib/lastmod";
+import { localeOfRoute, routeInLocale } from "../lib/locales";
+import { pageSourceFile, translatedLocales } from "../lib/pages";
+import { LOCALES, type Locale } from "../lib/site";
+import type { JsonLd } from "../lib/structuredData";
+
+interface Props {
+  title: string;
+  description: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImageAlt?: string;
+  /** Kept out of search results and the sitemap (the 404 page). */
+  noindex?: boolean;
+  jsonLd?: readonly JsonLd[];
+  /**
+   * Files the page is generated from, besides its own source file (which is
+   * always counted): repository-relative, such as a data module, or
+   * `src/…` for a file of this site, such as a content entry's `filePath`.
+   */
+  lastmodFiles?: readonly string[];
+  /** `YYYY-MM-DD` dates of the data the page shows, such as the latest release. */
+  lastmodDates?: readonly string[];
+  /**
+   * Other-locale versions of this page by locale, for a dynamic route whose
+   * translations cannot be told from the page files. Found automatically otherwise.
+   */
+  alternates?: Partial<Record<Locale, string>>;
+}
+
+const {
+  title,
+  description,
+  ogTitle,
+  ogDescription,
+  ogImageAlt,
+  noindex = false,
+  jsonLd,
+  lastmodFiles = [],
+  lastmodDates = [],
+  alternates: alternatesProp,
+} = Astro.props;
+
+const path =
+  Astro.url.pathname
+    .replace(/\.html$/, "")
+    .replace(/\/index$/, "")
+    .replace(/(.)\/$/, "$1") || "/";
+const locale = localeOfRoute(path);
+const alternates =
+  alternatesProp ??
+  Object.fromEntries(
+    translatedLocales(Astro.routePattern).map((other) => [other, routeInLocale(path, other)]),
+  );
+const lastmod = noindex
+  ? undefined
+  : latestDate(
+      [
+        pageSourceFile(Astro.routePattern),
+        ...lastmodFiles.map((file) => (file.startsWith("src/") ? `apps/site/${file}` : file)),
+      ],
+      lastmodDates,
+    );
+---
+
+<!doctype html>
+<html lang={LOCALES[locale].hreflang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <SEO
+      title={title}
+      description={description}
+      path={path}
+      ogTitle={ogTitle}
+      ogDescription={ogDescription}
+      ogImageAlt={ogImageAlt}
+      alternates={alternates}
+      noindex={noindex}
+      jsonLd={jsonLd}
+      lastmod={lastmod}
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#top">Skip to content</a>
+    <slot />
+  </body>
+</html>

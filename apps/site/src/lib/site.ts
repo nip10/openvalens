@@ -1,0 +1,68 @@
+/**
+ * Facts the whole site shares: its address, the links it points people to and
+ * the Cloud prices. Pages, the structured data (`structuredData.ts`) and the
+ * build checks (`scripts/postbuild.ts`) read them from here, so a price or URL
+ * is stated once.
+ */
+export const SITE_URL = "https://openvalens.com";
+export const SITE_NAME = "OpenValens";
+
+/** The hosted web app (`apps/web`); legacy app paths on this domain redirect there. */
+export const APP_URL = "https://app.openvalens.com";
+export const CLOUD_SIGNUP_URL = `${APP_URL}/signup`;
+export const DEMO_URL = `${APP_URL}/login?demo=true`;
+
+export const GITHUB_URL = "https://github.com/nip10/openvalens";
+export const LICENSE_URL = `${GITHUB_URL}/blob/main/LICENSE`;
+/** SPDX identifier of the project licence (root `package.json`). */
+export const LICENSE_SPDX = "AGPL-3.0-or-later";
+
+export const APP_STORE_URL = "https://apps.apple.com/app/openvalens/id6829515766";
+export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.openvalens.app";
+
+/** The 1200 x 630 social card, rendered from `og/site.html` by `scripts/render-og.ts`. */
+export const OG_IMAGE_PATH = "/og.png";
+export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;
+export const OG_IMAGE_ALT =
+  "OpenValens: Your whole health record, on your terms. Beside it, the dashboard of a synthetic demo account.";
+
+/** OpenValens Cloud prices, in euros with VAT included, as the home page states them. */
+export const CLOUD_PRICES = {
+  monthly: { amount: "7.99", label: "€7.99 / month", billingDuration: "P1M" },
+  yearly: { amount: "69", label: "€69 / year", billingDuration: "P1Y" },
+} as const;
+export const PRICE_CURRENCY = "EUR";
+
+/**
+ * The public IndexNow key (#582). Not a secret: search engines fetch it from
+ * `/<key>.txt` to check that a ping came from this site.
+ */
+export const INDEXNOW_KEY = "7fdd063fd999ac84e52b7e5d101ebf00";
+
+/** Locales the site can be built in; English is unprefixed, pt-PT lives under `/pt/`. */
+export const LOCALES = {
+  en: { path: "", hreflang: "en" },
+  pt: { path: "/pt", hreflang: "pt-PT" },
+} as const;
+export type Locale = keyof typeof LOCALES;
+export const DEFAULT_LOCALE: Locale = "en";
+
+/** An absolute URL on this site for a path such as `/devices` (`/` for the home page). */
+export function siteUrl(path: string): string {
+  return path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
+}
+
+/**
+ * The CSP every page carries in a `<meta>`. Astro adds `script-src` and
+ * `style-src` with `'self'` and the hashes of anything it inlines
+ * (`astro.config.ts`). `frame-ancestors` only works as a header, so
+ * `scripts/postbuild.ts` adds it to `_headers`.
+ */
+export const CSP_DIRECTIVES = [
+  "default-src 'none'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+] as const;

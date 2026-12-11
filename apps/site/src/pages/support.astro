@@ -1,0 +1,155 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { breadcrumbSchema } from "../lib/structuredData";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+---
+
+<BaseLayout
+  jsonLd={[breadcrumbSchema([{ name: "Support", path: "/support" }])]}
+  title="Support · OpenValens"
+  description="Get help with OpenValens: signing in, billing, exporting and deleting your account."
+>
+  <SiteHeader />
+  <main id="top" class="wrap legal">
+    <article class="prose">
+      <p class="eyebrow">Help</p>
+      <h1>Support</h1>
+      <p>
+        Write to <a href="mailto:hello@openvalens.com">hello@openvalens.com</a> from the email
+        address of your account. We reply on working days, usually within two. Tell us whether you
+        use OpenValens Cloud or your own server, and which app (web, iPhone or Android) and
+        version.
+      </p>
+      <p>
+        Is OpenValens Cloud down? The
+        <a href="https://stats.uptimerobot.com/hYgbJCzAWr" id="status">status page</a> shows
+        whether the site, the app, the server and email are up, checked every five minutes.
+      </p>
+      <p class="note">
+        <strong>OpenValens cannot help with medical questions.</strong> Talk to a qualified
+        healthcare professional about your health. In an emergency, call 112 (or your local
+        emergency number).
+      </p>
+
+      <h2 id="sign-in">Signing in</h2>
+      <ul>
+        <li>
+          <strong>Email link.</strong> Enter your email and open the link we send. Links expire
+          after a short time and work once; if one has expired, ask for a new one. Check your spam
+          folder if nothing arrives within a few minutes.
+        </li>
+        <li>
+          <strong>Google or Apple.</strong> Use the same method you created the account with. If
+          you chose “Hide my email” with Apple, your account uses Apple's relay address.
+        </li>
+        <li>
+          <strong>The app asks for a server.</strong> Choose <strong>OpenValens Cloud</strong> for
+          a Cloud account, or enter the address of your own server.
+        </li>
+      </ul>
+
+      <h2 id="billing">Subscription and invoices</h2>
+      <p>
+        The workspace owner manages the subscription on the web, in
+        <strong>Settings › Plan &amp; billing</strong>: plan, trial, card, invoices and
+        cancellation. Invited members are covered by the owner's plan and never pay.
+      </p>
+
+      <h2 id="export">Export your data</h2>
+      <p>
+        In <strong>Settings › Export records</strong>, prepare a complete export of your account
+        and download it as a ZIP file when it is ready. You can also download the clinical record
+        as JSON and single sections as CSV or a printable page.
+      </p>
+
+      <h2 id="delete-account">Delete your account and data</h2>
+      <p>
+        You can delete your OpenValens Cloud account and all of its data at any time, in any
+        subscription state, also after a trial has ended. There are three ways.
+      </p>
+      <h3>In the app</h3>
+      <ol>
+        <li>Open the OpenValens app on your iPhone or Android phone and sign in.</li>
+        <li>Open <strong>Settings</strong> and go to <strong>Delete account</strong>.</li>
+        <li>
+          Type the requested text and tap <strong>Delete everything</strong>. You may be asked to
+          sign in again first.
+        </li>
+      </ol>
+      <h3>On the web</h3>
+      <ol>
+        <li>Sign in at <a href="https://app.openvalens.com">app.openvalens.com</a>.</li>
+        <li>
+          Open <strong>Settings</strong> and choose <strong>Delete account and all data</strong>.
+        </li>
+        <li>Confirm by typing the requested text. You may be asked to sign in again first.</li>
+      </ol>
+      <h3>By email</h3>
+      <p>
+        Write to <a href="mailto:hello@openvalens.com">hello@openvalens.com</a> from the email
+        address of your account and ask us to delete it. This also works if you cannot sign in. We
+        confirm it is you and delete the account within one month.
+      </p>
+      <h3>What is deleted</h3>
+      <p>
+        Your account and everything recorded about you (health records, photos, AI conversations,
+        sessions and push tokens), and every workspace you own with everything in it. Your
+        memberships in other people's workspaces end. An active subscription is cancelled. If
+        another person also owns one of your workspaces, the app asks you to remove them or
+        transfer the workspace first. If a workspace you own holds another member's own entries,
+        such as their workouts, sleep, weigh-ins or body composition, deletion is refused until
+        that member is removed, so their records are never deleted with yours.
+      </p>
+      <h3>What is kept</h3>
+      <ul>
+        <li>
+          <strong>Invoices</strong>, which Stripe keeps for 10 years, as Portuguese tax law
+          requires. They contain your billing email and address, never health data.
+        </li>
+        <li>
+          <strong>Backups</strong>, for up to 14 days after deletion, then overwritten. If a
+          backup is ever restored, your deletion is applied again.
+        </li>
+        <li>
+          <strong>Security events and erasure records</strong>, with ids and counts only and no
+          content. Your user reference is removed from security events; erasure records are kept
+          so a deletion can be repeated after a restore.
+        </li>
+      </ul>
+      <p>
+        To stop syncing without deleting anything, remove OpenValens's access in Apple Health or
+        Health Connect, and sign out of the app.
+      </p>
+
+      <h2 id="privacy">Privacy requests</h2>
+      <p>
+        For access, correction, objection or any other request under the GDPR, write to
+        <a href="mailto:hello@openvalens.com">hello@openvalens.com</a>. The
+        <a href="/privacy">privacy policy</a> explains what we collect and your rights.
+      </p>
+
+      <h2 id="self-hosting">Self-hosting</h2>
+      <p>
+        If you run your own server, the
+        <a href="https://github.com/nip10/openvalens/blob/main/docs/self-hosting/install.md"
+          >install guide</a
+        >
+        and
+        <a href="https://github.com/nip10/openvalens/tree/main/docs/self-hosting"
+          >self-hosting docs</a
+        >
+        cover setup, backups and upgrades. Report bugs and ask questions in
+        <a href="https://github.com/nip10/openvalens/issues">GitHub issues</a>. Your server's
+        operator, not OpenValens, is responsible for the data on it.
+      </p>
+
+      <h2 id="security">Security issues</h2>
+      <p>
+        Please do not report vulnerabilities in public issues. Follow the
+        <a href="https://github.com/nip10/openvalens/blob/main/SECURITY.md">security policy</a>.
+      </p>
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

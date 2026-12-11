@@ -15,7 +15,7 @@ the wording rules. `[CONFIRM]` marks a fact the owner checks before submitting.
 | App Store   | https://apps.apple.com/app/openvalens/id6829515766 (App Store Connect app id `6829515766`) | 1.3.0 (build 12) approved after an expedited review and on sale since 2026-12-11. China mainland is excluded |
 
 The landing site links both stores with their official badges, served from
-`apps/site/src/badges/` (#361).
+`apps/site/public/badges/` (#361).
 
 ## Where the text lives
 
@@ -231,7 +231,7 @@ answers the medical-functionality question.
 
 Before submitting, the privacy policy must name the new data type, because
 Play checks it against the declaration. Privacy version `2026-11-14`
-(`apps/site/src/privacy.html`, `docs/legal/privacy.md`,
+(`apps/site/src/pages/privacy.astro`, `docs/legal/privacy.md`,
 `docs/legal/data-map.md`) names mindfulness sessions (Mindful Minutes in Apple
 Health, mindfulness sessions in Health Connect) and, on iOS 18 or later, State
 of Mind daily moods, read only for a tracker the person links. Publish it

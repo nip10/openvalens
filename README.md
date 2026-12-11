@@ -16,18 +16,18 @@ workspace is invite-only, and you can export all of it at any time.
 > [Google Play](https://play.google.com/store/apps/details?id=com.openvalens.app),
 > and connects to Cloud or to your own instance.
 
-![The OpenValens dashboard: sleep, steps, heart rate and weight tiles over a 90-day weight chart](apps/site/src/screenshots/dashboard.webp)
+![The OpenValens dashboard: sleep, steps, heart rate and weight tiles over a 90-day weight chart](apps/site/public/screenshots/dashboard.webp)
 
 <table>
   <tr>
-    <td width="33%"><img src="apps/site/src/screenshots/sleep.webp" alt="Sleep: last night's duration and stages, averages and a 30-day trend" /><br />Sleep</td>
-    <td width="33%"><img src="apps/site/src/screenshots/meal-diary.webp" alt="Meal diary: today's energy, protein, carbohydrate, fat and fibre totals" /><br />Meal diary</td>
-    <td width="33%"><img src="apps/site/src/screenshots/labs.webp" alt="Labs: one card per marker with its latest reading" /><br />Labs</td>
+    <td width="33%"><img src="apps/site/public/screenshots/sleep.webp" alt="Sleep: last night's duration and stages, averages and a 30-day trend" /><br />Sleep</td>
+    <td width="33%"><img src="apps/site/public/screenshots/meal-diary.webp" alt="Meal diary: today's energy, protein, carbohydrate, fat and fibre totals" /><br />Meal diary</td>
+    <td width="33%"><img src="apps/site/public/screenshots/labs.webp" alt="Labs: one card per marker with its latest reading" /><br />Labs</td>
   </tr>
   <tr>
-    <td width="33%"><img src="apps/site/src/screenshots/workouts.webp" alt="Workouts: weekly active minutes next to the WHO range, and effort points by day" /><br />Workouts</td>
-    <td width="33%"><img src="apps/site/src/screenshots/dashboard-dark.webp" alt="The dashboard in dark mode" /><br />Dark mode</td>
-    <td width="33%"><img src="apps/site/src/screenshots/settings.webp" alt="Settings: account, language and units" /><br />Settings</td>
+    <td width="33%"><img src="apps/site/public/screenshots/workouts.webp" alt="Workouts: weekly active minutes next to the WHO range, and effort points by day" /><br />Workouts</td>
+    <td width="33%"><img src="apps/site/public/screenshots/dashboard-dark.webp" alt="The dashboard in dark mode" /><br />Dark mode</td>
+    <td width="33%"><img src="apps/site/public/screenshots/settings.webp" alt="Settings: account, language and units" /><br />Settings</td>
   </tr>
 </table>
 
@@ -310,26 +310,30 @@ After changing auth plugins or schema options, run `bun run auth:generate` from 
 
 ### Landing site
 
-`apps/site` is the static landing page, in the app's Bloom look
-([DESIGN.md](DESIGN.md)): plain HTML, CSS, SVG and WebP screenshots with no
+`apps/site` is the landing site, in the app's Bloom look
+([DESIGN.md](DESIGN.md)): pages pre-rendered to static HTML by
+[Astro](https://astro.build), with React islands only where a page needs
 JavaScript, no web fonts and no third-party requests. Headlines use Fraunces
 and text uses Figtree only when they are installed on the visitor's device;
-otherwise a system serif and sans stack (the CSP has no `font-src`). `bun run --cwd apps/site
-build` writes it to `apps/site/dist` (upload that directory to any static
-host); the build fails if any page loads a resource from another origin, and
-the page carries a strict same-origin Content Security Policy (also written to
-`dist/_headers`). `apps/site/scripts/build.test.ts` checks the output, the
-banned-wording list and the stated limits in CI.
+otherwise a system serif and sans stack. `bun run --cwd apps/site build` writes
+it to `apps/site/dist`, with `robots.txt`, `sitemap.xml` (dated by when each
+page last changed, from `apps/site/src/data/lastmod.json`) and the pages'
+JSON-LD. The build fails if any page loads a resource from another origin, if
+an inline script or style is not covered by the page's Content Security Policy
+(Astro adds the hashes; also written to `dist/_headers`), or if the JSON-LD
+disagrees with the page. `apps/site/scripts/build.test.ts` checks the output,
+the banned-wording list and the stated limits in CI. After editing a page, run
+`bun run --cwd apps/site lastmod` to record its new date.
 
 Screenshots must come from synthetic data only. The ones in
-`apps/site/src/screenshots` were captured from a local, disposable instance
+`apps/site/public/screenshots` were captured from a local, disposable instance
 whose only account is a synthetic demo account. `bun run demo:seed` creates
 that account (Alex Morgan, about 90 days of synthetic data in every module)
 deterministically in a disposable `openvalens_demo` database; see
 [`packages/demo-seed`](packages/demo-seed/README.md).
 `apps/site/scripts/capture-screenshots.ts` documents how to recapture them.
 
-`apps/site/Dockerfile` serves the built site with nginx and the same headers. Set `SITE_APP_URL` to the web app's origin (for example `https://app.openvalens.com`): any path the site does not have is redirected there, so old app links and emailed sign-in links keep working after the app moves to its own subdomain.
+`apps/site/Dockerfile` serves the built site with nginx and the same headers. Set `SITE_APP_URL` to the web app's origin (for example `https://app.openvalens.com`): the app's old paths on this domain (`/rpc`, `/api`, sign-in links and app routes) are redirected there, so old app links and emailed sign-in links keep working after the app moved to its own subdomain. Any other unknown path gets the site's 404 page.
 
 ## Security
 

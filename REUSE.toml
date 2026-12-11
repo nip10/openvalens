@@ -17,7 +17,7 @@ SPDX-License-Identifier = "MIT"
 # Google's official "Get it on Google Play" badge, used unmodified under the
 # Google Play badge guidelines (#361).
 [[annotations]]
-path = "apps/site/src/badges/google-play.png"
+path = "apps/site/public/badges/google-play.png"
 precedence = "override"
 SPDX-FileCopyrightText = "Google LLC"
 SPDX-License-Identifier = "LicenseRef-Google-Play-Badge"

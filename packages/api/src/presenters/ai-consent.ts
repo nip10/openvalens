@@ -4,7 +4,7 @@
  * is sent before "Agree", and where to turn it off. Shared by web and mobile so
  * both say the same; text is returned as message descriptors the apps render
  * with Lingui. Matches the privacy policy's "AI assistant" paragraph
- * (`apps/site/src/privacy.html`, section 7).
+ * (`apps/site/src/pages/privacy.astro`, section 7).
  *
  * The record list mirrors the Coach's tools (`createAiCoachTools` in
  * `@openvalens/ai`): keep them in step when a tool is added.

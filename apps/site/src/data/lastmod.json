@@ -1,0 +1,44 @@
+{
+  "files": {
+    "apps/site/src/pages/404.astro": {
+      "date": "2026-12-11",
+      "sha256": "d1e5ef3f69f5a32f88465b052bbc0b924363b49e894f519c4ad2fa1ec45a6670"
+    },
+    "apps/site/src/pages/changelog.astro": {
+      "date": "2026-11-13",
+      "sha256": "1a895a94f8dc588029b156954f31ebe88db16296ec569a794bf3d4d23d8e09d3"
+    },
+    "apps/site/src/pages/devices.astro": {
+      "date": "2026-11-15",
+      "sha256": "c80ca13c31b67688c29551fe03ddd14f3b6108d2d600652ef0ba03dddaeefbae"
+    },
+    "apps/site/src/pages/index.astro": {
+      "date": "2026-12-11",
+      "sha256": "8531212d309afca46622e090384cc78c47d9842071e8d8e6363dea4fe1625d91"
+    },
+    "apps/site/src/pages/privacy.astro": {
+      "date": "2026-11-15",
+      "sha256": "79d7732cb037824d920e4423bbb0c20e53a812cc771058acfabd4d502c11a64c"
+    },
+    "apps/site/src/pages/subprocessors.astro": {
+      "date": "2026-11-02",
+      "sha256": "e29b28a32b2fa3203b304117b0b6778418a282d3b42a39c21ba816a2c2be2b3c"
+    },
+    "apps/site/src/pages/support.astro": {
+      "date": "2026-11-15",
+      "sha256": "91fd90fb376a9d1fe2fce909f1d5b97f15200a91d494679d722d9154f731aa55"
+    },
+    "apps/site/src/pages/terms.astro": {
+      "date": "2026-11-15",
+      "sha256": "ba16544a90b2ced8a222745f27cbb618190f8b48c5251e78dc7424c370b8c184"
+    },
+    "packages/health-record/src/device-support-status.ts": {
+      "date": "2026-11-15",
+      "sha256": "5f17139036ae4c7c2644c54f2b385d4319755ce227c5436dfa3c77707c3b757d"
+    },
+    "packages/health-record/src/direct-device-models.ts": {
+      "date": "2026-11-12",
+      "sha256": "98266477437bf895b04bb549dfca9719479ecc9d868416bbd793122f252b661c"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+---
+/**
+ * The header of every page but the home page: the brand, which links home,
+ * and a short site menu. `links` replaces the default menu; mark the page's
+ * own entry with `current`.
+ */
+import { GITHUB_URL } from "../lib/site";
+
+type NavLink = { href: string; label: string; current?: boolean };
+
+interface Props {
+  links?: readonly NavLink[];
+}
+
+const {
+  links = [
+    { href: "/", label: "Home" },
+    { href: "/support", label: "Support" },
+    { href: "/privacy", label: "Privacy" },
+    { href: GITHUB_URL, label: "Source" },
+  ],
+} = Astro.props;
+---
+
+<header class="wrap site-header">
+  <a class="brand" href="/"
+    ><img src="/favicon.svg" alt="" width="32" height="32" /><span>OpenValens</span></a
+  >
+  <nav aria-label="Site">
+    {
+      links.map((link) => (
+        <a href={link.href} aria-current={link.current ? "page" : undefined}>
+          {link.label}
+        </a>
+      ))
+    }
+  </nav>
+</header>

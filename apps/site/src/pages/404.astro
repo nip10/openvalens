@@ -1,0 +1,31 @@
+---
+/** The not-found page nginx serves with status 404 for any path the site does not have. */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { APP_URL } from "../lib/site";
+---
+
+<BaseLayout
+  title="Page not found · OpenValens"
+  description="There is no page at this address on openvalens.com."
+  noindex
+>
+  <SiteHeader />
+  <main id="top" class="wrap legal">
+    <article class="prose">
+      <p class="eyebrow">Error 404</p>
+      <h1>Page not found</h1>
+      <p>There is no page at this address. It may have moved, or the link may be mistyped.</p>
+      <ul>
+        <li><a href="/">Go to the home page</a></li>
+        <li><a href="/devices">See the supported devices</a></li>
+        <li><a href="/support">Get support</a></li>
+        <li>
+          Looking for the app? Sign in at <a href={APP_URL}>app.openvalens.com</a>.
+        </li>
+      </ul>
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * Renders the Open Graph cards (1200 x 630 PNG) from their HTML sources in
- * `apps/site/og/`: the landing site's card to `apps/site/src/og.png` and the web
+ * `apps/site/og/`: the landing site's card to `apps/site/public/og.png` and the web
  * app's to `apps/web/public/og.png`.
  *
  * The cards use the app's Fraunces and Figtree from `@fontsource-variable` and
@@ -27,7 +27,7 @@ const ROOT = join(import.meta.dir, "..", "..", "..");
 export type Card = { source: string; out: string };
 
 export const CARDS: readonly Card[] = [
-  { source: "apps/site/og/site.html", out: "apps/site/src/og.png" },
+  { source: "apps/site/og/site.html", out: "apps/site/public/og.png" },
   { source: "apps/site/og/app.html", out: "apps/web/public/og.png" },
 ];
 

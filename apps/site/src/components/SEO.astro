@@ -1,0 +1,81 @@
+---
+/**
+ * The page's search and social metadata: title, description, canonical URL,
+ * hreflang alternates, Open Graph and Twitter cards, robots, JSON-LD and the
+ * page's change date (`dcterms.modified`, which the sitemap's `lastmod` is
+ * read from; see `scripts/postbuild.ts`).
+ */
+import { serializeJsonLd, type JsonLd } from "../lib/structuredData";
+import {
+  LOCALES,
+  OG_IMAGE_ALT,
+  OG_IMAGE_PATH,
+  OG_IMAGE_SIZE,
+  SITE_NAME,
+  SITE_URL,
+  siteUrl,
+  type Locale,
+} from "../lib/site";
+
+interface Props {
+  title: string;
+  description: string;
+  /** The page's path, such as `/devices`; the canonical URL. */
+  path: string;
+  /** Social card title and description, when they differ from the page's. */
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImageAlt?: string;
+  /** Other-locale versions of this page, by locale (from `pages.ts`). */
+  alternates?: Partial<Record<Locale, string>>;
+  noindex?: boolean;
+  jsonLd?: readonly JsonLd[];
+  /** `YYYY-MM-DD`: when the page's content last changed. */
+  lastmod?: string;
+}
+
+const {
+  title,
+  description,
+  path,
+  ogTitle = title,
+  ogDescription = description,
+  ogImageAlt = OG_IMAGE_ALT,
+  alternates = {},
+  noindex = false,
+  jsonLd = [],
+  lastmod,
+} = Astro.props;
+
+const canonical = siteUrl(path);
+const ogImage = `${SITE_URL}${OG_IMAGE_PATH}`;
+const alternateLinks = (Object.entries(alternates) as [Locale, string][]).map(([locale, href]) => ({
+  hreflang: LOCALES[locale].hreflang,
+  href: siteUrl(href),
+}));
+const xDefault = alternates.en ? siteUrl(alternates.en) : undefined;
+---
+
+<meta name="description" content={description} />
+<title>{title}</title>
+<link rel="canonical" href={canonical} />
+{alternateLinks.map((link) => <link rel="alternate" hreflang={link.hreflang} href={link.href} />)}
+{alternateLinks.length > 0 && xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+{noindex && <meta name="robots" content="noindex" />}
+{lastmod && <meta name="dcterms.modified" content={lastmod} />}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:title" content={ogTitle} />
+<meta property="og:description" content={ogDescription} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content={String(OG_IMAGE_SIZE.width)} />
+<meta property="og:image:height" content={String(OG_IMAGE_SIZE.height)} />
+<meta property="og:image:alt" content={ogImageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={ogTitle} />
+<meta name="twitter:description" content={ogDescription} />
+<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={ogImageAlt} />
+{jsonLd.map((block) => <script is:inline type="application/ld+json" set:html={serializeJsonLd(block)} />)}

@@ -5,14 +5,26 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "build": "bun scripts/build.ts dist",
-    "check-types": "tsc --noEmit",
+    "dev": "astro dev",
+    "build": "bun scripts/build.ts",
+    "check-types": "astro check && tsc --noEmit",
+    "test": "bun test",
+    "lastmod": "bun scripts/lastmod.ts --write",
     "screenshots": "bun scripts/capture-screenshots.ts",
     "og": "bun scripts/render-og.ts"
   },
+  "dependencies": {
+    "@astrojs/react": "7.1.10",
+    "astro": "7.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
   "devDependencies": {
+    "@astrojs/check": "0.9.12",
     "@openvalens/config": "workspace:*",
     "@types/bun": "catalog:",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
     "typescript": "^6.0.3"
   }
 }

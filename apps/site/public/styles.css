@@ -1024,7 +1024,7 @@ pre {
   font-size: 0.95rem;
 }
 
-/* Supported devices (/devices, generated from the allowlist by scripts/devices.ts) */
+/* Supported devices (/devices, generated from the allowlist by src/lib/devices.ts) */
 
 .status {
   display: inline-block;

@@ -1,9 +1,13 @@
 /**
- * Landing site guards (Issue #66): the built output makes no third-party
- * request, carries a strict CSP, keeps its copy within the wording rules and
- * states the honest limits of the current release.
+ * Landing site guards (Issue #66, Astro since #576): the built output makes no
+ * third-party request, carries a strict CSP, keeps its copy within the wording
+ * rules, states the honest limits of the current release, and serves crawlers
+ * a robots.txt, a sitemap with honest dates and checked JSON-LD (#577, #581).
  *
- * Pure file work in a temporary directory; no network, no browser.
+ * Builds the site once into a temporary directory, in its own process (other
+ * test files replace globals Vite relies on) with the clock set far in the
+ * future, so any date taken from the build time would show. No network, no
+ * browser.
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
@@ -21,38 +25,85 @@ import {
   STATUS_LABELS,
   supportedDeviceCount,
   supportedDeviceCountLabel,
-} from "./devices";
+} from "../src/lib/devices";
+import { formatReleaseDate, renderChangelogFeed } from "../src/lib/changelog";
+import { latestDate, LASTMOD_MANIFEST } from "../src/lib/lastmod";
+import { localeOfRoute, routeInLocale } from "../src/lib/locales";
+import { NAMED_AGENTS, renderRobotsTxt } from "../src/lib/robots";
 import {
-  auditCss,
-  auditMarkup,
-  auditSite,
-  buildSite,
+  APP_STORE_URL,
+  CLOUD_PRICES,
   CLOUD_SIGNUP_URL,
-  formatReleaseDate,
-  SITE_CSP,
-  SITE_CSP_HEADER,
-  type Finding,
-} from "./build";
+  CSP_DIRECTIVES,
+  GITHUB_URL,
+  INDEXNOW_KEY,
+  PLAY_STORE_URL,
+} from "../src/lib/site";
+import { SOFTWARE_VERSION } from "../src/lib/structuredData";
+import { auditCss, auditMarkup, auditSite, cspHash, type Finding } from "./audit";
+import { pageSources, staleEntries } from "./lastmod";
+import {
+  builtPages,
+  checkStructuredData,
+  jsonLdBlocks,
+  pathOfHtmlFile,
+  type BuiltPage,
+} from "./postbuild";
+
+const SITE_DIR = join(import.meta.dir, "..");
+const REPO_ROOT = join(SITE_DIR, "..", "..");
+/** The clock during the build: a date no honest lastmod can have. */
+const BUILD_CLOCK = new Date("2099-06-15T12:00:00Z");
 
 let outDir: string;
 
 beforeAll(async () => {
   outDir = await mkdtemp(join(tmpdir(), "openvalens-site-"));
-  await buildSite(outDir);
-});
+  const build = Bun.spawn(
+    ["bun", "--preload", "./scripts/fixtures/fixed-clock.ts", "scripts/build.ts", outDir],
+    {
+      cwd: SITE_DIR,
+      env: { ...process.env, SITE_TEST_NOW: BUILD_CLOCK.toISOString() },
+      stdout: "pipe",
+      stderr: "pipe",
+    },
+  );
+  if ((await build.exited) !== 0) {
+    throw new Error(`site build failed:\n${await new Response(build.stderr).text()}`);
+  }
+}, 120_000);
 
 afterAll(async () => {
   await rm(outDir, { recursive: true, force: true });
 });
 
-/** Visible text of a built page: tags, comments and entities flattened. */
+async function html(page = "index.html"): Promise<string> {
+  return readFile(join(outDir, page), "utf8");
+}
+
+/** Visible text of a built page: tags, comments, scripts and entities flattened. */
 async function pageText(dir = outDir, page = "index.html"): Promise<string> {
-  const html = await readFile(join(dir, page), "utf8");
-  return html
+  const markup = await readFile(join(dir, page), "utf8");
+  return markup
     .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<script\b[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&[a-z]+;/g, " ")
     .replace(/\s+/g, " ");
+}
+
+function readNginx(): Promise<string> {
+  return readFile(join(SITE_DIR, "deploy", "default.conf.template"), "utf8");
+}
+
+/** The paths nginx redirects to the web app, as a regular expression. */
+async function legacyAppPattern(): Promise<RegExp> {
+  const conf = await readNginx();
+  const pattern = /location ~ (\^\/\(rpc\|[^ ]+) \{\s*return 301 \$\{SITE_APP_URL\}/.exec(
+    conf,
+  )?.[1];
+  expect(pattern).toBeDefined();
+  return new RegExp(pattern!);
 }
 
 describe("built site", () => {
@@ -60,23 +111,36 @@ describe("built site", () => {
     expect(await auditSite(outDir)).toEqual([]);
   });
 
-  test("the page carries the CSP and _headers sends it with frame-ancestors", async () => {
-    const html = await readFile(join(outDir, "index.html"), "utf8");
-    expect(html).toContain(`<meta http-equiv="Content-Security-Policy" content="${SITE_CSP}" />`);
-    expect(html).not.toContain("__SITE_CSP__");
+  test("every page carries the CSP <meta>, and _headers sends it with frame-ancestors", async () => {
+    for (const page of await builtPages(outDir)) {
+      const meta = /<meta http-equiv="content-security-policy" content="([^"]+)"/.exec(page.html);
+      expect({ page: page.file, csp: Boolean(meta) }).toEqual({ page: page.file, csp: true });
+      for (const directive of CSP_DIRECTIVES) expect(meta![1]).toContain(directive);
+      expect(meta![1]).toMatch(/script-src 'self'/);
+      expect(meta![1]).not.toMatch(/'unsafe-|https?:|\*/);
+      // A <meta> policy governs only what follows it: first in the <head>, after the charset.
+      const position = page.html.indexOf('<meta http-equiv="content-security-policy"');
+      expect(position).toBeLessThan(page.html.indexOf("<title>"));
+      expect(position).toBeLessThan(page.html.indexOf('<link rel="stylesheet"'));
+      expect(position).toBeGreaterThan(page.html.indexOf('<meta charset="utf-8">'));
+    }
     const headers = await readFile(join(outDir, "_headers"), "utf8");
-    expect(headers).toContain(`Content-Security-Policy: ${SITE_CSP_HEADER}`);
+    const csp = /Content-Security-Policy: (.+)/.exec(headers)?.[1] ?? "";
+    for (const directive of CSP_DIRECTIVES) expect(csp).toContain(directive);
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).not.toMatch(/'unsafe-|https?:|\*/);
     expect(headers).toContain("Referrer-Policy: no-referrer");
     expect(headers).toContain("Strict-Transport-Security: max-age=31536000\n");
   });
 
-  test("the page carries the canonical URL, Open Graph and Twitter card tags", async () => {
-    const html = await readFile(join(outDir, "index.html"), "utf8");
+  test("the home page carries the canonical URL, Open Graph and Twitter card tags", async () => {
+    const markup = await html();
     const meta = (key: "property" | "name", value: string) =>
       new RegExp(`<meta\\s+${key}="${value.replaceAll(".", "\\.")}"\\s+content="([^"]*)"`).exec(
-        html.replace(/\s+/g, " "),
+        markup.replace(/\s+/g, " "),
       )?.[1];
-    expect(html).toContain('<link rel="canonical" href="https://openvalens.com/" />');
+    expect(markup).toContain('<link rel="canonical" href="https://openvalens.com/">');
     expect(meta("name", "description")).toContain("private health record");
     expect(meta("property", "og:type")).toBe("website");
     expect(meta("property", "og:site_name")).toBe("OpenValens");
@@ -103,22 +167,12 @@ describe("built site", () => {
     expect(png.length).toBeLessThan(300 * 1024);
   });
 
-  test("the nginx allowlist serves og.png instead of redirecting it to the app", async () => {
-    const conf = await readFile(
-      join(import.meta.dir, "..", "deploy", "default.conf.template"),
-      "utf8",
-    );
-    expect(conf).toMatch(/location ~ \^\/\([^)]*og\\\.png/);
-  });
-
-  test("the CSP allows nothing but same-origin styles and images", () => {
-    expect(SITE_CSP).toContain("default-src 'none'");
-    expect(SITE_CSP).not.toMatch(/https?:|\*|'unsafe-|script-src|font-src|connect-src/);
-    expect(SITE_CSP_HEADER).toContain("frame-ancestors 'none'");
+  test("serves the IndexNow key file with exactly the key (#582)", async () => {
+    expect(await readFile(join(outDir, `${INDEXNOW_KEY}.txt`), "utf8")).toBe(INDEXNOW_KEY);
   });
 });
 
-describe("auditMarkup / auditCss catch third-party resources", () => {
+describe("auditMarkup / auditCss catch third-party resources and unhashed inline code", () => {
   const audit = (markup: string) => {
     const findings: Finding[] = [];
     auditMarkup("x.html", markup, findings);
@@ -126,7 +180,8 @@ describe("auditMarkup / auditCss catch third-party resources", () => {
   };
 
   test.each([
-    ['<script src="https://cdn.example.com/a.js"></script>', "<script"],
+    ['<script src="https://cdn.example.com/a.js"></script>', "<script src>"],
+    ['<script type="module" src="//cdn.example.com/a.js"></script>', "<script src>"],
     [
       '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">',
       "<link href>",
@@ -139,16 +194,37 @@ describe("auditMarkup / auditCss catch third-party resources", () => {
     ['<svg><image href="https://cdn.example/x.png"/></svg>', "<image href>"],
     ['<meta http-equiv="refresh" content="0; url=https://example.com">', "refresh"],
     ["<style>body{}</style>", "inline <style>"],
+    ["<script>alert(1)</script>", "inline <script>"],
+    ['<script type="module">import "/a.js"</script>', "inline <script>"],
+    ['<script type="application/ld+json" src="/data.json"></script>', "must not have a src"],
     ['<div style="color:red"></div>', "inline style"],
     ['<button onclick="x()"></button>', "onclick"],
   ])("%s", (markup, expected) => {
     expect(audit(markup).join("\n")).toContain(expected);
   });
 
-  test("allows crawler metadata: Open Graph <meta content> and <link rel=canonical>", () => {
+  test("allows an inline script or style whose hash is in the page's CSP <meta>", () => {
+    const code = "console.log(1)";
+    const style = "astro-island{display:contents}";
     expect(
       audit(
-        '<meta property="og:image" content="https://openvalens.com/og.png"><link rel="canonical" href="https://openvalens.com/">',
+        `<meta http-equiv="content-security-policy" content="default-src 'none'; script-src 'self' ${cspHash(code)}; style-src 'self' ${cspHash(style)}"><script>${code}</script><style>${style}</style>`,
+      ),
+    ).toEqual([]);
+  });
+
+  test("allows JSON-LD data blocks and same-origin module scripts", () => {
+    expect(
+      audit(
+        '<script type="application/ld+json">{"@context":"https://schema.org"}</script><script type="module" src="/_astro/a.js"></script>',
+      ),
+    ).toEqual([]);
+  });
+
+  test("allows crawler metadata: Open Graph <meta content>, canonical and hreflang links", () => {
+    expect(
+      audit(
+        '<meta property="og:image" content="https://openvalens.com/og.png"><link rel="canonical" href="https://openvalens.com/"><link rel="alternate" hreflang="pt-PT" href="https://openvalens.com/pt">',
       ),
     ).toEqual([]);
   });
@@ -175,17 +251,44 @@ describe("auditMarkup / auditCss catch third-party resources", () => {
   });
 });
 
+/** Text with the intended-purpose statement and the allowed phrases taken out. */
+function withoutAllowed(text: string): string {
+  let scanned = text;
+  const start = scanned.indexOf("OpenValens is a personal record-keeping");
+  if (start > -1) {
+    const end = scanned.indexOf("about your health.", start);
+    scanned = scanned.slice(0, start) + (end > -1 ? scanned.slice(end) : "");
+  }
+  for (const phrase of ALLOWED_PHRASES) scanned = scanned.replace(phrase, " ");
+  return scanned;
+}
+
+/**
+ * The legal documents state what OpenValens does not do ("we do not sell your
+ * data", "preventing abuse", a breach that "puts your data at risk"). They are
+ * reviewed as legal text; the banned terms are marketing-claim rules.
+ */
+const LEGAL_DOCUMENTS = new Set(["privacy.html", "subprocessors.html", "terms.html"]);
+
 describe("site copy", () => {
-  test("uses none of the banned terms outside the intended-purpose statement", async () => {
+  test("no built page uses a banned term outside the intended-purpose statement", async () => {
+    const pages = (await readdir(outDir, { recursive: true }))
+      .map(String)
+      .filter((file) => file.endsWith(".html") && !LEGAL_DOCUMENTS.has(file));
+    expect(pages.length).toBeGreaterThan(4);
+    const hits: string[] = [];
+    for (const page of pages) {
+      const scanned = withoutAllowed(await pageText(outDir, page));
+      for (const term of BANNED_TERMS) if (term.test(scanned)) hits.push(`${page}: ${term}`);
+    }
+    expect(hits).toEqual([]);
+  });
+
+  test("the home page states the intended purpose", async () => {
     const text = await pageText();
     const purposeStart = text.indexOf("OpenValens is a personal record-keeping");
-    const purposeEnd = text.indexOf("about your health.", purposeStart);
     expect(purposeStart).toBeGreaterThan(-1);
-    expect(purposeEnd).toBeGreaterThan(purposeStart);
-    let scanned = text.slice(0, purposeStart) + text.slice(purposeEnd);
-    for (const phrase of ALLOWED_PHRASES) scanned = scanned.replace(phrase, " ");
-    const hits = BANNED_TERMS.filter((term) => term.test(scanned)).map(String);
-    expect(hits).toEqual([]);
+    expect(text.indexOf("about your health.", purposeStart)).toBeGreaterThan(purposeStart);
   });
 
   test("states the name, the hero and the intended purpose", async () => {
@@ -241,16 +344,13 @@ describe("site copy", () => {
   });
 
   test("the install command matches the supported Compose install guide", async () => {
-    const html = await readFile(join(outDir, "index.html"), "utf8");
-    const install = await readFile(
-      join(import.meta.dir, "..", "..", "..", "docs", "self-hosting", "install.md"),
-      "utf8",
-    );
-    const command = /<pre><code>([\s\S]*?)<\/code><\/pre>/.exec(html)?.[1];
+    const markup = await html();
+    const install = await readFile(join(REPO_ROOT, "docs", "self-hosting", "install.md"), "utf8");
+    const command = /<pre><code>([\s\S]*?)<\/code><\/pre>/.exec(markup)?.[1];
     expect(command).toBeDefined();
     expect(command).toContain("deploy/setup.sh install");
     expect(install).toContain(command!);
-    const readme = await readFile(join(import.meta.dir, "..", "..", "..", "README.md"), "utf8");
+    const readme = await readFile(join(REPO_ROOT, "README.md"), "utf8");
     expect(readme).toContain(command!);
   });
 });
@@ -258,39 +358,36 @@ describe("site copy", () => {
 describe("legal and support pages", () => {
   const PAGES = ["privacy", "subprocessors", "support", "terms"] as const;
 
-  test("each page is built and served at its clean path, not redirected to the app", async () => {
-    const conf = await readFile(
-      join(import.meta.dir, "..", "deploy", "default.conf.template"),
-      "utf8",
-    );
-    expect(conf).toContain(
-      "location ~ ^/(changelog|devices|privacy|subprocessors|support|terms)/?$",
-    );
+  test("each page is built with its canonical URL and absolute asset paths", async () => {
     for (const page of PAGES) {
-      const html = await readFile(join(outDir, `${page}.html`), "utf8");
-      expect(html).toContain(`<link rel="canonical" href="https://openvalens.com/${page}" />`);
-      // Absolute asset paths so /privacy/ resolves them too.
-      expect(html).toContain('href="/styles.css"');
+      const markup = await html(`${page}.html`);
+      expect(markup).toContain(`<link rel="canonical" href="https://openvalens.com/${page}">`);
+      // Absolute asset paths so the page renders at any depth.
+      expect(markup).toContain('href="/styles.css"');
     }
   });
 
   test("the home page links to every page", async () => {
-    const html = await readFile(join(outDir, "index.html"), "utf8");
-    for (const page of PAGES) expect(html).toContain(`href="/${page}"`);
+    const markup = await html();
+    for (const page of PAGES) expect(markup).toContain(`href="/${page}"`);
   });
 
   test("support links to the Cloud status page", async () => {
-    const html = await readFile(join(outDir, "support.html"), "utf8");
-    expect(html).toContain('href="https://stats.uptimerobot.com/hYgbJCzAWr" id="status"');
+    expect(await html("support.html")).toContain(
+      'href="https://stats.uptimerobot.com/hYgbJCzAWr" id="status"',
+    );
   });
 
   test("support explains account deletion at a stable anchor (Google Play deletion URL)", async () => {
-    const html = await readFile(join(outDir, "support.html"), "utf8");
-    expect(html).toContain('id="delete-account"');
-    expect(html).toContain("Delete account and all data");
-    expect(html).toContain("hello@openvalens.com");
+    const markup = await html("support.html");
+    expect(markup).toContain('id="delete-account"');
+    expect(markup).toContain("Delete account and all data");
+    expect(markup).toContain("hello@openvalens.com");
     // The three ways, and what is deleted and kept (same facts as /privacy).
-    const section = html.slice(html.indexOf('id="delete-account"'), html.indexOf('id="privacy"'));
+    const section = markup.slice(
+      markup.indexOf('id="delete-account"'),
+      markup.indexOf('id="privacy"'),
+    );
     for (const heading of [
       "In the app",
       "On the web",
@@ -305,19 +402,19 @@ describe("legal and support pages", () => {
 
   test("the privacy policy names the contact and leaves no draft placeholders", async () => {
     for (const page of ["privacy", "subprocessors", "terms"]) {
-      const html = await readFile(join(outDir, `${page}.html`), "utf8");
-      expect(html).not.toMatch(/\[(CONFIRM|[A-Z][A-Z ]{3,})[^\]]*\]/);
-      expect(html).not.toMatch(/Lawyer:|Draft —/);
+      const markup = await html(`${page}.html`);
+      expect(markup).not.toMatch(/\[(CONFIRM|[A-Z][A-Z ]{3,})[^\]]*\]/);
+      expect(markup).not.toMatch(/Lawyer:|Draft —/);
     }
-    expect(await readFile(join(outDir, "privacy.html"), "utf8")).toContain("hello@openvalens.com");
+    expect(await html("privacy.html")).toContain("hello@openvalens.com");
   });
 });
 
 describe("Cloud sign-up (#309)", () => {
   test("Start free trial links to sign-up and no pre-launch copy is left", async () => {
-    const html = await readFile(join(outDir, "index.html"), "utf8");
+    const markup = await html();
     const text = await pageText();
-    expect(html).toContain(
+    expect(markup).toContain(
       `<a class="button primary" href="${CLOUD_SIGNUP_URL}">Start free trial</a>`,
     );
     expect(text).toContain("Self-host it");
@@ -331,8 +428,7 @@ describe("Cloud sign-up (#309)", () => {
     ]) {
       expect(text).not.toContain(prelaunch);
     }
-    expect(html).not.toContain("future hosted service");
-    expect(html).not.toContain("__CLOUD_SIGNUP_URL__");
+    expect(markup).not.toContain("future hosted service");
   });
 });
 
@@ -347,15 +443,13 @@ describe("Cloud vs self-host and the store apps", () => {
   });
 
   test("both store apps link their official badges, served locally", async () => {
-    const html = await readFile(join(outDir, "index.html"), "utf8");
-    const badges = /<ul class="store-badges"[\s\S]*?<\/ul>/.exec(html)?.[0];
+    const markup = await html();
+    const badges = /<ul class="store-badges"[\s\S]*?<\/ul>/.exec(markup)?.[0];
     expect(badges).toBeDefined();
-    expect(badges).toContain('href="https://apps.apple.com/app/openvalens/id6829515766"');
+    expect(badges).toContain(`href="${APP_STORE_URL}"`);
     expect(badges).toContain('src="badges/app-store.svg"');
     expect(badges).toContain('alt="Download on the App Store"');
-    expect(badges).toContain(
-      'href="https://play.google.com/store/apps/details?id=com.openvalens.app"',
-    );
+    expect(badges).toContain(`href="${PLAY_STORE_URL}"`);
     expect(badges).toContain('src="badges/google-play.png"');
     expect(badges).toContain('alt="Get it on Google Play"');
     expect(badges).not.toContain("coming soon");
@@ -370,23 +464,347 @@ describe("Cloud vs self-host and the store apps", () => {
   });
 });
 
-describe("nginx serves what the build outputs", () => {
-  // Anything the static locations don't match is redirected to the web app, so
-  // a new top-level file or folder (like badges/, #361) breaks silently.
-  test("every top-level file and folder of the build is served, not redirected", async () => {
-    const conf = await readFile(
-      join(import.meta.dir, "..", "deploy", "default.conf.template"),
-      "utf8",
+describe("robots.txt (#577)", () => {
+  test("allows every agent by name, the rest by default, and points at the sitemap", async () => {
+    const robots = await readFile(join(outDir, "robots.txt"), "utf8");
+    expect(robots).toBe(renderRobotsTxt());
+    const required = [
+      "Googlebot",
+      "Bingbot",
+      "OAI-SearchBot",
+      "ChatGPT-User",
+      "GPTBot",
+      "Claude-SearchBot",
+      "Claude-User",
+      "ClaudeBot",
+      "PerplexityBot",
+      "Perplexity-User",
+      "Google-Extended",
+      "Applebot",
+      "Applebot-Extended",
+      "DuckAssistBot",
+      "CCBot",
+      "Meta-ExternalAgent",
+      "Amazonbot",
+      "MistralAI-User",
+    ];
+    const agents = [...robots.matchAll(/^User-agent: (.+)$/gm)].map((match) => match[1]);
+    for (const agent of required) expect(agents).toContain(agent);
+    expect(agents).toContain("*");
+    expect(Object.values(NAMED_AGENTS).flat()).toEqual(expect.arrayContaining(required));
+    expect(robots).not.toMatch(/^Disallow:/m);
+    expect(robots).toContain("\nUser-agent: *\nAllow: /\n");
+    expect(robots).toContain("User-agent: MistralAI-User\nUser-agent: GPTBot");
+    expect(
+      robots.trimEnd().endsWith("Allow: /\n\nSitemap: https://openvalens.com/sitemap.xml"),
+    ).toBe(true);
+  });
+
+  test("records the policy decision and when to re-check it", async () => {
+    const robots = await readFile(join(outDir, "robots.txt"), "utf8");
+    expect(robots).toContain("owner decision 2026-12-11");
+    expect(robots).toContain("Re-check this decision in 2027-06");
+  });
+});
+
+describe("sitemap.xml (#577)", () => {
+  async function sitemap(): Promise<{ loc: string; lastmod: string }[]> {
+    const xml = await readFile(join(outDir, "sitemap.xml"), "utf8");
+    return [...xml.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((match) => ({
+      loc: match[1]!,
+      lastmod: match[2]!,
+    }));
+  }
+
+  test("lists every indexable built page, and only those", async () => {
+    const entries = await sitemap();
+    const pages = await builtPages(outDir);
+    const indexable = pages
+      .filter((page) => page.path !== "/404" && !page.html.includes('content="noindex"'))
+      .map((page) =>
+        page.path === "/" ? "https://openvalens.com/" : `https://openvalens.com${page.path}`,
+      )
+      .sort();
+    expect(entries.map((entry) => entry.loc)).toEqual(indexable);
+    for (const path of ["/", "/devices", "/changelog", "/privacy", "/terms", "/support"]) {
+      expect(entries.map((entry) => new URL(entry.loc).pathname)).toContain(path);
+    }
+    expect(entries.map((entry) => entry.loc)).not.toContain("https://openvalens.com/404");
+  });
+
+  test("every URL is a built page that nginx serves without a redirect", async () => {
+    const legacy = await legacyAppPattern();
+    for (const { loc } of await sitemap()) {
+      const path = new URL(loc).pathname;
+      const file = path === "/" ? "index.html" : `${path.slice(1)}.html`;
+      await expect(readFile(join(outDir, file))).resolves.toBeDefined();
+      expect(pathOfHtmlFile(file)).toBe(path);
+      expect({ path, redirected: legacy.test(path) }).toEqual({ path, redirected: false });
+      expect(path === "/" || !path.endsWith("/")).toBe(true);
+      expect(path).not.toMatch(/\.html$/);
+    }
+  });
+
+  test("lastmod is the date the page or its data last changed, never the build time", async () => {
+    const entries = await sitemap();
+    const buildDay = BUILD_CLOCK.toISOString().slice(0, 10);
+    const today = new Date().toISOString().slice(0, 10);
+    for (const { loc, lastmod } of entries) {
+      expect(lastmod).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect({ loc, lastmod }).not.toEqual({ loc, lastmod: buildDay });
+      expect(lastmod <= today).toBe(true);
+    }
+    const byPath = new Map(entries.map((entry) => [new URL(entry.loc).pathname, entry.lastmod]));
+    expect(byPath.get("/privacy")).toBe(
+      LASTMOD_MANIFEST.files["apps/site/src/pages/privacy.astro"]!.date,
     );
-    const pattern = /location ~ (\^\/\(index\\\.html[^ ]*) \{/.exec(conf)?.[1];
-    expect(pattern).toBeDefined();
-    const staticFiles = new RegExp(pattern!);
-    const entries = await readdir(outDir, { withFileTypes: true });
-    const unserved = entries
-      .filter((entry) => !entry.name.startsWith("_"))
-      .map((entry) => `/${entry.name}${entry.isDirectory() ? "/" : ""}`)
-      .filter((path) => !staticFiles.test(path));
-    expect(unserved).toEqual([]);
+    const latestRelease = readAllReleaseNotes()[0]!.date;
+    expect(byPath.get("/changelog")! >= latestRelease).toBe(true);
+    expect(byPath.get("/changelog")).toBe(
+      latestDate(["apps/site/src/pages/changelog.astro"], [latestRelease]),
+    );
+  });
+
+  test("lastmod.json covers every page and matches the files (run `bun run --cwd apps/site lastmod`)", () => {
+    for (const page of pageSources()) expect(Object.keys(LASTMOD_MANIFEST.files)).toContain(page);
+    expect(staleEntries()).toEqual([]);
+  });
+});
+
+describe("structured data (#581)", () => {
+  async function blocks(page: string): Promise<Record<string, unknown>[]> {
+    return jsonLdBlocks(await html(page)).map((json) => JSON.parse(json));
+  }
+
+  test("the home page describes the organization, the website and the application", async () => {
+    const data = await blocks("index.html");
+    const byType = new Map(data.map((block) => [block["@type"], block]));
+    expect(byType.get("Organization")).toMatchObject({
+      name: "OpenValens",
+      url: "https://openvalens.com/",
+      sameAs: [GITHUB_URL, APP_STORE_URL, PLAY_STORE_URL],
+    });
+    expect(byType.get("WebSite")).toMatchObject({ url: "https://openvalens.com/" });
+    const app = byType.get("SoftwareApplication")!;
+    expect(app).toMatchObject({
+      applicationCategory: "HealthApplication",
+      operatingSystem: "iOS, Android, Web, Linux (Docker)",
+      softwareVersion: SOFTWARE_VERSION,
+      license: "https://spdx.org/licenses/AGPL-3.0-or-later.html",
+    });
+    const offers = app.offers as { price: string; priceCurrency: string }[];
+    expect(offers.map((offer) => offer.price)).toEqual([
+      CLOUD_PRICES.monthly.amount,
+      CLOUD_PRICES.yearly.amount,
+      "0",
+    ]);
+    for (const offer of offers) expect(offer.priceCurrency).toBe("EUR");
+    expect(byType.get("SoftwareSourceCode")).toMatchObject({ codeRepository: GITHUB_URL });
+    const rootPackage = JSON.parse(await readFile(join(REPO_ROOT, "package.json"), "utf8"));
+    expect(SOFTWARE_VERSION).toBe(rootPackage.version);
+  });
+
+  test("every subpage has a breadcrumb that ends at itself", async () => {
+    for (const page of ["devices", "changelog", "privacy", "subprocessors", "support", "terms"]) {
+      const crumbs = (await blocks(`${page}.html`)).find(
+        (block) => block["@type"] === "BreadcrumbList",
+      );
+      const items = crumbs?.itemListElement as { item: string; position: number }[];
+      expect(items[0]!.item).toBe("https://openvalens.com/");
+      expect(items.at(-1)!.item).toBe(`https://openvalens.com/${page}`);
+    }
+  });
+
+  test("/devices lists its families and /changelog states the latest version", async () => {
+    const list = (await blocks("devices.html")).find((block) => block["@type"] === "ItemList");
+    expect(list?.numberOfItems).toBe(Object.keys(FAMILY_LABELS).length);
+    const release = (await blocks("changelog.html")).find(
+      (block) => block["@type"] === "SoftwareApplication",
+    );
+    expect(release?.softwareVersion).toBe(readAllReleaseNotes()[0]!.version);
+  });
+
+  test("the build check passes on the built pages", async () => {
+    const findings: Finding[] = [];
+    expect(checkStructuredData(await builtPages(outDir), findings)).toBeGreaterThan(5);
+    expect(findings).toEqual([]);
+  });
+
+  describe("the build check fails when JSON-LD disagrees with the page or the facts", () => {
+    async function check(edit: (markup: string) => string): Promise<string[]> {
+      const page: BuiltPage = { file: "index.html", path: "/", html: edit(await html()) };
+      const others = (await builtPages(outDir)).filter((other) => other.path !== "/");
+      const findings: Finding[] = [];
+      checkStructuredData([page, ...others], findings);
+      return findings.map((finding) => finding.problem);
+    }
+
+    test("a block that does not parse", async () => {
+      const problems = await check((markup) =>
+        markup.replace(
+          '<script type="application/ld+json">{',
+          '<script type="application/ld+json">{,',
+        ),
+      );
+      expect(problems.join("\n")).toContain("does not parse");
+    });
+
+    test("a price that is not in site.ts", async () => {
+      const problems = await check((markup) =>
+        markup.replaceAll('"price":"7.99"', '"price":"6.99"'),
+      );
+      expect(problems.join("\n")).toContain("offer price 6.99 is not a price in site.ts");
+    });
+
+    test("a price the page does not show", async () => {
+      const problems = await check((markup) =>
+        markup.replace("<strong>€7.99</strong>", "<strong>€8</strong>"),
+      );
+      expect(problems.join("\n")).toContain('the page does not show "€7.99 / month"');
+    });
+
+    test("a version that is not package.json's", async () => {
+      const problems = await check((markup) =>
+        markup.replace(`"softwareVersion":"${SOFTWARE_VERSION}"`, '"softwareVersion":"0.0.1"'),
+      );
+      expect(problems.join("\n")).toContain("softwareVersion 0.0.1");
+    });
+
+    test("a URL that is not a built page or a listed profile", async () => {
+      const problems = await check((markup) =>
+        markup
+          .replace('"url":"https://openvalens.com/"', '"url":"https://openvalens.com/nope"')
+          .replace(GITHUB_URL, "https://example.com/elsewhere"),
+      );
+      expect(problems.join("\n")).toContain(
+        "https://openvalens.com/nope, which is not a built page",
+      );
+      expect(problems.join("\n")).toContain(
+        "https://example.com/elsewhere, which site.ts does not list",
+      );
+    });
+
+    test("an FAQ answer the page does not show", async () => {
+      const faq = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: "Is it really open source?",
+            acceptedAnswer: { "@type": "Answer", text: "An answer the page never prints." },
+          },
+        ],
+      });
+      const problems = await check((markup) =>
+        markup.replace("</head>", `<script type="application/ld+json">${faq}</script></head>`),
+      );
+      expect(problems.join("\n")).toContain('FAQPage states "An answer the page never prints."');
+    });
+  });
+});
+
+describe("hreflang", () => {
+  test("routes map between English and pt-PT", () => {
+    expect(localeOfRoute("/devices")).toBe("en");
+    expect(localeOfRoute("/pt/devices")).toBe("pt");
+    expect(localeOfRoute("/pt")).toBe("pt");
+    expect(localeOfRoute("/ptx")).toBe("en");
+    expect(routeInLocale("/devices", "pt")).toBe("/pt/devices");
+    expect(routeInLocale("/", "pt")).toBe("/pt");
+    expect(routeInLocale("/pt", "en")).toBe("/");
+    expect(routeInLocale("/pt/devices", "en")).toBe("/devices");
+  });
+
+  test("no page has alternates while no translation exists", async () => {
+    for (const page of await builtPages(outDir)) expect(page.html).not.toContain("hreflang=");
+  });
+});
+
+describe("nginx (#577)", () => {
+  test("serves every built file from the site and 404s the rest, with no catch-all to the app", async () => {
+    const conf = await readNginx();
+    expect(conf).toContain("error_page 404 /404.html;");
+    expect(conf).toMatch(/location \/ \{[^}]*try_files \$uri \$uri\.html =404;/);
+    expect(conf).not.toMatch(/location \/ \{\s*return 301/);
+    expect(conf).toMatch(/location = \/404\.html \{\s*internal;/);
+    // The security headers on every location that serves content.
+    const serving = [...conf.matchAll(/location [^{]+\{([^}]*)\}/g)].filter((m) =>
+      /try_files|internal/.test(m[1]!),
+    );
+    for (const location of serving) {
+      expect(location[1]).toContain("include /etc/nginx/site-security-headers.conf;");
+    }
+  });
+
+  test("redirects the web app's legacy paths, including every top-level app route", async () => {
+    const legacy = await legacyAppPattern();
+    for (const path of [
+      "/rpc",
+      "/rpc/health.check",
+      "/api/auth/magic-link/verify?token=x",
+      "/login",
+      "/signup",
+      "/sign-in",
+      "/verify",
+      "/invite/abc",
+      "/reset-password",
+      "/settings",
+      "/settings/billing",
+      "/dashboard",
+      "/oauth/consent",
+      "/auth/callback",
+    ]) {
+      expect({ path, redirected: legacy.test(path) }).toEqual({ path, redirected: true });
+    }
+    const routes = await readdir(join(REPO_ROOT, "apps", "web", "src", "routes"), {
+      recursive: true,
+    });
+    const topLevel = new Set(
+      routes
+        .map(String)
+        .filter((file) => file.endsWith(".tsx") && !/(^|\/)-/.test(file) && !file.includes("test"))
+        .map((file) => file.replace(/^_auth\//, ""))
+        .map((file) => file.split(/[/.]/)[0]!)
+        .filter((segment) => !["__root", "index", "route", "_auth"].includes(segment)),
+    );
+    expect(topLevel.size).toBeGreaterThan(10);
+    for (const segment of topLevel) {
+      expect({ segment, redirected: legacy.test(`/${segment}`) }).toEqual({
+        segment,
+        redirected: true,
+      });
+    }
+  });
+
+  test("never redirects a page or file the site builds", async () => {
+    const legacy = await legacyAppPattern();
+    const entries = await readdir(outDir);
+    for (const entry of entries) {
+      const path = `/${entry.replace(/\.html$/, "")}`;
+      expect({ path, redirected: legacy.test(path) }).toEqual({ path, redirected: false });
+    }
+  });
+
+  test("serves crawler files with the right types, gzip and long-lived hashed assets", async () => {
+    const conf = await readNginx();
+    const feed = /location = \/changelog\.xml \{([\s\S]*?)\n    \}/.exec(conf)?.[1];
+    expect(feed).toContain("default_type application/atom+xml;");
+    const sitemaps = /location ~ \^\/sitemap[^{]*\{([\s\S]*?)\n    \}/.exec(conf)?.[1];
+    expect(sitemaps).toContain("default_type application/xml;");
+    const gzip = /gzip_types ([^;]+);/.exec(conf)?.[1]?.split(/\s+/) ?? [];
+    for (const type of [
+      "application/javascript",
+      "application/xml",
+      "text/xml",
+      "application/json",
+      "text/css",
+      "text/plain",
+    ]) {
+      expect(gzip).toContain(type);
+    }
+    expect(conf).toMatch(/location \^~ \/_astro\/ \{[^}]*immutable/);
+    expect(conf).toContain("return 301 https://$1$request_uri;");
   });
 });
 
@@ -401,14 +819,13 @@ describe("changelog (#446)", () => {
   });
 
   test("/changelog lists each release's Highlights, date and self-hosting link, newest first", async () => {
-    const html = await readFile(join(outDir, "changelog.html"), "utf8");
-    expect(html).not.toContain("__CHANGELOG_ENTRIES__");
-    expect(html).toContain('<link rel="canonical" href="https://openvalens.com/changelog" />');
-    expect(html).toMatch(/<link\s+rel="alternate"\s+type="application\/atom\+xml"/);
-    const order = [...html.matchAll(/<section class="release" id="(v[\d.]+)"/g)].map((m) => m[1]);
+    const markup = await html("changelog.html");
+    expect(markup).toContain('<link rel="canonical" href="https://openvalens.com/changelog">');
+    expect(markup).toMatch(/<link\s+rel="alternate"\s+type="application\/atom\+xml"/);
+    const order = [...markup.matchAll(/<section class="release" id="(v[\d.]+)"/g)].map((m) => m[1]);
     expect(order).toEqual(tags);
     for (const notes of releases) {
-      const section = html.slice(html.indexOf(`id="${notes.tag}"`)).split("</section>")[0]!;
+      const section = markup.slice(markup.indexOf(`id="${notes.tag}"`)).split("</section>")[0]!;
       expect(section).toContain(`<h2 id="${notes.tag}-title">Version ${notes.version}</h2>`);
       expect(section).toContain(
         `<time datetime="${notes.date}">${formatReleaseDate(notes.date)}</time>`,
@@ -420,13 +837,6 @@ describe("changelog (#446)", () => {
       // Only the Highlights: the upgrade notes stay on the GitHub Release.
       expect(section).not.toContain("Migrations:");
     }
-  });
-
-  test("the changelog uses none of the banned terms", async () => {
-    let scanned = await pageText(outDir, "changelog.html");
-    for (const phrase of ALLOWED_PHRASES) scanned = scanned.replace(phrase, " ");
-    const hits = BANNED_TERMS.filter((term) => term.test(scanned)).map(String);
-    expect(hits).toEqual([]);
   });
 
   test("/changelog.xml is an Atom feed of the same releases, with no build time in it", async () => {
@@ -446,39 +856,28 @@ describe("changelog (#446)", () => {
     for (const content of xml.matchAll(/<content type="html">([\s\S]*?)<\/content>/g)) {
       expect(content[1]).not.toMatch(/<[a-z]/);
     }
-    const again = await mkdtemp(join(tmpdir(), "openvalens-site-"));
-    try {
-      await buildSite(again);
-      expect(await readFile(join(again, "changelog.xml"), "utf8")).toBe(xml);
-    } finally {
-      await rm(again, { recursive: true, force: true });
-    }
-  });
-
-  test("nginx serves the feed as Atom", async () => {
-    const conf = await readFile(
-      join(import.meta.dir, "..", "deploy", "default.conf.template"),
-      "utf8",
-    );
-    const feed = /location = \/changelog\.xml \{([\s\S]*?)\n    \}/.exec(conf)?.[1];
-    expect(feed).toContain("default_type application/atom+xml;");
-    expect(feed).toContain("include /etc/nginx/site-security-headers.conf;");
+    // Built under a 2099 clock, yet byte-identical to a render now.
+    expect(xml).toBe(renderChangelogFeed(releases));
   });
 
   test("the home page links to the changelog", async () => {
-    expect(await readFile(join(outDir, "index.html"), "utf8")).toContain('href="/changelog"');
+    expect(await html()).toContain('href="/changelog"');
   });
+});
 
-  test("the site image copies the release notes the build reads", async () => {
-    const dockerfile = await readFile(join(import.meta.dir, "..", "Dockerfile"), "utf8");
-    expect(dockerfile).toContain("COPY docs/releases ./docs/releases");
-    expect(dockerfile).toContain("COPY scripts/release-notes.ts ./scripts/release-notes.ts");
+describe("the site image", () => {
+  test("builds with Bun from the workspace and turns _headers into nginx headers", async () => {
+    const dockerfile = await readFile(join(SITE_DIR, "Dockerfile"), "utf8");
+    expect(dockerfile).toContain("bun install --frozen-lockfile --filter openvalens --filter site");
+    expect(dockerfile).toContain("bun scripts/build.ts dist");
+    expect(dockerfile).toContain("dist/_headers > /app/security-headers.conf");
+    expect(dockerfile).toContain("COPY apps/site/deploy/default.conf.template");
   });
 });
 
 describe("positioning (#445)", () => {
   test("the page follows the settled order: hero, pillars, screens, devices, Cloud or self-host, pricing, FAQ", async () => {
-    const html = await readFile(join(outDir, "index.html"), "utf8");
+    const markup = await html();
     const order = [
       'id="hero-title"',
       'id="why"',
@@ -488,14 +887,14 @@ describe("positioning (#445)", () => {
       'id="pricing"',
       'id="faq"',
       'id="purpose"',
-    ].map((marker) => html.indexOf(marker));
+    ].map((marker) => markup.indexOf(marker));
     expect(order.every((index) => index > -1)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
   test("the four pillars and the four FAQ questions", async () => {
-    const html = await readFile(join(outDir, "index.html"), "utf8");
-    const pillars = [...html.matchAll(/<li class="pillar">[\s\S]*?<h3>([^<]+)<\/h3>/g)].map(
+    const markup = await html();
+    const pillars = [...markup.matchAll(/<li class="pillar">[\s\S]*?<h3>([^<]+)<\/h3>/g)].map(
       (m) => m[1],
     );
     expect(pillars).toEqual([
@@ -504,7 +903,7 @@ describe("positioning (#445)", () => {
       "The depth of your record",
       "Your own AI",
     ]);
-    const faq = html.slice(html.indexOf('id="faq"'), html.indexOf('id="purpose"'));
+    const faq = markup.slice(markup.indexOf('id="faq"'), markup.indexOf('id="purpose"'));
     expect([...faq.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1])).toEqual([
       "Is it really open source?",
       "Can you read my data?",
@@ -523,8 +922,8 @@ describe("positioning (#445)", () => {
   });
 
   test("connected AI apps (#439, shipped in v1.2.0) are claimed as reading and adding to your records", async () => {
-    const html = await readFile(join(outDir, "index.html"), "utf8");
-    const pillar = /<h3>Your own AI<\/h3>([\s\S]*?)<\/li>/.exec(html)?.[1] ?? "";
+    const markup = await html();
+    const pillar = /<h3>Your own AI<\/h3>([\s\S]*?)<\/li>/.exec(markup)?.[1] ?? "";
     const text = pillar
       .replace(/<[^>]+>/g, " ")
       .replace(/\s+/g, " ")
@@ -554,18 +953,17 @@ describe("positioning (#445)", () => {
   test("the AI apps help link matches the app's AI_APPS_HELP_BASE_URL", async () => {
     // Read as text: the presenter imports Lingui macros the site build has no use for.
     const presenter = await readFile(
-      join(import.meta.dir, "../../../packages/api/src/presenters/ai-apps.ts"),
+      join(REPO_ROOT, "packages", "api", "src", "presenters", "ai-apps.ts"),
       "utf8",
     );
     const base = /AI_APPS_HELP_BASE_URL =\s*"([^"]+)"/.exec(presenter)?.[1];
     expect(base).toBeDefined();
-    const html = await readFile(join(outDir, "index.html"), "utf8");
-    expect(html).toContain(`href="${base}/README.md"`);
+    expect(await html()).toContain(`href="${base}/README.md"`);
   });
 
   test("the devices headline counts Supported models, rounded down, and every brand is in the allowlist", async () => {
-    const html = await readFile(join(outDir, "index.html"), "utf8");
-    const headline = /<h2 id="devices-title">\s*([\s\S]*?)\s*<\/h2>/.exec(html)?.[1];
+    const markup = await html();
+    const headline = /<h2 id="devices-title">\s*([\s\S]*?)\s*<\/h2>/.exec(markup)?.[1];
     expect(headline?.replace(/\s+/g, " ")).toBe(
       `Works with ${supportedDeviceCountLabel()} devices from Garmin, Huawei, Amazfit and more, without their apps.`,
     );
@@ -578,30 +976,29 @@ describe("positioning (#445)", () => {
     for (const brand of ["Garmin", "Huawei", "Amazfit"]) expect(brands).toContain(brand);
     // Every Pebble model is Experimental, so Pebble is not a headline brand (owner, 2026-11-14).
     expect(headline).not.toContain("Pebble");
-    expect(html).toContain('href="/devices"');
+    expect(markup).toContain('href="/devices"');
   });
 
   test("Open Graph and Twitter descriptions match the new hero", async () => {
-    const html = (await readFile(join(outDir, "index.html"), "utf8")).replace(/\s+/g, " ");
+    const markup = (await html()).replace(/\s+/g, " ");
     const description =
       "Labs, sleep, workouts, food and your watch, in one private health record. Open source, hosted in the EU or on your own server.";
-    expect(html).toContain(`<meta property="og:description" content="${description}" />`);
-    expect(html).toContain(`<meta name="twitter:description" content="${description}" />`);
-    expect(html).toContain("OpenValens: Your whole health record, on your terms.");
+    expect(markup).toContain(`<meta property="og:description" content="${description}">`);
+    expect(markup).toContain(`<meta name="twitter:description" content="${description}">`);
+    expect(markup).toContain("OpenValens: Your whole health record, on your terms.");
   });
 
   test("the OG card source carries the new headline", async () => {
-    const card = await readFile(join(import.meta.dir, "..", "og", "site.html"), "utf8");
+    const card = await readFile(join(SITE_DIR, "og", "site.html"), "utf8");
     expect(card).toContain("Your whole health record, on your terms.");
   });
 });
 
 describe("supported devices page (#445)", () => {
   test("lists every allowlisted model once, with its status, generated at build time", async () => {
-    const html = await readFile(join(outDir, "devices.html"), "utf8");
-    expect(html).not.toContain("__DEVICE_");
+    const markup = await html("devices.html");
     const items = [
-      ...html.matchAll(
+      ...markup.matchAll(
         /<li><span class="device-name">([^<]+)<\/span><span class="status [^"]+">([^<]+)<\/span>/g,
       ),
     ];
@@ -618,42 +1015,46 @@ describe("supported devices page (#445)", () => {
   });
 
   test("each experimental model shows why, and the legend explains every status", async () => {
-    const html = await readFile(join(outDir, "devices.html"), "utf8");
+    const markup = await html("devices.html");
     const experimental = directDeviceSupportList().filter(
       (model) => model.support.status === "experimental",
     ).length;
     const notes = Object.values(REASON_NOTES)
-      .map((note) => html.split(`<span class="device-note">${note}</span>`).length - 1)
+      .map((note) => markup.split(`<span class="device-note">${note}</span>`).length - 1)
       .reduce((a, b) => a + b, 0);
     expect(notes).toBe(experimental);
-    for (const label of Object.values(STATUS_LABELS)) expect(html).toContain(label);
+    for (const label of Object.values(STATUS_LABELS)) expect(markup).toContain(label);
     for (const label of Object.values(FAMILY_LABELS)) {
-      expect(html).toContain(label.replaceAll("&", "&amp;"));
+      expect(markup).toContain(label.replaceAll("&", "&amp;"));
     }
   });
 
   test("has two statuses, Supported and Experimental, and no tested-on-a-device copy", async () => {
-    const html = await readFile(join(outDir, "devices.html"), "utf8");
-    const h1 = /<h1>([^<]*)<\/h1>/.exec(html)?.[1];
-    expect(h1).toBe("Supported devices");
+    const markup = await html("devices.html");
+    expect(/<h1>([^<]*)<\/h1>/.exec(markup)?.[1]).toBe("Supported devices");
     expect(Object.values(STATUS_LABELS)).toEqual(["Supported", "Experimental"]);
     expect(await pageText(outDir, "devices.html")).not.toMatch(
       /tested on a (real )?device|works in testing/i,
     );
   });
 
-  test("uses none of the banned terms", async () => {
-    let scanned = await pageText(outDir, "devices.html");
-    for (const phrase of ALLOWED_PHRASES) scanned = scanned.replace(phrase, " ");
-    expect(BANNED_TERMS.filter((term) => term.test(scanned)).map(String)).toEqual([]);
-  });
-
-  test("is linked from the home page and served at /devices", async () => {
-    const html = await readFile(join(outDir, "index.html"), "utf8");
-    const devices = html.slice(html.indexOf('id="devices"'), html.indexOf('id="ways-to-use"'));
+  test("is linked from the home page's devices section", async () => {
+    const markup = await html();
+    const devices = markup.slice(
+      markup.indexOf('id="devices"'),
+      markup.indexOf('id="ways-to-use"'),
+    );
     expect(devices).toContain('href="/devices"');
-    const dockerfile = await readFile(join(import.meta.dir, "..", "Dockerfile"), "utf8");
-    expect(dockerfile).toContain("packages/health-record/src/device-support-status.ts");
+  });
+});
+
+describe("the 404 page", () => {
+  test("is built, kept out of search and the sitemap, and links home", async () => {
+    const markup = await html("404.html");
+    expect(markup).toContain('<meta name="robots" content="noindex">');
+    expect(markup).toContain("<h1>Page not found</h1>");
+    expect(markup).toContain('href="/"');
+    expect(await readFile(join(outDir, "sitemap.xml"), "utf8")).not.toContain("/404");
   });
 });
 
@@ -665,8 +1066,7 @@ describe("no competitor is named (#445)", () => {
     const sources = await Promise.all([
       ...files.map(async (file) => [file, await readFile(join(outDir, file), "utf8")] as const),
       ...["site.html", "app.html"].map(
-        async (file) =>
-          [`og/${file}`, await readFile(join(import.meta.dir, "..", "og", file), "utf8")] as const,
+        async (file) => [`og/${file}`, await readFile(join(SITE_DIR, "og", file), "utf8")] as const,
       ),
     ]);
     const hits = sources.flatMap(([file, text]) =>

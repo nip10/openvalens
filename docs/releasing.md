@@ -54,7 +54,7 @@ below). Merge when CI is green.
 The notes are required (Issue #446). Their `## Highlights` section is what
 people see: the public [changelog](https://openvalens.com/changelog) and its
 Atom feed (`/changelog.xml`), built from `docs/releases` by the site build
-(`apps/site/scripts/build.ts`), and the in-app "What's new" card. Write the
+(`apps/site/src/lib/changelog.ts`), and the in-app "What's new" card. Write the
 Highlights for members, in plain words, within the site's wording rules
 (`apps/site/scripts/wording-rules.ts`; the site test checks the changelog page).
 Optionally add a translation in `docs/releases/vX.Y.Z.pt-PT.md` with only the
