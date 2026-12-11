@@ -24,7 +24,7 @@ const WIDTH = 1024;
 const HEIGHT = 500;
 const LOCALES = ["en-US", "pt-PT"] as const;
 
-// Bloom tokens (packages/ui/src/styles/tokens.css, apps/site/src/styles.css).
+// Bloom tokens (packages/ui/src/styles/tokens.css, apps/site/public/styles.css).
 const PAPER = "#fbf1ea";
 const SHEET = "#fffbf8";
 const GLOW_1 = "#f7d9c9";

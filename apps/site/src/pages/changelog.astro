@@ -1,0 +1,52 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { breadcrumbSchema, releaseSchema } from "../lib/structuredData";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { GITHUB_URL } from "../lib/site";
+import { readReleases, renderChangelogEntries } from "../lib/changelog";
+
+const nav = [
+  { href: "/", label: "Home" },
+  { href: "/changelog", label: "Changelog", current: true },
+  { href: "/support", label: "Support" },
+  { href: GITHUB_URL, label: "Source" },
+];
+const releases = readReleases();
+---
+
+<BaseLayout
+  jsonLd={[
+    breadcrumbSchema([{ name: "Changelog", path: "/changelog" }]),
+    ...releases.slice(0, 1).map((notes) => releaseSchema(notes.version, notes.date)),
+  ]}
+  title="Changelog · OpenValens"
+  description="What changed in each release of OpenValens."
+  lastmodDates={releases.slice(0, 1).map((notes) => notes.date)}
+>
+  <link
+    slot="head"
+    rel="alternate"
+    type="application/atom+xml"
+    title="OpenValens changelog"
+    href="/changelog.xml"
+  />
+  <SiteHeader links={nav} />
+  <main id="top" class="wrap legal">
+    <article class="prose changelog">
+      <p class="eyebrow">Releases</p>
+      <h1>Changelog</h1>
+      <p>
+        What changed in each release, newest first. If you run your own server, each release links
+        to its self-hosting notes: how to upgrade, migrations and settings. Follow along with the
+        <a href="/changelog.xml">Atom feed</a>.
+      </p>
+      <p class="note">
+        OpenValens is a personal record-keeping and general-wellness app. It is not a medical
+        device.
+      </p>
+      <Fragment set:html={renderChangelogEntries(releases)} />
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/docs/releases/**",
+        "$TURBO_ROOT$/scripts/release-notes.ts",
+        "$TURBO_ROOT$/packages/health-record/src/**"
+      ],
+      "outputs": ["dist/**"]
+    }
+  }
+}

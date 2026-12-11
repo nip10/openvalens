@@ -1,0 +1,74 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { breadcrumbSchema, itemListSchema } from "../lib/structuredData";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { GITHUB_URL } from "../lib/site";
+import {
+  DEVICE_DATA_FILES,
+  deviceCatalogDate,
+  deviceFamilyLinks,
+  renderDeviceFamilies,
+  renderDeviceSummary,
+} from "../lib/devices";
+
+const nav = [
+  { href: "/", label: "Home" },
+  { href: "/devices", label: "Devices", current: true },
+  { href: "/support", label: "Support" },
+  { href: GITHUB_URL, label: "Source" },
+];
+---
+
+<BaseLayout
+  jsonLd={[
+    breadcrumbSchema([{ name: "Supported devices", path: "/devices" }]),
+    itemListSchema("Device families", deviceFamilyLinks()),
+  ]}
+  title="Supported devices · OpenValens"
+  description="Watches, rings, scales and sensors that sync to the OpenValens app over Bluetooth, without the maker's app, and how far each model is tested."
+  lastmodFiles={DEVICE_DATA_FILES}
+  lastmodDates={[deviceCatalogDate()]}
+>
+  <SiteHeader links={nav} />
+  <main id="top" class="wrap legal devices">
+    <div class="prose">
+      <p class="eyebrow">Devices</p>
+      <h1>Supported devices</h1>
+      <p>
+        The OpenValens app for iPhone and Android talks to these watches, rings, scales and
+        sensors directly over Bluetooth. It never asks for your account with the device’s maker,
+        and your records go to your OpenValens server, not to theirs. What syncs depends on the
+        device: steps, heart rate, sleep, weight or workouts. The app shows what a device sends
+        once you connect it.
+      </p>
+      <p>
+        Some Amazfit, Xiaomi and Fossil watches need their pairing key, which you get once from
+        the maker’s account. The app links to a guide when it asks for one.
+      </p>
+      <p class="note">
+        Direct Bluetooth support is new, so some models are still experimental; each one’s note
+        says why. The list is generated from the app’s code.
+      </p>
+      <p>
+        A model doesn’t sync as it should? Open a
+        <a href="https://github.com/nip10/openvalens/issues/new?template=hardware-report.yml"
+          >hardware report</a
+        >
+        on GitHub with the model, firmware, phone, app version and what synced. Leave out health
+        data, PINs and MAC addresses.
+      </p>
+    </div>
+    <Fragment set:html={renderDeviceSummary()} />
+    <Fragment set:html={renderDeviceFamilies()} />
+    <div class="prose">
+      <p class="meta">
+        Most of these protocols are ported from
+        <a href="https://gadgetbridge.org/">Gadgetbridge</a>, the free and open-source app for
+        wearables. Brand and model names belong to their owners; OpenValens is not affiliated with
+        them.
+      </p>
+    </div>
+  </main>
+  <SiteFooter links={[{ href: "/changelog", label: "Changelog" }]} />
+</BaseLayout>

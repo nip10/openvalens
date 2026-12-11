@@ -57,6 +57,13 @@ the deployment log for `migrations applied successfully`. Then check:
   web app's HTML, and app responses carry `X-Robots-Tag: noindex, nofollow` (#578);
 - the API log shows `Started server` and no errors.
 
+After a website (`openvalens-site`) deploy, check that:
+
+- `https://openvalens.com/robots.txt` returns 200 `text/plain` and
+  `https://openvalens.com/sitemap.xml` 200 `application/xml`, both from the site;
+- `https://openvalens.com/no-such-file.txt` returns 404;
+- `https://openvalens.com/login` still redirects (301) to `app.openvalens.com/login`.
+
 Coolify builds each image on the VPS itself (2 vCPU, 3.9 GB RAM). During a
 build the load and swap go up and the live services slow down, so deploy one
 resource at a time.

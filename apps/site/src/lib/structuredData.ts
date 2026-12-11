@@ -1,0 +1,191 @@
+/**
+ * Schema.org structured data (JSON-LD, #581). It states only what the page
+ * itself shows: prices, version and links come from `site.ts` and the root
+ * `package.json`, and `scripts/postbuild.ts` fails the build when a block does
+ * not parse or disagrees with the page or with those sources.
+ *
+ * No ratings, reviews or FAQ entries: the site shows none, and Google stopped
+ * showing FAQ rich results in 2026.
+ */
+import rootPackage from "../../../../package.json";
+import {
+  APP_STORE_URL,
+  CLOUD_PRICES,
+  GITHUB_URL,
+  LICENSE_SPDX,
+  PLAY_STORE_URL,
+  PRICE_CURRENCY,
+  SITE_NAME,
+  SITE_URL,
+  siteUrl,
+} from "./site";
+
+export type JsonLd = Record<string, unknown>;
+
+export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+export const APPLICATION_ID = `${SITE_URL}/#app`;
+
+/** The released version, as the root `package.json` and the changelog state it. */
+export const SOFTWARE_VERSION: string = rootPackage.version;
+
+/** The licence as a URL (schema.org `license` takes a URL or a CreativeWork). */
+export const LICENSE_SCHEMA_URL = `https://spdx.org/licenses/${LICENSE_SPDX}.html`;
+
+/** The profiles that identify OpenValens: the repository and the two store listings the site links. */
+export const ORGANIZATION_PROFILES = [GITHUB_URL, APP_STORE_URL, PLAY_STORE_URL] as const;
+
+export function organizationSchema(): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": ORGANIZATION_ID,
+    name: SITE_NAME,
+    url: siteUrl("/"),
+    logo: `${SITE_URL}/favicon.svg`,
+    sameAs: [...ORGANIZATION_PROFILES],
+  };
+}
+
+export function webSiteSchema(): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": WEBSITE_ID,
+    name: SITE_NAME,
+    url: siteUrl("/"),
+    inLanguage: "en",
+    publisher: { "@id": ORGANIZATION_ID },
+  };
+}
+
+function cloudOffer(price: (typeof CLOUD_PRICES)[keyof typeof CLOUD_PRICES], name: string): JsonLd {
+  return {
+    "@type": "Offer",
+    name,
+    price: price.amount,
+    priceCurrency: PRICE_CURRENCY,
+    priceSpecification: {
+      "@type": "UnitPriceSpecification",
+      price: price.amount,
+      priceCurrency: PRICE_CURRENCY,
+      billingDuration: price.billingDuration,
+      valueAddedTaxIncluded: true,
+    },
+    url: siteUrl("/") + "#pricing",
+  };
+}
+
+/**
+ * OpenValens itself, on the home page: the apps and the web app, the Cloud
+ * plans and the free self-hosted software, with its licence.
+ */
+export function softwareApplicationSchema(): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": APPLICATION_ID,
+    name: SITE_NAME,
+    url: siteUrl("/"),
+    applicationCategory: "HealthApplication",
+    operatingSystem: "iOS, Android, Web, Linux (Docker)",
+    softwareVersion: SOFTWARE_VERSION,
+    license: LICENSE_SCHEMA_URL,
+    downloadUrl: [APP_STORE_URL, PLAY_STORE_URL],
+    offers: [
+      cloudOffer(CLOUD_PRICES.monthly, "OpenValens Cloud, monthly"),
+      cloudOffer(CLOUD_PRICES.yearly, "OpenValens Cloud, yearly"),
+      {
+        "@type": "Offer",
+        name: "Self-hosted",
+        price: "0",
+        priceCurrency: PRICE_CURRENCY,
+        url: siteUrl("/") + "#install",
+      },
+    ],
+    publisher: { "@id": ORGANIZATION_ID },
+  };
+}
+
+/**
+ * The source code, with its repository and licence. `codeRepository` belongs
+ * to SoftwareSourceCode in schema.org, so it is a node of its own that points
+ * at the application.
+ */
+export function softwareSourceCodeSchema(): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    name: SITE_NAME,
+    codeRepository: GITHUB_URL,
+    license: LICENSE_SCHEMA_URL,
+    programmingLanguage: "TypeScript",
+    targetProduct: { "@id": APPLICATION_ID },
+    author: { "@id": ORGANIZATION_ID },
+  };
+}
+
+/** The home page's blocks. */
+export function homeStructuredData(): JsonLd[] {
+  return [
+    organizationSchema(),
+    webSiteSchema(),
+    softwareApplicationSchema(),
+    softwareSourceCodeSchema(),
+  ];
+}
+
+export type Crumb = { name: string; path: string };
+
+/** Home → … → this page, as the page's header and title show it. */
+export function breadcrumbSchema(trail: readonly Crumb[]): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ name: "Home", path: "/" }, ...trail].map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: siteUrl(crumb.path),
+    })),
+  };
+}
+
+/** A list of named links on a page, such as the device families on `/devices`. */
+export function itemListSchema(name: string, items: readonly Crumb[]): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: siteUrl(item.path),
+    })),
+  };
+}
+
+/** The changelog's latest release of the application (the full node is on the home page). */
+export function releaseSchema(version: string, date: string): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": APPLICATION_ID,
+    name: SITE_NAME,
+    applicationCategory: "HealthApplication",
+    operatingSystem: "iOS, Android, Web, Linux (Docker)",
+    softwareVersion: version,
+    dateModified: date,
+    releaseNotes: siteUrl("/changelog"),
+  };
+}
+
+/** Serialises a block for a `<script type="application/ld+json">`, safe inside HTML. */
+export function serializeJsonLd(data: JsonLd): string {
+  return JSON.stringify(data)
+    .replaceAll("<", "\\u003c")
+    .replaceAll(">", "\\u003e")
+    .replaceAll("&", "\\u0026");
+}

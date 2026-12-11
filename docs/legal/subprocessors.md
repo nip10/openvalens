@@ -1,4 +1,4 @@
-<!-- Published at https://openvalens.com/subprocessors from apps/site/src/subprocessors.html, which is the
+<!-- Published at https://openvalens.com/subprocessors from apps/site/src/pages/subprocessors.astro, which is the
 source of truth. Change the page first, then regenerate this copy. The company's
 legal name, NIPC and registered address are still to be added to section 1. -->
 

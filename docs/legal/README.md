@@ -5,7 +5,7 @@
 > the 1.2.0 changes: tracker phone feeds, member-private records in shared
 > workspaces, connected AI apps); the subprocessors list was last updated on
 > 2 November 2026. The published pages
-> (`apps/site/src/*.html`) are the source of truth and `privacy.md` and
+> (`apps/site/src/pages/*.astro`) are the source of truth and `privacy.md` and
 > `subprocessors.md` are generated copies. Still open: the company's NIPC
 > and a lawyer's review. The DPA and data
 > map remain drafts. Issue #300.

@@ -1,16 +1,18 @@
-# The landing site (apps/site) as a static nginx container.
+# The landing site (apps/site, Astro) as a static nginx container.
 # Build: docker build -f apps/site/Dockerfile .   Run with SITE_APP_URL set to the
-# web app's origin (e.g. https://app.openvalens.com): any path the site does not
-# have (old app links, emailed sign-in links) is redirected there.
+# web app's origin (e.g. https://app.openvalens.com): the app's old paths on this
+# domain (sign-in links, /rpc, /api, app routes) are redirected there; any other
+# unknown path gets the site's 404 page.
 FROM oven/bun:1.4.2 AS builder
 WORKDIR /app
-COPY apps/site ./apps/site
-# The changelog (/changelog, /changelog.xml) is built from the release notes (#446).
-COPY docs/releases ./docs/releases
-COPY scripts/release-notes.ts ./scripts/release-notes.ts
-# The supported-devices page (/devices) is built from the allowlist and statuses (#445).
-COPY packages/health-record/src/direct-device-models.ts packages/health-record/src/device-support-status.ts packages/health-record/src/device-catalog.ts ./packages/health-record/src/
-COPY packages/health-record/src/device-catalog/gadgetbridge-catalog.json packages/health-record/src/device-catalog/types.ts ./packages/health-record/src/device-catalog/
+# The whole workspace, so the lockfile resolves; only the site's and the root's
+# dependencies are installed (the root links @openvalens/config, which the
+# tsconfig files of the packages the site imports extend). The build reads the release notes (/changelog, #446), the
+# device allowlist and statuses (/devices, #445) and the root package.json
+# (the version in the JSON-LD, #581) from the repository.
+COPY . .
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+  bun install --frozen-lockfile --filter openvalens --filter site --ignore-scripts
 RUN cd apps/site && bun scripts/build.ts dist \
   && awk '/^  [A-Za-z-]+: /{ line=$0; sub(/^  /, "", line); i=index(line, ": "); name=substr(line, 1, i-1); v=substr(line, i+2); gsub(/"/, "\\\"", v); printf "add_header %s \"%s\" always;\n", name, v }' dist/_headers > /app/security-headers.conf \
   && rm dist/_headers

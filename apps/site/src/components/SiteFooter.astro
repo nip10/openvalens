@@ -1,0 +1,33 @@
+---
+/**
+ * The footer of every page but the home page: the support and legal links.
+ * `links` puts extra links before them, such as the changelog.
+ */
+type FooterLink = { href: string; label: string };
+
+interface Props {
+  links?: readonly FooterLink[];
+}
+
+const { links = [] } = Astro.props;
+
+const LEGAL_LINKS: readonly FooterLink[] = [
+  { href: "/support", label: "Support" },
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy policy" },
+  { href: "/subprocessors", label: "Subprocessors" },
+];
+---
+
+<footer class="wrap site-footer">
+  <ul class="footer-links">
+    {
+      [...links, ...LEGAL_LINKS].map((link) => (
+        <li>
+          <a href={link.href}>{link.label}</a>
+        </li>
+      ))
+    }
+    <li>© 2026 The OpenValens contributors</li>
+  </ul>
+</footer>

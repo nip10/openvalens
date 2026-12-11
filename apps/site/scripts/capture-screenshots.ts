@@ -32,7 +32,7 @@
  * loopback URLs are accepted. Seeding with today's date matters because the
  * app reads the real clock to decide what "today" and "this week" are.
  *
- * Writes `src/screenshots/<name>.webp` for every entry in {@link SHOTS}, at
+ * Writes `public/screenshots/<name>.webp` for every entry in {@link SHOTS}, at
  * twice the CSS pixel size. Each capture is taken as PNG and converted with
  * `cwebp` (libwebp) when it is on the PATH; without it the PNG is kept and the
  * run says so. The development-only TanStack devtools buttons are hidden.
@@ -40,7 +40,7 @@
 import { join } from "node:path";
 
 export type Shot = {
-  /** File name without extension, under `src/screenshots/`. */
+  /** File name without extension, under `public/screenshots/`. */
   name: string;
   /** App route to open. */
   path: string;
@@ -151,7 +151,7 @@ async function signInWithMagicLink(browser: Browser, url: URL): Promise<object> 
 if (import.meta.main) {
   const baseUrl = loopbackBaseUrl(process.env.SITE_SCREENSHOT_BASE_URL);
   const source = sessionSource(process.env);
-  const outDir = join(import.meta.dir, "..", "src", "screenshots");
+  const outDir = join(import.meta.dir, "..", "public", "screenshots");
   const cwebp = Bun.which("cwebp");
   if (!cwebp) console.warn("cwebp is not on the PATH: keeping PNG files");
 

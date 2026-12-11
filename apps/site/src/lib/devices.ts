@@ -11,8 +11,9 @@ import {
   DEVICE_SUPPORT_STATUSES,
   directDeviceSupportList,
   type ExperimentalReason,
-} from "../../../packages/health-record/src/device-support-status";
-import type { DirectDeviceFamily } from "../../../packages/health-record/src/direct-device-models";
+} from "../../../../packages/health-record/src/device-support-status";
+import type { DirectDeviceFamily } from "../../../../packages/health-record/src/direct-device-models";
+import { GADGETBRIDGE_CATALOG } from "../../../../packages/health-record/src/device-catalog";
 
 export const STATUS_LABELS: Readonly<Record<DeviceSupportStatus, string>> = {
   supported: "Supported",
@@ -152,4 +153,27 @@ export function supportedDeviceCountLabel(count = supportedDeviceCount()): strin
 /** Brand names that start a registered model's display name. */
 export function registeredBrands(): Set<string> {
   return new Set(directDeviceSupportList().map((model) => model.displayName.split(" ")[0]!));
+}
+
+/**
+ * The files the device list is generated from (repository-relative). Their
+ * recorded change dates (`src/data/lastmod.json`) date `/devices` in the
+ * sitemap, with {@link deviceCatalogDate}.
+ */
+export const DEVICE_DATA_FILES = [
+  "packages/health-record/src/device-support-status.ts",
+  "packages/health-record/src/direct-device-models.ts",
+] as const;
+
+/** Each family's section on `/devices`, in page order, for the page's ItemList. */
+export function deviceFamilyLinks(): { name: string; path: string }[] {
+  return FAMILY_ORDER.map((family) => ({
+    name: FAMILY_LABELS[family],
+    path: `/devices#${family}`,
+  }));
+}
+
+/** When the upstream Gadgetbridge catalog snapshot was retrieved (`YYYY-MM-DD`). */
+export function deviceCatalogDate(): string {
+  return GADGETBRIDGE_CATALOG.meta.retrievedAt.slice(0, 10);
 }
