@@ -1,8 +1,28 @@
 {
   "files": {
+    "apps/site/src/components/HealthExportViewer.tsx": {
+      "date": "2026-12-11",
+      "sha256": "4ca0c684987241178b2c28d01a3c92e34fc89c1406fd8911f65d6da8d56c0aac"
+    },
     "apps/site/src/components/IntendedPurpose.astro": {
       "date": "2026-12-11",
       "sha256": "524439b672374f20d0c3b0bcc2f246d82790fff37b7d4fd3981bbc981b83aaaf"
+    },
+    "apps/site/src/components/viewer/Chart.tsx": {
+      "date": "2026-12-11",
+      "sha256": "95e9c28b603ee164de46002b7c1322b1d2b7cb7e007f5b7db54a6d718a62a8b1"
+    },
+    "apps/site/src/export-viewer/apple.ts": {
+      "date": "2026-12-11",
+      "sha256": "ba157f7061bda353fb1b3aa55e50312fc21dd1510bd33ab79a3528a105aa62d6"
+    },
+    "apps/site/src/export-viewer/health-connect.ts": {
+      "date": "2026-12-11",
+      "sha256": "594570aa6fe9091494e0fbea9f48b1dfd2d8552f5061b97ad283209e2d2f06c7"
+    },
+    "apps/site/src/export-viewer/model.ts": {
+      "date": "2026-12-11",
+      "sha256": "ee4a60441bd87589a0d6cb1072f088b2c229b6d7ba0f9e2480dc1ea12821c98a"
     },
     "apps/site/src/lib/comparisons.ts": {
       "date": "2026-12-11",
@@ -111,6 +131,10 @@
     "apps/site/src/pages/terms.astro": {
       "date": "2026-12-11",
       "sha256": "b73e512c8857a9e4d08fc735e62aaf58b1038cef1f93122bd8664047e34c4a9c"
+    },
+    "apps/site/src/pages/tools/health-export-viewer.astro": {
+      "date": "2026-12-11",
+      "sha256": "01fd27bdd12bec3d38563237f9aae46f8bee56cf0af0c23ca61e584a7a55cfd8"
     },
     "docs/help/ai-apps/README.md": {
       "date": "2026-12-11",

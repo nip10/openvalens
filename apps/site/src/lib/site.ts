@@ -88,12 +88,17 @@ export function siteUrl(path: string): string {
  * `style-src` with `'self'` and the hashes of anything it inlines
  * (`astro.config.ts`). `frame-ancestors` only works as a header, so
  * `scripts/postbuild.ts` adds it to `_headers`.
+ *
+ * `connect-src 'none'`: no page fetches anything, and the health export
+ * viewer (#596) promises that the file never leaves the device. A Web
+ * Worker's CSP comes from the response header of its script, not from the
+ * page's `<meta>`, so only a site-wide `'none'` also binds the viewer's worker.
  */
 export const CSP_DIRECTIVES = [
   "default-src 'none'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
 ] as const;

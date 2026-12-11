@@ -105,6 +105,9 @@ export default defineConfig({
   vite: {
     // Bundled pages lose their own location, so file reads go through this.
     define: { __REPO_ROOT__: JSON.stringify(REPO_ROOT) },
+    // The health export viewer's worker (#596) loads its SQLite reader with
+    // a dynamic import, which needs module workers.
+    worker: { format: "es" },
   },
   devToolbar: { enabled: false },
 });
