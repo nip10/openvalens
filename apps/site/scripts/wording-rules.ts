@@ -85,7 +85,9 @@ export const COMPETITOR_NAMES: readonly string[] = [["health", "maxx"].join("")]
  * The products the `/compare` section compares OpenValens with (#589). On
  * 2026-12-11 the owner lifted the #445 rule for that section only: these names
  * may appear on `/compare` pages (and in their research,
- * `docs/research/comparisons`), and nowhere else on the site.
+ * `docs/research/comparisons`), and otherwise only on pages that are about the
+ * product itself (`PRODUCT_SUBJECT_SECTIONS`): never on the home page, pricing,
+ * about or the legal pages.
  *
  * Patterns name the product, not the device brand: "Garmin", "Huawei" and
  * "Zepp OS" are device families the site lists, so only "Garmin Connect",
@@ -119,20 +121,45 @@ export const COMPARED_PRODUCT_MENTIONS: readonly RegExp[] = [
 /** The site section where compared products may be named. */
 export const COMPARE_SECTION = "/compare";
 
+/**
+ * Sections whose pages are about a named product, so they must name it: the
+ * export guides ("How to export your Oura data", #590), the device hubs and
+ * model pages (what stays in the maker's app, #586), the AI-app guides that
+ * start from a maker's app (#587) and the self-hosting configuration of the
+ * wearable integrations (#588). They still never name `COMPETITOR_NAMES`.
+ */
+export const PRODUCT_SUBJECT_SECTIONS = ["/export", "/devices", "/ai-apps", "/self-hosting"];
+
+/**
+ * Built files that only list other pages (their titles and URLs): a product
+ * named there comes from a page in one of the sections above.
+ */
+export const PAGE_INDEX_FILES = ["/sitemap.xml", "/llms.txt", "/llms-full.txt"];
+
 /** Whether a site path (`/compare/zepp`, `/pt/compare`) is in the `/compare` section. */
 export function isComparePath(path: string): boolean {
   return /^(\/[a-z]{2})?\/compare(\/|$)/.test(path);
 }
 
+/** Whether compared products may be named at `path` (see `PRODUCT_SUBJECT_SECTIONS`). */
+export function mayNameComparedProducts(path: string): boolean {
+  if (isComparePath(path) || PAGE_INDEX_FILES.includes(path)) return true;
+  const unlocalized = path.replace(/^\/[a-z]{2}(?=\/)/, "").replace(/\.md$/, "");
+  return PRODUCT_SUBJECT_SECTIONS.some(
+    (section) => unlocalized === section || unlocalized.startsWith(`${section}/`),
+  );
+}
+
 /**
  * The competitor names `text` uses that the page at `path` may not: the
- * never-named list anywhere, and compared products outside `/compare`. Links
+ * never-named list anywhere, and compared products outside `/compare` and the
+ * sections about a named product (`mayNameComparedProducts`). Links
  * to `/compare` pages are allowed everywhere (the sitemap lists them, footers
  * link the hub), so their URLs are not scanned.
  */
 export function competitorNameHits(text: string, path: string): string[] {
   const hits = COMPETITOR_NAMES.filter((name) => text.toLowerCase().includes(name));
-  if (isComparePath(path)) return hits;
+  if (mayNameComparedProducts(path)) return hits;
   let scanned = text.replace(
     /(https:\/\/openvalens\.com)?(\/[a-z]{2})?\/compare\/[a-z0-9-]+/g,
     " ",

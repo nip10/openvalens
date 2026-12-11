@@ -16,7 +16,14 @@
  *
  * Copy may link with `[text](/path)` or `[text](https://…)`; see {@link inlineHtml}.
  */
-import { readAllResearch, repoFileExists, type Claim, type Research } from "./comparisonResearch";
+import {
+  readAllResearch,
+  repoFileExists,
+  repoRoot,
+  type Claim,
+  type Research,
+} from "./comparisonResearch";
+import { deviceFigures } from "./devices";
 
 export type FaqEntry = { question: string; answer: string };
 
@@ -579,8 +586,11 @@ export function claimOf(research: Research, attribute: string): Claim {
   return claim;
 }
 
-/** Every page, its copy joined with its research; throws when either is missing. */
-export function comparisons(research = readAllResearch()): Comparison[] {
+/**
+ * Every page, its copy joined with its research, with OpenValens's device
+ * figures counted from the code; throws when either is missing.
+ */
+export function comparisons(research = readAllResearch(repoRoot(), deviceFigures)): Comparison[] {
   const pages = COMPARISON_COPY.map((copy) => {
     const found = research.get(copy.slug);
     if (!found) throw new Error(`/compare/${copy.slug} has no research file`);

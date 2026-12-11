@@ -224,17 +224,49 @@ export function parseResearch(source: string, file: string): Research {
   return research;
 }
 
-/** Every research file, by slug (the directory's `README.md` is the method, not a product). */
-export function readAllResearch(root = repoRoot()): Map<string, Research> {
+/**
+ * OpenValens's own device figures in the research, written as tokens so the
+ * Markdown never goes stale when a model is added: `{{supported}}` is the
+ * number of "Supported" models, `{{supported:garmin}}` and
+ * `{{experimental:garmin}}` one family's (the family keys of
+ * `direct-device-models.ts`). The pages render the figure the code counts.
+ */
+export const DEVICE_FIGURE_TOKEN = /\{\{(supported|experimental)(?::([a-z_]+))?\}\}/g;
+
+/** Counts `kind` models, of one `family` or of all; throws for an unknown family. */
+export type DeviceFigures = (kind: "supported" | "experimental", family?: string) => number;
+
+/** `text` with every device-figure token replaced; a stray `{{` fails, naming `file`. */
+export function fillDeviceFigures(text: string, figures: DeviceFigures, file: string): string {
+  const filled = text.replace(DEVICE_FIGURE_TOKEN, (_, kind: string, family?: string) =>
+    String(figures(kind as "supported" | "experimental", family)),
+  );
+  const stray = /\{\{[^}]*\}\}/.exec(filled);
+  if (stray) {
+    throw new ResearchFormatError(
+      `${file}: unknown figure ${stray[0]} (use {{supported}}, {{supported:<family>}} or {{experimental:<family>}})`,
+    );
+  }
+  return filled;
+}
+
+/**
+ * Every research file, by slug (the directory's `README.md` is the method, not
+ * a product). With `figures`, the device-figure tokens are filled in; without,
+ * they stay as written (the stale-claim guard reads only the dates).
+ */
+export function readAllResearch(root = repoRoot(), figures?: DeviceFigures): Map<string, Research> {
   const dir = join(root, RESEARCH_DIR);
   const files = readdirSync(dir)
     .filter((name) => name.endsWith(".md") && name !== "README.md")
     .sort();
   return new Map(
     files.map((name) => {
+      const file = `${RESEARCH_DIR}/${name}`;
+      const source = readFileSync(join(dir, name), "utf8");
       const research = parseResearch(
-        readFileSync(join(dir, name), "utf8"),
-        `${RESEARCH_DIR}/${name}`,
+        figures ? fillDeviceFigures(source, figures, file) : source,
+        file,
       );
       return [research.slug, research];
     }),

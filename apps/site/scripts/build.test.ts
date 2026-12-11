@@ -1342,8 +1342,8 @@ describe("the 404 page", () => {
   });
 });
 
-describe("competitors are named only under /compare (#445, #589)", () => {
-  test("in any built page outside /compare, the feed or the OG card sources", async () => {
+describe("competitors are named only under /compare and the pages about them (#445, #589)", () => {
+  test("in any other built page, the feed or the OG card sources", async () => {
     const files = (await readdir(outDir, { recursive: true }))
       .map(String)
       .filter((file) => /\.(html|xml|txt|css|svg)$/.test(file));
@@ -1371,7 +1371,7 @@ describe("competitors are named only under /compare (#445, #589)", () => {
   test("the guard catches a compared product outside /compare, and allows it inside", async () => {
     const page = await html("compare/myfitnesspal.html");
     expect(competitorNameHits(page, "/compare/myfitnesspal")).toEqual([]);
-    expect(competitorNameHits(page, "/devices")).toContain("MyFitnessPal");
+    expect(competitorNameHits(page, "/about")).toContain("MyFitnessPal");
     expect(competitorNameHits("Sync without Oura.", "/")).toEqual(["Oura"]);
     // Device families and links to the section stay allowed everywhere.
     expect(competitorNameHits("Amazfit (Zepp OS), Huawei and Garmin watches", "/devices")).toEqual(
@@ -1379,6 +1379,13 @@ describe("competitors are named only under /compare (#445, #589)", () => {
     );
     expect(competitorNameHits('<a href="/compare/cronometer">Compare</a>', "/")).toEqual([]);
     expect(competitorNameHits("favourable", "/terms")).toEqual([]);
+    // Pages about the product itself name it: export guides, device hubs, AI-app guides.
+    expect(competitorNameHits("Export your Oura data", "/export/oura")).toEqual([]);
+    expect(competitorNameHits("Export your Oura data", "/export/oura.md")).toEqual([]);
+    expect(competitorNameHits("without Huawei Health", "/devices/huawei/band-4")).toEqual([]);
+    expect(competitorNameHits("Export your Oura data", "/llms.txt")).toEqual([]);
+    expect(competitorNameHits("Export your Oura data", "/about")).toEqual(["Oura"]);
+    expect(competitorNameHits("Export your Oura data", "/exporter")).toEqual(["Oura"]);
   });
 
   test("the guard itself matches the names", () => {

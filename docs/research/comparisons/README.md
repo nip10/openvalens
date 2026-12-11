@@ -20,7 +20,8 @@ These documents compare product features, prices and policies. They are not clin
 - Re-verify every claim **quarterly**: fetch each source again, update values and quotes, and set `checked` to that day.
 - The site build **warns when `checked` is more than 120 days old** and **fails when it is more than 180 days old**, so a missed quarter shows up before a page goes stale and a stale page can't be published.
 - When a source moves or disappears, find the competitor's current page. If the claim can't be verified any more, remove it rather than keep an old value.
-- When OpenValens changes (price, device count, export formats), update the OpenValens column in every file in the same change.
+- When OpenValens changes (price, export formats), update the OpenValens column in every file in the same change.
+- **Device counts are tokens, not numbers:** write `{{supported}}` for the number of Supported models, and `{{supported:<family>}}` or `{{experimental:<family>}}` for one family's (the family keys in `packages/health-record/src/direct-device-models.ts`, such as `garmin`, `huawei`, `zepp_os`, `colmi_ring`). The site fills in the count from the code when it builds the `/compare` pages, so adding a device never needs an edit here. A typed-out count fails the site tests.
 
 ## Index
 

@@ -1,15 +1,18 @@
 /**
  * The `/compare` registry (#589) without a build: the research files parse,
  * every claim has a source and a date, the stale-claim guard's thresholds, the
- * page copy keeps to the wording rules, and the OpenValens figures the research
- * states still match the code. The built pages are tested in `build.test.ts`.
+ * page copy keeps to the wording rules, and OpenValens's device figures come
+ * from the code (tokens in the research, never typed-out counts). The built pages are tested in `build.test.ts`.
  */
+import { join } from "node:path";
+
 import { describe, expect, test } from "bun:test";
 
 import {
   CLAIM_FAIL_DAYS,
   CLAIM_WARN_DAYS,
   claimsToday,
+  fillDeviceFigures,
   parseResearch,
   readAllResearch,
   ResearchFormatError,
@@ -17,15 +20,17 @@ import {
   type Research,
 } from "../src/lib/comparisonResearch";
 import {
+  claimOf,
   COMPARISON_COPY,
   comparisons,
   inlineHtml,
   sourceLabel,
   visibleCopy,
 } from "../src/lib/comparisons";
-import { supportedDeviceCount } from "../src/lib/devices";
+import { deviceFigures, supportedDeviceCount } from "../src/lib/devices";
 import { ALLOWED_PHRASES, BANNED_TERMS, competitorNameHits } from "./wording-rules";
 
+const REPO_ROOT = join(import.meta.dir, "..", "..", "..");
 const research = readAllResearch();
 
 const SAMPLE = `---
@@ -116,18 +121,43 @@ describe("research files", () => {
     );
   });
 
-  test("the OpenValens device count the research states is the code's", () => {
-    const count = supportedDeviceCount();
+  test("OpenValens's device figures are tokens, never numbers that go stale", async () => {
     for (const entry of research.values()) {
-      for (const claim of entry.claims) {
-        for (const match of claim.ours.matchAll(/(\d+) (?:supported models|models marked)/g)) {
-          expect({ file: entry.file, count: Number(match[1]) }).toEqual({
-            file: entry.file,
-            count,
-          });
-        }
-      }
+      const source = await Bun.file(join(REPO_ROOT, entry.file)).text();
+      // A count of our own models, typed out: "284 supported models", "108 Garmin models".
+      const typed = [
+        ...source.matchAll(
+          /\b\d+ (?:supported (?:wearable )?models|models marked|models directly|(?:Garmin|Huawei|Colmi|Amazfit)\b[^|.]*?models|supported Colmi)/g,
+        ),
+      ].map((match) => match[0]);
+      expect({ file: entry.file, typed }).toEqual({ file: entry.file, typed: [] });
     }
+  });
+
+  test("the pages fill the tokens with the counts from the code", () => {
+    const filled = readAllResearch(REPO_ROOT, deviceFigures);
+    const total = supportedDeviceCount();
+    const garmin = filled.get("garmin-connect")!;
+    expect(claimOf(garmin, "Wearable support").ours).toStartWith(
+      `Direct Bluetooth sync with ${total} supported models, including ${deviceFigures("supported", "garmin")} Garmin models (plus ${deviceFigures("experimental", "garmin")} experimental)`,
+    );
+    for (const entry of filled.values()) {
+      expect({ file: entry.file, token: JSON.stringify(entry).includes("{{") }).toEqual({
+        file: entry.file,
+        token: false,
+      });
+    }
+    for (const page of comparisons()) expect(page.research).toEqual(filled.get(page.slug)!);
+  });
+
+  test("an unknown figure or family fails, naming the file", () => {
+    const figures = (kind: "supported" | "experimental", family?: string) =>
+      deviceFigures(kind, family);
+    expect(fillDeviceFigures("{{supported}} and {{supported:garmin}}", figures, "x.md")).toBe(
+      `${supportedDeviceCount()} and ${deviceFigures("supported", "garmin")}`,
+    );
+    expect(() => fillDeviceFigures("{{supported:fitbit}}", figures, "x.md")).toThrow(/fitbit/);
+    expect(() => fillDeviceFigures("{{models}}", figures, "x.md")).toThrow(/x\.md: unknown figure/);
   });
 });
 
