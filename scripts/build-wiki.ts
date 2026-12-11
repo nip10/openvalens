@@ -30,6 +30,7 @@ export const GROUPS = [
   "Self-hosting",
   "Using OpenValens",
   "Connected AI apps",
+  "Export guides and templates",
   "Reference",
 ] as const;
 export type WikiGroup = (typeof GROUPS)[number];
@@ -90,6 +91,45 @@ const SECTIONS: Record<WikiGroup, readonly (readonly [string, string, string])[]
     ["docs/help/ai-apps/chatgpt.md", "Connect-ChatGPT", "ChatGPT"],
     ["docs/help/ai-apps/local-model.md", "Connect-a-local-model", "A local model or app"],
     ["docs/ai-apps.md", "MCP-server-and-tool-API", "MCP server and REST tool API"],
+  ],
+  "Export guides and templates": [
+    ["docs/help/export/README.md", "Export-your-data", "Export your data from other apps"],
+    ["docs/help/export/garmin.md", "Export-Garmin-data", "Garmin"],
+    ["docs/help/export/apple-health.md", "Export-Apple-Health-data", "Apple Health"],
+    ["docs/help/export/health-connect.md", "Export-Health-Connect-data", "Health Connect"],
+    ["docs/help/export/oura.md", "Export-Oura-data", "Oura"],
+    ["docs/help/export/whoop.md", "Export-WHOOP-data", "WHOOP"],
+    ["docs/help/export/samsung-health.md", "Export-Samsung-Health-data", "Samsung Health"],
+    ["docs/help/export/zepp.md", "Export-Zepp-Amazfit-data", "Zepp (Amazfit)"],
+    ["docs/help/export/huawei-health.md", "Export-Huawei-Health-data", "Huawei Health"],
+    ["docs/help/export/fitbit.md", "Export-Fitbit-data", "Fitbit (Google)"],
+    ["docs/help/export/myfitnesspal.md", "Export-MyFitnessPal-data", "MyFitnessPal"],
+    ["docs/help/export/cronometer.md", "Export-Cronometer-data", "Cronometer"],
+    [
+      "docs/help/templates/blood-test-tracker.md",
+      "Blood-test-tracker-template",
+      "Blood test tracker template",
+    ],
+    [
+      "docs/help/templates/doctor-visit-summary.md",
+      "Doctor-visit-summary-template",
+      "Doctor visit summary template",
+    ],
+    [
+      "docs/help/preventive-care/us.md",
+      "Preventive-care-checklist-US",
+      "Preventive care checklist: US",
+    ],
+    [
+      "docs/help/preventive-care/england.md",
+      "Preventive-care-checklist-England",
+      "Preventive care checklist: England",
+    ],
+    [
+      "docs/help/preventive-care/portugal.md",
+      "Preventive-care-checklist-Portugal",
+      "Preventive care checklist: Portugal",
+    ],
   ],
   Reference: [
     ["docs/reference/env.md", "Environment-reference", "Environment reference"],
@@ -218,6 +258,21 @@ export function rewriteLinks(markdown: string, context: RewriteContext): string 
   return out.join("\n");
 }
 
+/**
+ * Drop a page's YAML front matter, which the wiki would show as raw text, and
+ * keep its `updated` date as a visible line under the title. The help guides
+ * (`docs/help/export/`, #590) carry front matter for the site.
+ */
+export function stripFrontMatter(markdown: string): string {
+  const match = /^---\n([\s\S]*?)\n---\n+/.exec(markdown);
+  if (!match) return markdown;
+  const body = markdown.slice(match[0].length);
+  const updated = /^updated:\s*(\d{4}-\d{2}-\d{2})\s*$/m.exec(match[1]!)?.[1];
+  if (!updated) return body;
+  const line = `_Last updated: ${updated}._`;
+  return /^# .*\n/.test(body) ? body.replace(/^(# .*\n)/, `$1\n${line}\n`) : `${line}\n\n${body}`;
+}
+
 const sourceUrl = (source: string) => `${GITHUB}/blob/main/${encodePath(source)}`;
 
 export function footer(source: string): string {
@@ -274,7 +329,7 @@ export function buildWiki(
   const files = new Map<string, string>();
   for (const { source, page } of pages) {
     if (stat(source) !== "file") throw new Error(`wiki: manifest source ${source} does not exist`);
-    const markdown = readFileSync(join(repo, source), "utf8").replace(/\s+$/, "");
+    const markdown = stripFrontMatter(readFileSync(join(repo, source), "utf8")).replace(/\s+$/, "");
     const body = rewriteLinks(markdown, { source, pages: pageBySource, stat });
     files.set(`${page}.md`, `${body}\n${footer(source)}`);
   }
