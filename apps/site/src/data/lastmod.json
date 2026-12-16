@@ -489,8 +489,8 @@
       "sha256": "a793f4cc5e1c59e8c3f4e182858f8fa10d5f62117651188a531354bbff3018ee"
     },
     "packages/health-record/src/device-support-status.ts": {
-      "date": "2026-11-15",
-      "sha256": "5f17139036ae4c7c2644c54f2b385d4319755ce227c5436dfa3c77707c3b757d"
+      "date": "2026-12-16",
+      "sha256": "26e0309489e14c567903e03dfc95173664d4ec9d201b208f3f61c8bdec93d8c3"
     },
     "packages/health-record/src/direct-device-models.ts": {
       "date": "2026-11-12",
