@@ -78,17 +78,14 @@ test("a Supported model syncs on at least one platform", () => {
   }
 });
 
-test("no-records models sync nowhere, except the Huawei Bluetooth Classic watches on Android", () => {
+test("no-records models are exactly the ones that sync nowhere", () => {
   const mismatched: string[] = [];
   for (const model of DIRECT_DEVICE_MODELS) {
     const support = deviceSupport(model);
     const noRecords = support.status === "experimental" && support.reason === "no_records_yet";
     const path = deviceDataPath(model);
     const syncsNowhere = path === "connection_only" || path === "unreachable";
-    // Since #422 these sync over RFCOMM on Android, but the public status still
-    // says no records (#586 leaves that to the owner). They never sync on iPhone.
-    const huaweiClassic = HUAWEI_BT_CLASSIC_MODEL_IDS.has(model.modelId);
-    if (noRecords !== (syncsNowhere || huaweiClassic)) mismatched.push(model.modelId);
+    if (noRecords !== syncsNowhere) mismatched.push(model.modelId);
   }
   expect(mismatched).toEqual([]);
 });
@@ -163,10 +160,13 @@ test("the headline count on iPhone never exceeds Android's, and every Supported 
   const supported = platformSupportCounts({ status: "supported" });
   expect(supported.android.sync).toBe(supported.models);
   expect(supported.ios.sync).toBeLessThan(supported.android.sync);
-  // Garmin Edge (Android only) and Huawei/Honor BLE (caveat) keep these apart.
+  // Garmin Edge and the Huawei/Honor Bluetooth Classic watches (Android only)
+  // and Huawei/Honor BLE (caveat) keep these apart.
   expect(supported.ios.connectionOnly).toBe(
     DIRECT_DEVICE_MODELS.filter(
-      (model) => isGarminEdge(model) && deviceSupport(model).status === "supported",
+      (model) =>
+        (isGarminEdge(model) || HUAWEI_BT_CLASSIC_MODEL_IDS.has(model.modelId)) &&
+        deviceSupport(model).status === "supported",
     ).length,
   );
 });
