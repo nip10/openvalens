@@ -84,7 +84,7 @@ export const editorialPolicy: Article = {
       heading: "Quem escreve estas páginas?",
       blocks: [
         {
-          p: `A equipa OpenValens, para a ${LEGAL_ENTITY} (<a href="/pt/about">sobre nós</a>). Os rascunhos podem ser escritos com a ajuda de ferramentas de IA. Seja qual for a forma como uma página é redigida, é verificada face às suas fontes e passa as verificações da geração acima antes de ser publicada. O histórico de cada página é público no <a href="${SITE_SOURCE}/src/pages">código-fonte do site</a>.`,
+          p: `A equipa OpenValens, para a ${LEGAL_ENTITY} (<a href="/pt/about">sobre nós</a>). Cada página é verificada face às suas fontes e passa as verificações da geração acima antes de ser publicada. O histórico de cada página é público no <a href="${SITE_SOURCE}/src/pages">código-fonte do site</a>.`,
         },
       ],
     },
