@@ -83,7 +83,7 @@ export const editorialPolicy: Article = {
       heading: "Who writes these pages?",
       blocks: [
         {
-          p: `The OpenValens team, for ${LEGAL_ENTITY} (<a href="/about">about us</a>). Drafts may be written with the help of AI tools. However a page is drafted, it is checked against its sources and passes the build checks above before it is published. The history of every page is public in the <a href="${SITE_SOURCE}/src/pages">site’s source code</a>.`,
+          p: `The OpenValens team, for ${LEGAL_ENTITY} (<a href="/about">about us</a>). Every page is checked against its sources and passes the build checks above before it is published. The history of every page is public in the <a href="${SITE_SOURCE}/src/pages">site’s source code</a>.`,
         },
       ],
     },
