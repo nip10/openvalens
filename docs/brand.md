@@ -59,7 +59,7 @@ connectors, ChatGPT apps, Glama, mcp.so) and anywhere a paragraph fits.
 
 <!-- brand:description -->
 
-OpenValens is an open-source (AGPL) private health record for labs, sleep, workouts, food and body measurements. Use OpenValens Cloud, hosted in the EU, or self-host it with Docker. The iPhone, Android and web apps share one record; the phone apps sync 280+ wearables over Bluetooth without the maker's cloud. AI apps connect over MCP, only if you turn it on.
+OpenValens is an open-source (AGPL) private health record for labs, sleep, workouts, food and body measurements. Use OpenValens Cloud, hosted in the EU, or self-host it with Docker. The iPhone, Android and web apps share one record; the phone apps sync 310+ wearables over Bluetooth without the maker's cloud. AI apps connect over MCP, only if you turn it on.
 
 <!-- /brand:description -->
 
@@ -104,9 +104,10 @@ Each claim must stay true in production. Check them before a release:
 - **Hosted in the EU:** OpenValens Cloud runs on a VPS in Nuremberg, Germany
   ([cloud operations](cloud-operations.md)).
 - **Self-host with Docker:** [self-hosting](self-hosting/README.md).
-- **280+ wearables over Bluetooth:** the home page's count of "Supported" models
-  (`apps/site/scripts/devices.ts`, `supportedDeviceCount`). Ten of them, the
-  Garmin Edge bike computers, sync over Bluetooth Classic, which only the Android
-  app has; on iPhone they get connection checks only.
+- **310+ wearables over Bluetooth:** the home page's count of "Supported" models
+  (`apps/site/scripts/devices.ts`, `supportedDeviceCount`). Some of them,
+  the Garmin Edge bike computers and 34 Huawei/Honor watches, sync over
+  Bluetooth Classic, which only the Android app has; on iPhone they get
+  connection checks only. The iPhone count is lower (250+).
 - **AI apps over MCP, only if you turn it on:** [connected AI apps](ai-apps.md).
   Every AI app needs a key or a connection the member creates.

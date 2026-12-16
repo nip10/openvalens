@@ -42,10 +42,10 @@ test("models default to supported; Pebble, upstream-experimental and no-data mod
     status: "experimental",
     reason: "no_records_yet",
   });
-  expect(deviceSupport({ family: "huawei", modelId: "huawei_watch_gt_5" })).toEqual({
-    status: "experimental",
-    reason: "no_records_yet",
-  });
+  // Bluetooth Classic: syncs on Android only, still Supported (owner, 2026-12-16).
+  expect(deviceSupport({ family: "huawei", modelId: "huawei_watch_gt_5" }).status).toBe(
+    "supported",
+  );
   expect(deviceSupport({ family: "garmin", modelId: "garmin_cirqa" })).toEqual({
     status: "experimental",
     reason: "upstream_experimental",

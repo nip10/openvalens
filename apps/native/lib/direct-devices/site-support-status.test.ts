@@ -52,8 +52,9 @@ const REGISTRIES: readonly [DirectDeviceFamily, readonly RegistryModel[]][] = [
 ];
 
 /** Native statuses with no data path: connection checks only, or no transport. */
+// `huawei_connection_only` is not here: those Bluetooth Classic watches sync
+// over RFCOMM on Android and are connection-only on iPhone alone.
 const NO_RECORDS: readonly OpenValensDeviceSupport[] = [
-  "huawei_connection_only",
   "garmin_connection_only",
   "ble_scale_connection_only",
   "casio_connection_only",
