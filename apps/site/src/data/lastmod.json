@@ -69,8 +69,8 @@
       "sha256": "6c36d0debe5e34ebe8ff69ad25e53aaf974743fa66c1ac03f7c4b2aea9fecfae"
     },
     "apps/site/src/i18n/en/editorial-policy.ts": {
-      "date": "2026-12-11",
-      "sha256": "0a31db9a3c6d81e5bcb6344db5dee9aa05b74e6ed4911f0a94385bf1625bf84d"
+      "date": "2026-12-16",
+      "sha256": "3f16d740c3a54a924e46d69e4792890410c648e936557a07d793d124fa178aee"
     },
     "apps/site/src/i18n/en/home.ts": {
       "date": "2026-12-11",
@@ -97,8 +97,8 @@
       "sha256": "b16ded300a8fde622f85a543fefca1396b25fbdffcb7a3792b734e8db756e6de"
     },
     "apps/site/src/i18n/pt-PT/editorial-policy.ts": {
-      "date": "2026-12-11",
-      "sha256": "10f5d86070d692187fc8aee855babc4e8af2a4d61c68a6e7c1ec07254491b719"
+      "date": "2026-12-16",
+      "sha256": "987304508f145cf2ecede8c93dec0d8a7cafcd7a1210369bdb94703add6948e8"
     },
     "apps/site/src/i18n/pt-PT/home.ts": {
       "date": "2026-12-11",
