@@ -1863,7 +1863,7 @@ describe("trust pages (#585)", () => {
     expect(await pageText(outDir, "privacy.html")).toContain("netcup GmbH");
   });
 
-  test("/editorial-policy covers claims checks, primary sources, comparisons, AI use and corrections", async () => {
+  test("/editorial-policy covers claims checks, primary sources, comparisons and corrections", async () => {
     const markup = await html("editorial-policy.html");
     const text = await pageText(outDir, "editorial-policy.html");
     expect(markup).toContain(`href="${GITHUB_URL}/tree/main/apps/site/scripts/wording-rules.ts"`);
@@ -1878,8 +1878,7 @@ describe("trust pages (#585)", () => {
       "EFSA",
       "NASEM",
       "with the date we checked it",
-      "Drafts may be written with the help of AI tools.",
-      "it is checked against its sources",
+      "Every page is checked against its sources",
       CONTACT_EMAIL,
     ]) {
       expect(text).toContain(fact);
