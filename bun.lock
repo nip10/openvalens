@@ -176,6 +176,7 @@
         "@astrojs/markdown-satteri": "0.5.0",
         "@astrojs/react": "7.1.10",
         "astro": "7.5.0",
+        "fflate": "0.8.2",
         "hast-util-from-html": "2.0.3",
         "hast-util-to-mdast": "10.1.2",
         "mdast-util-gfm": "3.1.0",

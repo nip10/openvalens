@@ -1,0 +1,101 @@
+---
+/**
+ * `/pt/templates/<slug>` (#622): each template with a sheet, in pt-PT, from
+ * `src/content/pt/templates/<slug>.md`, with its downloads in Portuguese
+ * (`[name].xlsx.ts`, `[name].csv.ts`) and its printable sheet. The slug is the
+ * English page's, so the two name each other (`TRANSLATED_PAGES`).
+ */
+import { type CollectionEntry, getEntry } from "astro:content";
+
+import HelpPage from "../../../components/HelpPage.astro";
+import TemplateDownloads from "../../../components/TemplateDownloads.astro";
+import TemplateSheet from "../../../components/TemplateSheet.astro";
+import type { RelatedLink } from "../../../lib/help";
+import { signupUrl } from "../../../lib/site";
+import { TEMPLATE_SPECS, type TemplateSpec } from "../../../lib/templates";
+
+export async function getStaticPaths() {
+  return Promise.all(
+    TEMPLATE_SPECS.map(async (spec) => {
+      const entry = await getEntry("ptPages", `templates/${spec.slug}`);
+      if (!entry) throw new Error(`src/content/pt/templates/${spec.slug}.md is missing`);
+      return { params: { slug: spec.slug }, props: { entry, spec } };
+    }),
+  );
+}
+
+interface Props {
+  entry: CollectionEntry<"ptPages">;
+  spec: TemplateSpec;
+}
+
+const { entry, spec } = Astro.props;
+const path = `/pt/templates/${spec.slug}`;
+
+/** What the app does with the same records; no sheet can be imported. */
+const CTA_TEXT: Readonly<Record<string, string>> = {
+  "food-diary":
+    "O OpenValens não importa esta folha. Na aplicação, regista as refeições à medida que come, a partir da pesquisa de alimentos, do código de barras ou das suas receitas, e vê o total de cada dia.",
+  "food-and-symptom-diary":
+    "O OpenValens não importa esta folha. Na aplicação, regista as refeições, e um acompanhamento personalizado guarda um sintoma como número ou numa escala de 1 a 5, nos mesmos dias.",
+  "blood-pressure-log":
+    "O OpenValens não importa esta folha. Na aplicação, regista a tensão arterial com a pulsação, à mão ou a partir de um aparelho Bluetooth compatível, e vê as medições ao longo do tempo.",
+  "blood-test-tracker":
+    "O OpenValens não importa esta folha. Na aplicação, regista cada resultado em Análises, com os valores de referência do laboratório, e vê os resultados de cada análise ao longo do tempo.",
+  "body-measurement-tracker":
+    "O OpenValens não importa esta folha. Na aplicação, as medições corporais privadas guardam o peso, a cintura, a anca, o peito, o braço e a coxa com as datas, visíveis só para si.",
+};
+
+const RELATED: Readonly<Record<string, readonly RelatedLink[]>> = {
+  "food-diary": [
+    { href: "/pt/templates/food-and-symptom-diary", label: "Diário alimentar e de sintomas" },
+    { href: "/pt/templates/body-measurement-tracker", label: "Registo de medidas corporais" },
+  ],
+  "food-and-symptom-diary": [
+    { href: "/pt/templates/food-diary", label: "Diário alimentar" },
+    {
+      href: "/templates/doctor-visit-summary",
+      label: "Modelo de resumo para a consulta médica (em inglês)",
+    },
+  ],
+  "blood-pressure-log": [
+    { href: "/pt/devices", label: "Dispositivos que sincronizam com a aplicação por Bluetooth" },
+    { href: "/pt/templates/body-measurement-tracker", label: "Registo de medidas corporais" },
+  ],
+  "blood-test-tracker": [
+    { href: "/pt/tools/lab-units", label: "Conversor de unidades de análises" },
+    { href: "/pt/learn/labs/valores-de-referencia", label: "Valores de referência das análises" },
+  ],
+  "body-measurement-tracker": [
+    { href: "/pt/templates/food-diary", label: "Diário alimentar" },
+    { href: "/pt/templates/blood-pressure-log", label: "Registo da tensão arterial" },
+  ],
+};
+const related = [
+  ...(RELATED[spec.slug] ?? []),
+  { href: "/pt/templates", label: "Todos os modelos para imprimir e folhas de cálculo" },
+];
+---
+
+<HelpPage
+  entry={entry}
+  title={`${entry.data.title}: para imprimir e Excel, grátis · OpenValens`}
+  heading={entry.data.title}
+  eyebrow="Modelo gratuito"
+  crumbs={[
+    { name: "Modelos", path: "/pt/templates" },
+    { name: spec.name.pt, path },
+  ]}
+  lastmodFiles={["apps/site/src/lib/templates.ts"]}
+  related={related}
+  cta={{
+    heading: "Guarde-o como registo no OpenValens",
+    text: CTA_TEXT[spec.slug]!,
+    href: signupUrl(`templates-${spec.slug}`),
+    label: "Criar a sua conta OpenValens",
+  }}
+  alternates={{ en: `/templates/${spec.slug}`, pt: path }}
+>
+  <TemplateDownloads slot="lead" spec={spec} />
+  <TemplateSheet slot="after" spec={spec} />
+</HelpPage>

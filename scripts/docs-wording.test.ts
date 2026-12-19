@@ -87,7 +87,9 @@ export function parseFrontMatter(source: string): FrontMatter | undefined {
 describe("help guide wording", () => {
   test("covers every help page and template", () => {
     expect(PAGES.length).toBeGreaterThanOrEqual(17);
-    expect(TEXT_FILES).toContain("docs/help/templates/blood-test-tracker.csv");
+    // The templates' downloads are written at build time from apps/site/src/lib/templates.ts (#622).
+    expect(TEXT_FILES).not.toContain("docs/help/templates/blood-test-tracker.csv");
+    expect(PAGES).toContain("docs/help/templates/food-diary.md");
   });
 
   for (const file of TEXT_FILES) {

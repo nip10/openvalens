@@ -4,7 +4,8 @@
  *
  * It is converted from the page's own built HTML, so it says exactly what the
  * page says: the `<main>` element, with only the breadcrumb trail, decorative
- * (`aria-hidden`) marks and scripts left out. Nothing is added, so there is no
+ * (`aria-hidden`) marks, hidden elements, empty table rows (a printable
+ * sheet's blank lines) and scripts left out. Nothing is added, so there is no
  * agent-only text (which search engines treat as cloaking). Links become
  * absolute, so the copy also reads correctly inside `/llms-full.txt`.
  */
@@ -23,10 +24,20 @@ export function markdownPath(path: string): string {
 
 const DROPPED_TAGS = new Set(["script", "style", "template", "noscript", "svg"]);
 
+/** The text inside a node, for telling an empty table row from one with content. */
+function textOf(node: Element | Root["children"][number]): string {
+  if (node.type === "text") return node.value;
+  return "children" in node ? node.children.map(textOf).join("") : "";
+}
+
 function isDropped(node: Element): boolean {
   if (DROPPED_TAGS.has(node.tagName)) return true;
-  const { ariaHidden, className, ariaLabel } = node.properties;
+  const { ariaHidden, className, ariaLabel, hidden } = node.properties;
+  // Hidden until a script shows it (a template's print button, #622).
+  if (hidden === true || hidden === "") return true;
   if (String(ariaHidden) === "true") return true;
+  // A printable sheet's blank rows (#622) say nothing; its headings and labelled rows stay.
+  if (node.tagName === "tr" && textOf(node).trim() === "") return true;
   // The visible breadcrumb trail repeats the site's structure, not the page's content.
   if (node.tagName === "nav" && ariaLabel === "Breadcrumb") return true;
   return Array.isArray(className) && className.includes("breadcrumbs");
