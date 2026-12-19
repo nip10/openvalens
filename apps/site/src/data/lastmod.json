@@ -96,6 +96,10 @@
       "date": "2026-12-19",
       "sha256": "8ddf7ca67473af5ec5b9d0f61fac77d3c04058b2bce5e60a775b912eef120cd2"
     },
+    "apps/site/src/content/learn/en/data/apple-health-alternative-android.md": {
+      "date": "2026-12-19",
+      "sha256": "30abf2fb1f9c3342a26dcaa34314729e40c4839086cd371cbee6be1012f3b4b4"
+    },
     "apps/site/src/content/learn/en/data/compare-results-from-different-labs.md": {
       "date": "2026-12-19",
       "sha256": "caf23394ef203209af96f6f17c4686759bc9d620bab31c911ea730a9dc3a7ced"
@@ -112,6 +116,22 @@
       "date": "2026-12-19",
       "sha256": "1e65e3807480ee2d91ffecc7d583452aaa7b7f92d09d1c8e30bfa15f9ee08bac"
     },
+    "apps/site/src/content/learn/en/data/open-source-calorie-counters.md": {
+      "date": "2026-12-19",
+      "sha256": "f1be6d12eac841200a466e8cd01afb9d5a9e2ad5c8a54aa68641dbe565eb7de3"
+    },
+    "apps/site/src/content/learn/en/data/open-source-health-apps-android-iphone.md": {
+      "date": "2026-12-19",
+      "sha256": "2a3965325ba0bc1aab34fbb80fecbf01b21fd6875f558b4f4c1a135761facd23"
+    },
+    "apps/site/src/content/learn/en/data/self-hosted-health-fitness-trackers.md": {
+      "date": "2026-12-19",
+      "sha256": "afd7f6da3dd8e84afc7fd45e3d99c414abe6af7171995ae02d954b0cf128065b"
+    },
+    "apps/site/src/content/learn/en/data/supplement-tracker-apps.md": {
+      "date": "2026-12-19",
+      "sha256": "dc3f51ad08ab4d35bed72080ae2610f2331e10217485ea549743103310f18649"
+    },
     "apps/site/src/content/learn/en/data/switch-apple-watch-to-garmin.md": {
       "date": "2026-12-19",
       "sha256": "07ad22192646a51e0b22160d3f98b32b24a9a4309cb273cae700a66441805a1a"
@@ -127,6 +147,10 @@
     "apps/site/src/content/learn/en/devices/colmi-ring-app-iphone.md": {
       "date": "2026-12-19",
       "sha256": "29de7f733a0a7d72cabf7816d6f8d90adf852a15ad005692f6f5957974a62137"
+    },
+    "apps/site/src/content/learn/en/devices/fitbit-alternatives-without-google.md": {
+      "date": "2026-12-19",
+      "sha256": "99451a42ed1c50fb5c8638ca5759fb7eeba1e713874ec7273b4d4872b506ed62"
     },
     "apps/site/src/content/learn/en/devices/fitness-tracker-without-subscription.md": {
       "date": "2026-12-19",
@@ -151,6 +175,14 @@
     "apps/site/src/content/learn/en/devices/mi-band-iphone-without-mi-fitness.md": {
       "date": "2026-12-19",
       "sha256": "31bf0a309b7591dbcdbb484485814ccf23f99239e37768e10b16399ff6a13822"
+    },
+    "apps/site/src/content/learn/en/devices/mi-fitness-alternatives.md": {
+      "date": "2026-12-19",
+      "sha256": "47f3975fb4995f78c26ca478eea645f5561129eb725771fcb97a1172b03bcb04"
+    },
+    "apps/site/src/content/learn/en/devices/samsung-health-alternatives.md": {
+      "date": "2026-12-19",
+      "sha256": "79c64efc4d8a4233c0b460ee3c4f18bd3aaeef8d96956f96d3549cff3d1aee09"
     },
     "apps/site/src/content/learn/en/devices/smart-ring-without-subscription.md": {
       "date": "2026-12-19",
@@ -256,9 +288,29 @@
       "date": "2026-12-19",
       "sha256": "54ffc7a352c994ff0b606f15354d01190f2dfd9e864e4528c38ad1cd7721021b"
     },
+    "apps/site/src/content/learn/pt/data/alternativa-apple-health-android.md": {
+      "date": "2026-12-19",
+      "sha256": "6e016d4cfbc179e1de4a3d1f638ed72874885c5e71856475d7629d7a7a8451b3"
+    },
     "apps/site/src/content/learn/pt/data/alternativas-app-google-health.md": {
       "date": "2026-12-19",
       "sha256": "bbc09e79c365b0c244cd706ead155b6e51d48f8e5c63d5b023477347d04c099c"
+    },
+    "apps/site/src/content/learn/pt/data/aplicacoes-de-saude-codigo-aberto.md": {
+      "date": "2026-12-19",
+      "sha256": "3114deaa1ebec0cbec6e3320257be57808a6be27e54b46bd78dacddf83122c9b"
+    },
+    "apps/site/src/content/learn/pt/data/aplicacoes-registo-suplementos.md": {
+      "date": "2026-12-19",
+      "sha256": "a7d9e8e0590583a8913f4dfb2bbd8ef37fecce96e35458dabed6bd19e1057b26"
+    },
+    "apps/site/src/content/learn/pt/data/aplicacoes-saude-fitness-alojamento-proprio.md": {
+      "date": "2026-12-19",
+      "sha256": "d442990368675026e0e91dc8144c0346353c5fee0d8df3f868dc82f976ab6d61"
+    },
+    "apps/site/src/content/learn/pt/data/contadores-de-calorias-codigo-aberto.md": {
+      "date": "2026-12-19",
+      "sha256": "e9e804fa354b26a19aa2bd28ca3bd8aea8f0fe4afb4a82e826d79465694cd1b4"
     },
     "apps/site/src/content/learn/pt/data/google-fit-vai-acabar-o-que-fazer.md": {
       "date": "2026-12-19",
@@ -283,6 +335,18 @@
     "apps/site/src/content/learn/pt/devices/alternativa-garmin-connect-plus.md": {
       "date": "2026-12-19",
       "sha256": "cfeeced3fa2d6b26c1888b36a2db52951ce57c45cc8c84a412051574fdb73afb"
+    },
+    "apps/site/src/content/learn/pt/devices/alternativas-fitbit-sem-google.md": {
+      "date": "2026-12-19",
+      "sha256": "844ccb1da7030ed6d01847226e5d26ce446ea3a34324f931921503e8e23bc681"
+    },
+    "apps/site/src/content/learn/pt/devices/alternativas-mi-fitness.md": {
+      "date": "2026-12-19",
+      "sha256": "7e4dda9dbbe6c30e0392a0c0633f6d1d4224bfc41316b5b8867d8267516b3f05"
+    },
+    "apps/site/src/content/learn/pt/devices/alternativas-samsung-health.md": {
+      "date": "2026-12-19",
+      "sha256": "909f7a946ebc80ac2ac61cb5ee5c463c4227d099aa68fdbe604248d7ad221a9a"
     },
     "apps/site/src/content/learn/pt/devices/amazfit-iphone-sem-zepp.md": {
       "date": "2026-12-19",
