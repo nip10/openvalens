@@ -84,6 +84,10 @@ export const TRANSLATED_PAGES = [
   "/preventive-care/portugal",
   "/tools/lab-units",
   "/tools/lab-units/*",
+  // The tools hub and the health calculators (#630): every calculator's slug
+  // ends in `-calculator`; the English-only export viewer is not matched.
+  "/tools",
+  "/tools/*-calculator",
   // The feature pages (#621), at the same slugs in both languages.
   "/features",
   "/features/*",

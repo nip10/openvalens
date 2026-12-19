@@ -4,6 +4,10 @@
       "date": "2026-12-19",
       "sha256": "ca75d9bbed9ce68d4018644c32799a765ce619ae2d152708e35ce2ac4d3b40a0"
     },
+    "apps/site/src/components/HealthCalculator.tsx": {
+      "date": "2026-12-19",
+      "sha256": "548d37d72d719c5ad483e04ad119da29a33ebca23aafdfc254d73d095ed80d9d"
+    },
     "apps/site/src/components/HealthExportViewer.tsx": {
       "date": "2026-12-11",
       "sha256": "4ca0c684987241178b2c28d01a3c92e34fc89c1406fd8911f65d6da8d56c0aac"
@@ -19,6 +23,10 @@
     "apps/site/src/components/pages/ArticlePage.astro": {
       "date": "2026-12-11",
       "sha256": "31ae6717bddc4a89b8e00e865913056fbe269f12272d255cfc10b0f7f4f2e5f9"
+    },
+    "apps/site/src/components/pages/CalculatorPage.astro": {
+      "date": "2026-12-19",
+      "sha256": "2ba754c13b0dc921c4845a1e9312e2d3371c3581c315876acfc64eee88e993b2"
     },
     "apps/site/src/components/pages/DeviceHubPage.astro": {
       "date": "2026-12-11",
@@ -46,11 +54,11 @@
     },
     "apps/site/src/components/pages/LabUnitPage.astro": {
       "date": "2026-12-19",
-      "sha256": "6a6de0d34fe44ffd6fc8ef75e58240127cdc68b36bc5e924b5cb938716b2cefc"
+      "sha256": "0293de97fc466b77b0273f52314b609eb6d51502a4a2ae3f93c8bf11b60329f2"
     },
     "apps/site/src/components/pages/LabUnitsHub.astro": {
       "date": "2026-12-19",
-      "sha256": "a343d54df7110cde79e0a69e1a4b3ad6d3bbb6991774c90cda4f7e62bad7ea09"
+      "sha256": "bd42071eca442beecbc093eb835b07226f41c23820d1a646080efc4fcb439f67"
     },
     "apps/site/src/components/pages/LearnArticlePage.astro": {
       "date": "2026-12-19",
@@ -71,6 +79,10 @@
     "apps/site/src/components/pages/TemplatesHub.astro": {
       "date": "2026-12-19",
       "sha256": "3801439a3ed43c6946a1af42e9d899dbe74155ef9c9de5a596db07c9c3f6a0fa"
+    },
+    "apps/site/src/components/pages/ToolsHub.astro": {
+      "date": "2026-12-19",
+      "sha256": "beb004592bded40b3679a0243e4b707f2e35b192377483b302d97a37c1954707"
     },
     "apps/site/src/components/viewer/Chart.tsx": {
       "date": "2026-12-11",
@@ -716,9 +728,17 @@
       "date": "2026-12-11",
       "sha256": "acb4fadb3c7a321746b96e2692dd25179fd36822ddc1949d3f2f4f8a23ebb28f"
     },
+    "apps/site/src/i18n/calculators.ts": {
+      "date": "2026-12-19",
+      "sha256": "fb17e8be68baefc27360ed35a4f50ad6f5395adb73fb4e85b843bb157cf36464"
+    },
     "apps/site/src/i18n/en/about.ts": {
       "date": "2026-12-11",
       "sha256": "0db514189cfd8538b2d9649835c88898a09acfdd057076c5afa0794961296c1d"
+    },
+    "apps/site/src/i18n/en/calculators.ts": {
+      "date": "2026-12-19",
+      "sha256": "911ccc6ce633268e464accc806236308ff60241c125a5ba6c00e03ca2e3d9577"
     },
     "apps/site/src/i18n/en/devices.ts": {
       "date": "2026-12-11",
@@ -802,7 +822,7 @@
     },
     "apps/site/src/i18n/index.ts": {
       "date": "2026-12-19",
-      "sha256": "ec31edf4fa107230041c0d967695cc9ee6f56a552c9b80dbd8d20a2b52e42ceb"
+      "sha256": "ff114872cd987ef654cb988fb911ca3c04ea4de80443c948d4a3d9c4466904f9"
     },
     "apps/site/src/i18n/lab-units.ts": {
       "date": "2026-12-19",
@@ -811,6 +831,10 @@
     "apps/site/src/i18n/pt-PT/about.ts": {
       "date": "2026-12-11",
       "sha256": "ed1bc48c3f99581f3d95b1b144f7d7a5d66a65cf7ce74499da70b57d730b0d1d"
+    },
+    "apps/site/src/i18n/pt-PT/calculators.ts": {
+      "date": "2026-12-19",
+      "sha256": "5486f63c51bcc8610d8196b9f185a35479d45006062bcc492b225d164df91bd0"
     },
     "apps/site/src/i18n/pt-PT/devices.ts": {
       "date": "2026-12-11",
@@ -891,6 +915,14 @@
     "apps/site/src/i18n/pt-PT/support.ts": {
       "date": "2026-12-11",
       "sha256": "a42a62b7994aff1c8888a5a1ccb08c733c3217ef6f2f684999ee7c47ed32726d"
+    },
+    "apps/site/src/lib/calculatorMath.ts": {
+      "date": "2026-12-19",
+      "sha256": "2b9388cd175cda75ffd251a30cf739d7f552f243aeeab1a3202aaef519eae52a"
+    },
+    "apps/site/src/lib/calculators.ts": {
+      "date": "2026-12-19",
+      "sha256": "95a233e60f4ce59ca9a8a3289c2da5b36cc66c1cf5c0d8e41eee319cbfb68b0d"
     },
     "apps/site/src/lib/comparisons.ts": {
       "date": "2026-12-11",
@@ -1080,6 +1112,14 @@
       "date": "2026-12-19",
       "sha256": "d267756a3ea560ef4cc1b419268a4d588538309d9cf52016c8a9666db083fd11"
     },
+    "apps/site/src/pages/pt/tools/[calculator].astro": {
+      "date": "2026-12-19",
+      "sha256": "6eb2d0c97a03cfd80260cfda21428a98dd0733c8af1166a28639b85217401aad"
+    },
+    "apps/site/src/pages/pt/tools/index.astro": {
+      "date": "2026-12-19",
+      "sha256": "5bda786ea873f409a5aee0a37e6fbb8bdb00472a519f77d28d07409dcd3bd7b8"
+    },
     "apps/site/src/pages/pt/tools/lab-units/[marker].astro": {
       "date": "2026-12-19",
       "sha256": "28c3e10786d6ef7089c2c48f46773654572bd5d8facca95a3955ace027479bc2"
@@ -1116,9 +1156,17 @@
       "date": "2026-12-11",
       "sha256": "b73e512c8857a9e4d08fc735e62aaf58b1038cef1f93122bd8664047e34c4a9c"
     },
+    "apps/site/src/pages/tools/[calculator].astro": {
+      "date": "2026-12-19",
+      "sha256": "b6d24dc75c25ab4d4956ade722c21d9737ca788ac9658c1cdfe8312108f60e26"
+    },
     "apps/site/src/pages/tools/health-export-viewer.astro": {
       "date": "2026-12-11",
       "sha256": "01fd27bdd12bec3d38563237f9aae46f8bee56cf0af0c23ca61e584a7a55cfd8"
+    },
+    "apps/site/src/pages/tools/index.astro": {
+      "date": "2026-12-19",
+      "sha256": "12b56a6d01fbd25b492cbf06a1fbd5934031288d62f6dccbdf14b1ea0d84567d"
     },
     "apps/site/src/pages/tools/lab-units/[marker].astro": {
       "date": "2026-12-19",

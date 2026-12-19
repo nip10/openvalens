@@ -13,6 +13,9 @@ import SiteFooter from "../SiteFooter.astro";
 import SiteHeader from "../SiteHeader.astro";
 import { labUnits as en } from "../../i18n/en/lab-units";
 import { labUnits as pt } from "../../i18n/pt-PT/lab-units";
+import { calculators as calcEn } from "../../i18n/en/calculators";
+import { calculators as calcPt } from "../../i18n/pt-PT/calculators";
+import { toolsHubPath } from "../../lib/calculators";
 import { formatValue } from "../../lib/labUnitMath";
 import {
   FACTORS_CHECKED,
@@ -33,7 +36,9 @@ const t = locale === "pt" ? pt : en;
 const intl = LOCALES[locale].intl;
 const n = (value: number, decimals: number) => formatValue(value, decimals, intl);
 const path = labUnitsHubPath(locale);
-const trail = [{ name: t.ui.hubCrumb, path }];
+/** The tools hub (#630) above the converters' hub. */
+const tools = { name: (locale === "pt" ? calcPt : calcEn).ui.hubCrumb, path: toolsHubPath(locale) };
+const trail = [tools, { name: t.ui.hubCrumb, path }];
 const factors = t.hub.factors(n);
 const STRINGS_FILE = locale === "pt" ? "src/i18n/pt-PT/lab-units.ts" : "src/i18n/en/lab-units.ts";
 ---

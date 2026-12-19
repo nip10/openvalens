@@ -1,0 +1,136 @@
+/* The health calculators (#630): what the island and the pages add to the
+   lab unit converters' styles (`lab-units.css`), on the site's tokens. */
+
+.calc-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.calc-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.calc-choice legend {
+  float: left;
+  margin-right: 0.5rem;
+  padding: 0;
+  color: var(--color-ink-2);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.calc-choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.calc-choice input {
+  accent-color: var(--color-accent);
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.calc-optional {
+  color: var(--color-ink-3);
+  font-weight: 400;
+}
+
+.calc .unit-fields + .unit-fields {
+  margin-top: 1rem;
+}
+
+.calc-nights {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+}
+
+.calc-nights .unit-input input {
+  font-size: 1.25rem;
+}
+
+.calc-results {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.prose .calc-results dl {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.calc-results dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.prose .calc-results dt {
+  color: var(--color-ink-2);
+  font-weight: 600;
+}
+
+.prose .calc-results dd {
+  margin: 0;
+}
+
+.calc-results dd strong {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-note {
+  color: var(--color-ink-3);
+  font-size: 0.95rem;
+}
+
+.calc-zones {
+  margin-top: 1.25rem;
+}
+
+.prose .calc-zones table {
+  width: 100%;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-tables {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.calc-tables td,
+.calc-tables tbody th {
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-tables .table-scroll table {
+  min-width: 0;
+}
+
+.calc-tables tbody th {
+  background: transparent;
+  font-weight: 600;
+}
+
+.prose .calc-table .meta {
+  margin-top: 0.5rem;
+}
+
+.calc-list code {
+  white-space: normal;
+}

@@ -1,0 +1,17 @@
+---
+/** A health calculator (#630), one per entry in `lib/calculators.ts`: `CalculatorPage.astro` in English. */
+import CalculatorPage from "../../components/pages/CalculatorPage.astro";
+import { CALCULATORS, type Calculator } from "../../lib/calculators";
+
+export function getStaticPaths() {
+  return CALCULATORS.map((calc) => ({ params: { calculator: calc.slug }, props: { calc } }));
+}
+
+interface Props {
+  calc: Calculator;
+}
+
+const { calc } = Astro.props;
+---
+
+<CalculatorPage calc={calc} locale="en" />

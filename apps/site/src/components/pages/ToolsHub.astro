@@ -1,0 +1,154 @@
+---
+/**
+ * `/tools` in either language (#630): the one hub for the free tools. It lists
+ * every health calculator with its formula, links the lab unit converters'
+ * own hub and its markers, and (in English) the health export viewer.
+ */
+import "../../styles/lab-units.css";
+import "../../styles/calculators.css";
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import LastUpdated from "../LastUpdated.astro";
+import SiteFooter from "../SiteFooter.astro";
+import SiteHeader from "../SiteHeader.astro";
+import { calculators as en } from "../../i18n/en/calculators";
+import { calculators as pt } from "../../i18n/pt-PT/calculators";
+import { labUnits as labEn } from "../../i18n/en/lab-units";
+import { labUnits as labPt } from "../../i18n/pt-PT/lab-units";
+import {
+  CALCULATOR_FILES,
+  CALCULATORS,
+  calculatorPath,
+  FORMULAS_CHECKED,
+  toolsHubPath,
+} from "../../lib/calculators";
+import { LAB_MARKERS, LAB_UNIT_FILES, labUnitPath, labUnitsHubPath } from "../../lib/labUnits";
+import { demoUrl, signupUrl, type Locale } from "../../lib/site";
+import { breadcrumbSchema, faqPageSchema, itemListSchema } from "../../lib/structuredData";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = locale === "pt" ? pt : en;
+const lab = locale === "pt" ? labPt : labEn;
+const path = toolsHubPath(locale);
+const trail = [{ name: t.ui.hubCrumb, path }];
+const STRINGS_FILE =
+  locale === "pt" ? "src/i18n/pt-PT/calculators.ts" : "src/i18n/en/calculators.ts";
+---
+
+<BaseLayout
+  title={`${t.hub.title} · OpenValens`}
+  description={t.hub.description}
+  lastmodFiles={[
+    ...CALCULATOR_FILES,
+    ...LAB_UNIT_FILES,
+    "src/components/pages/ToolsHub.astro",
+    STRINGS_FILE,
+  ]}
+  lastmodDates={[FORMULAS_CHECKED]}
+  jsonLd={[
+    itemListSchema(t.hub.heading, [
+      ...CALCULATORS.map((calc) => ({
+        name: t.calculators[calc.id].name,
+        path: calculatorPath(calc, locale),
+      })),
+      { name: lab.hub.heading, path: labUnitsHubPath(locale) },
+    ]),
+    faqPageSchema(
+      path,
+      t.hub.faqs.map(({ question, answer }) => ({ q: question, a: answer })),
+      locale,
+    ),
+    breadcrumbSchema(trail, locale),
+  ]}
+>
+  <SiteHeader />
+  <main id="top" class="wrap legal lab-units calculator-page">
+    <article class="prose">
+      <Breadcrumbs trail={trail} />
+      <h1>{t.hub.heading}</h1>
+      <LastUpdated />
+      <p class="lede" set:html={t.hub.lede} />
+
+      <section aria-labelledby="calculators">
+        <h2 id="calculators">{t.hub.calculatorsHeading}</h2>
+        <div class="table-scroll">
+          <table class="lab-factors calc-list">
+            <thead>
+              <tr>
+                <th scope="col">{t.hub.columns.calculator}</th>
+                <th scope="col">{t.hub.columns.computes}</th>
+                <th scope="col">{t.hub.columns.formula}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                CALCULATORS.map((calc) => (
+                  <tr>
+                    <th scope="row">
+                      <a href={calculatorPath(calc, locale)}>{t.calculators[calc.id].name}</a>
+                    </th>
+                    <td>{t.calculators[calc.id].summary}</td>
+                    <td>
+                      <code>{t.calculators[calc.id].formulaLine}</code>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="converters">
+        <h2 id="converters">{t.hub.convertersHeading}</h2>
+        <p set:html={t.hub.converters} />
+        <ul class="lab-related">
+          {
+            LAB_MARKERS.map((marker) => (
+              <li>
+                <a href={labUnitPath(marker, locale)}>{lab.markers[marker.id].name}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section aria-labelledby="other">
+        <h2 id="other">{t.hub.otherHeading}</h2>
+        <p set:html={t.hub.other} />
+      </section>
+
+      <section aria-labelledby="method">
+        <h2 id="method">{t.hub.methodHeading}</h2>
+        {t.hub.method.map((paragraph) => <p set:html={paragraph} />)}
+      </section>
+
+      <section aria-labelledby="faq" class="lab-faq">
+        <h2 id="faq">{t.ui.faq}</h2>
+        {
+          t.hub.faqs.map((faq) => (
+            <div>
+              <h3>{faq.question}</h3>
+              <p>{faq.answer}</p>
+            </div>
+          ))
+        }
+      </section>
+
+      <section class="note lab-cta" aria-labelledby="keep-it">
+        <h2 id="keep-it">{t.ui.cta.heading}</h2>
+        <p>{t.ui.cta.text}</p>
+        <div class="actions">
+          <a class="button primary" href={signupUrl("tools")}>{t.ui.cta.trial}</a>
+          <a class="button" href={demoUrl("tools")}>{t.ui.cta.demo}</a>
+        </div>
+      </section>
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>
