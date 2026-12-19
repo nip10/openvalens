@@ -1,0 +1,15 @@
+---
+/** `/features/<slug>` (#621): `FeaturePage.astro` in English, one page per feature. */
+import FeaturePage from "../../components/pages/FeaturePage.astro";
+import { FEATURE_SLUGS, featureProblems, type FeatureSlug } from "../../lib/features";
+
+export function getStaticPaths() {
+  const problems = featureProblems();
+  if (problems.length > 0) throw new Error(`The feature pages:\n${problems.join("\n")}`);
+  return FEATURE_SLUGS.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug as FeatureSlug;
+---
+
+<FeaturePage locale="en" slug={slug} />

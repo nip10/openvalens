@@ -17,9 +17,9 @@ export type NavLink = {
   englishOnly?: boolean;
 };
 
-/** The header menu. Features and Pricing are sections of the home page. */
+/** The header menu. Features is the `/features` hub (#621); Pricing is a section of the home page. */
 export const HEADER_LINKS: readonly NavLink[] = [
-  { href: "/#features", label: "Features" },
+  { href: "/features", label: "Features" },
   { href: "/devices", label: "Devices" },
   { href: "/learn", label: "Learn" },
   { href: "/ai-apps", label: "AI apps" },
@@ -107,11 +107,11 @@ export function footerLinks(locale: Locale): NavLink[] {
 }
 
 /** Header links that are sections of the home page: in-page anchors there. */
-const HOME_SECTIONS = new Set(["/#features", "/#pricing"]);
+const HOME_SECTIONS = new Set(["/#pricing"]);
 
 /**
  * The header menu for the page at `pathname`: the section the page is in is
- * marked current, and on the home page Features and Pricing are in-page anchors.
+ * marked current, and on the home page Pricing is an in-page anchor.
  */
 export function headerLinks(pathname: string): NavLink[] {
   const locale = localeOfPath(pathname);

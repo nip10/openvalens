@@ -30,7 +30,9 @@ export type CtaSection =
   | `templates-${string}`
   | `preventive-care-${string}`
   // The `/learn` articles (#617).
-  | "learn";
+  | "learn"
+  // The `/features` hub and pages (#621).
+  | "features";
 
 /** The Cloud sign-up link for a call to action in `section`. */
 export function signupUrl(section: CtaSection): string {

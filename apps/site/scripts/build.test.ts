@@ -115,6 +115,7 @@ import {
   learnPath,
 } from "../src/lib/learn";
 import { readLearnSources } from "./learn-sources";
+import { feature, FEATURE_SLUGS, featurePath, featureProblems } from "../src/lib/features";
 
 const SITE_DIR = join(import.meta.dir, "..");
 const REPO_ROOT = join(SITE_DIR, "..", "..");
@@ -2685,6 +2686,172 @@ describe("/learn (#617)", () => {
   });
 });
 
+describe("/features (#621)", () => {
+  const fileOf = (path: string) => `${path.slice(1)}.html`;
+  const locales = ["en", "pt"] as const;
+  const blocksOf = (markup: string) =>
+    jsonLdBlocks(markup).map((json) => JSON.parse(json) as Record<string, unknown>);
+
+  test("the feature text passes its own checks: substance, descriptions and screenshots", () => {
+    expect(featureProblems()).toEqual([]);
+    expect(FEATURE_SLUGS.length).toBeGreaterThanOrEqual(12);
+  });
+
+  test("every feature page and the hub are built in English and pt-PT, in the sitemap", async () => {
+    const xml = await readFile(join(outDir, "sitemap.xml"), "utf8");
+    for (const locale of locales) {
+      for (const path of [
+        featurePath(locale),
+        ...FEATURE_SLUGS.map((s) => featurePath(locale, s)),
+      ]) {
+        const built = await Bun.file(join(outDir, fileOf(path))).exists();
+        expect({ path, built }).toEqual({ path, built: true });
+        expect(xml).toContain(`<loc>${siteUrlOf(path)}</loc>`);
+      }
+    }
+  });
+
+  test("the hub links every feature page, and every page links the hub, in its language", async () => {
+    for (const locale of locales) {
+      const hub = await html(fileOf(featurePath(locale)));
+      for (const slug of FEATURE_SLUGS) {
+        expect({
+          locale,
+          slug,
+          linked: hub.includes(`href="${featurePath(locale, slug)}"`),
+        }).toEqual({ locale, slug, linked: true });
+        const page = await html(fileOf(featurePath(locale, slug)));
+        expect(page).toContain(`href="${featurePath(locale)}"`);
+        // The header's Features link is marked current on every feature page.
+        expect(page).toContain(`<a href="${featurePath(locale)}" aria-current="page">`);
+      }
+    }
+  });
+
+  test("the header links the hub from every page, and the home page links every feature page", async () => {
+    expect(HEADER_LINKS[0]).toEqual({ href: "/features", label: "Features" });
+    for (const page of await builtPages(outDir)) {
+      const nav = /<header class="wrap site-header">[\s\S]*?<\/header>/.exec(page.html)?.[0] ?? "";
+      const hub = featurePath(localeOfRoute(page.path));
+      expect({ page: page.file, linked: nav.includes(`href="${hub}"`) }).toEqual({
+        page: page.file,
+        linked: true,
+      });
+    }
+    for (const locale of locales) {
+      const home = await html(locale === "pt" ? "pt.html" : "index.html");
+      for (const slug of FEATURE_SLUGS) {
+        expect(home).toContain(`href="${featurePath(locale, slug)}"`);
+      }
+    }
+  });
+
+  test("each page names its translation by hreflang, at the same slug", async () => {
+    for (const slug of FEATURE_SLUGS) {
+      const markup = await html(fileOf(featurePath("en", slug)));
+      expect(markup).toContain(
+        `<link rel="alternate" hreflang="pt-PT" href="${siteUrlOf(featurePath("pt", slug))}">`,
+      );
+      const pt = await html(fileOf(featurePath("pt", slug)));
+      expect(pt).toContain(
+        `<link rel="alternate" hreflang="en" href="${siteUrlOf(featurePath("en", slug))}">`,
+      );
+      expect(pt).toContain('<html lang="pt-PT"');
+    }
+  });
+
+  test("each page shows its sections, its FAQ word for word as JSON-LD, and the CTA", async () => {
+    for (const locale of locales) {
+      for (const slug of FEATURE_SLUGS) {
+        const path = featurePath(locale, slug);
+        const markup = await html(fileOf(path));
+        const text = feature(slug).text[locale];
+        for (const id of ["can", "how", "privacy", "faq", "related", "cta"]) {
+          expect({ path, id, shown: markup.includes(`id="${id}"`) }).toEqual({
+            path,
+            id,
+            shown: true,
+          });
+        }
+        expect(visibleText(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(markup)?.[1] ?? "")).toBe(text.h1);
+        expect(markup).toContain(`href="${signupUrl("features")}"`);
+        const blocks = blocksOf(markup);
+        const types = blocks.map((block) => block["@type"]);
+        expect(types.filter((type) => type === "WebPage")).toHaveLength(1);
+        expect(types).toContain("BreadcrumbList");
+        const faq = blocks.find((block) => block["@type"] === "FAQPage");
+        const questions = (faq?.mainEntity as { name: string }[] | undefined) ?? [];
+        expect(questions.map((question) => question.name)).toEqual(text.faq.map(({ q }) => q));
+        // The related features are other feature pages.
+        for (const other of feature(slug).related) {
+          expect(markup).toContain(`href="${featurePath(locale, other)}"`);
+        }
+      }
+    }
+  });
+
+  test("every screenshot a page shows is a real capture in public/screenshots", async () => {
+    for (const locale of locales) {
+      for (const path of [
+        featurePath(locale),
+        ...FEATURE_SLUGS.map((s) => featurePath(locale, s)),
+      ]) {
+        const markup = await html(fileOf(path));
+        for (const [, src] of markup.matchAll(/(?:src|srcset)="(\/screenshots\/[^"]+)"/g)) {
+          const exists = await Bun.file(join(SITE_DIR, "public", src!)).exists();
+          expect({ path, src, exists }).toEqual({ path, src, exists: true });
+        }
+      }
+    }
+    for (const slug of FEATURE_SLUGS) {
+      const shot = feature(slug).shot;
+      if (!shot) continue;
+      expect(await Bun.file(join(SITE_DIR, "public", "screenshots", shot.file)).exists()).toBe(
+        true,
+      );
+      expect(await html(fileOf(featurePath("en", slug)))).toContain(
+        `src="/screenshots/${shot.file}"`,
+      );
+    }
+  });
+
+  test("the feature pages keep to the wording rules in both languages", async () => {
+    const hits: string[] = [];
+    for (const locale of locales) {
+      for (const path of [
+        featurePath(locale),
+        ...FEATURE_SLUGS.map((s) => featurePath(locale, s)),
+      ]) {
+        const scanned = withoutAllowed(await pageText(outDir, fileOf(path)));
+        const banned = locale === "pt" ? [...BANNED_TERMS, ...BANNED_TERMS_PT] : BANNED_TERMS;
+        for (const term of banned) if (term.test(scanned)) hits.push(`${path}: ${term}`);
+        if (locale === "pt") {
+          for (const marker of PT_BR_MARKERS)
+            if (marker.test(scanned)) hits.push(`${path}: ${marker}`);
+        }
+        hits.push(...competitorNameHits(scanned, path).map((name) => `${path}: ${name}`));
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+
+  test("llms.txt lists the hub and every page in a Features section near the top", async () => {
+    const llms = await readFile(join(outDir, "llms.txt"), "utf8");
+    const sections = [...llms.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
+    expect(sections.indexOf("Features")).toBe(1);
+    for (const locale of locales) {
+      for (const path of [
+        featurePath(locale),
+        ...FEATURE_SLUGS.map((s) => featurePath(locale, s)),
+      ]) {
+        expect(llms).toContain(`(https://openvalens.com${markdownPath(path)})`);
+      }
+    }
+    const full = await readFile(join(outDir, "llms-full.txt"), "utf8");
+    expect(full).toContain(`Source: https://openvalens.com${featurePath("en", "labs")} `);
+  });
+});
+
 describe("site navigation", () => {
   test("every page has the same short header menu, with its section marked", async () => {
     const pages = await builtPages(outDir);
@@ -2714,12 +2881,14 @@ describe("site navigation", () => {
     expect(HEADER_LINKS.length).toBeLessThanOrEqual(7);
     const garmin = await html("devices/garmin.html");
     expect(garmin).toContain('<a href="/devices" aria-current="page">');
-    // Features and Pricing are anchors of the home page: in-page there, /#… elsewhere.
-    for (const section of ["features", "pricing"]) {
-      expect(await html()).toContain(`<a href="#${section}">`);
-      expect(garmin).toContain(`<a href="/#${section}">`);
-      expect(await html()).toContain(`id="${section}"`);
-    }
+    // Pricing is an anchor of the home page: in-page there, /#pricing elsewhere.
+    expect(await html()).toContain('<a href="#pricing">');
+    expect(garmin).toContain('<a href="/#pricing">');
+    expect(await html()).toContain('id="pricing"');
+    // Features is the /features hub (#621), on every page, the home page included.
+    expect(await html()).toContain('<a href="/features">');
+    expect(garmin).toContain('<a href="/features">');
+    expect(await html("pt/about.html")).toContain('<a href="/pt/features">');
     // Self-hosting, the export guides and the source left the header for the footer (#616).
     for (const href of ["/self-hosting", "/export", GITHUB_URL]) {
       expect(HEADER_LINKS.map((link) => link.href)).not.toContain(href);

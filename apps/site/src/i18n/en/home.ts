@@ -132,6 +132,9 @@ export const home = {
       { alt: "Labs, one card per marker with its latest reading", caption: "Labs" },
       { alt: "The dashboard in dark mode", caption: "The dashboard at night" },
     ],
+    /** Every feature page, as compact cards under the screenshots (#621). */
+    featuresTitle: "Every feature, one page each",
+    allFeatures: "See all features",
   },
   devices: {
     eyebrow: "Devices",

@@ -51,3 +51,21 @@ export function translatedLocales(routePattern: string): Locale[] {
 export function hasPageRoute(routePattern: string): boolean {
   return PAGE_FILES.some((file) => routeOfPageFile(file) === routePattern);
 }
+
+/**
+ * Whether some page file can render `path` (`/preventive-care/portugal` by
+ * `/preventive-care/[region]`): for a link to a page another change adds,
+ * such as `/tools/lab-units`, which a page shows only once its file exists.
+ * A dynamic route may still not build that slug; the link audit catches it.
+ */
+export function hasPageFor(path: string): boolean {
+  return PAGE_FILES.some((file) => {
+    const pattern = routeOfPageFile(file)
+      .split("/")
+      .map((part) =>
+        /^\[[^\]]+\]$/.test(part) ? "[^/]+" : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      )
+      .join("/");
+    return new RegExp(`^${pattern}$`).test(path);
+  });
+}
