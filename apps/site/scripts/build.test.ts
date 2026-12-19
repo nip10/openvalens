@@ -1748,6 +1748,13 @@ describe("competitors are named only under /compare and the pages about them (#4
     expect(competitorNameHits("Export your Oura data", "/llms.txt")).toEqual([]);
     expect(competitorNameHits("Export your Oura data", "/about")).toEqual(["Oura"]);
     expect(competitorNameHits("Export your Oura data", "/exporter")).toEqual(["Oura"]);
+    // The /learn device guides name the product they are about, and the hub lists their titles (#620).
+    expect(
+      competitorNameHits("without Huawei Health", "/pt/learn/devices/relogio-huawei-android"),
+    ).toEqual([]);
+    expect(competitorNameHits("Garmin Connect+ alternatives", "/learn")).toEqual([]);
+    expect(competitorNameHits("Garmin Connect+ alternatives", "/pt/learn")).toEqual([]);
+    expect(competitorNameHits("Sync without Oura.", "/learn/labs/x")).toEqual(["Oura"]);
   });
 
   test("the guard itself matches the names", () => {

@@ -68,6 +68,42 @@
       "date": "2026-12-19",
       "sha256": "c8214016269131b05b82f3edbe3eaa9400f2fa866ba160c0c1af3e734311af5d"
     },
+    "apps/site/src/content/learn/en/devices/amazfit-iphone-without-zepp.md": {
+      "date": "2026-12-19",
+      "sha256": "00c5233ec3453aa6d76dd3f42cfcbd8f2ae582cf633e39c9764aee3f14b3b97a"
+    },
+    "apps/site/src/content/learn/en/devices/colmi-ring-app-iphone.md": {
+      "date": "2026-12-19",
+      "sha256": "29de7f733a0a7d72cabf7816d6f8d90adf852a15ad005692f6f5957974a62137"
+    },
+    "apps/site/src/content/learn/en/devices/fitness-tracker-without-subscription.md": {
+      "date": "2026-12-19",
+      "sha256": "d02367df6d2772e723590bea8fde7fcd36e84210042d3d6564c0fee7dcdec6e3"
+    },
+    "apps/site/src/content/learn/en/devices/gadgetbridge-iphone.md": {
+      "date": "2026-12-19",
+      "sha256": "f6a39eb6df98e590e9e178ba6f6c272c28aa4a92a5e466b61a5c61be0198b48b"
+    },
+    "apps/site/src/content/learn/en/devices/garmin-connect-plus-alternative.md": {
+      "date": "2026-12-19",
+      "sha256": "e8b33fda2267637ddd0491708434358e3c28209539559f0117735d6cf7c14a38"
+    },
+    "apps/site/src/content/learn/en/devices/huawei-health-apple-health-health-connect.md": {
+      "date": "2026-12-19",
+      "sha256": "1c46c45efa7cc9aa5c28e37b18831099753a53c99d548c810a7a2ab9b6e828d8"
+    },
+    "apps/site/src/content/learn/en/devices/huawei-watch-android-without-huawei-health.md": {
+      "date": "2026-12-19",
+      "sha256": "ae4ace9e3bb2835e3adfa18f50b4f13e971b59d8ffbba10fd4015f183a3e9ef6"
+    },
+    "apps/site/src/content/learn/en/devices/mi-band-iphone-without-mi-fitness.md": {
+      "date": "2026-12-19",
+      "sha256": "31bf0a309b7591dbcdbb484485814ccf23f99239e37768e10b16399ff6a13822"
+    },
+    "apps/site/src/content/learn/en/devices/smart-ring-without-subscription.md": {
+      "date": "2026-12-19",
+      "sha256": "84e06ea55692abddf7a49034a8ebfdc2e2ec8d88f348c439d6dc42f0f1efa61c"
+    },
     "apps/site/src/content/learn/en/labs/reference-range-vs-optimal-range.md": {
       "date": "2026-12-19",
       "sha256": "2b7c8ab7f81cce2d63bafd4b95d88b15814b087192c78d0e4b0629526c41fb12"
@@ -75,6 +111,42 @@
     "apps/site/src/content/learn/pt/ai/chatgpt-claude-dados-de-saude-europa.md": {
       "date": "2026-12-19",
       "sha256": "09f1142d9ed1a88ee6bd28b32f2b5def91a5fcb5e38bc69c8c2dc0a758e4a220"
+    },
+    "apps/site/src/content/learn/pt/devices/alternativa-garmin-connect-plus.md": {
+      "date": "2026-12-19",
+      "sha256": "cfeeced3fa2d6b26c1888b36a2db52951ce57c45cc8c84a412051574fdb73afb"
+    },
+    "apps/site/src/content/learn/pt/devices/amazfit-iphone-sem-zepp.md": {
+      "date": "2026-12-19",
+      "sha256": "46e511e2d67841a109b3677f0b1615ee29d66c70c5f4c6899b1a71a9fbc8869d"
+    },
+    "apps/site/src/content/learn/pt/devices/anel-inteligente-sem-subscricao.md": {
+      "date": "2026-12-19",
+      "sha256": "194b853dee9a63e5fb61ec35b14296ed8caac82929bc07de56f24cb3daaeb073"
+    },
+    "apps/site/src/content/learn/pt/devices/aplicacao-anel-colmi-iphone.md": {
+      "date": "2026-12-19",
+      "sha256": "8478a889abc8de8b2b355004d20d77f4ac56f7569151708c125c171ef021ecd9"
+    },
+    "apps/site/src/content/learn/pt/devices/dados-huawei-health-apple-health-health-connect.md": {
+      "date": "2026-12-19",
+      "sha256": "1e7e588a4c82f441db1852898b92313228fdcda3a4b447217541d08e207230fe"
+    },
+    "apps/site/src/content/learn/pt/devices/gadgetbridge-para-iphone.md": {
+      "date": "2026-12-19",
+      "sha256": "343da8096ba61955eb702c3eb3a53876bcd4e5a046a17f7c50020f3acfec673c"
+    },
+    "apps/site/src/content/learn/pt/devices/mi-band-iphone-sem-mi-fitness.md": {
+      "date": "2026-12-19",
+      "sha256": "617c8dd3aab49f6ac874e054f391110bd61108614fb749c505cf43909d6877e4"
+    },
+    "apps/site/src/content/learn/pt/devices/pulseira-de-atividade-sem-subscricao.md": {
+      "date": "2026-12-19",
+      "sha256": "3e0db26ddaf3932d59c8713bb19259b8140b19639c2eb503c5a8adf0640ae153"
+    },
+    "apps/site/src/content/learn/pt/devices/relogio-huawei-android-sem-huawei-health.md": {
+      "date": "2026-12-19",
+      "sha256": "9bb116737032443c5f69d16924f3cd5795fac742eac53eed0fe94f88e0196c2a"
     },
     "apps/site/src/content/learn/pt/labs/valores-de-referencia.md": {
       "date": "2026-12-19",

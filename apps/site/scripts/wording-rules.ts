@@ -209,16 +209,26 @@ export const COMPARE_SECTION = "/compare";
  * Sections whose pages are about a named product, so they must name it: the
  * export guides ("How to export your Oura data", #590), the device hubs and
  * model pages (what stays in the maker's app, #586), the AI-app guides that
- * start from a maker's app (#587) and the self-hosting configuration of the
- * wearable integrations (#588). They still never name `COMPETITOR_NAMES`.
+ * start from a maker's app (#587), the self-hosting configuration of the
+ * wearable integrations (#588) and the `/learn` device guides ("Use a Huawei
+ * watch on Android without installing Huawei Health", #620). They still
+ * never name `COMPETITOR_NAMES`.
  */
-export const PRODUCT_SUBJECT_SECTIONS = ["/export", "/devices", "/ai-apps", "/self-hosting"];
+export const PRODUCT_SUBJECT_SECTIONS = [
+  "/export",
+  "/devices",
+  "/ai-apps",
+  "/self-hosting",
+  "/learn/devices",
+];
 
 /**
  * Built files that only list other pages (their titles and URLs): a product
- * named there comes from a page in one of the sections above.
+ * named there comes from a page in one of the sections above. The `/learn`
+ * hub lists the latest articles' titles and descriptions, so a device guide's
+ * title shows there too (#620); its own words are `LEARN_WORDS`.
  */
-export const PAGE_INDEX_FILES = ["/sitemap.xml", "/llms.txt", "/llms-full.txt"];
+export const PAGE_INDEX_FILES = ["/sitemap.xml", "/llms.txt", "/llms-full.txt", "/learn"];
 
 /** Whether a site path (`/compare/zepp`, `/pt/compare`) is in the `/compare` section. */
 export function isComparePath(path: string): boolean {
@@ -227,8 +237,9 @@ export function isComparePath(path: string): boolean {
 
 /** Whether compared products may be named at `path` (see `PRODUCT_SUBJECT_SECTIONS`). */
 export function mayNameComparedProducts(path: string): boolean {
-  if (isComparePath(path) || PAGE_INDEX_FILES.includes(path)) return true;
+  if (isComparePath(path)) return true;
   const unlocalized = path.replace(/^\/[a-z]{2}(?=\/)/, "").replace(/\.md$/, "");
+  if (PAGE_INDEX_FILES.includes(path) || PAGE_INDEX_FILES.includes(unlocalized)) return true;
   return PRODUCT_SUBJECT_SECTIONS.some(
     (section) => unlocalized === section || unlocalized.startsWith(`${section}/`),
   );
