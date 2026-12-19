@@ -1,0 +1,91 @@
+---
+/**
+ * `/learn` and `/pt/learn` (#617): the topics that have articles, each with
+ * its intro and count, then the latest articles. Dated by its newest article.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import LastUpdated from "../LastUpdated.astro";
+import LearnList from "../LearnList.astro";
+import SiteFooter from "../SiteFooter.astro";
+import SiteHeader from "../SiteHeader.astro";
+import {
+  articlesFor,
+  byUpdated,
+  categoriesWithArticles,
+  categoryWords,
+  LEARN_WORDS,
+  learnPath,
+} from "../../lib/learn";
+import type { LearnEntry } from "../../lib/learnEntries";
+import type { Locale } from "../../lib/site";
+import { breadcrumbSchema, itemListSchema } from "../../lib/structuredData";
+
+interface Props {
+  locale: Locale;
+  all: readonly LearnEntry[];
+}
+
+/** How many of the newest articles the hub lists. */
+const LATEST = 6;
+
+const { locale, all } = Astro.props;
+const t = LEARN_WORDS[locale];
+const articles = all.map((item) => item.article);
+const shown = articlesFor(locale, articles).sort(byUpdated);
+const topics = categoriesWithArticles(articles).map((category) => ({
+  category,
+  ...categoryWords(category, locale),
+  path: learnPath(locale, category),
+  count: shown.filter((article) => article.category === category).length,
+}));
+const trail = [{ name: t.section, path: learnPath(locale) }];
+---
+
+<BaseLayout
+  title={`${t.hubTitle} · OpenValens`}
+  description={t.hubDescription}
+  jsonLd={[
+    breadcrumbSchema(trail, locale),
+    itemListSchema(
+      t.categories,
+      topics.map((topic) => ({ name: topic.label, path: topic.path })),
+    ),
+  ]}
+  lastmodFiles={shown.map((article) => article.file)}
+  lastmodDates={shown.map((article) => article.updated)}
+>
+  <SiteHeader />
+  <main id="top" class="wrap legal compare-page learn-hub">
+    <article class="prose">
+      <Breadcrumbs trail={trail} />
+      <h1>{t.hubHeading}</h1>
+      <p class="lede">{t.hubLede}</p>
+      <LastUpdated author />
+      <h2 id="topics">{t.categories}</h2>
+      <ul class="compare-list">
+        {
+          topics.map((topic) => (
+            <li>
+              <h3>
+                <a href={topic.path}>{topic.label}</a>
+              </h3>
+              <p>{topic.intro}</p>
+              <p class="meta">{t.articleCount(topic.count)}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <h2 id="latest">{t.latest}</h2>
+      <LearnList articles={shown.slice(0, LATEST)} locale={locale} showCategory />
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .learn-hub .compare-list h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+  }
+</style>

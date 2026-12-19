@@ -1,0 +1,24 @@
+---
+/** `/learn/<category>/<slug>` (#617): an English article, `LearnArticlePage.astro`. */
+import LearnArticlePage from "../../../components/pages/LearnArticlePage.astro";
+import { type LearnEntry, learnEntries } from "../../../lib/learnEntries";
+
+export async function getStaticPaths() {
+  const all = await learnEntries();
+  return all
+    .filter(({ article }) => article.locale === "en")
+    .map((current) => ({
+      params: { category: current.article.category, slug: current.article.slug },
+      props: { current, all },
+    }));
+}
+
+interface Props {
+  current: LearnEntry;
+  all: LearnEntry[];
+}
+
+const { current, all } = Astro.props;
+---
+
+<LearnArticlePage current={current} all={all} />

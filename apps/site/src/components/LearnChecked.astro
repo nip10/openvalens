@@ -1,0 +1,33 @@
+---
+/**
+ * A `/learn` article's "Checked on <date> by <reviewer>" line (#617): the day
+ * the article was last checked against its sources (`updated`). When the file
+ * changed after that (a typo fixed, a link moved), the page's change date
+ * follows, the one `BaseLayout` puts in `dcterms.modified` and the sitemap.
+ */
+import { formatDate, localeOfPath } from "../i18n";
+import { LEARN_WORDS } from "../lib/learn";
+
+interface Props {
+  /** `updated`, `YYYY-MM-DD`. */
+  date: string;
+  reviewed: string;
+}
+
+const { date, reviewed } = Astro.props;
+const locale = localeOfPath(Astro.url.pathname);
+const t = LEARN_WORDS[locale];
+const modified = Astro.locals.pageLastmod;
+---
+
+<p class="meta learn-checked">
+  {t.checked} <time datetime={date}>{formatDate(date, locale)}</time>
+  {t.by(reviewed)}{
+    modified && modified > date && (
+      <>
+        {" "}
+        · {t.lastUpdated} <time datetime={modified}>{formatDate(modified, locale)}</time>
+      </>
+    )
+  }
+</p>

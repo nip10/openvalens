@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import type { SatteriProcessorOptions } from "@astrojs/markdown-satteri";
 
 import { helpRepoPath, siteHref } from "./help";
+import { learnFileParts } from "./learn";
 
 type MdastPluginEntry = NonNullable<SatteriProcessorOptions["mdastPlugins"]>[number];
 type HastPluginEntry = NonNullable<SatteriProcessorOptions["hastPlugins"]>[number];
@@ -44,8 +45,13 @@ export const helpPagesMdastPlugin: MdastPluginEntry = ({ fileURL }) => {
   };
 };
 
+/** Whether the file being compiled is a `/learn` article (#617), whose tables scroll too. */
+function isLearnFile(fileURL: URL | undefined): boolean {
+  return fileURL?.protocol === "file:" && learnFileParts(fileURLToPath(fileURL)) !== undefined;
+}
+
 export const helpTablesHastPlugin: HastPluginEntry = ({ fileURL }) => {
-  if (!helpFile(fileURL)) return null;
+  if (!helpFile(fileURL) && !isLearnFile(fileURL)) return null;
   return {
     name: "openvalens-help-tables",
     element: {

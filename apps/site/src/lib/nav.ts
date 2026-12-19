@@ -21,6 +21,7 @@ export type NavLink = {
 export const HEADER_LINKS: readonly NavLink[] = [
   { href: "/#features", label: "Features" },
   { href: "/devices", label: "Devices" },
+  { href: "/learn", label: "Learn" },
   { href: "/ai-apps", label: "AI apps" },
   { href: "/#pricing", label: "Pricing" },
 ];
@@ -34,6 +35,7 @@ export const FOOTER_LINKS: readonly NavLink[] = [
   { href: "/ai-apps/mcp", label: "MCP reference" },
   { href: "/self-hosting", label: "Self-hosting" },
   { href: "/export", label: "Export guides" },
+  { href: "/learn", label: "Learn" },
   { href: "/preventive-care", label: "Preventive care" },
   { href: "/compare", label: "Compare" },
   { href: "/changelog", label: "Changelog" },
@@ -48,6 +50,7 @@ export const FOOTER_LINKS: readonly NavLink[] = [
 const PT_LABELS: Readonly<Record<string, string>> = {
   Features: "Funcionalidades",
   Devices: "Dispositivos",
+  Learn: "Aprender",
   "AI apps": "Aplicações de IA",
   "Self-hosting": "Alojamento próprio",
   "Export guides": "Guias de exportação",

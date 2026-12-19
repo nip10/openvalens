@@ -105,6 +105,16 @@ import { buildLlmsTxt, LLMS_ABOUT, LLMS_SECTIONS } from "../src/lib/llmsTxt";
 import { FOOTER_LINKS, footerLinks, HEADER_LINKS, headerLinks } from "../src/lib/nav";
 import { hasTranslation, localHref, TRANSLATED_PAGES } from "../src/i18n";
 import { markdownPath, pageMarkdown } from "../src/lib/pageMarkdown";
+import {
+  articleAlternates,
+  articlePath,
+  articlesFor,
+  categoriesWithArticles,
+  isLearnArticlePath,
+  isYmyl,
+  learnPath,
+} from "../src/lib/learn";
+import { readLearnSources } from "./learn-sources";
 
 const SITE_DIR = join(import.meta.dir, "..");
 const REPO_ROOT = join(SITE_DIR, "..", "..");
@@ -142,10 +152,21 @@ async function html(page = "index.html"): Promise<string> {
   return readFile(join(outDir, page), "utf8");
 }
 
+/**
+ * A cited work's own title in a `/learn` article's sources (#617), such as
+ * "How to Understand Your Lab Results": another publisher's words, not the
+ * site's copy, so the wording rules skip it.
+ */
+const CITED_TITLE = /<cite class="source-title"[^>]*>[\s\S]*?<\/cite>/g;
+
 /** Visible text of a built page: tags, comments, scripts and entities flattened. */
-async function pageText(dir = outDir, page = "index.html"): Promise<string> {
+async function pageText(
+  dir = outDir,
+  page = "index.html",
+  { withoutCitedTitles = false } = {},
+): Promise<string> {
   const markup = await readFile(join(dir, page), "utf8");
-  return markup
+  return (withoutCitedTitles ? markup.replace(CITED_TITLE, " ") : markup)
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<script\b[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
@@ -352,7 +373,7 @@ describe("site copy", () => {
     expect(pages.length).toBeGreaterThan(4);
     const hits: string[] = [];
     for (const page of pages) {
-      const scanned = withoutAllowed(await pageText(outDir, page));
+      const scanned = withoutAllowed(await pageText(outDir, page, { withoutCitedTitles: true }));
       // A pt-PT page (#595) keeps both lists: product and device names stay English.
       const banned = isPtFile(page) ? [...BANNED_TERMS, ...BANNED_TERMS_PT] : BANNED_TERMS;
       for (const term of banned) if (term.test(scanned)) hits.push(`${page}: ${term}`);
@@ -853,13 +874,21 @@ describe("hreflang", () => {
 
   const ptPages = async () =>
     (await builtPages(outDir)).filter((page) => localeOfRoute(page.path) === "pt");
+  /**
+   * The pt-PT pages at their English page's path under `/pt`: all but the
+   * `/learn` articles, which pair by `translationKey` (#617, tested below).
+   */
+  const samePathPtPages = async () =>
+    (await ptPages()).filter((page) => !isLearnArticlePath(page.path));
 
   test("the pt-PT pages are the ones TRANSLATED_PAGES lists, both ways (#595)", async () => {
     const pages = await builtPages(outDir);
     const english = new Set(
-      pages.map((page) => page.path).filter((path) => !path.startsWith("/pt")),
+      pages
+        .map((page) => page.path)
+        .filter((path) => !path.startsWith("/pt") && !isLearnArticlePath(path)),
     );
-    const translated = (await ptPages()).map((page) => routeInLocale(page.path, "en"));
+    const translated = (await samePathPtPages()).map((page) => routeInLocale(page.path, "en"));
     for (const path of translated) {
       expect({ path, listed: hasTranslation(path), english: english.has(path) }).toEqual({
         path,
@@ -900,7 +929,7 @@ describe("hreflang", () => {
 
   test("every translated page and its counterpart name each other, with x-default in English", async () => {
     const byPath = new Map((await builtPages(outDir)).map((page) => [page.path, page]));
-    for (const pt of await ptPages()) {
+    for (const pt of await samePathPtPages()) {
       const en = byPath.get(routeInLocale(pt.path, "en"))!;
       const expected = {
         en: siteUrlOf(en.path),
@@ -920,7 +949,14 @@ describe("hreflang", () => {
 
   test("an English page without a translation has no hreflang links", async () => {
     for (const page of await builtPages(outDir)) {
-      if (localeOfRoute(page.path) === "pt" || hasTranslation(page.path)) continue;
+      // A `/learn` article's pair is by translationKey (#617), tested with the section.
+      if (
+        localeOfRoute(page.path) === "pt" ||
+        hasTranslation(page.path) ||
+        isLearnArticlePath(page.path)
+      ) {
+        continue;
+      }
       expect({ page: page.file, hreflang: page.html.includes('hreflang="pt-PT" href') }).toEqual({
         page: page.file,
         hreflang: false,
@@ -998,7 +1034,11 @@ describe("hreflang", () => {
       visibleText(/<meta name="description" content="([^"]*)"/.exec(markup)?.[1] ?? "");
     const title = (markup: string) => /<title>([^<]*)<\/title>/.exec(markup)?.[1];
     for (const pt of await ptPages()) {
-      const en = byPath.get(routeInLocale(pt.path, "en"))!;
+      // A `/learn` article's English pair is the one its hreflang names (#617).
+      const enPath = isLearnArticlePath(pt.path)
+        ? new URL(alternatesOf(pt.html).en!).pathname
+        : routeInLocale(pt.path, "en");
+      const en = byPath.get(enPath)!;
       expect({ page: pt.file, length: meta(pt.html).length <= 160 }).toEqual({
         page: pt.file,
         length: true,
@@ -2483,6 +2523,168 @@ describe("health export viewer (#596)", () => {
   );
 });
 
+describe("/learn (#617)", () => {
+  const fileOf = (path: string) => `${path.slice(1)}.html`;
+  const articles = async () => (await readLearnSources()).map((source) => source.article);
+  const blocksOf = (markup: string) =>
+    jsonLdBlocks(markup).map((json) => JSON.parse(json) as Record<string, unknown>);
+  const hreflangOf = (markup: string) =>
+    Object.fromEntries(
+      [...markup.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(
+        (match) => [match[1]!, match[2]!],
+      ),
+    );
+
+  test("every article, category hub and the hub are built pages in the sitemap", async () => {
+    const all = await articles();
+    const xml = await readFile(join(outDir, "sitemap.xml"), "utf8");
+    const paths = [
+      ...all.map(articlePath),
+      ...(["en", "pt"] as const).flatMap((locale) => [
+        learnPath(locale),
+        ...categoriesWithArticles(all).map((category) => learnPath(locale, category)),
+      ]),
+    ];
+    for (const path of paths) {
+      expect({ path, built: await Bun.file(join(outDir, fileOf(path))).exists() }).toEqual({
+        path,
+        built: true,
+      });
+      expect(xml).toContain(`<loc>${siteUrlOf(path)}</loc>`);
+    }
+  });
+
+  test("no orphans: every article is on its category hub, and every hub on /learn", async () => {
+    const all = await articles();
+    for (const locale of ["en", "pt"] as const) {
+      const hub = await html(fileOf(learnPath(locale)));
+      for (const category of categoriesWithArticles(all)) {
+        expect(hub).toContain(`href="${learnPath(locale, category)}"`);
+        const categoryHub = await html(fileOf(learnPath(locale, category)));
+        for (const article of articlesFor(locale, all).filter((a) => a.category === category)) {
+          expect({
+            locale,
+            hub: category,
+            links: categoryHub.includes(`href="${articlePath(article)}"`),
+          }).toEqual({
+            locale,
+            hub: category,
+            links: true,
+          });
+        }
+      }
+    }
+    // The header and every footer link the section, in the page's language.
+    expect(await html("about.html")).toContain('href="/learn"');
+    expect(await html("pt/about.html")).toContain('href="/pt/learn"');
+  });
+
+  test("paired articles name each other by translationKey; an English-only one has no hreflang", async () => {
+    const all = await articles();
+    for (const article of all) {
+      const markup = await html(fileOf(articlePath(article)));
+      const alternates = articleAlternates(article, all);
+      const expected: Record<string, string> = alternates.en
+        ? {
+            en: siteUrlOf(alternates.en),
+            "pt-PT": siteUrlOf(alternates.pt!),
+            "x-default": siteUrlOf(alternates.en),
+          }
+        : {};
+      expect({ file: article.file, hreflang: hreflangOf(markup) }).toEqual({
+        file: article.file,
+        hreflang: expected,
+      });
+    }
+    // The hubs pair at the same path.
+    expect(hreflangOf(await html("learn.html"))).toEqual({
+      en: "https://openvalens.com/learn",
+      "pt-PT": "https://openvalens.com/pt/learn",
+      "x-default": "https://openvalens.com/learn",
+    });
+  });
+
+  test("an article shows its date and reviewer, its sources numbered, related links and the CTA", async () => {
+    for (const article of await articles()) {
+      const markup = await html(fileOf(articlePath(article)));
+      const text = visibleText(markup);
+      expect(visibleText(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(markup)?.[1] ?? "")).toBe(
+        article.title,
+      );
+      expect(markup).toMatch(
+        new RegExp(`class="meta learn-checked">[\\s\\S]*?<time datetime="${article.updated}">`),
+      );
+      const list = /<ol class="learn-sources"[^>]*>([\s\S]*?)<\/ol>/.exec(markup)?.[1] ?? "";
+      for (const source of article.sources) {
+        expect(list).toContain(`href="${source.url}"`);
+        expect(visibleText(list)).toContain(source.title);
+      }
+      expect(markup).toContain('id="related"');
+      expect(markup).toContain(`href="${learnPath(article.locale, article.category)}"`);
+      expect(markup).toContain("https://app.openvalens.com/signup?src=site-learn");
+      expect(markup).toContain("https://app.openvalens.com/login?demo=true&amp;src=site-learn");
+      const note =
+        article.locale === "pt"
+          ? "Esta página é informação geral, não é aconselhamento médico."
+          : "This page is general information, not medical advice.";
+      expect({ file: article.file, note: text.includes(note) }).toEqual({
+        file: article.file,
+        note: isYmyl(article.category),
+      });
+    }
+  });
+
+  test("JSON-LD: MedicalWebPage on YMYL topics, Article otherwise, with breadcrumbs and the FAQ", async () => {
+    for (const article of await articles()) {
+      const path = articlePath(article);
+      const blocks = blocksOf(await html(fileOf(path)));
+      const page = blocks.find((block) =>
+        ["MedicalWebPage", "Article"].includes(String(block["@type"])),
+      );
+      expect({ file: article.file, type: page?.["@type"] }).toEqual({
+        file: article.file,
+        type: isYmyl(article.category) ? "MedicalWebPage" : "Article",
+      });
+      expect(page).toMatchObject({
+        url: siteUrlOf(path),
+        name: article.title,
+        inLanguage: article.locale === "pt" ? "pt-PT" : "en",
+        citation: article.sources.map((source) => source.url),
+      });
+      if (isYmyl(article.category)) {
+        expect(page).toMatchObject({
+          lastReviewed: article.updated,
+          reviewedBy: { "@type": "Organization", name: "OpenValens" },
+        });
+      }
+      const crumbs = blocks.find((block) => block["@type"] === "BreadcrumbList");
+      const items = crumbs?.itemListElement as { item: string }[];
+      expect(items.map((item) => item.item)).toEqual([
+        siteUrlOf(article.locale === "pt" ? "/pt" : "/"),
+        siteUrlOf(learnPath(article.locale)),
+        siteUrlOf(learnPath(article.locale, article.category)),
+        siteUrlOf(path),
+      ]);
+      const faq = blocks.find((block) => block["@type"] === "FAQPage");
+      expect((faq?.mainEntity as unknown[] | undefined)?.length ?? 0).toBe(article.faq.length);
+      // No second WebPage node beside the article's own.
+      expect(blocks.some((block) => block["@type"] === "WebPage")).toBe(false);
+    }
+  });
+
+  test("llms.txt lists every page of the section, and llms-full.txt holds the articles", async () => {
+    const llms = await readFile(join(outDir, "llms.txt"), "utf8");
+    const full = await readFile(join(outDir, "llms-full.txt"), "utf8");
+    for (const article of await articles()) {
+      const path = articlePath(article);
+      expect(llms).toContain(`(https://openvalens.com${markdownPath(path)})`);
+      expect(full).toContain(`Source: https://openvalens.com${path} `);
+    }
+    expect(llms).toContain("(https://openvalens.com/learn.md)");
+    expect(llms).toContain("(https://openvalens.com/pt/learn.md)");
+  });
+});
+
 describe("site navigation", () => {
   test("every page has the same short header menu, with its section marked", async () => {
     const pages = await builtPages(outDir);
@@ -2501,6 +2703,7 @@ describe("site navigation", () => {
     expect(headerLinks("/pt/about.html").map((link) => link.label)).toEqual([
       "Funcionalidades",
       "Dispositivos",
+      "Aprender",
       "Aplicações de IA",
       "Preços",
     ]);
@@ -2508,7 +2711,7 @@ describe("site navigation", () => {
       '<a href="/pt/devices" aria-current="page">',
     );
     expect(await html("pt.html")).toContain('<a href="#pricing">');
-    expect(HEADER_LINKS.length).toBeLessThanOrEqual(6);
+    expect(HEADER_LINKS.length).toBeLessThanOrEqual(7);
     const garmin = await html("devices/garmin.html");
     expect(garmin).toContain('<a href="/devices" aria-current="page">');
     // Features and Pricing are anchors of the home page: in-page there, /#… elsewhere.

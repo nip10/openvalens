@@ -238,6 +238,12 @@ export function checkStructuredData(pages: readonly BuiltPage[], findings: Findi
   for (const page of pages) {
     const problem = (text: string) => findings.push({ file: page.file, problem: text });
     const text = visibleText(page.html);
+    // A page may name another site's URL it links itself: a `/learn` article's sources (#617).
+    const linked = new Set(
+      [...page.html.matchAll(/<a\b[^>]*\shref="(https?:[^"]+)"/g)].map((match) =>
+        match[1]!.replaceAll("&amp;", "&"),
+      ),
+    );
     for (const json of jsonLdBlocks(page.html)) {
       blocks += 1;
       let data: unknown;
@@ -262,8 +268,8 @@ export function checkStructuredData(pages: readonly BuiltPage[], findings: Findi
           if (built && target.hash && !built.html.includes(`id="${target.hash.slice(1)}"`)) {
             problem(`JSON-LD links ${url}, but ${path} has no ${target.hash} anchor`);
           }
-        } else if (!EXTERNAL_URLS.has(url)) {
-          problem(`JSON-LD names ${url}, which site.ts does not list`);
+        } else if (!EXTERNAL_URLS.has(url) && !linked.has(url)) {
+          problem(`JSON-LD names ${url}, which site.ts does not list and the page does not link`);
         }
       }
       for (const node of nodesOf(data)) {

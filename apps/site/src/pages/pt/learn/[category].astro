@@ -1,0 +1,23 @@
+---
+/** `/pt/learn/<category>` (#617): `LearnCategoryPage.astro` in pt-PT, for the same categories as English. */
+import LearnCategoryPage from "../../../components/pages/LearnCategoryPage.astro";
+import { categoriesWithArticles, type LearnCategory } from "../../../lib/learn";
+import { type LearnEntry, learnEntries } from "../../../lib/learnEntries";
+
+export async function getStaticPaths() {
+  const all = await learnEntries();
+  return categoriesWithArticles(all.map((item) => item.article)).map((category) => ({
+    params: { category },
+    props: { category, all },
+  }));
+}
+
+interface Props {
+  category: LearnCategory;
+  all: LearnEntry[];
+}
+
+const { category, all } = Astro.props;
+---
+
+<LearnCategoryPage locale="pt" category={category} all={all} />

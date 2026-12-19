@@ -65,6 +65,8 @@ export const ALLOWED_PHRASES = [
   /It is not medical advice and can be wrong\./g,
   // The FAQ question the #445 design names; its answer is "No."
   /Is it medical advice\?/g,
+  // The note on the `/learn` lab, wearable, nutrition and preventive-care articles (#617).
+  /This page is general information, not medical advice\./g,
   // Device and tool names, not health claims.
   /\bBlood Pressure Monitor\b/g,
   /\buptime monitors?\b/g,
@@ -129,6 +131,8 @@ export const BANNED_TERMS_PT = [
 export const ALLOWED_PHRASES_PT = [
   /Não é aconselhamento médico e pode estar errado\./g,
   /É aconselhamento médico\?/g,
+  // The note on the `/learn` YMYL articles (#617).
+  /Esta página é informação geral, não é aconselhamento médico\./g,
   // The GDPR's "processing": the subprocessors "tratam dados pessoais".
   /tratam dados pessoais/g,
 ];

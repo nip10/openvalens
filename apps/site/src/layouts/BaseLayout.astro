@@ -78,9 +78,13 @@ const pageDate = () =>
 const lastmod = noindex ? undefined : pageDate();
 // The header's language switch (`SiteHeader.astro`) renders inside the slot, after this.
 Astro.locals.pageAlternates = alternates;
-// A translated page says its language in its structured data too (#595).
+// A translated page says its language in its structured data too (#595),
+// unless it has a page node of its own (an AboutPage, a `/learn` article).
+const PAGE_NODES = ["AboutPage", "Article", "MedicalWebPage"];
 const blocks =
-  locale !== "en" && !noindex && !(jsonLd ?? []).some((block) => block["@type"] === "AboutPage")
+  locale !== "en" &&
+  !noindex &&
+  !(jsonLd ?? []).some((block) => PAGE_NODES.includes(String(block["@type"])))
     ? [...(jsonLd ?? []), webPageSchema(path, title, description, locale)]
     : jsonLd;
 // The same date for the page's visible "Last updated" line (`LastUpdated.astro`),
