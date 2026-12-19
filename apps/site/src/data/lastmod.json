@@ -66,7 +66,39 @@
     },
     "apps/site/src/content/learn/en/ai/chatgpt-claude-health-data-europe.md": {
       "date": "2026-12-19",
-      "sha256": "c8214016269131b05b82f3edbe3eaa9400f2fa866ba160c0c1af3e734311af5d"
+      "sha256": "cc86d8f1875928e65e1e1895798185c8bb99993b58c98bf47671f95ade589e7f"
+    },
+    "apps/site/src/content/learn/en/ai/export-garmin-data-to-chatgpt.md": {
+      "date": "2026-12-19",
+      "sha256": "96b2de301016fda21cdd84e41bcdb93850c29e48016cab5c701a0be3e1ccf251"
+    },
+    "apps/site/src/content/learn/en/ai/export-oura-data-to-claude-chatgpt.md": {
+      "date": "2026-12-19",
+      "sha256": "4ba0802888ae1837766b33f1684f599b15d5e3c9dbde680843d26d3cc4534576"
+    },
+    "apps/site/src/content/learn/en/ai/export-whoop-data-to-claude-chatgpt.md": {
+      "date": "2026-12-19",
+      "sha256": "8ddf7ca67473af5ec5b9d0f61fac77d3c04058b2bce5e60a775b912eef120cd2"
+    },
+    "apps/site/src/content/learn/en/data/google-fit-retired-what-to-do.md": {
+      "date": "2026-12-19",
+      "sha256": "530af9bd86f4fe8eb63126a6c064afe6d5350b2a57e0bc065b628b8398f69ea6"
+    },
+    "apps/site/src/content/learn/en/data/google-health-app-alternatives.md": {
+      "date": "2026-12-19",
+      "sha256": "76f6e314186fc54c057146bdf21d884b5dff7560ced2c3f19d18797e0daa2ed2"
+    },
+    "apps/site/src/content/learn/en/data/move-apple-health-data-to-android.md": {
+      "date": "2026-12-19",
+      "sha256": "1e65e3807480ee2d91ffecc7d583452aaa7b7f92d09d1c8e30bfa15f9ee08bac"
+    },
+    "apps/site/src/content/learn/en/data/switch-apple-watch-to-garmin.md": {
+      "date": "2026-12-19",
+      "sha256": "07ad22192646a51e0b22160d3f98b32b24a9a4309cb273cae700a66441805a1a"
+    },
+    "apps/site/src/content/learn/en/data/switch-fitbit-to-garmin.md": {
+      "date": "2026-12-19",
+      "sha256": "363e004e70be9a8e747e93a55e685bc7c4cb28688e232555028ac352debaf186"
     },
     "apps/site/src/content/learn/en/devices/amazfit-iphone-without-zepp.md": {
       "date": "2026-12-19",
@@ -108,9 +140,45 @@
       "date": "2026-12-19",
       "sha256": "2b7c8ab7f81cce2d63bafd4b95d88b15814b087192c78d0e4b0629526c41fb12"
     },
+    "apps/site/src/content/learn/en/privacy/upload-blood-test-results-to-chatgpt.md": {
+      "date": "2026-12-19",
+      "sha256": "9384410467e30ebf09209884172bd5a4472c21b0a6a69e3180fb7fa104a74f10"
+    },
     "apps/site/src/content/learn/pt/ai/chatgpt-claude-dados-de-saude-europa.md": {
       "date": "2026-12-19",
-      "sha256": "09f1142d9ed1a88ee6bd28b32f2b5def91a5fcb5e38bc69c8c2dc0a758e4a220"
+      "sha256": "9ce7069ca817ae08219fcbb007f2b6f7391db3675ceeef5b3d6b2d3e9ee4a008"
+    },
+    "apps/site/src/content/learn/pt/ai/exportar-dados-garmin-chatgpt.md": {
+      "date": "2026-12-19",
+      "sha256": "2582f7454a6dc25b4ebf901f4aadfd3dcd5b4ee89da70f59c509112f211df52d"
+    },
+    "apps/site/src/content/learn/pt/ai/exportar-dados-oura-claude-chatgpt.md": {
+      "date": "2026-12-19",
+      "sha256": "3766dbe38a54fe3e0949936268d907208817087ca7fc43d96b8d8f5f218c2fd4"
+    },
+    "apps/site/src/content/learn/pt/ai/exportar-dados-whoop-claude-chatgpt.md": {
+      "date": "2026-12-19",
+      "sha256": "54ffc7a352c994ff0b606f15354d01190f2dfd9e864e4528c38ad1cd7721021b"
+    },
+    "apps/site/src/content/learn/pt/data/alternativas-app-google-health.md": {
+      "date": "2026-12-19",
+      "sha256": "bbc09e79c365b0c244cd706ead155b6e51d48f8e5c63d5b023477347d04c099c"
+    },
+    "apps/site/src/content/learn/pt/data/google-fit-vai-acabar-o-que-fazer.md": {
+      "date": "2026-12-19",
+      "sha256": "a48565c3b97b6cb05b6e94e8fdb9182e73aa0d1a2503e6ae2cc1de2e5d49a652"
+    },
+    "apps/site/src/content/learn/pt/data/mudar-de-apple-watch-para-garmin.md": {
+      "date": "2026-12-19",
+      "sha256": "76ade307356f40b68b8219e64bd5ec742e4b4c2cfecbfe07494f1881b78311f9"
+    },
+    "apps/site/src/content/learn/pt/data/mudar-de-fitbit-para-garmin.md": {
+      "date": "2026-12-19",
+      "sha256": "7aa763c873e2c7a7cc7e5f31c64c00b4ce490baebeaf1252063370272786ebc0"
+    },
+    "apps/site/src/content/learn/pt/data/passar-dados-apple-health-para-android.md": {
+      "date": "2026-12-19",
+      "sha256": "717b09cea51f516b379d14def0409f13382d75bede8410a829e7381b3e9f858e"
     },
     "apps/site/src/content/learn/pt/devices/alternativa-garmin-connect-plus.md": {
       "date": "2026-12-19",
@@ -151,6 +219,10 @@
     "apps/site/src/content/learn/pt/labs/valores-de-referencia.md": {
       "date": "2026-12-19",
       "sha256": "c58d87a531640e3b5193e9b6504f1d90fd2124fa5e06140672221a700a4eb684"
+    },
+    "apps/site/src/content/learn/pt/privacy/enviar-analises-ao-chatgpt.md": {
+      "date": "2026-12-19",
+      "sha256": "7613008f2e7984d666f9f1211e7c80b9fb8ec198c9057a354c0a06d4a229529b"
     },
     "apps/site/src/content/pt/ai-apps.md": {
       "date": "2026-12-11",
