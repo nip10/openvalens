@@ -7,13 +7,16 @@
  */
 import {
   familyModels,
+  featuredFacts,
   gadgetbridgeFamilyPages,
   hubPath as englishHubPath,
+  modelPageName,
   modelPath as englishModelPath,
   vendorLabel,
   type DeviceModel,
   type Faq,
   type ModelFact,
+  type ModelPage,
   type PlatformSummary,
   type SetupStep,
 } from "../../lib/device-pages";
@@ -36,6 +39,7 @@ import {
   type PlatformSupport,
   type PlatformSupportLevel,
 } from "../../../../../packages/health-record/src/device-platform-support";
+import type { ExperimentalReason } from "../../../../../packages/health-record/src/device-support-status";
 import type { DirectDeviceFamily } from "../../../../../packages/health-record/src/direct-device-models";
 
 /**
@@ -62,6 +66,8 @@ type FamilyPagePt = Readonly<{
   makerScores?: string;
   syncNote?: string;
   keyGuideUrl?: string;
+  /** How the records arrive, for the popular models' pages (#628), as `device-pages.ts` has it. */
+  dataNote?: string;
 }>;
 
 const HUAMI_KEY_GUIDE = "https://gadgetbridge.org/basics/pairing/huami-xiaomi-server/";
@@ -99,6 +105,8 @@ const FAMILY_PAGES: Readonly<Record<DirectDeviceFamily, FamilyPagePt>> = {
     description:
       "Sincronize passos, frequência cardíaca, sono, VFC, SpO₂ e treinos do seu Garmin para os seus registos por Bluetooth. Sem Garmin Connect, sem conta Garmin.",
     makerScores: "O Body Battery e o Training Readiness",
+    dataNote:
+      "A aplicação lê os ficheiros de atividade do próprio relógio (ficheiros FIT), os mesmos que o Garmin Connect lê. O Body Battery e o Training Readiness ficam no Garmin Connect.",
   },
   huawei: {
     yours: "o seu Huawei ou Honor",
@@ -124,6 +132,7 @@ const FAMILY_PAGES: Readonly<Record<DirectDeviceFamily, FamilyPagePt>> = {
     makerScores: "O PAI e a Readiness",
     syncNote: "Nos modelos mais antigos, o sono é estimado a partir dos minutos de atividade.",
     keyGuideUrl: HUAMI_KEY_GUIDE,
+    dataNote: "Os passos chegam minuto a minuto, cada minuto com a sua frequência cardíaca.",
   },
   huami_legacy: {
     yours: "a sua Mi Band ou o seu Amazfit mais antigo",
@@ -150,6 +159,8 @@ const FAMILY_PAGES: Readonly<Record<DirectDeviceFamily, FamilyPagePt>> = {
       "Sincronize os passos da sua Xiaomi Smart Band, Redmi Watch ou Xiaomi Watch para os seus registos por Bluetooth, sem o Mi Fitness.",
     syncNote: "Por agora, só os passos sincronizam.",
     keyGuideUrl: HUAMI_KEY_GUIDE,
+    dataNote:
+      "Por agora, só os passos sincronizam: a aplicação lê-os dos ficheiros diários de atividade da pulseira. A frequência cardíaca e o sono ainda não sincronizam.",
   },
   pebble: {
     yours: "o seu Pebble",
@@ -161,6 +172,7 @@ const FAMILY_PAGES: Readonly<Record<DirectDeviceFamily, FamilyPagePt>> = {
     heading: "Sincronize os passos e o sono do seu Pebble",
     description:
       "Sincronize passos, sono e frequência cardíaca do Pebble Classic 2, Pebble 2 Duo e Pebble Time 2 para os seus registos por Bluetooth.",
+    dataNote: "A aplicação lê o registo de saúde do relógio quando toca em “Sincronizar passos”.",
   },
   fossil_hr: {
     yours: "o seu híbrido Fossil ou Skagen",
@@ -210,6 +222,8 @@ const FAMILY_PAGES: Readonly<Record<DirectDeviceFamily, FamilyPagePt>> = {
     heading: "Use o seu anel Colmi sem a aplicação QRing",
     description:
       "Sincronize passos, frequência cardíaca e sono do seu anel inteligente Colmi ou Yawell para os seus registos por Bluetooth, sem a aplicação QRing.",
+    dataNote:
+      "Os passos chegam em blocos de 15 minutos e a frequência cardíaca a cada 5 minutos. O sono chega por noites, com as suas fases: acordado, leve, profundo e REM.",
   },
   gloryfit: {
     yours: "o seu relógio GloryFit",
@@ -610,9 +624,10 @@ function modelPageFacts(model: DeviceModel): ModelFact[] {
 
 function modelHeading(model: DeviceModel): string {
   const { makerApp } = FAMILY_PAGES[model.family];
-  if (makerApp) return `${model.displayName} sem ${makerApp}`;
-  if (model.modelId.startsWith("generic_")) return `${model.displayName} com o OpenValens`;
-  return `${model.displayName} sem a aplicação do fabricante`;
+  const name = modelPageName(model);
+  if (makerApp) return `${name} sem ${makerApp}`;
+  if (model.modelId.startsWith("generic_")) return `${name} com o OpenValens`;
+  return `${name} sem a aplicação do fabricante`;
 }
 
 function where(model: DeviceModel, short: boolean): string {
@@ -627,17 +642,93 @@ function where(model: DeviceModel, short: boolean): string {
 /** At most 160 characters: the setup line goes first, then the iPhone limit. */
 function modelDescription(model: DeviceModel): string {
   const metrics = metricPhrase(deviceMetrics(model));
+  const name = modelPageName(model);
+  const { makerApp } = FAMILY_PAGES[model.family];
   const candidates = [
-    `${model.displayName}: sincronize ${metrics} por Bluetooth ${where(model, true)}, diretamente para os seus registos. Configuração e limites conhecidos.`,
-    `${model.displayName}: sincronize ${metrics} por Bluetooth ${where(model, true)}, diretamente para os seus registos.`,
-    `${model.displayName}: sincronize ${metrics} por Bluetooth ${model.platforms.android.level === "sync" ? "no Android" : ""}, para os seus registos.`,
-  ].map((text) => text.replace(/\s+/g, " ").replace(" ,", ","));
+    `${name}: sincronize ${metrics} por Bluetooth ${where(model, true)}, diretamente para os seus registos. Configuração e limites conhecidos.`,
+    `${name}: sincronize ${metrics} por Bluetooth ${where(model, true)}, diretamente para os seus registos.`,
+    `${name}: sincronize ${metrics} por Bluetooth ${model.platforms.android.level === "sync" ? "no Android" : ""}, para os seus registos.`,
+    `${name}${makerApp ? ` sem ${makerApp}` : ""}: o que sincroniza por Bluetooth ${where(model, true)}, a configuração e os limites conhecidos.`,
+  ].map((text) => text.replace(/\s+/g, " ").replace(" ,", ",").replace(" :", ":"));
   return candidates.find((text) => text.length <= 160) ?? candidates.at(-1)!;
 }
 
 function modelAnswer(model: DeviceModel): string {
   const { makerApp } = FAMILY_PAGES[model.family];
-  return `${model.displayName}: a aplicação OpenValens sincroniza ${metricPhrase(deviceMetrics(model))} ${where(model, false) || "no Android"}, diretamente para os seus próprios registos${makerApp ? `, sem ${makerApp}` : ""}.`;
+  return `${modelPageName(model)}: a aplicação OpenValens sincroniza ${metricPhrase(deviceMetrics(model))} ${where(model, false) || "no Android"}, diretamente para os seus próprios registos${makerApp ? `, sem ${makerApp}` : ""}.`;
+}
+
+/** A band or strap is "a" (a pulseira); a watch or ring is "o" (o relógio, o anel). */
+function isFeminine(model: DeviceModel): boolean {
+  return /\b(Band|Strap)\b/.test(model.displayName);
+}
+
+/** A model's name with its article: "a Xiaomi Smart Band 9", "o Garmin Venu 3". */
+function withArticle(model: DeviceModel): string {
+  return `${isFeminine(model) ? "a" : "o"} ${model.displayName}`;
+}
+
+/** The pronoun after "marca-": "o", "a", "os" or "as". */
+function pronoun(models: readonly DeviceModel[]): string {
+  const feminine = models.every(isFeminine);
+  return `${feminine ? "a" : "o"}${models.length > 1 ? "s" : ""}`;
+}
+
+/** "É" numa página de um modelo, senão "O Garmin Fenix 8 Solar e o Garmin Fenix 8 Pro são". */
+function subject(page: ModelPage, models: readonly DeviceModel[]): string {
+  if (page.models.length === 1) return "É";
+  const names = listText(models.map(withArticle), "pt");
+  return `${names.charAt(0).toUpperCase()}${names.slice(1)} ${models.length === 1 ? "é" : "são"}`;
+}
+
+const EXPERIMENTAL_REASON_TEXT: Readonly<
+  Record<ExperimentalReason, (models: readonly DeviceModel[]) => string>
+> = {
+  upstream_experimental: (models) =>
+    `o Gadgetbridge, em cujo trabalho de protocolo a aplicação assenta, marca-${pronoun(models)} como ${models.length > 1 ? "experimentais" : "experimental"}.`,
+  new_capture_path: () => "a sincronização Pebble é nova na aplicação.",
+  no_records_yet: () => "ainda não sincroniza registos.",
+};
+
+/** A popular model's page in words (#628), as `featuredPageFacts` in `device-pages.ts`. */
+function featuredPageFacts(page: ModelPage): ModelFact[] {
+  if (!page.group) return [];
+  const facts = featuredFacts(page);
+  const family = FAMILY_PAGES[page.model.family];
+  const list: ModelFact[] = [];
+  if (facts.dataNote) list.push({ kind: "data", text: family.dataNote! });
+  list.push({
+    kind: "transport",
+    text:
+      facts.dataPath === "bt_classic"
+        ? "Envia os registos por Bluetooth Classic, que só a aplicação para Android consegue usar."
+        : "Comunica com a aplicação por Bluetooth LE, que as aplicações para iPhone e Android usam.",
+  });
+  list.push({
+    kind: "key",
+    text: facts.needsKey
+      ? `Precisa da chave de emparelhamento uma vez: 32 caracteres da sua conta ${family.makerAccount ?? "do fabricante"}. Os passos de configuração indicam um guia.`
+      : `Não precisa de chave de emparelhamento nem de conta${family.makerAccount ? ` ${family.makerAccount}` : ""}.`,
+  });
+  if (page.models.length > 1) {
+    list.push({
+      kind: "variants",
+      text: `Esta página abrange ${page.models.length} modelos que sincronizam os mesmos registos da mesma forma: ${listText(page.models.map(withArticle), "pt")}.`,
+    });
+  }
+  for (const { reason, models } of facts.experimental) {
+    list.push({
+      kind: "experimental",
+      text: `${subject(page, models)} ${models.length > 1 ? "experimentais" : "experimental"}: ${EXPERIMENTAL_REASON_TEXT[reason](models)}`,
+    });
+  }
+  for (const model of facts.supportedOverUpstream) {
+    list.push({
+      kind: "upstream",
+      text: `O Gadgetbridge marca ${withArticle(model)} como experimental. Aqui tem o estado Suportado: o emparelhamento e a sincronização do histórico foram verificados no código da aplicação.`,
+    });
+  }
+  return list;
 }
 
 export const devices: DeviceText = {
@@ -685,6 +776,7 @@ export const devices: DeviceText = {
     support.caveat ? `${LEVEL_LABELS[support.level]}, com um limite` : LEVEL_LABELS[support.level],
   modelRowNote,
   modelPageFacts,
+  featuredPageFacts,
   modelHeading,
   modelDescription,
   modelAnswer,
@@ -727,10 +819,20 @@ export const devices: DeviceText = {
     goodToKnow: "Bom saber",
     untried:
       "O suporte direto por Bluetooth é novo: este modelo ainda não foi experimentado em hardware real.",
+    untriedMany:
+      "O suporte direto por Bluetooth é novo: estes modelos ainda não foram experimentados em hardware real.",
     recordsSync: "Os registos sincronizam.",
     seeLimit: "Veja o limite abaixo.",
     connectionOnly: "A aplicação verifica a ligação; não sincroniza registos.",
     backTo: (label) => `Voltar a ${label}`,
     onGadgetbridge: (name) => `${name} no Gadgetbridge`,
+    pageModels: "Modelos nesta página",
+    upstreamColumn: "Gadgetbridge",
+    upstreamLabels: {
+      listed: "Suportado",
+      experimental: "Experimental",
+      unlisted: "Não listado",
+    },
+    guide: "Guia:",
   },
 };

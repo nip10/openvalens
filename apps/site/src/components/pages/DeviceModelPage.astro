@@ -1,9 +1,16 @@
 ---
 /**
- * A model page in either language (#586, #595), only for models that pass
- * the minimum-content bar (`hasModelPage` in `lib/device-pages.ts`):
- * Supported, with at least one fact of its own that its brand hub's defaults
- * don't state. The build fails when a generated page has none.
+ * A model page in either language (#586, #595). Two kinds:
+ *
+ *  - a model that passes the minimum-content bar alone (`meetsModelBar` in
+ *    `lib/device-pages.ts`): Supported, with at least one fact of its own
+ *    that its brand hub's defaults don't state;
+ *  - a popular model with its size and edition variants (#628,
+ *    `lib/device-model-groups.ts`): its facts come from the device data
+ *    (`featuredPageFacts`), with a table of the models it covers and a link
+ *    to the `/learn` guide about them.
+ *
+ * The build fails when a generated page has no facts of its own.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../Breadcrumbs.astro";
@@ -18,10 +25,13 @@ import {
   DEVICE_PAGE_FILES,
   devicePageLastmod,
   gadgetbridgeModelUrl,
-  hasModelPage,
+  meetsModelBar,
   modelSetup,
-  type DeviceModel,
+  upstreamStatus,
+  type ModelPage,
 } from "../../lib/device-pages";
+import { articlePath } from "../../lib/learn";
+import { learnEntries } from "../../lib/learnEntries";
 import { pageSourceFile } from "../../lib/pages";
 import type { Locale } from "../../lib/site";
 import { breadcrumbSchema } from "../../lib/structuredData";
@@ -31,18 +41,28 @@ import {
 } from "../../../../../packages/health-record/src/device-capabilities";
 
 interface Props {
-  model: DeviceModel;
+  page: ModelPage;
   locale: Locale;
 }
 
-const { model, locale } = Astro.props;
+const { page, locale } = Astro.props;
+const { model, group } = page;
 const t = locale === "pt" ? pt : en;
 const STRINGS_FILE = locale === "pt" ? "src/i18n/pt-PT/devices.ts" : "src/i18n/en/devices.ts";
 const COMPONENT = "src/components/pages/DeviceModelPage.astro";
-const facts = t.modelPageFacts(model);
-if (!hasModelPage(model) || facts.length === 0) {
+const facts = [...t.modelPageFacts(model), ...t.featuredPageFacts(page)];
+if ((!group && !meetsModelBar(model)) || facts.length === 0) {
   throw new Error(`${model.modelId} does not meet the model-page bar`);
 }
+const guide = group
+  ? (await learnEntries())
+      .map((item) => item.article)
+      .find((article) => article.locale === locale && article.translationKey === group.guide)
+  : undefined;
+if (group && !guide) {
+  throw new Error(`${model.modelId}: no ${locale} /learn guide "${group.guide}"`);
+}
+const statuses = new Set(page.models.map((entry) => entry.support.status));
 const label = t.list.familyLabels[model.family];
 const heading = t.modelHeading(model);
 const gadgetbridge = gadgetbridgeModelUrl(model);
@@ -55,7 +75,7 @@ const hub = t.list.hubPath(model.family);
 const trail = [
   { name: t.index.crumb, path: hub.replace(/\/[^/]+$/, "") },
   { name: label, path: hub },
-  { name: model.displayName, path: t.modelPath(model) },
+  { name: page.name, path: t.modelPath(model) },
 ];
 const platformLine = (platform: "ios" | "android") => {
   const support = model.platforms[platform];
@@ -78,12 +98,16 @@ const platformLine = (platform: "ios" | "android") => {
       <p class="eyebrow">{label}</p>
       <h1>{heading}</h1>
       <p class="lede">{t.modelAnswer(model)}</p>
-      <p class="model-status">
-        <span class={`status status-${model.support.status}`}>
-          {t.list.statusLabels[model.support.status]}
-        </span>
-        {" "}{t.list.statusDescriptions[model.support.status]}
-      </p>
+      {
+        statuses.size === 1 && (
+          <p class="model-status">
+            <span class={`status status-${model.support.status}`}>
+              {t.list.statusLabels[model.support.status]}
+            </span>{" "}
+            {t.list.statusDescriptions[model.support.status]}
+          </p>
+        )
+      }
     </div>
 
     <section aria-labelledby="what-syncs">
@@ -110,9 +134,47 @@ const platformLine = (platform: "ios" | "android") => {
       <h2 id="limits">{t.ui.goodToKnow}</h2>
       <ul class="plain-list model-facts">
         {facts.map((fact) => <li data-fact={fact.kind}>{fact.text}</li>)}
-        <li>{t.ui.untried}</li>
+        <li>{page.models.length > 1 ? t.ui.untriedMany : t.ui.untried}</li>
       </ul>
     </section>
+
+    {
+      group && (
+        <section aria-labelledby="page-models">
+          <h2 id="page-models">{t.ui.pageModels}</h2>
+          <div class="table-scroll">
+            <table class="model-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t.ui.columns.model}</th>
+                  <th scope="col">{t.ui.columns.status}</th>
+                  <th scope="col">{t.ui.upstreamColumn}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {page.models.map((entry) => {
+                  const url = gadgetbridgeModelUrl(entry);
+                  const upstream = t.ui.upstreamLabels[upstreamStatus(entry)];
+                  return (
+                    <tr data-model={entry.modelId}>
+                      <th scope="row">{entry.displayName}</th>
+                      <td>
+                        <span class={`status status-${entry.support.status}`}>
+                          {t.list.statusLabels[entry.support.status]}
+                        </span>
+                      </td>
+                      <td data-upstream={upstreamStatus(entry)}>
+                        {url ? <a href={url}>{upstream}</a> : upstream}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )
+    }
 
     <section aria-labelledby="setup">
       <h2 id="setup">{t.ui.setUp}</h2>
@@ -134,10 +196,17 @@ const platformLine = (platform: "ios" | "android") => {
     </section>
 
     <div class="prose page-end">
+      {
+        guide && (
+          <p>
+            {t.ui.guide} <a href={articlePath(guide)}>{guide.title}</a>
+          </p>
+        )
+      }
       <p>
         <a href={hub}>{t.ui.backTo(label)}</a>
         {
-          gadgetbridge && (
+          gadgetbridge && !group && (
             <>
               {" · "}
               <a href={gadgetbridge}>{t.ui.onGadgetbridge(model.displayName)}</a>
