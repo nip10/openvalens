@@ -42,7 +42,7 @@
     },
     "apps/site/src/components/pages/HomePage.astro": {
       "date": "2026-12-19",
-      "sha256": "c90a65dd541f91a9c1b0954d4bd924ffbbed0a5d26155e317b090bd689c607b0"
+      "sha256": "110c3a3bb408e9987cbee73645e6a1b201bd270145eeefc317fb9757a5f7cdfc"
     },
     "apps/site/src/components/pages/LabUnitPage.astro": {
       "date": "2026-12-19",
@@ -206,7 +206,7 @@
     },
     "apps/site/src/content/learn/en/labs/reference-range-vs-optimal-range.md": {
       "date": "2026-12-19",
-      "sha256": "e0e638ef4a6f4f5c3d4db1ac926c16365229b0283d78234022ba51e767d98dec"
+      "sha256": "2b7c8ab7f81cce2d63bafd4b95d88b15814b087192c78d0e4b0629526c41fb12"
     },
     "apps/site/src/content/learn/en/labs/testosterone-test.md": {
       "date": "2026-12-19",
@@ -378,7 +378,7 @@
     },
     "apps/site/src/content/learn/pt/labs/valores-de-referencia.md": {
       "date": "2026-12-19",
-      "sha256": "65f2ce426b0fe0b112ec97820b9e3942f3af3d84bf724ffdc542b86a813bc4bf"
+      "sha256": "c58d87a531640e3b5193e9b6504f1d90fd2124fa5e06140672221a700a4eb684"
     },
     "apps/site/src/content/learn/pt/labs/vitamina-b12.md": {
       "date": "2026-12-19",
@@ -514,11 +514,11 @@
     },
     "apps/site/src/i18n/en/home.ts": {
       "date": "2026-12-19",
-      "sha256": "b7b9384dc307dd4dc616ebcbd62387b481cdaa8eae03c293fe0e203c7c1fcbca"
+      "sha256": "ee12d2ab3dfa36d41853e5e74eabec36fc677e6a080cf49e2d239af93ab89592"
     },
     "apps/site/src/i18n/en/lab-units.ts": {
       "date": "2026-12-19",
-      "sha256": "724a76a212d094b8388f760ea1c02ee86b443dce3d7f1676cd4171f0c8a6c587"
+      "sha256": "fa24b53cc6f8c11c0a6ce2dce8f6cd2f5bf688031309bb3b6988bac69b098442"
     },
     "apps/site/src/i18n/en/self-hosting.ts": {
       "date": "2026-12-11",
@@ -530,7 +530,7 @@
     },
     "apps/site/src/i18n/index.ts": {
       "date": "2026-12-19",
-      "sha256": "ec31edf4fa107230041c0d967695cc9ee6f56a552c9b80dbd8d20a2b52e42ceb"
+      "sha256": "56c1b9f498b648eaa67d241fee9159051ca5de85bd15798c8c92b6780514cf76"
     },
     "apps/site/src/i18n/lab-units.ts": {
       "date": "2026-12-19",
@@ -606,11 +606,11 @@
     },
     "apps/site/src/i18n/pt-PT/home.ts": {
       "date": "2026-12-19",
-      "sha256": "1a4e4039695a084149a309462eb93a97f8646b3517b64ebb5f642a57de3802af"
+      "sha256": "ce855f8dd6a978a00f95743da2a4aaa2773b1ebd01b7f999ada808fe6a39ccb6"
     },
     "apps/site/src/i18n/pt-PT/lab-units.ts": {
       "date": "2026-12-19",
-      "sha256": "d5664e009b6519d5008827fa06a97d692a9d00837ceb9fe3571ed832a44987f3"
+      "sha256": "99a251f194ea13e0f849ca449d1d076174a596eebcba21e75b0510b49ac727e0"
     },
     "apps/site/src/i18n/pt-PT/self-hosting.ts": {
       "date": "2026-12-11",
@@ -789,8 +789,8 @@
       "sha256": "e3b2698e4408306c3bddaa071dcd89ac666cdc6547175c2bdb69b178b62577bc"
     },
     "apps/site/src/pages/pt/preventive-care/portugal.astro": {
-      "date": "2026-12-19",
-      "sha256": "e04f0558bb7990fbdc53ba2e3a855196599a116f83c1cbbf18859c3b405c6f60"
+      "date": "2026-12-11",
+      "sha256": "54086ac2c2e5331674278a986ed8c335eddb2e8039b9b45c8eb91e716196b794"
     },
     "apps/site/src/pages/pt/self-hosting/index.astro": {
       "date": "2026-12-11",
@@ -833,8 +833,8 @@
       "sha256": "8baa1119f6c057834b3077701d6e1351707312d074ad09e433eb40be360cea9b"
     },
     "apps/site/src/pages/templates/[slug].astro": {
-      "date": "2026-12-19",
-      "sha256": "fef2028cd20a176859628fca0f91e346a74229f290cddf0d2ce4ae1aba200424"
+      "date": "2026-12-11",
+      "sha256": "3f1caa0ab8d15cab76922e375720f0f0598b52085b6aa896c80a73b97c974ab6"
     },
     "apps/site/src/pages/templates/index.astro": {
       "date": "2026-12-19",
@@ -905,8 +905,8 @@
       "sha256": "51bfd0a970876bbe72d1141c6496f86cb9a687983f5b52f841c67c2cdc29e0b6"
     },
     "docs/help/export/README.md": {
-      "date": "2026-12-19",
-      "sha256": "4e52202b6533da86ad0327584e0cdc0ee16ead09699827594d586013bc875fd7"
+      "date": "2026-12-11",
+      "sha256": "602e55e7bc895cd2607833e1541847d9c0f477d7bfbc9d8d185f5ec1fb7d8d1b"
     },
     "docs/help/export/apple-health.md": {
       "date": "2026-12-11",
@@ -969,8 +969,8 @@
       "sha256": "9624ddcb9cfa7a4d2ea4c63743f5b58bd9769f07798076155c42e74d13311fb8"
     },
     "docs/help/templates/blood-test-tracker.md": {
-      "date": "2026-12-19",
-      "sha256": "12c11e7b0bac6d69366992be674ae0c0411f35ea6c688239833a40c99d578313"
+      "date": "2026-12-11",
+      "sha256": "05686692ca9e091296efe80feab304e156654264b924d254a28f1d3637df2389"
     },
     "docs/help/templates/body-measurement-tracker.md": {
       "date": "2026-12-19",
@@ -1103,6 +1103,74 @@
     "packages/i18n/src/locales.ts": {
       "date": "2026-10-23",
       "sha256": "8816765c26e0845822b209d98faf6e07d0ca3c05a7c36dd69ec98ac39cd22906"
+    },
+    "apps/site/src/content/learn/en/data/apple-health-alternative-android.md": {
+      "date": "2026-12-19",
+      "sha256": "30abf2fb1f9c3342a26dcaa34314729e40c4839086cd371cbee6be1012f3b4b4"
+    },
+    "apps/site/src/content/learn/en/data/open-source-calorie-counters.md": {
+      "date": "2026-12-19",
+      "sha256": "f1be6d12eac841200a466e8cd01afb9d5a9e2ad5c8a54aa68641dbe565eb7de3"
+    },
+    "apps/site/src/content/learn/en/data/open-source-health-apps-android-iphone.md": {
+      "date": "2026-12-19",
+      "sha256": "2a3965325ba0bc1aab34fbb80fecbf01b21fd6875f558b4f4c1a135761facd23"
+    },
+    "apps/site/src/content/learn/en/data/self-hosted-health-fitness-trackers.md": {
+      "date": "2026-12-19",
+      "sha256": "afd7f6da3dd8e84afc7fd45e3d99c414abe6af7171995ae02d954b0cf128065b"
+    },
+    "apps/site/src/content/learn/en/data/supplement-tracker-apps.md": {
+      "date": "2026-12-19",
+      "sha256": "dc3f51ad08ab4d35bed72080ae2610f2331e10217485ea549743103310f18649"
+    },
+    "apps/site/src/content/learn/en/devices/fitbit-alternatives-without-google.md": {
+      "date": "2026-12-19",
+      "sha256": "99451a42ed1c50fb5c8638ca5759fb7eeba1e713874ec7273b4d4872b506ed62"
+    },
+    "apps/site/src/content/learn/en/devices/mi-fitness-alternatives.md": {
+      "date": "2026-12-19",
+      "sha256": "47f3975fb4995f78c26ca478eea645f5561129eb725771fcb97a1172b03bcb04"
+    },
+    "apps/site/src/content/learn/en/devices/samsung-health-alternatives.md": {
+      "date": "2026-12-19",
+      "sha256": "79c64efc4d8a4233c0b460ee3c4f18bd3aaeef8d96956f96d3549cff3d1aee09"
+    },
+    "apps/site/src/content/learn/pt/data/alternativa-apple-health-android.md": {
+      "date": "2026-12-19",
+      "sha256": "6e016d4cfbc179e1de4a3d1f638ed72874885c5e71856475d7629d7a7a8451b3"
+    },
+    "apps/site/src/content/learn/pt/data/aplicacoes-de-saude-codigo-aberto.md": {
+      "date": "2026-12-19",
+      "sha256": "3114deaa1ebec0cbec6e3320257be57808a6be27e54b46bd78dacddf83122c9b"
+    },
+    "apps/site/src/content/learn/pt/data/aplicacoes-registo-suplementos.md": {
+      "date": "2026-12-19",
+      "sha256": "a7d9e8e0590583a8913f4dfb2bbd8ef37fecce96e35458dabed6bd19e1057b26"
+    },
+    "apps/site/src/content/learn/pt/data/aplicacoes-saude-fitness-alojamento-proprio.md": {
+      "date": "2026-12-19",
+      "sha256": "d442990368675026e0e91dc8144c0346353c5fee0d8df3f868dc82f976ab6d61"
+    },
+    "apps/site/src/content/learn/pt/data/contadores-de-calorias-codigo-aberto.md": {
+      "date": "2026-12-19",
+      "sha256": "e9e804fa354b26a19aa2bd28ca3bd8aea8f0fe4afb4a82e826d79465694cd1b4"
+    },
+    "apps/site/src/content/learn/pt/devices/alternativas-fitbit-sem-google.md": {
+      "date": "2026-12-19",
+      "sha256": "844ccb1da7030ed6d01847226e5d26ce446ea3a34324f931921503e8e23bc681"
+    },
+    "apps/site/src/content/learn/pt/devices/alternativas-mi-fitness.md": {
+      "date": "2026-12-19",
+      "sha256": "7e4dda9dbbe6c30e0392a0c0633f6d1d4224bfc41316b5b8867d8267516b3f05"
+    },
+    "apps/site/src/content/learn/pt/devices/alternativas-samsung-health.md": {
+      "date": "2026-12-19",
+      "sha256": "909f7a946ebc80ac2ac61cb5ee5c463c4227d099aa68fdbe604248d7ad221a9a"
+    },
+    "docs/help/templates/blood-test-tracker.csv": {
+      "date": "2026-12-11",
+      "sha256": "2dc489b2dc5e83c159a408c3f9a3fd14302f49d0e6b664828301f78b4db8d895"
     }
   }
 }
