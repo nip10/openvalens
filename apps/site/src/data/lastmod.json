@@ -42,7 +42,7 @@
     },
     "apps/site/src/components/pages/HomePage.astro": {
       "date": "2026-12-19",
-      "sha256": "c90a65dd541f91a9c1b0954d4bd924ffbbed0a5d26155e317b090bd689c607b0"
+      "sha256": "110c3a3bb408e9987cbee73645e6a1b201bd270145eeefc317fb9757a5f7cdfc"
     },
     "apps/site/src/components/pages/LabUnitPage.astro": {
       "date": "2026-12-19",
@@ -82,7 +82,7 @@
     },
     "apps/site/src/content/learn/en/ai/chatgpt-claude-health-data-europe.md": {
       "date": "2026-12-19",
-      "sha256": "cc86d8f1875928e65e1e1895798185c8bb99993b58c98bf47671f95ade589e7f"
+      "sha256": "c8214016269131b05b82f3edbe3eaa9400f2fa866ba160c0c1af3e734311af5d"
     },
     "apps/site/src/content/learn/en/ai/export-garmin-data-to-chatgpt.md": {
       "date": "2026-12-19",
@@ -170,7 +170,7 @@
     },
     "apps/site/src/content/learn/en/labs/reference-range-vs-optimal-range.md": {
       "date": "2026-12-19",
-      "sha256": "e0e638ef4a6f4f5c3d4db1ac926c16365229b0283d78234022ba51e767d98dec"
+      "sha256": "8d2edbae7cd44c2aca9d04c1e2f33c540f0356fa3fae5c6e421071da5ef9d9e9"
     },
     "apps/site/src/content/learn/en/labs/vitamin-d-levels-portugal.md": {
       "date": "2026-12-19",
@@ -186,7 +186,7 @@
     },
     "apps/site/src/content/learn/pt/ai/chatgpt-claude-dados-de-saude-europa.md": {
       "date": "2026-12-19",
-      "sha256": "9ce7069ca817ae08219fcbb007f2b6f7391db3675ceeef5b3d6b2d3e9ee4a008"
+      "sha256": "09f1142d9ed1a88ee6bd28b32f2b5def91a5fcb5e38bc69c8c2dc0a758e4a220"
     },
     "apps/site/src/content/learn/pt/ai/exportar-dados-garmin-chatgpt.md": {
       "date": "2026-12-19",
@@ -274,7 +274,7 @@
     },
     "apps/site/src/content/learn/pt/labs/valores-de-referencia.md": {
       "date": "2026-12-19",
-      "sha256": "65f2ce426b0fe0b112ec97820b9e3942f3af3d84bf724ffdc542b86a813bc4bf"
+      "sha256": "7336b45f8d8c8012477c4fea0a7a0b0913bc9096096098b02865f7cd5e4acbd2"
     },
     "apps/site/src/content/learn/pt/labs/vitamina-d-valores-de-referencia.md": {
       "date": "2026-12-19",
@@ -402,11 +402,11 @@
     },
     "apps/site/src/i18n/en/home.ts": {
       "date": "2026-12-19",
-      "sha256": "b7b9384dc307dd4dc616ebcbd62387b481cdaa8eae03c293fe0e203c7c1fcbca"
+      "sha256": "ee12d2ab3dfa36d41853e5e74eabec36fc677e6a080cf49e2d239af93ab89592"
     },
     "apps/site/src/i18n/en/lab-units.ts": {
       "date": "2026-12-19",
-      "sha256": "724a76a212d094b8388f760ea1c02ee86b443dce3d7f1676cd4171f0c8a6c587"
+      "sha256": "fa24b53cc6f8c11c0a6ce2dce8f6cd2f5bf688031309bb3b6988bac69b098442"
     },
     "apps/site/src/i18n/en/self-hosting.ts": {
       "date": "2026-12-11",
@@ -418,7 +418,7 @@
     },
     "apps/site/src/i18n/index.ts": {
       "date": "2026-12-19",
-      "sha256": "ec31edf4fa107230041c0d967695cc9ee6f56a552c9b80dbd8d20a2b52e42ceb"
+      "sha256": "56c1b9f498b648eaa67d241fee9159051ca5de85bd15798c8c92b6780514cf76"
     },
     "apps/site/src/i18n/lab-units.ts": {
       "date": "2026-12-19",
@@ -494,11 +494,11 @@
     },
     "apps/site/src/i18n/pt-PT/home.ts": {
       "date": "2026-12-19",
-      "sha256": "1a4e4039695a084149a309462eb93a97f8646b3517b64ebb5f642a57de3802af"
+      "sha256": "ce855f8dd6a978a00f95743da2a4aaa2773b1ebd01b7f999ada808fe6a39ccb6"
     },
     "apps/site/src/i18n/pt-PT/lab-units.ts": {
       "date": "2026-12-19",
-      "sha256": "d5664e009b6519d5008827fa06a97d692a9d00837ceb9fe3571ed832a44987f3"
+      "sha256": "99a251f194ea13e0f849ca449d1d076174a596eebcba21e75b0510b49ac727e0"
     },
     "apps/site/src/i18n/pt-PT/self-hosting.ts": {
       "date": "2026-12-11",
@@ -677,8 +677,8 @@
       "sha256": "e3b2698e4408306c3bddaa071dcd89ac666cdc6547175c2bdb69b178b62577bc"
     },
     "apps/site/src/pages/pt/preventive-care/portugal.astro": {
-      "date": "2026-12-19",
-      "sha256": "e04f0558bb7990fbdc53ba2e3a855196599a116f83c1cbbf18859c3b405c6f60"
+      "date": "2026-12-11",
+      "sha256": "54086ac2c2e5331674278a986ed8c335eddb2e8039b9b45c8eb91e716196b794"
     },
     "apps/site/src/pages/pt/self-hosting/index.astro": {
       "date": "2026-12-11",
@@ -721,8 +721,8 @@
       "sha256": "8baa1119f6c057834b3077701d6e1351707312d074ad09e433eb40be360cea9b"
     },
     "apps/site/src/pages/templates/[slug].astro": {
-      "date": "2026-12-19",
-      "sha256": "fef2028cd20a176859628fca0f91e346a74229f290cddf0d2ce4ae1aba200424"
+      "date": "2026-12-11",
+      "sha256": "3f1caa0ab8d15cab76922e375720f0f0598b52085b6aa896c80a73b97c974ab6"
     },
     "apps/site/src/pages/templates/index.astro": {
       "date": "2026-12-19",
@@ -793,8 +793,8 @@
       "sha256": "51bfd0a970876bbe72d1141c6496f86cb9a687983f5b52f841c67c2cdc29e0b6"
     },
     "docs/help/export/README.md": {
-      "date": "2026-12-19",
-      "sha256": "4e52202b6533da86ad0327584e0cdc0ee16ead09699827594d586013bc875fd7"
+      "date": "2026-12-11",
+      "sha256": "602e55e7bc895cd2607833e1541847d9c0f477d7bfbc9d8d185f5ec1fb7d8d1b"
     },
     "docs/help/export/apple-health.md": {
       "date": "2026-12-11",
@@ -857,8 +857,8 @@
       "sha256": "9624ddcb9cfa7a4d2ea4c63743f5b58bd9769f07798076155c42e74d13311fb8"
     },
     "docs/help/templates/blood-test-tracker.md": {
-      "date": "2026-12-19",
-      "sha256": "12c11e7b0bac6d69366992be674ae0c0411f35ea6c688239833a40c99d578313"
+      "date": "2026-12-11",
+      "sha256": "05686692ca9e091296efe80feab304e156654264b924d254a28f1d3637df2389"
     },
     "docs/help/templates/body-measurement-tracker.md": {
       "date": "2026-12-19",
@@ -991,6 +991,122 @@
     "packages/i18n/src/locales.ts": {
       "date": "2026-10-23",
       "sha256": "8816765c26e0845822b209d98faf6e07d0ca3c05a7c36dd69ec98ac39cd22906"
+    },
+    "apps/site/src/content/learn/en/labs/apob-vs-ldl-cholesterol.md": {
+      "date": "2026-12-19",
+      "sha256": "ded13baaee0bb7376715f032eb14f856e9009af2850df24edee6e3a87486ed19"
+    },
+    "apps/site/src/content/learn/en/labs/blood-test-markers-explained.md": {
+      "date": "2026-12-19",
+      "sha256": "0ed474dd700f8e0948e2b6eacb8ab63a2508832b35445df906a8ed2eaf148698"
+    },
+    "apps/site/src/content/learn/en/labs/egfr-kidney-function.md": {
+      "date": "2026-12-19",
+      "sha256": "87b7d4feb566ef19f81e698698b2230c60b17d47ee40001cc966b5f3f9942542"
+    },
+    "apps/site/src/content/learn/en/labs/ferritin-blood-test.md": {
+      "date": "2026-12-19",
+      "sha256": "9e0b048d533c14e19d6837705e056e4ee0b8ed3a0bac1edb4d6789c839a10a24"
+    },
+    "apps/site/src/content/learn/en/labs/hba1c-test.md": {
+      "date": "2026-12-19",
+      "sha256": "d686ed0b148c3f7da012ccc54755e0b5860045ccdc206f57a4f5c05728d2193e"
+    },
+    "apps/site/src/content/learn/en/labs/hs-crp-vs-crp.md": {
+      "date": "2026-12-19",
+      "sha256": "6ce2acf95ee260b095cf7f92c4dc3be7ca9780dc974f5a8662f55514232976ff"
+    },
+    "apps/site/src/content/learn/en/labs/iron-panel-transferrin-saturation.md": {
+      "date": "2026-12-19",
+      "sha256": "85e7b9bb18848462c9a2ff00f9a18e6c66c85380cb2c46512626f411fdbb9309"
+    },
+    "apps/site/src/content/learn/en/labs/lipoprotein-a.md": {
+      "date": "2026-12-19",
+      "sha256": "8aadd66b27212197bf7341970ce6b47c74d95a06d11401d9aa419316d0caedb3"
+    },
+    "apps/site/src/content/learn/en/labs/non-hdl-cholesterol.md": {
+      "date": "2026-12-19",
+      "sha256": "97003a2dc8a0deb8e4685d21dc3e4eb4fb55cfab659be33c1b820621c9795d3f"
+    },
+    "apps/site/src/content/learn/en/labs/testosterone-test.md": {
+      "date": "2026-12-19",
+      "sha256": "45a8c02c30e8c1698b023753e6e4f11365359dd0b2183d03e057e576aa3c4905"
+    },
+    "apps/site/src/content/learn/en/labs/triglyceride-hdl-ratio.md": {
+      "date": "2026-12-19",
+      "sha256": "b3294a89d4f3a80b7c4fa101c12bf00adef71fe74f9250668157ccd92dd64060"
+    },
+    "apps/site/src/content/learn/en/labs/tsh-test.md": {
+      "date": "2026-12-19",
+      "sha256": "00ecf25e94a4c8469dabff62919ad326f81a2cd68fbbf0cda16a68cfb3c2a530"
+    },
+    "apps/site/src/content/learn/en/labs/vitamin-b12-test.md": {
+      "date": "2026-12-19",
+      "sha256": "5b36f5102a93cee13014bb1e14bafcbbae54b70a85f3565e81a45001e0665dbf"
+    },
+    "apps/site/src/content/learn/en/labs/vitamin-d-test.md": {
+      "date": "2026-12-19",
+      "sha256": "a41868f20c03fe384c495cadf12aca4fef951c5621fe8a092927048e8ca90247"
+    },
+    "apps/site/src/content/learn/pt/labs/apob-vs-colesterol-ldl.md": {
+      "date": "2026-12-19",
+      "sha256": "f71139891ada0065fc0ccdb1f4e67ec32a58baed8bdf5ccf59d5f1d5ac964134"
+    },
+    "apps/site/src/content/learn/pt/labs/colesterol-nao-hdl.md": {
+      "date": "2026-12-19",
+      "sha256": "1482b7447f45f8fd5f5db2cb5ec9ff661c71eeffa38a024d8c671cdff75c69f1"
+    },
+    "apps/site/src/content/learn/pt/labs/ferritina.md": {
+      "date": "2026-12-19",
+      "sha256": "68fb15f5c0047084e028b329ed0c7753b6736ca99457df23272214da75733d3b"
+    },
+    "apps/site/src/content/learn/pt/labs/hemoglobina-glicada-hba1c.md": {
+      "date": "2026-12-19",
+      "sha256": "3265f09c7d13f656f0ecfae9f8d6eea57d7ac28028dbfae9ffe45273d7dc6872"
+    },
+    "apps/site/src/content/learn/pt/labs/lipoproteina-a.md": {
+      "date": "2026-12-19",
+      "sha256": "b25d45211c816638564cabd452d87eafc91014b8225dbc5656014d1db8f81afd"
+    },
+    "apps/site/src/content/learn/pt/labs/parametros-analises-ao-sangue.md": {
+      "date": "2026-12-19",
+      "sha256": "c69bc79d14d4aff3f5551a466743597bc68f008e70caaf76a228dab013354862"
+    },
+    "apps/site/src/content/learn/pt/labs/pcr-alta-sensibilidade.md": {
+      "date": "2026-12-19",
+      "sha256": "6c1837bc076c1566c980784032da53554b15660255bd21f34fa7b5db42d1190f"
+    },
+    "apps/site/src/content/learn/pt/labs/razao-trigliceridos-hdl.md": {
+      "date": "2026-12-19",
+      "sha256": "49205bec899c22065e4f762c9f26a4c7ac094d77db12cd6879d3a484e5e21101"
+    },
+    "apps/site/src/content/learn/pt/labs/saturacao-da-transferrina-estudo-do-ferro.md": {
+      "date": "2026-12-19",
+      "sha256": "35c564c60c78bb8fbddbd3b582a28082182dc9b9f685415b07978e66259911cd"
+    },
+    "apps/site/src/content/learn/pt/labs/taxa-de-filtracao-glomerular.md": {
+      "date": "2026-12-19",
+      "sha256": "366a651748cce6f4d40e9b54c647eb577ef1d5d154adecd4535770d094ee2780"
+    },
+    "apps/site/src/content/learn/pt/labs/testosterona.md": {
+      "date": "2026-12-19",
+      "sha256": "faaf71b53b3d66f9a9d2cafc2a73fd93f0ad5ec43a394ddb21ebcf79b8b2f245"
+    },
+    "apps/site/src/content/learn/pt/labs/tsh-tirotrofina.md": {
+      "date": "2026-12-19",
+      "sha256": "5233d86aa045c54096cfd81608afa2fd4efa7ec4693157bca3c1c1a929616ebc"
+    },
+    "apps/site/src/content/learn/pt/labs/vitamina-b12.md": {
+      "date": "2026-12-19",
+      "sha256": "8577afee136e9f84483e07463c58796de0dc3222c3abeac219cd91c3c1096aea"
+    },
+    "apps/site/src/content/learn/pt/labs/vitamina-d-25-hidroxivitamina-d.md": {
+      "date": "2026-12-19",
+      "sha256": "4f2554fea0d5214845b4db02c1e37aa968fb8c9e2c2ce76a214cd9f33518ec15"
+    },
+    "docs/help/templates/blood-test-tracker.csv": {
+      "date": "2026-12-11",
+      "sha256": "2dc489b2dc5e83c159a408c3f9a3fd14302f49d0e6b664828301f78b4db8d895"
     }
   }
 }
