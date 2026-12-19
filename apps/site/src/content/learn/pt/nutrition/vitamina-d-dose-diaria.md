@@ -6,6 +6,7 @@ reviewed: OpenValens team
 category: nutrition
 translationKey: nutrient-vitamin-d
 related:
+  - vitamin-d
   - nutrient-reference-values
   - vitamin-d-portugal
   - nutrient-calcium

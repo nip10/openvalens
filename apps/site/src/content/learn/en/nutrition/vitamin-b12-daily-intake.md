@@ -6,6 +6,7 @@ reviewed: OpenValens team
 category: nutrition
 translationKey: nutrient-vitamin-b12
 related:
+  - vitamin-b12
   - nutrient-reference-values
   - nutrient-folate
   - nutrient-iron

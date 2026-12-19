@@ -6,6 +6,8 @@ reviewed: OpenValens team
 category: nutrition
 translationKey: nutrient-iron
 related:
+  - ferritin
+  - iron-panel
   - nutrient-reference-values
   - nutrient-vitamin-b12
   - nutrient-folate
