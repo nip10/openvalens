@@ -1,0 +1,86 @@
+---
+/**
+ * `/features` and `/pt/features` (#621): every feature as a card (icon, name,
+ * one line), linking its page. Dated by the hub and every feature's text.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import FeatureCards from "../FeatureCards.astro";
+import LastUpdated from "../LastUpdated.astro";
+import SiteFooter from "../SiteFooter.astro";
+import SiteHeader from "../SiteHeader.astro";
+import {
+  feature,
+  FEATURE_SLUGS,
+  FEATURES_FILE,
+  FEATURES_WORDS,
+  featurePath,
+  featureTextFile,
+} from "../../lib/features";
+import { demoUrl, signupUrl, type Locale } from "../../lib/site";
+import { breadcrumbSchema, itemListSchema, webPageSchema } from "../../lib/structuredData";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = FEATURES_WORDS[locale];
+const path = featurePath(locale);
+const title = `${t.hubTitle} · OpenValens`;
+const trail = [{ name: t.section, path }];
+const STRINGS = locale === "pt" ? "src/i18n/pt-PT/features.ts" : "src/i18n/en/features.ts";
+---
+
+<BaseLayout
+  title={title}
+  description={t.hubDescription}
+  jsonLd={[
+    webPageSchema(path, title, t.hubDescription, locale),
+    breadcrumbSchema(trail, locale),
+    itemListSchema(
+      t.hubListLabel,
+      FEATURE_SLUGS.map((slug) => ({
+        name: feature(slug).text[locale].name,
+        path: featurePath(locale, slug),
+      })),
+    ),
+  ]}
+  lastmodFiles={[
+    "src/components/pages/FeaturesHubPage.astro",
+    "src/components/FeatureCards.astro",
+    FEATURES_FILE,
+    STRINGS,
+    ...FEATURE_SLUGS.map((slug) => featureTextFile(slug, locale)),
+  ]}
+>
+  <SiteHeader />
+  <main id="top" class="wrap feature-page features-hub">
+    <section class="feature-hero has-shot" aria-labelledby="hub-title">
+      <div class="feature-hero-text">
+        <Breadcrumbs trail={trail} />
+        <h1 id="hub-title">{t.hubHeading}</h1>
+        <p class="lede">{t.hubLede}</p>
+        <div class="actions">
+          <a class="button primary" href={signupUrl("features")}>{t.trial}</a>
+          <a class="button secondary" href={demoUrl("features")}>{t.demo}</a>
+        </div>
+        <LastUpdated author />
+      </div>
+      <figure class="feature-shot">
+        <picture>
+          <source srcset="/screenshots/dashboard-dark.webp" media="(prefers-color-scheme: dark)" />
+          <img class="shot" src="/screenshots/dashboard.webp" width="2560" height="1600" alt={t.hubShotAlt} />
+        </picture>
+        <figcaption>{t.hubShotCaption}</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="hub-list">
+      <h2 id="hub-list" class="visually-hidden">{t.hubListLabel}</h2>
+      <FeatureCards locale={locale} slugs={FEATURE_SLUGS} />
+      <p class="feature-hub-note">{t.hubNote}</p>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>

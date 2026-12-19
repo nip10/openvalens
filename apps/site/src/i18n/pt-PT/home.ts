@@ -116,6 +116,8 @@ export const home: HomeText = {
       { alt: "Análises, um cartão por parâmetro com a leitura mais recente", caption: "Análises" },
       { alt: "O painel de controlo no modo escuro", caption: "O painel de controlo à noite" },
     ],
+    featuresTitle: "Cada funcionalidade, uma página",
+    allFeatures: "Ver todas as funcionalidades",
   },
   devices: {
     eyebrow: "Dispositivos",

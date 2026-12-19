@@ -1,5 +1,9 @@
 {
   "files": {
+    "apps/site/src/components/FeatureCards.astro": {
+      "date": "2026-12-19",
+      "sha256": "ca75d9bbed9ce68d4018644c32799a765ce619ae2d152708e35ce2ac4d3b40a0"
+    },
     "apps/site/src/components/HealthExportViewer.tsx": {
       "date": "2026-12-11",
       "sha256": "4ca0c684987241178b2c28d01a3c92e34fc89c1406fd8911f65d6da8d56c0aac"
@@ -28,9 +32,17 @@
       "date": "2026-12-11",
       "sha256": "9d733a0fc5c8931ae3c5250fce4f7f5d33aa5483374d9fea289fc97388256335"
     },
+    "apps/site/src/components/pages/FeaturePage.astro": {
+      "date": "2026-12-19",
+      "sha256": "e41280bfdc56266b7b96cee65968983dd9098075562ca18b259b47e6912bb352"
+    },
+    "apps/site/src/components/pages/FeaturesHubPage.astro": {
+      "date": "2026-12-19",
+      "sha256": "bdc2b2ad7e91d382725d4467d0d50a01d695fd01bf8a79e0dc15e84912b82264"
+    },
     "apps/site/src/components/pages/HomePage.astro": {
       "date": "2026-12-19",
-      "sha256": "110c3a3bb408e9987cbee73645e6a1b201bd270145eeefc317fb9757a5f7cdfc"
+      "sha256": "c90a65dd541f91a9c1b0954d4bd924ffbbed0a5d26155e317b090bd689c607b0"
     },
     "apps/site/src/components/pages/LabUnitPage.astro": {
       "date": "2026-12-19",
@@ -308,9 +320,65 @@
       "date": "2026-12-16",
       "sha256": "3f16d740c3a54a924e46d69e4792890410c648e936557a07d793d124fa178aee"
     },
+    "apps/site/src/i18n/en/feature-pages/activity.ts": {
+      "date": "2026-12-19",
+      "sha256": "dda0443440477d8f10d51f7dd3f4adf0ce1eb686c90ac08efe1b86b4d5f7d709"
+    },
+    "apps/site/src/i18n/en/feature-pages/body.ts": {
+      "date": "2026-12-19",
+      "sha256": "15356f57f17df88556b52d3d116be5120ad0a286ab6d263341e5c7bd2102fdfc"
+    },
+    "apps/site/src/i18n/en/feature-pages/coach.ts": {
+      "date": "2026-12-19",
+      "sha256": "b429556d3547b574308e282eaff9b21e3193082ea04666d504b6bd135676e5b4"
+    },
+    "apps/site/src/i18n/en/feature-pages/cycle.ts": {
+      "date": "2026-12-19",
+      "sha256": "3fd3fae4ee3e97fcf4897e857f0ea803774d3fe5bbe4acd7827a33633fe532e9"
+    },
+    "apps/site/src/i18n/en/feature-pages/dashboard.ts": {
+      "date": "2026-12-19",
+      "sha256": "fb1d17aee78684a9189c8019f42a562d6b95d8c096c1b3426a7422c4a76ee38b"
+    },
+    "apps/site/src/i18n/en/feature-pages/food.ts": {
+      "date": "2026-12-19",
+      "sha256": "5ec77305dceca4cf616551018be58cdda228623f30e05f41abb6839f51d79f1d"
+    },
+    "apps/site/src/i18n/en/feature-pages/habits.ts": {
+      "date": "2026-12-19",
+      "sha256": "4ceaa7827b51a3569cacd8d43fbd5e72a420f433c4a3854f1cfb0ce72f9ad166"
+    },
+    "apps/site/src/i18n/en/feature-pages/import-export.ts": {
+      "date": "2026-12-19",
+      "sha256": "9dbde070c781482193c51e2d68912362bfc37741f705b6eaa8395f7eb3e32cde"
+    },
+    "apps/site/src/i18n/en/feature-pages/labs.ts": {
+      "date": "2026-12-19",
+      "sha256": "43998b92378d0f988aec8859859c9c225d387990a3403cbfc3df955ebee69c05"
+    },
+    "apps/site/src/i18n/en/feature-pages/preventive.ts": {
+      "date": "2026-12-19",
+      "sha256": "55de8e0429eb6c815673e1bae43e679eb60fe5a1a799f37b2e5c24ad3c07bce2"
+    },
+    "apps/site/src/i18n/en/feature-pages/sleep.ts": {
+      "date": "2026-12-19",
+      "sha256": "28fd1dece32a4de2c902538c0594bb8b8cae94d21e718fe31a23968f9908375f"
+    },
+    "apps/site/src/i18n/en/feature-pages/vitals.ts": {
+      "date": "2026-12-19",
+      "sha256": "0243f014d44c838ac6555b62c0af19437acb4e43a4699e8553631b2751bb3a83"
+    },
+    "apps/site/src/i18n/en/feature-pages/workspaces.ts": {
+      "date": "2026-12-19",
+      "sha256": "e736a1bba4d50db3f3bdf439ba9664abab37fddfd7722f2b91dde7460585dbd0"
+    },
+    "apps/site/src/i18n/en/features.ts": {
+      "date": "2026-12-19",
+      "sha256": "d9d6515e83112245bb8dc0f3a2c31b160c1ba8b5fda3c7154855c1cbf5e1378d"
+    },
     "apps/site/src/i18n/en/home.ts": {
       "date": "2026-12-19",
-      "sha256": "ee12d2ab3dfa36d41853e5e74eabec36fc677e6a080cf49e2d239af93ab89592"
+      "sha256": "b7b9384dc307dd4dc616ebcbd62387b481cdaa8eae03c293fe0e203c7c1fcbca"
     },
     "apps/site/src/i18n/en/lab-units.ts": {
       "date": "2026-12-19",
@@ -326,7 +394,7 @@
     },
     "apps/site/src/i18n/index.ts": {
       "date": "2026-12-19",
-      "sha256": "56c1b9f498b648eaa67d241fee9159051ca5de85bd15798c8c92b6780514cf76"
+      "sha256": "7b689147a9cde10789975e7b39e4a36606bed0a2ae36c2f65d8d619de81b4283"
     },
     "apps/site/src/i18n/lab-units.ts": {
       "date": "2026-12-19",
@@ -344,9 +412,65 @@
       "date": "2026-12-16",
       "sha256": "987304508f145cf2ecede8c93dec0d8a7cafcd7a1210369bdb94703add6948e8"
     },
+    "apps/site/src/i18n/pt-PT/feature-pages/activity.ts": {
+      "date": "2026-12-19",
+      "sha256": "a10e860d4569f2dbd78bd95af0e41e69560244ef765cd8eb7619b3c4a5931a98"
+    },
+    "apps/site/src/i18n/pt-PT/feature-pages/body.ts": {
+      "date": "2026-12-19",
+      "sha256": "bb40218947632e8397dbd2b1aca06613cb7476ec9d603fb70fde8e4519368fc2"
+    },
+    "apps/site/src/i18n/pt-PT/feature-pages/coach.ts": {
+      "date": "2026-12-19",
+      "sha256": "a779a71028ebd4ae0bbad66014a6697eaa398b4aa82c55c77ab471a8e331576f"
+    },
+    "apps/site/src/i18n/pt-PT/feature-pages/cycle.ts": {
+      "date": "2026-12-19",
+      "sha256": "07ab788b37f0095116490f54fbd6deaaabefd671c28f93bda48b4e02d278333c"
+    },
+    "apps/site/src/i18n/pt-PT/feature-pages/dashboard.ts": {
+      "date": "2026-12-19",
+      "sha256": "84d8715bfb6a1223f54e2ef6ca6dcaa2156a32d6c7504df99083d56ce8285a95"
+    },
+    "apps/site/src/i18n/pt-PT/feature-pages/food.ts": {
+      "date": "2026-12-19",
+      "sha256": "eeab3bed13d9d29c59b4ffd8192c8aa7d9af8c5f215c61d27f41b67c987d6be5"
+    },
+    "apps/site/src/i18n/pt-PT/feature-pages/habits.ts": {
+      "date": "2026-12-19",
+      "sha256": "28d5e27d40bf9ade7db01b7d7564bfb00daf2d64bcddc6e778fdae7caf05b8d1"
+    },
+    "apps/site/src/i18n/pt-PT/feature-pages/import-export.ts": {
+      "date": "2026-12-19",
+      "sha256": "e47b789e4d101736e63eb989b6d30729473391e3b6132651023ac6e22c69921f"
+    },
+    "apps/site/src/i18n/pt-PT/feature-pages/labs.ts": {
+      "date": "2026-12-19",
+      "sha256": "e2aa730b0c271a02d92334181a1f09d421ba97b92a3af6eab35a9441fe428fe6"
+    },
+    "apps/site/src/i18n/pt-PT/feature-pages/preventive.ts": {
+      "date": "2026-12-19",
+      "sha256": "88b33c80e12ff65fe18d292df4e830f66050c875792ad8ce10180325cc1be86d"
+    },
+    "apps/site/src/i18n/pt-PT/feature-pages/sleep.ts": {
+      "date": "2026-12-19",
+      "sha256": "4c70aaf25c1b13893907da7a93c4ab5c56e0bae4e7abd16e963596344d19bcee"
+    },
+    "apps/site/src/i18n/pt-PT/feature-pages/vitals.ts": {
+      "date": "2026-12-19",
+      "sha256": "a9eb66a6afe4dc6c7762316a06f56eb8f47f2669c89cb38f1f2d075a67ebfe86"
+    },
+    "apps/site/src/i18n/pt-PT/feature-pages/workspaces.ts": {
+      "date": "2026-12-19",
+      "sha256": "2f124c5d62bfc0996f4e0ab48d38215873f2e434dda9c9572516e0cb9f56c7b4"
+    },
+    "apps/site/src/i18n/pt-PT/features.ts": {
+      "date": "2026-12-19",
+      "sha256": "234cfdf9bfe87c33d5d6aa73cdc732bf340e143bfaea174bc38e9ba1f37305b5"
+    },
     "apps/site/src/i18n/pt-PT/home.ts": {
       "date": "2026-12-19",
-      "sha256": "ce855f8dd6a978a00f95743da2a4aaa2773b1ebd01b7f999ada808fe6a39ccb6"
+      "sha256": "1a4e4039695a084149a309462eb93a97f8646b3517b64ebb5f642a57de3802af"
     },
     "apps/site/src/i18n/pt-PT/lab-units.ts": {
       "date": "2026-12-19",
@@ -367,6 +491,10 @@
     "apps/site/src/lib/device-pages.ts": {
       "date": "2026-12-11",
       "sha256": "14944db66ec946d96772d9fb71d3a075b649bb5aa4ee26306a060fa2030d502a"
+    },
+    "apps/site/src/lib/features.ts": {
+      "date": "2026-12-19",
+      "sha256": "380852565212a0d8b5dd0ea817a14691cf738b1d3013759ac562c778ba7f16b9"
     },
     "apps/site/src/lib/labUnitMath.ts": {
       "date": "2026-12-19",
@@ -436,6 +564,14 @@
       "date": "2026-12-11",
       "sha256": "d46f78a89dffd65bcf65847109c8a29e9370408515cab978df65ee4810b38685"
     },
+    "apps/site/src/pages/features/[slug].astro": {
+      "date": "2026-12-19",
+      "sha256": "e5fb0f834e5eca42f4ea3f9e25da02f0543c2ffcecd060e3b09c9af16af7546e"
+    },
+    "apps/site/src/pages/features/index.astro": {
+      "date": "2026-12-19",
+      "sha256": "bbb058f550fe8ade7c48c7744f7189b725b2a3a8e30ffdd417144e7d51d6f826"
+    },
     "apps/site/src/pages/index.astro": {
       "date": "2026-12-11",
       "sha256": "48afa48f615f3f8df69a8d562ab14486229d73c96eb71fb5a2bc6ed290d682bf"
@@ -487,6 +623,14 @@
     "apps/site/src/pages/pt/editorial-policy.astro": {
       "date": "2026-12-11",
       "sha256": "82e9cfe59ad10de2044efdd8034586108b05e746b17bb6cc994561ce862d0e8a"
+    },
+    "apps/site/src/pages/pt/features/[slug].astro": {
+      "date": "2026-12-19",
+      "sha256": "36af02deabdc36ae68875f0f84b2b8dea673aed3593cbc617cce498dc360e9e3"
+    },
+    "apps/site/src/pages/pt/features/index.astro": {
+      "date": "2026-12-19",
+      "sha256": "427686deea1b4599b4be7b4ae7d385f63c32055e14b2eba220a2f858b99b458c"
     },
     "apps/site/src/pages/pt/index.astro": {
       "date": "2026-12-11",

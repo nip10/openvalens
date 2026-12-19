@@ -1,0 +1,13 @@
+---
+/** `/pt/features/<slug>` (#621): `FeaturePage.astro` in pt-PT, with the English slugs. */
+import FeaturePage from "../../../components/pages/FeaturePage.astro";
+import { FEATURE_SLUGS, type FeatureSlug } from "../../../lib/features";
+
+export function getStaticPaths() {
+  return FEATURE_SLUGS.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug as FeatureSlug;
+---
+
+<FeaturePage locale="pt" slug={slug} />

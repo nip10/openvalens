@@ -1894,3 +1894,303 @@ pre {
     overflow: visible;
   }
 }
+
+/* Feature pages and the /features hub (#621) */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * Feature cards: equal cards in a grid, each a whole link with its tone icon,
+ * name and one line, and a "Read more" footer pinned to the bottom so the
+ * cards of a row line up. The compact cards (the home page) are icon and name.
+ */
+.feature-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-sheet);
+  box-shadow: var(--shadow-card);
+  transition: border-color 160ms ease;
+}
+
+.feature-card:hover,
+.feature-card:focus-within {
+  border-color: var(--color-accent);
+}
+
+.feature-card .feature-card-name {
+  display: block;
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.feature-card-name a {
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+/* The name's link covers the whole card. */
+.feature-card-name a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.feature-card-name a:focus-visible {
+  outline: none;
+}
+
+.feature-card:has(a:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.feature-card p {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.feature-card-foot {
+  margin-top: auto;
+  padding-top: 0.25rem;
+  color: var(--color-link);
+  font-weight: 650;
+}
+
+.feature-cards.compact {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+}
+
+.feature-cards.compact .feature-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-control);
+  box-shadow: none;
+}
+
+.feature-cards.compact .icon {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.feature-cards.compact .icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.feature-cards.compact .feature-card-name {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.home-features-title {
+  margin: 3rem 0 1.25rem;
+  font-size: 1.4rem;
+}
+
+.home-features-link {
+  margin: 1.5rem 0 0;
+}
+
+.gallery figcaption a {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* A feature page: the hero, then short sections divided by a rule. */
+.feature-page > section {
+  padding-block: 2.5rem;
+}
+
+.feature-page > section + section {
+  border-top: 1px solid var(--color-rule);
+}
+
+.feature-page h2 {
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  margin-bottom: 1.5rem;
+}
+
+.feature-page > .feature-hero {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  padding-block: 1.5rem 3rem;
+}
+
+@media (min-width: 60rem) {
+  .feature-page > .feature-hero.has-shot {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3.5rem;
+  }
+}
+
+.feature-hero-text .icon {
+  margin-bottom: 1.25rem;
+}
+
+.feature-hero h1 {
+  max-width: 18ch;
+  font-size: clamp(2.3rem, 4.2vw, 3.5rem);
+  line-height: 1.06;
+}
+
+.feature-hero .lede {
+  max-width: 34rem;
+}
+
+.feature-hero .last-updated {
+  margin: 1.5rem 0 0;
+  color: var(--color-ink-3);
+  font-size: 0.9rem;
+}
+
+.feature-shot {
+  margin: 0;
+}
+
+.feature-can {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0.9rem 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature-can li {
+  position: relative;
+  padding-left: 1.9rem;
+}
+
+.feature-can li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.35em;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  box-shadow: inset 0 0 0 0.34rem var(--color-glow-1);
+}
+
+.feature-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.feature-steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-sheet);
+  counter-increment: step;
+}
+
+.feature-steps li::before {
+  content: counter(step);
+  color: var(--color-accent-2);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.feature-steps h3 {
+  font-size: 1.2rem;
+}
+
+.feature-steps p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.feature-page .rows {
+  max-width: 48rem;
+}
+
+.feature-wellness,
+.feature-hub-note {
+  max-width: 48rem;
+  margin: 1.5rem 0 0;
+  color: var(--color-ink-3);
+  font-size: 0.95rem;
+}
+
+.feature-further {
+  margin-top: 2rem;
+}
+
+.feature-further h3 {
+  margin-bottom: 0.75rem;
+}
+
+.feature-further ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.feature-further li {
+  margin-bottom: 0.4rem;
+}
+
+.feature-all {
+  margin: 1.5rem 0 0;
+}
+
+.feature-page > .feature-cta {
+  margin-block: 1rem 3rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+}
+
+.feature-page > .feature-cta + section,
+.feature-page > section + .feature-cta {
+  border-top: 1px solid var(--color-rule);
+}
+
+.feature-cta h2 {
+  margin-bottom: 0.75rem;
+}
+
+.feature-cta p {
+  max-width: 40rem;
+}
