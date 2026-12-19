@@ -1,7 +1,8 @@
 /**
  * The site's navigation, in one place: the header menu every page shows (the
  * home page included) and the footer's page links. The header stays short
- * (six links; the brand links home); everything else is in the footer.
+ * (the brand links home; Sign in and Start free trial sit beside the menu,
+ * #616); everything else, self-hosting and the source among it, is in the footer.
  * `/compare` is linked from the footer only (#589). The pt-PT pages show the
  * same links with Portuguese labels, to the pt-PT page where there is one (#595).
  */
@@ -16,14 +17,12 @@ export type NavLink = {
   englishOnly?: boolean;
 };
 
-/** The header menu. Pricing is a section of the home page. */
+/** The header menu. Features and Pricing are sections of the home page. */
 export const HEADER_LINKS: readonly NavLink[] = [
+  { href: "/#features", label: "Features" },
   { href: "/devices", label: "Devices" },
   { href: "/ai-apps", label: "AI apps" },
-  { href: "/self-hosting", label: "Self-hosting" },
-  { href: "/export", label: "Export guides" },
   { href: "/#pricing", label: "Pricing" },
-  { href: GITHUB_URL, label: "Source" },
 ];
 
 /** The footer's page links, before the copyright line. */
@@ -42,10 +41,12 @@ export const FOOTER_LINKS: readonly NavLink[] = [
   { href: "/terms", label: "Terms" },
   { href: "/privacy", label: "Privacy policy" },
   { href: "/subprocessors", label: "Subprocessors" },
+  { href: GITHUB_URL, label: "Source" },
 ];
 
 /** The labels of the same links on the pt-PT pages, by English label. */
 const PT_LABELS: Readonly<Record<string, string>> = {
+  Features: "Funcionalidades",
   Devices: "Dispositivos",
   "AI apps": "Aplicações de IA",
   "Self-hosting": "Alojamento próprio",
@@ -102,12 +103,12 @@ export function footerLinks(locale: Locale): NavLink[] {
   return FOOTER_LINKS.map((link) => localizeLink(link, locale));
 }
 
-/** Other sections a header link stands for: the templates sit with the export guides. */
-const ALSO_UNDER: Readonly<Record<string, readonly string[]>> = { "/export": ["/templates"] };
+/** Header links that are sections of the home page: in-page anchors there. */
+const HOME_SECTIONS = new Set(["/#features", "/#pricing"]);
 
 /**
  * The header menu for the page at `pathname`: the section the page is in is
- * marked current, and on the home page Pricing is the in-page `#pricing`.
+ * marked current, and on the home page Features and Pricing are in-page anchors.
  */
 export function headerLinks(pathname: string): NavLink[] {
   const locale = localeOfPath(pathname);
@@ -116,10 +117,10 @@ export function headerLinks(pathname: string): NavLink[] {
   const bare = prefix && path.startsWith(prefix) ? path.slice(prefix.length) || "/" : path;
   return HEADER_LINKS.map((english) => {
     const link = localizeLink(english, locale);
-    if (english.href === "/#pricing") return bare === "/" ? { ...link, href: "#pricing" } : link;
-    const current = [english.href, ...(ALSO_UNDER[english.href] ?? [])].some(
-      (section) => bare === section || bare.startsWith(`${section}/`),
-    );
+    if (HOME_SECTIONS.has(english.href)) {
+      return bare === "/" ? { ...link, href: english.href.slice(1) } : link;
+    }
+    const current = bare === english.href || bare.startsWith(`${english.href}/`);
     return current ? { ...link, current } : link;
   });
 }

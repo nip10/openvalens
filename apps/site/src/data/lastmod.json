@@ -25,8 +25,8 @@
       "sha256": "9d733a0fc5c8931ae3c5250fce4f7f5d33aa5483374d9fea289fc97388256335"
     },
     "apps/site/src/components/pages/HomePage.astro": {
-      "date": "2026-12-11",
-      "sha256": "1ee5985261879c2a4f93469db484d784725557f8586641007770914111f6b6ba"
+      "date": "2026-12-19",
+      "sha256": "110c3a3bb408e9987cbee73645e6a1b201bd270145eeefc317fb9757a5f7cdfc"
     },
     "apps/site/src/components/pages/SelfHostingPage.astro": {
       "date": "2026-12-11",
@@ -73,8 +73,8 @@
       "sha256": "3f16d740c3a54a924e46d69e4792890410c648e936557a07d793d124fa178aee"
     },
     "apps/site/src/i18n/en/home.ts": {
-      "date": "2026-12-11",
-      "sha256": "c5386a4a5ecd03623635ca747e07629cbdd829ac815bcf286c2d439d1f97b25c"
+      "date": "2026-12-19",
+      "sha256": "ee12d2ab3dfa36d41853e5e74eabec36fc677e6a080cf49e2d239af93ab89592"
     },
     "apps/site/src/i18n/en/self-hosting.ts": {
       "date": "2026-12-11",
@@ -85,8 +85,8 @@
       "sha256": "97f60ac5f617fef92f93aa4a99209a9206e325fc6bf16dafac5657c35cccb848"
     },
     "apps/site/src/i18n/index.ts": {
-      "date": "2026-12-11",
-      "sha256": "0d621902934b407b63000d4bf336835f552eb7a4140afeacc47de719bbb4e5a7"
+      "date": "2026-12-19",
+      "sha256": "b44c0dc4fa8da4c506b671e47ec6626847eaf6443160efc1993e30770d005b41"
     },
     "apps/site/src/i18n/pt-PT/about.ts": {
       "date": "2026-12-11",
@@ -101,8 +101,8 @@
       "sha256": "987304508f145cf2ecede8c93dec0d8a7cafcd7a1210369bdb94703add6948e8"
     },
     "apps/site/src/i18n/pt-PT/home.ts": {
-      "date": "2026-12-11",
-      "sha256": "ea1b2fc6b98d56ca5071232b191e73641d2bbf9e4563712cd49d5bc38c7d06c4"
+      "date": "2026-12-19",
+      "sha256": "ce855f8dd6a978a00f95743da2a4aaa2773b1ebd01b7f999ada808fe6a39ccb6"
     },
     "apps/site/src/i18n/pt-PT/self-hosting.ts": {
       "date": "2026-12-11",

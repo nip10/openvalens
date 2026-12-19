@@ -11,29 +11,38 @@ export const home: HomeText = {
   description:
     "Análises, sono, treinos, refeições e o seu relógio num registo de saúde privado. O OpenValens é de código aberto, alojado na UE ou no seu próprio servidor.",
   hero: {
+    eyebrow: "Registo de saúde de código aberto",
     title: "Todo o seu registo de saúde, nos seus termos.",
-    answer:
-      "O OpenValens é um registo de saúde privado e de código aberto (AGPL) para análises, sono, treinos, refeições e medidas corporais, para quem quer os seus dados de saúde num só lugar sob o seu controlo. Use o OpenValens Cloud, alojado na UE, ou aloje-o no seu próprio servidor com Docker. As aplicações para iPhone e Android sincronizam relógios Garmin, Huawei, Amazfit e outros por Bluetooth, sem a nuvem do fabricante. Aplicações de IA como o Claude ou o ChatGPT só o podem usar se as ligar.",
+    subtitle:
+      "Análises, sono, treinos, refeições e o seu relógio num só registo privado. Alojado na UE, ou no seu próprio servidor.",
     trial: "Começar o período experimental",
     demo: "Experimentar a demonstração",
-    selfHost: "Alojar no seu servidor",
-    note: "30 dias grátis, sem cartão. A demonstração usa dados sintéticos, só de leitura.",
+    note: "30 dias grátis, sem cartão.",
     shotAlt:
       "O painel de controlo do OpenValens com os mosaicos de sono, passos, frequência cardíaca e peso sobre um gráfico de peso de 90 dias",
     phoneAlt: "O mesmo painel de controlo no ecrã de um telemóvel",
     caption: "Uma conta de demonstração sintética, nunca os registos de uma pessoa real.",
+    factsLabel: "O OpenValens num relance",
+    facts: (figures: HomeFigures) => [
+      `<strong>${figures.androidCount} dispositivos</strong> sincronizam por Bluetooth`,
+      "<strong>Código aberto</strong>, AGPL",
+      "<strong>Alojado na UE</strong>, sem rastreadores",
+      "<strong>iPhone, Android</strong> e web",
+    ],
   },
   why: {
     eyebrow: "Porquê o OpenValens",
     title: "O que distingue o OpenValens de uma aplicação de saúde fechada?",
-    lede: "Pode ler o código, escolher onde corre e levar todos os registos consigo. Uma aplicação fechada pede-lhe que confie em código que não pode ler, em servidores que não escolhe.",
+    answer:
+      "O OpenValens é um registo de saúde privado e de código aberto (AGPL) para análises, sono, treinos, refeições e medidas corporais, para quem quer os seus dados de saúde num só lugar sob o seu controlo. Use o OpenValens Cloud, alojado na UE, ou aloje-o no seu próprio servidor com Docker. As aplicações para iPhone e Android sincronizam relógios Garmin, Huawei, Amazfit e outros por Bluetooth, sem a nuvem do fabricante. Aplicações de IA como o Claude ou o ChatGPT só o podem usar se as ligar.",
     pillars: [
       {
         title: "Código aberto e seu",
         paragraphs: [
-          "O código é público sob a GNU AGPL, e o Cloud corre o mesmo código. Exporte tudo em JSON, ou os registos que escolher em CSV ou numa página para imprimir. Elimine-o a qualquer momento, ou corra a aplicação no seu próprio servidor. Sem amarras.",
+          "O código é público sob a GNU AGPL, e o Cloud corre o mesmo código. Exporte tudo em JSON, ou os registos que escolher em CSV ou numa página para imprimir, e elimine-o a qualquer momento. Sem amarras.",
         ],
         note: "“Aberto” quer dizer código aberto. Nunca quer dizer que os seus registos são públicos: cada espaço de trabalho é só por convite.",
+        link: { href: GITHUB_URL, label: "Ler o código", arrow: "→" },
       },
       {
         title: "Os seus dispositivos, sem a nuvem deles",
@@ -46,17 +55,23 @@ export const home: HomeText = {
       {
         title: "A profundidade do seu registo",
         paragraphs: [
-          "Guarde os resultados das suas análises parâmetro a parâmetro e pergunte ao Coach como mudaram. Veja os cuidados preventivos que as autoridades de saúde pública publicam para os EUA, Inglaterra e Portugal, com a fonte de cada item. Imprima um resumo dos registos que escolher para levar ao seu médico, e partilhe um espaço de trabalho com a sua família, cada pessoa com a sua função.",
+          "Guarde os resultados das suas análises parâmetro a parâmetro e pergunte ao Coach como mudaram. Veja os cuidados preventivos que as autoridades de saúde pública publicam para os EUA, Inglaterra e Portugal, com as fontes. Imprima os registos que escolher para o seu médico, ou partilhe um espaço de trabalho com a sua família.",
         ],
+        link: {
+          href: "/pt/preventive-care/portugal",
+          label: "Cuidados preventivos em Portugal",
+          arrow: "→",
+        },
       },
       {
         title: "A sua própria IA",
         paragraphs: [
           "Pergunte ao Coach sobre os seus próprios registos e o que mudou neles. No seu próprio servidor, use a Anthropic ou qualquer serviço compatível com OpenAI, incluindo um modelo no seu próprio computador. O Cloud inclui-o, com um limite mensal.",
           "Ou ligue a sua própria aplicação de IA, como o claude.ai, o ChatGPT, o Claude Code ou outro cliente MCP. Lê os seus registos e, se o permitir, adiciona entradas, como rascunhos de refeições que confirma.",
-          'Cada ligação é opcional: escolhe o que pode ler e adicionar, e pode revogá-la a qualquer momento. Os dados do ciclo e as fotografias de progresso nunca são partilhados. <a class="text-link" href="/pt/ai-apps">Como ligar <span aria-hidden="true">→</span></a>',
+          "Cada ligação é opcional: escolhe o que pode ler e adicionar, e pode revogá-la a qualquer momento. Os dados do ciclo e as fotografias de progresso nunca são partilhados.",
         ],
         note: "Opcional e desligado por predefinição. Não é aconselhamento médico e pode estar errado. Quando uma aplicação de IA tem os seus dados, aplicam-se os termos dela.",
+        link: { href: "/pt/ai-apps", label: "Como ligar", arrow: "→" },
       },
     ],
     contrast: {
@@ -112,44 +127,10 @@ export const home: HomeText = {
     ],
     button: "Ver todos os dispositivos suportados",
   },
-  ways: {
-    eyebrow: "Duas formas de usar o OpenValens",
-    title: "Deve usar o OpenValens Cloud ou alojá-lo no seu servidor?",
-    lede: "Escolha o Cloud se quer que sejamos nós a gerir o servidor por si, na UE. Escolha o alojamento próprio se o quer correr no seu próprio servidor, gratuitamente.",
-    cloud: {
-      availability: "OpenValens Cloud",
-      title: "Um espaço de trabalho, tratado por nós",
-      text: "Gerimos o servidor na UE, com atualizações e cópias de segurança diárias da base de dados. Registe-se na web e use-o no navegador ou na aplicação.",
-      note: "€7,99/mês ou €69/ano, IVA incluído, após um período experimental de 30 dias.",
-      link: "Começar o período experimental",
-    },
-    self: {
-      availability: "Disponível para alojar por si",
-      title: "O seu servidor, a sua configuração",
-      text: "O software OpenValens é gratuito. Instale a mesma aplicação num servidor que gere; escolhe e paga o alojamento, e é responsável pelo seu funcionamento e pelos dados.",
-      link: "Ler o guia de alojamento próprio",
-    },
-    shared:
-      "As duas opções usam a mesma aplicação de código aberto. Exporte os seus registos ou elimine-os a qualquer momento.",
-    apps: {
-      title: "A aplicação para iPhone e Android",
-      text: "Inicie sessão no Cloud ou no seu próprio servidor a partir da mesma aplicação.",
-      label: "Aplicações móveis",
-      appStore: "Descarregar na App Store",
-      googlePlay: "Disponível no Google Play",
-    },
-  },
-  install: {
-    title: "Como aloja o OpenValens no seu servidor?",
-    text: "Instale-o com Docker Compose. Precisa de um servidor Linux com Docker, um domínio e uma chave de API da Resend. Cada versão tem uma etiqueta no GitHub. Leia primeiro o script e o guia (em inglês).",
-    guide: "Ler o guia de instalação",
-    all: "Todos os guias",
-    newestTag: "a etiqueta da versão mais recente",
-  },
   pricing: {
     eyebrow: "Preços simples",
     title: "Quanto custa o OpenValens?",
-    text: "Um plano Cloud, pago ao mês ou ao ano quando terminar o período experimental de 30 dias. O alojamento próprio continua gratuito.",
+    text: "Um plano Cloud: €7,99/mês ou €69/ano, quando terminar o período experimental de 30 dias. O alojamento próprio continua gratuito.",
     monthly: { amount: "€7,99", per: "/mês" },
     yearly: { amount: "€69", per: "/ano" },
     vat: "IVA incluído",
@@ -161,6 +142,18 @@ export const home: HomeText = {
       "A mesma aplicação e as mesmas funcionalidades",
     ],
     button: "Começar o período experimental",
+    apps: {
+      title: "A aplicação para iPhone e Android",
+      text: "Inicie sessão no Cloud ou no seu próprio servidor a partir da mesma aplicação.",
+      label: "Aplicações móveis",
+      appStore: "Descarregar na App Store",
+      googlePlay: "Disponível no Google Play",
+    },
+  },
+  selfHost: {
+    title: "Prefere o seu próprio servidor?",
+    text: "Pode alojar o OpenValens gratuitamente no seu próprio servidor, com Docker. Gere o servidor, as cópias de segurança e as atualizações.",
+    link: "Ler o guia de alojamento próprio",
   },
   limits: {
     title: "O que o OpenValens ainda não faz?",

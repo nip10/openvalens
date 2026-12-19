@@ -310,7 +310,7 @@ describe("MCP reference (/ai-apps/mcp)", () => {
 });
 
 describe("self-hosting page (#588)", () => {
-  test("the install and upgrade commands are the guides' own, and the home page's", () => {
+  test("the install and upgrade commands are the guides' own", () => {
     expect(readRepo("docs/self-hosting/install.md")).toContain(INSTALL_COMMAND);
     expect(readRepo("docs/self-hosting/upgrading.md")).toContain(UPGRADE_COMMAND);
     const codes = (html: string) =>
@@ -318,7 +318,8 @@ describe("self-hosting page (#588)", () => {
         match[1]!.replaceAll("&quot;", '"').replaceAll("&#39;", "'"),
       );
     expect(codes(page("/self-hosting").html)).toContain(INSTALL_COMMAND);
-    expect(codes(page("/").html)).toContain(INSTALL_COMMAND);
+    // The home page keeps self-hosting to a short note that links here (#616).
+    expect(codes(page("/").html)).not.toContain(INSTALL_COMMAND);
   });
 
   test("the facts strip shows the latest release, the image architectures and the guide count", () => {
@@ -343,7 +344,7 @@ describe("self-hosting page (#588)", () => {
     expect(app?.offers).toMatchObject({ "@type": "Offer", price: "0", priceCurrency: "EUR" });
   });
 
-  test("its Cloud and self-host table says what the home page's says", () => {
+  test("its Cloud and self-host table compares the server, the records and the price", () => {
     const table = (html: string) => {
       const markup =
         /<table class="compare" aria-labelledby="compare-title">[\s\S]*?<\/table>/.exec(
@@ -355,8 +356,18 @@ describe("self-hosting page (#588)", () => {
         ),
       );
     };
-    const home = table(page("/").html);
-    expect(home.length).toBeGreaterThan(5);
-    expect(table(page("/self-hosting").html)).toEqual(home);
+    const rows = table(page("/self-hosting").html);
+    expect(rows.length).toBeGreaterThan(5);
+    const text = rows.flat().join(" ");
+    for (const fact of [
+      "Who runs the server",
+      "Where your records live",
+      "In the EU, with our hosting provider in Germany",
+      "The software is free; you pay for your own hosting",
+    ]) {
+      expect(text).toContain(fact);
+    }
+    // The home page no longer repeats the table (#616).
+    expect(table(page("/").html)).toEqual([]);
   });
 });

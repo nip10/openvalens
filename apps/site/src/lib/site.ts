@@ -11,6 +11,7 @@ export const SITE_NAME = "OpenValens";
 export const APP_URL = "https://app.openvalens.com";
 export const CLOUD_SIGNUP_URL = `${APP_URL}/signup`;
 export const DEMO_URL = `${APP_URL}/login?demo=true`;
+export const SIGN_IN_URL = `${APP_URL}/login`;
 
 /**
  * Where a call to action sits on the site, sent to the app as `?src=site-<section>`
@@ -20,8 +21,8 @@ export const DEMO_URL = `${APP_URL}/login?demo=true`;
  * never a person, a health detail or free text.
  */
 export type CtaSection =
+  | "header"
   | "hero"
-  | "cloud-card"
   | "pricing"
   | "faq"
   // The help pages (#590): `export-garmin`, `templates-blood-test-tracker`, `preventive-care-us`.
@@ -32,6 +33,11 @@ export type CtaSection =
 /** The Cloud sign-up link for a call to action in `section`. */
 export function signupUrl(section: CtaSection): string {
   return `${CLOUD_SIGNUP_URL}?src=site-${section}`;
+}
+
+/** The sign-in link for a call to action in `section` (the header's Sign in, #616). */
+export function signInUrl(section: CtaSection): string {
+  return `${SIGN_IN_URL}?src=site-${section}`;
 }
 
 /** The read-only demo link for a call to action in `section`. */

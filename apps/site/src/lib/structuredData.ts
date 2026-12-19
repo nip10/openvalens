@@ -180,7 +180,7 @@ export function softwareApplicationSchema(locale: Locale = "en"): JsonLd {
         name: pt ? "Alojamento próprio" : "Self-hosted",
         price: "0",
         priceCurrency: PRICE_CURRENCY,
-        url: siteUrl(localPath("/", locale)) + "#install",
+        url: siteUrl(localPath("/self-hosting", locale)),
       },
     ],
     publisher: { "@id": ORGANIZATION_ID },

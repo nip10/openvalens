@@ -23,30 +23,45 @@ export const home = {
   description:
     "Labs, sleep, workouts, food and your watch, in one private health record. OpenValens is open source, hosted in the EU or on your own server.",
   hero: {
+    eyebrow: "Open-source health record",
     title: "Your whole health record, on your terms.",
-    answer:
-      "OpenValens is an open-source (AGPL) private health record for labs, sleep, workouts, food and body measurements, for people who want their health data in one place they control. Use OpenValens Cloud, hosted in the EU, or self-host it with Docker. The iPhone and Android apps sync Garmin, Huawei, Amazfit and other watches over Bluetooth, without the maker’s cloud. AI apps such as Claude or ChatGPT can use it only if you connect them.",
+    subtitle:
+      "Labs, sleep, workouts, food and your watch in one private record. Hosted in the EU, or on your own server.",
     trial: "Start free trial",
     demo: "Try the demo",
-    selfHost: "Self-host it",
-    note: "30 days free, no card required. The demo uses read-only synthetic data.",
+    note: "30 days free, no card required.",
     shotAlt:
       "The OpenValens dashboard with sleep, steps, heart rate and weight tiles over a 90-day weight chart",
     phoneAlt: "The same dashboard at phone width",
     caption: "A synthetic demo account, never a real person’s records.",
+    /** The facts row under the hero, in the order of its icons; the device count is counted. */
+    factsLabel: "OpenValens at a glance",
+    facts: (figures: HomeFigures) => [
+      `<strong>${figures.androidCount} devices</strong> sync over Bluetooth`,
+      "<strong>Open source</strong>, AGPL",
+      "<strong>Hosted in the EU</strong>, no tracking",
+      "<strong>iPhone, Android</strong> and web",
+    ],
   },
   why: {
     eyebrow: "Why OpenValens",
     title: "What makes OpenValens different from a closed health app?",
-    lede: "You can read its code, choose where it runs and take every record with you. A closed app asks you to trust code you can’t read, on servers you don’t choose.",
-    /** In the order of the icons in the component: code, watch, flask, speech bubble. */
+    /** What OpenValens is, in one paragraph (#583): the definition search and AI answers quote. */
+    answer:
+      "OpenValens is an open-source (AGPL) private health record for labs, sleep, workouts, food and body measurements, for people who want their health data in one place they control. Use OpenValens Cloud, hosted in the EU, or self-host it with Docker. The iPhone and Android apps sync Garmin, Huawei, Amazfit and other watches over Bluetooth, without the maker’s cloud. AI apps such as Claude or ChatGPT can use it only if you connect them.",
+    /**
+     * In the order of the icons in the component: code, watch, flask, speech
+     * bubble. Each card ends on its footer (the note, then the link); the last
+     * one spans the row.
+     */
     pillars: [
       {
         title: "Open source and yours",
         paragraphs: [
-          "The code is public under the GNU AGPL, and Cloud runs the same code. Export everything as JSON, or chosen records as CSV or a printable page. Delete it at any time, or run the app on your own server. No lock-in.",
+          "The code is public under the GNU AGPL, and Cloud runs the same code. Export everything as JSON, or chosen records as CSV or a printable page, and delete it at any time. No lock-in.",
         ],
         note: "“Open” means open source. It never means your records are public: every workspace is invite-only.",
+        link: { href: GITHUB_URL, label: "Read the code", arrow: "→" },
       },
       {
         title: "Your devices, without their cloud",
@@ -59,17 +74,19 @@ export const home = {
       {
         title: "The depth of your record",
         paragraphs: [
-          "Keep your lab results marker by marker, and ask Coach how they changed. See the preventive care that public-health authorities publish for the US, England and Portugal, with the source of each item. Print a summary of chosen records to take to your doctor, and share a workspace with your family, each with their own role.",
+          "Keep your lab results marker by marker, and ask Coach how they changed. See the preventive care that public-health authorities publish for the US, England and Portugal, with sources. Print chosen records for your doctor, or share a workspace with your family.",
         ],
+        link: { href: "/preventive-care", label: "Preventive care", arrow: "→" },
       },
       {
         title: "Your own AI",
         paragraphs: [
           "Ask Coach about your own records and what changed in them. On your own server, run it on Anthropic or any OpenAI-compatible service, including a model on your own machine. Cloud includes it, with a monthly cap.",
           "Or connect your own AI app, such as claude.ai, ChatGPT, Claude Code or another MCP client. It reads your records and, if you allow it, adds entries, such as meal drafts you confirm.",
-          'Each connection is opt-in: you choose what it may read and add, and you can revoke it at any time. Cycle data and progress photos are never shared. <a class="text-link" href="/ai-apps">How to connect <span aria-hidden="true">→</span></a>',
+          "Each connection is opt-in: you choose what it may read and add, and you can revoke it at any time. Cycle data and progress photos are never shared.",
         ],
         note: "Optional and off by default. It is not medical advice and can be wrong. Once an AI app has your data, its own terms apply.",
+        link: { href: "/ai-apps", label: "How to connect", arrow: "→" },
       },
     ],
     contrast: {
@@ -126,44 +143,10 @@ export const home = {
     ],
     button: "See all supported devices",
   },
-  ways: {
-    eyebrow: "Two ways to use OpenValens",
-    title: "Should you use OpenValens Cloud or self-host it?",
-    lede: "Choose Cloud if you want us to run the server for you in the EU. Choose self-hosting if you want to run it on your own server, for free.",
-    cloud: {
-      availability: "OpenValens Cloud",
-      title: "A workspace, looked after for you",
-      text: "We run the server in the EU, with updates and daily database backups. Sign up on the web and use it from your browser or the app.",
-      note: "€7.99/month or €69/year, VAT included, after a 30-day trial.",
-      link: "Start free trial",
-    },
-    self: {
-      availability: "Available to run yourself",
-      title: "Your server, your setup",
-      text: "The OpenValens software is free. Install the same app on a server you manage; you choose and pay for hosting, and are responsible for its operation and data.",
-      link: "Read the self-hosting guide",
-    },
-    shared:
-      "Both options use the same open-source app. Export your records or delete them at any time.",
-    apps: {
-      title: "The app for iPhone and Android",
-      text: "Sign in to Cloud or to your own server from the same app.",
-      label: "Mobile apps",
-      appStore: "Download on the App Store",
-      googlePlay: "Get it on Google Play",
-    },
-  },
-  install: {
-    title: "How do you self-host OpenValens?",
-    text: "Install it with Docker Compose. You need a Linux host with Docker, a domain and a Resend API key. Every release is tagged on GitHub. Read the script and the guide first.",
-    guide: "Read the install guide",
-    all: "All guides",
-    newestTag: "the newest release tag",
-  },
   pricing: {
     eyebrow: "Simple pricing",
     title: "How much does OpenValens cost?",
-    text: "One Cloud plan, paid monthly or yearly once your 30-day trial ends. Self-hosting stays free.",
+    text: "One Cloud plan: €7.99/month or €69/year, once your 30-day trial ends. Self-hosting stays free.",
     monthly: { amount: "€7.99", per: " / month" },
     yearly: { amount: "€69", per: " / year" },
     vat: "VAT included",
@@ -175,6 +158,19 @@ export const home = {
       "The same app and features",
     ],
     button: "Start free trial",
+    apps: {
+      title: "The app for iPhone and Android",
+      text: "Sign in to Cloud or to your own server from the same app.",
+      label: "Mobile apps",
+      appStore: "Download on the App Store",
+      googlePlay: "Get it on Google Play",
+    },
+  },
+  /** Self-hosting, as one short note near the end of the page (#616); `/self-hosting` has the rest. */
+  selfHost: {
+    title: "Prefer your own server?",
+    text: "OpenValens is free to self-host with Docker. You run the server, its backups and upgrades.",
+    link: "Read the self-hosting guide",
   },
   limits: {
     title: "What can’t OpenValens do yet?",
