@@ -41,8 +41,12 @@ const GARMIN_GUIDE = "garmin-connect-plus";
 const MI_BAND_GUIDE = "mi-band-iphone";
 
 export const FEATURED_MODEL_GROUPS: readonly FeaturedModelGroup[] = [
-  // Garmin: the most-searched current watches. Sizes, Music, Solar, Tactical
-  // and Pro editions of one watch share its page.
+  // Garmin: the most-searched current watches. Every Garmin watch syncs the
+  // same records the same way, so a watch alone would have no fact of its
+  // own: each page is a series, with the sizes and the Music, Solar,
+  // Tactical and Pro editions, and a successor where Garmin made one (the
+  // 570 after the 265, the 970 after the 965). The models' own facts are
+  // their status and Gadgetbridge's, in the page's table.
   {
     family: "garmin",
     models: ["garmin_forerunner_165", "garmin_forerunner_165_music"],
@@ -61,24 +65,34 @@ export const FEATURED_MODEL_GROUPS: readonly FeaturedModelGroup[] = [
   },
   {
     family: "garmin",
-    models: ["garmin_forerunner_265", "garmin_forerunner_265s"],
-    name: "Garmin Forerunner 265/265S",
+    models: ["garmin_forerunner_265", "garmin_forerunner_265s", "garmin_forerunner_570"],
+    name: "Garmin Forerunner 265/265S/570",
     guide: GARMIN_GUIDE,
   },
-  { family: "garmin", models: ["garmin_forerunner_570"], guide: GARMIN_GUIDE },
-  { family: "garmin", models: ["garmin_forerunner_955"], guide: GARMIN_GUIDE },
-  { family: "garmin", models: ["garmin_forerunner_965"], guide: GARMIN_GUIDE },
-  { family: "garmin", models: ["garmin_forerunner_970"], guide: GARMIN_GUIDE },
+  {
+    family: "garmin",
+    models: ["garmin_forerunner_955", "garmin_forerunner_965", "garmin_forerunner_970"],
+    name: "Garmin Forerunner 955/965/970",
+    guide: GARMIN_GUIDE,
+  },
   {
     family: "garmin",
     models: ["garmin_venu_3", "garmin_venu_3s"],
     name: "Garmin Venu 3/3S",
     guide: GARMIN_GUIDE,
   },
-  { family: "garmin", models: ["garmin_venu_4"], guide: GARMIN_GUIDE },
-  { family: "garmin", models: ["garmin_venu_x1"], guide: GARMIN_GUIDE },
-  { family: "garmin", models: ["garmin_vivoactive_5"], guide: GARMIN_GUIDE },
-  { family: "garmin", models: ["garmin_vivoactive_6"], guide: GARMIN_GUIDE },
+  {
+    family: "garmin",
+    models: ["garmin_venu_4", "garmin_venu_x1"],
+    name: "Garmin Venu 4/X1",
+    guide: GARMIN_GUIDE,
+  },
+  {
+    family: "garmin",
+    models: ["garmin_vivoactive_5", "garmin_vivoactive_6"],
+    name: "Garmin Vívoactive 5/6",
+    guide: GARMIN_GUIDE,
+  },
   {
     family: "garmin",
     models: [
@@ -113,6 +127,7 @@ export const FEATURED_MODEL_GROUPS: readonly FeaturedModelGroup[] = [
     name: "Garmin Fenix 7/7S/7X",
     guide: GARMIN_GUIDE,
   },
+  // The Epix Pro is the Fenix 7 Pro's AMOLED twin, from the same generation.
   {
     family: "garmin",
     models: [
@@ -122,17 +137,18 @@ export const FEATURED_MODEL_GROUPS: readonly FeaturedModelGroup[] = [
       "garmin_fenix_7_pro_solar",
       "garmin_fenix_7s_pro_solar",
       "garmin_fenix_7x_pro_solar",
+      "garmin_epix_pro",
     ],
-    name: "Garmin Fenix 7 Pro/7S Pro/7X Pro",
+    name: "Garmin Fenix 7 Pro/Epix Pro",
     guide: GARMIN_GUIDE,
   },
+  // The Enduro 3 came out with the Fenix 8, on the same platform.
   {
     family: "garmin",
-    models: ["garmin_fenix_8", "garmin_fenix_8_solar", "garmin_fenix_8_pro"],
+    models: ["garmin_fenix_8", "garmin_fenix_8_solar", "garmin_fenix_8_pro", "garmin_enduro_3"],
+    name: "Garmin Fenix 8/Enduro 3",
     guide: GARMIN_GUIDE,
   },
-  { family: "garmin", models: ["garmin_epix_pro"], guide: GARMIN_GUIDE },
-  { family: "garmin", models: ["garmin_enduro_3"], guide: GARMIN_GUIDE },
 
   // Xiaomi Smart Band 8 to 10, each with its Active edition where there is one.
   {
