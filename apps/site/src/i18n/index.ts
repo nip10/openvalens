@@ -100,6 +100,16 @@ export const TRANSLATED_PAGES = [
   "/templates/blood-test-tracker",
   "/templates/body-measurement-tracker",
   "/templates/preventive-care-checklist",
+  // The export hub and the guides written in pt-PT too (#629, `PT_EXPORT_GUIDES`
+  // in lib/help.ts); the other guides are English only.
+  "/export",
+  "/export/withings",
+  "/export/polar",
+  "/export/coros",
+  "/export/suunto",
+  "/export/mi-fitness",
+  "/export/fitbit",
+  "/export/health-connect",
 ] as const;
 
 const TRANSLATED_PATTERNS = TRANSLATED_PAGES.map(

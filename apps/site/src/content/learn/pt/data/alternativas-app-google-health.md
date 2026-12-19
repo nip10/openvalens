@@ -79,7 +79,7 @@ Seja qual for a escolha, tire a sua cópia enquanto a conta funciona:
 Os treinos com GPS também se exportam um a um em TCX, no separador
 **Fitness**: abra a atividade, toque em **More** e depois em **Export**. Os
 passos completos, incluindo a exportação antiga com a conta Fitbit, estão no
-nosso [guia de exportação da Fitbit](/export/fitbit) (em inglês).
+nosso [guia de exportação da Fitbit](/pt/export/fitbit).
 
 ## As suas opções
 

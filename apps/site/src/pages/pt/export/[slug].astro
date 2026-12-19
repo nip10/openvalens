@@ -1,0 +1,93 @@
+---
+/**
+ * `/pt/export/<slug>` (#629): the export guides written in pt-PT too, from
+ * `src/content/pt/export/<slug>.md`. Each states the same steps, dates and
+ * sources as its English guide (`docs/help/export/<slug>.md`), at the same
+ * slug, so the two name each other (`TRANSLATED_PAGES`).
+ */
+import { type CollectionEntry, getEntry } from "astro:content";
+
+import HelpPage from "../../../components/HelpPage.astro";
+import { EXPORT_DEVICE_HUBS, PT_EXPORT_GUIDES, type RelatedLink } from "../../../lib/help";
+import { signupUrl } from "../../../lib/site";
+
+export async function getStaticPaths() {
+  return Promise.all(
+    Object.keys(PT_EXPORT_GUIDES).map(async (slug) => {
+      const entry = await getEntry("ptPages", `export/${slug}`);
+      if (!entry) throw new Error(`src/content/pt/export/${slug}.md is missing`);
+      return { params: { slug }, props: { entry } };
+    }),
+  );
+}
+
+interface Props {
+  entry: CollectionEntry<"ptPages">;
+}
+
+const { entry } = Astro.props;
+const { slug } = Astro.params;
+const path = `/pt/export/${slug}`;
+
+/** How a pt-PT link names each maker's device hub (`EXPORT_DEVICE_HUBS`). */
+const HUB_DEVICES_PT: Readonly<Record<string, string>> = {
+  "mi-fitness": "a sua pulseira Xiaomi ou Redmi",
+  polar: "a sua cinta Polar H9 ou H10",
+};
+
+/** The `/learn` articles and the viewer that answer the same searches (`EXPORT_GUIDE_EXTRAS`). */
+const EXTRAS: Readonly<Record<string, readonly RelatedLink[]>> = {
+  fitbit: [
+    {
+      href: "/pt/learn/data/alternativas-app-google-health",
+      label: "Alternativas à aplicação Google Health (ex-Fitbit)",
+    },
+    { href: "/pt/learn/data/mudar-de-fitbit-para-garmin", label: "Mudar de Fitbit para Garmin" },
+  ],
+  "health-connect": [
+    {
+      href: "/tools/health-export-viewer",
+      label: "Abrir a exportação do Health Connect no visualizador gratuito (em inglês)",
+    },
+    {
+      href: "/pt/learn/data/google-fit-vai-acabar-o-que-fazer",
+      label: "O Google Fit vai acabar: o que fazer aos seus dados",
+    },
+  ],
+};
+
+const hub = EXPORT_DEVICE_HUBS[slug];
+const hubDevice = HUB_DEVICES_PT[slug];
+const related: RelatedLink[] = [
+  ...(hub && hubDevice
+    ? [
+        {
+          href: `/pt/devices/${hub.slug}`,
+          label: `Sincronizar ${hubDevice} com o OpenValens por Bluetooth`,
+        },
+      ]
+    : []),
+  ...(EXTRAS[slug] ?? []),
+  { href: "/pt/export", label: "Guias de exportação de outras aplicações" },
+  { href: "/pt/features/import-and-export", label: "O que entra e sai do OpenValens" },
+];
+---
+
+<HelpPage
+  entry={entry}
+  title={`${entry.data.title} · OpenValens`}
+  heading={entry.data.title}
+  eyebrow="Guia de exportação"
+  crumbs={[
+    { name: "Guias de exportação", path: "/pt/export" },
+    { name: PT_EXPORT_GUIDES[slug]!, path },
+  ]}
+  related={related}
+  cta={{
+    heading: "Guarde-o como registo no OpenValens",
+    text: "O OpenValens é um registo de saúde privado que controla, no OpenValens Cloud na UE ou no seu próprio servidor. Ainda não importa este ficheiro de exportação: a secção «Trazer para o OpenValens» acima diz o que pode entrar hoje. Guarde o ficheiro como a sua própria cópia.",
+    href: signupUrl(`export-${slug}`),
+    label: "Criar a sua conta OpenValens",
+  }}
+  alternates={{ en: `/export/${slug}`, pt: path }}
+/>

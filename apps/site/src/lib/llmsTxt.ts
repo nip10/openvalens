@@ -127,6 +127,9 @@ export const LLMS_SECTIONS: readonly Section[] = [
       { page: "/pt/tools/lab-units" },
       { page: "/pt/templates" },
       { childrenOf: "/pt/templates", orderedBy: "/pt/templates" },
+      // The export guides written in pt-PT too (#629).
+      { page: "/pt/export" },
+      { childrenOf: "/pt/export" },
       { page: "/pt/about" },
       { page: "/pt/editorial-policy" },
       { page: "/pt/support" },
@@ -144,6 +147,7 @@ export const LLMS_FULL_SECTIONS = [
   "/ai-apps",
   "/self-hosting",
   "/export",
+  "/pt/export",
   "/templates",
   "/preventive-care",
   "/learn",

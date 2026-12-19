@@ -15,6 +15,7 @@ import {
   helpRoute,
   helpRepoPath,
   HELP_SECTIONS,
+  PT_EXPORT_GUIDES,
 } from "../../lib/help";
 import { hasPageRoute } from "../../lib/pages";
 import { signupUrl } from "../../lib/site";
@@ -38,6 +39,10 @@ const { entry } = Astro.props;
 const { slug } = Astro.params;
 const { name, route } = HELP_SECTIONS.export;
 const heading = exportGuideHeading(entry.data.title);
+const path = `${route}/${slug}`;
+// Only some guides are written in pt-PT (#629); the rest have no alternate,
+// though `/pt/export/[slug]` exists as a route.
+const alternates = PT_EXPORT_GUIDES[slug] ? { en: path, pt: `/pt${path}` } : {};
 ---
 
 <HelpPage
@@ -47,8 +52,9 @@ const heading = exportGuideHeading(entry.data.title);
   eyebrow="Export guide"
   crumbs={[
     { name, path: route },
-    { name: exportGuideName(entry.data.title), path: `${route}/${slug}` },
+    { name: exportGuideName(entry.data.title), path },
   ]}
   related={exportGuideRelated(slug, hasPageRoute("/devices/[brand]"))}
   cta={helpCta("export", slug, signupUrl(`export-${slug}`))}
+  alternates={alternates}
 />

@@ -52,7 +52,7 @@ function isLearnFile(fileURL: URL | undefined): boolean {
   return fileURL?.protocol === "file:" && learnFileParts(fileURLToPath(fileURL)) !== undefined;
 }
 
-/** Whether the file being compiled is a pt-PT page in `src/content/pt` (#595, #622). */
+/** Whether the file being compiled is a pt-PT page in `src/content/pt` (#595), such as a template (#622) or an export guide (#629). */
 function isPtPageFile(fileURL: URL | undefined): boolean {
   return (
     fileURL?.protocol === "file:" && /[\\/]src[\\/]content[\\/]pt[\\/]/.test(fileURLToPath(fileURL))

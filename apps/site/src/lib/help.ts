@@ -129,6 +129,54 @@ export const EXPORT_DEVICE_HUBS: Readonly<Record<string, { slug: string; brand: 
   garmin: { slug: "garmin", brand: "Garmin" },
   "huawei-health": { slug: "huawei", brand: "Huawei and Honor" },
   zepp: { slug: "amazfit", brand: "Amazfit" },
+  "mi-fitness": { slug: "xiaomi", brand: "Xiaomi or Redmi band" },
+  // Polar's watches don't sync over Bluetooth; its H9 and H10 straps do (#629).
+  polar: { slug: "sensors", brand: "Polar H9 or H10 strap" },
+};
+
+/**
+ * Other pages an export guide links besides its device hub (#629): the
+ * `/learn` articles and the free viewer that answer the same searches.
+ */
+const EXPORT_GUIDE_EXTRAS: Readonly<Record<string, readonly RelatedLink[]>> = {
+  fitbit: [
+    {
+      href: "/learn/data/google-health-app-alternatives",
+      label: "Google Health app (ex-Fitbit) alternatives",
+    },
+    { href: "/learn/data/switch-fitbit-to-garmin", label: "Switching from Fitbit to Garmin" },
+  ],
+  "health-connect": [
+    {
+      href: "/tools/health-export-viewer",
+      label: "Open your Health Connect export in the free viewer",
+    },
+    {
+      href: "/learn/data/google-fit-retired-what-to-do",
+      label: "Google Fit is being retired: what to do with your data",
+    },
+  ],
+  "apple-health": [
+    {
+      href: "/tools/health-export-viewer",
+      label: "Open your Apple Health export in the free viewer",
+    },
+  ],
+};
+
+/**
+ * The export guides written in pt-PT too (#629), at `/pt/export/<slug>` from
+ * `src/content/pt/export/<slug>.md`, with the name a pt-PT list gives each.
+ * `TRANSLATED_PAGES` lists the same paths, and `build.test.ts` checks both.
+ */
+export const PT_EXPORT_GUIDES: Readonly<Record<string, string>> = {
+  withings: "Withings",
+  polar: "Polar",
+  coros: "COROS",
+  suunto: "Suunto",
+  "mi-fitness": "Xiaomi Mi Fitness",
+  fitbit: "Fitbit (Google)",
+  "health-connect": "Health Connect",
 };
 
 /** A related-page link under a help page. */
@@ -151,6 +199,7 @@ export function exportGuideRelated(slug: string, hasDeviceHubs: boolean): Relate
         : { href: "/devices", label: "Devices that sync with the OpenValens app over Bluetooth" },
     );
   }
+  links.push(...(EXPORT_GUIDE_EXTRAS[slug] ?? []));
   links.push(
     { href: "/export", label: "Export guides for other apps" },
     { href: "/templates/blood-test-tracker", label: "Blood test tracker template" },

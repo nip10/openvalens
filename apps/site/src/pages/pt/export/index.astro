@@ -1,0 +1,38 @@
+---
+/**
+ * `/pt/export` (#629): the export guides' index in pt-PT, from
+ * `src/content/pt/export/index.md`. It lists every guide: the ones written in
+ * pt-PT (`PT_EXPORT_GUIDES`) at `/pt/export/<slug>`, the others in English.
+ */
+import { getCollection, getEntry } from "astro:content";
+
+import HelpPage from "../../../components/HelpPage.astro";
+import { helpRepoPath } from "../../../lib/help";
+import { signupUrl } from "../../../lib/site";
+
+const entry = await getEntry("ptPages", "export");
+if (!entry) throw new Error("src/content/pt/export/index.md is missing");
+const guides = (await getCollection("exportGuides")).filter(
+  (guide) => !guide.filePath?.endsWith("/README.md"),
+);
+---
+
+<HelpPage
+  entry={entry}
+  title={`${entry.data.title} · OpenValens`}
+  heading={`Exportar os seus dados de saúde: guias para ${guides.length} aplicações`}
+  eyebrow="Guias de exportação"
+  crumbs={[{ name: "Guias de exportação", path: "/pt/export" }]}
+  lastmodFiles={guides.flatMap((guide) => helpRepoPath(guide.filePath ?? "") ?? [])}
+  related={[
+    { href: "/pt/devices", label: "Dispositivos que sincronizam com a aplicação por Bluetooth" },
+    { href: "/pt/features/import-and-export", label: "O que entra e sai do OpenValens" },
+  ]}
+  cta={{
+    heading: "Guarde-o como registo no OpenValens",
+    text: "O OpenValens é um registo de saúde privado que controla, no OpenValens Cloud na UE ou no seu próprio servidor. Ainda não importa ficheiros de exportação. Lê o armazenamento de saúde do telemóvel, sincroniza dispositivos compatíveis por Bluetooth e guarda os resultados de análises que introduz.",
+    href: signupUrl("export-index"),
+    label: "Criar a sua conta OpenValens",
+  }}
+  alternates={{ en: "/export", pt: "/pt/export" }}
+/>

@@ -1,7 +1,7 @@
 ---
 title: Export your health and fitness data
-description: How to export your data from Garmin, Apple Health, Health Connect, Oura, WHOOP, Samsung Health, Zepp, Huawei, Fitbit, MyFitnessPal and Cronometer.
-updated: 2026-12-11
+description: "How to export your data from Garmin, Apple Health, Health Connect, Fitbit, Oura, WHOOP, Withings, Polar, COROS, Suunto, Xiaomi, Zepp and more."
+updated: 2026-12-19
 sources:
   - https://support.garmin.com/en-US/?faq=W1TvTPW8JZ6LfJSfK512Q8
   - https://support.apple.com/guide/iphone/share-your-health-data-iph5ede58c3d/ios
@@ -12,6 +12,11 @@ sources:
   - https://www.zepp.com/privacy-support
   - https://consumer.huawei.com/minisite/cloudservice/health-web/AspiegelGroup/b0/latest/privacy-statement-en-gb.htm
   - https://support.google.com/googlehealth/answer/14236615?hl=en
+  - https://support.withings.com/hc/en-us/articles/201491377
+  - https://support.polar.com/en/how-to-download-all-your-data-from-polar-flow
+  - https://support.coros.com/hc/en-us/articles/25002333092500-Requesting-a-Bulk-Export-of-COROS-Data
+  - https://www.suunto.com/Support/faq-articles/suunto-app/what-type-of-files-can-i-export-from-the-suunto-app/
+  - https://www.mi.com/ph/support/article/KA-11566/
   - https://support.myfitnesspal.com/hc/en-us/articles/360032273352
   - https://support.cronometer.com/hc/en-us/articles/360018760151
 ---
@@ -20,8 +25,9 @@ sources:
 
 Every app on this list lets you take a copy of your data. Where the export
 lives, what file you get and how long it takes differ a lot. Each guide below
-gives the current steps, checked against the company's own help pages on
-11 December 2026, and says honestly what OpenValens can and can't bring in.
+gives the current steps, checked against the company's own help pages in
+December 2026 (each guide gives its date), and says honestly what OpenValens
+can and can't bring in.
 
 ## Pick your app
 
@@ -35,7 +41,12 @@ gives the current steps, checked against the company's own help pages on
 | [Samsung Health](samsung-health.md) | Samsung Health app → Settings              | Files in My Files         | Not stated                    |
 | [Zepp (Amazfit)](zepp.md)           | Zepp app → Exercising user rights          | GPX, FIT or CSV files     | Not stated                    |
 | [Huawei Health](huawei-health.md)   | HUAWEI ID → Privacy centre                 | A machine-readable copy   | After an identity check       |
-| [Fitbit (Google)](fitbit.md)        | Google Takeout, or Fitbit Data Export      | ZIP archive               | Up to a few days              |
+| [Fitbit (Google)](fitbit.md)        | Google Takeout, with Google Health         | ZIP archive               | Minutes to a few days         |
+| [Withings](withings.md)             | Health Dashboard → Download my data (web)  | CSV files                 | Not stated                    |
+| [Polar](polar.md)                   | account.polar.com → Download your data     | A download by email       | Not stated; 2 weeks to save   |
+| [COROS](coros.md)                   | Training Hub → Activity List (web)         | FIT or TCX by email       | Not stated                    |
+| [Suunto](suunto.md)                 | Suunto app, one workout at a time          | FIT or GPX                | Straight away                 |
+| [Xiaomi Mi Fitness](mi-fitness.md)  | Xiaomi account → Manage your data (web)    | Not stated                | Not stated                    |
 | [MyFitnessPal](myfitnesspal.md)     | Reports → Export (Premium)                 | ZIP of three CSV files    | By email                      |
 | [Cronometer](cronometer.md)         | Account → Account Data → Export Data (web) | CSV                       | Not stated                    |
 
@@ -50,9 +61,9 @@ three ways in:
   steps, heart rate, active calories, distance, weight, body fat, sleep and
   workouts. Many watch and ring apps write to those stores, so their data
   arrives this way. Turn it on in the app under **Settings → Health data**.
-- **Straight from the device.** Many Garmin and Amazfit watches, Huawei bands,
-  rings, scales and heart-rate straps sync to the OpenValens app over
-  Bluetooth, without the maker's cloud. See the
+- **Straight from the device.** Many Garmin and Amazfit watches, Huawei and
+  Xiaomi bands, rings, scales and heart-rate straps sync to the OpenValens
+  app over Bluetooth, without the maker's cloud. See the
   [supported devices list](https://openvalens.com/devices).
 - **From the vendor's cloud.** A server can connect Oura, WHOOP, Polar,
   Withings and Google Health accounts when its operator has turned that

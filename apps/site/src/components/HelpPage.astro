@@ -75,8 +75,9 @@ if (!updatedDate) throw new Error(`${entry.id}: a help page needs \`updated\` in
 
 const { Content } = await render(entry);
 const body = entry.body ?? "";
-// The export guides end with their own "Sources" section; the others get one here.
-const sources = /^## Sources\s*$/m.test(body) ? [] : sourceLinks(entry.data.sources, body);
+// The export guides end with their own "Sources" ("Fontes" in pt-PT) section;
+// the others get one here.
+const sources = /^## (Sources|Fontes)\s*$/m.test(body) ? [] : sourceLinks(entry.data.sources, body);
 
 ---
 
