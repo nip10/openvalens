@@ -136,6 +136,22 @@ const SECTIONS: Record<WikiGroup, readonly (readonly [string, string, string])[]
       "Doctor-visit-summary-template",
       "Doctor visit summary template",
     ],
+    ["docs/help/templates/food-diary.md", "Food-diary-template", "Food diary template"],
+    [
+      "docs/help/templates/food-and-symptom-diary.md",
+      "Food-and-symptom-diary-template",
+      "Food and symptom diary template",
+    ],
+    [
+      "docs/help/templates/blood-pressure-log.md",
+      "Blood-pressure-log-template",
+      "Blood pressure log template",
+    ],
+    [
+      "docs/help/templates/body-measurement-tracker.md",
+      "Body-measurement-tracker-template",
+      "Body measurement tracker template",
+    ],
     [
       "docs/help/preventive-care/us.md",
       "Preventive-care-checklist-US",

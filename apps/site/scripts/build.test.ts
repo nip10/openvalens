@@ -15,6 +15,8 @@ import { chmod, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { unzipSync } from "fflate";
+
 import {
   ALLOWED_PHRASES,
   ALLOWED_PHRASES_PT,
@@ -80,12 +82,7 @@ import {
   signupUrl,
 } from "../src/lib/site";
 import { SOFTWARE_VERSION } from "../src/lib/structuredData";
-import {
-  BLOOD_TEST_TRACKER_CSV,
-  EXPORT_DEVICE_HUBS,
-  HELP_SECTIONS,
-  helpRoute,
-} from "../src/lib/help";
+import { EXPORT_DEVICE_HUBS, HELP_SECTIONS, helpRoute } from "../src/lib/help";
 import { auditCss, auditMarkup, auditSite, cspHash, type Finding } from "./audit";
 import { findChrome, runViewer, serveSite } from "./export-viewer-browser";
 import { syntheticAppleZip, syntheticHealthConnectZip } from "./fixtures/synthetic-exports";
@@ -115,11 +112,22 @@ import {
   learnPath,
 } from "../src/lib/learn";
 import { readLearnSources } from "./learn-sources";
+import { XLSX_CONTENT_TYPE } from "../src/lib/spreadsheet";
+import {
+  downloadBody,
+  TEMPLATE_SPECS,
+  templateDownloads,
+  templateSheet,
+  templateSpec,
+  templatesRoute,
+} from "../src/lib/templates";
 import { LAB_MARKERS, labUnitPath, labUnitsHubPath } from "../src/lib/labUnits";
 import { labUnits as labEn } from "../src/i18n/en/lab-units";
 import { labUnits as labPt } from "../src/i18n/pt-PT/lab-units";
 
 const SITE_DIR = join(import.meta.dir, "..");
+/** The templates' sheets (#622), which date every template page that has one. */
+const TEMPLATES_MODULE = "apps/site/src/lib/templates.ts";
 const REPO_ROOT = join(SITE_DIR, "..", "..");
 /** The clock during the build: a date no honest lastmod can have. */
 const BUILD_CLOCK = new Date("2099-06-15T12:00:00Z");
@@ -2124,8 +2132,13 @@ describe("help pages from docs/help (#590)", () => {
       "/export/garmin",
       "/export/apple-health",
       "/export/health-connect",
+      "/templates",
       "/templates/blood-test-tracker",
       "/templates/doctor-visit-summary",
+      "/templates/food-diary",
+      "/templates/food-and-symptom-diary",
+      "/templates/blood-pressure-log",
+      "/templates/body-measurement-tracker",
       "/preventive-care",
       "/preventive-care/us",
       "/preventive-care/england",
@@ -2162,15 +2175,15 @@ describe("help pages from docs/help (#590)", () => {
     return "apps/site/src/pages/preventive-care/[region].astro";
   }
 
-  /** The other files a help page shows: the guides for the index, the CSV for the tracker. */
+  /** The other files a help page shows: the guides for the index, the sheets for a template. */
   function extraDates(doc: HelpDoc): string[] {
     const files =
       doc.route === "/export"
         ? Object.keys(LASTMOD_MANIFEST.files).filter((file) =>
             file.startsWith(`${HELP_SECTIONS.export.dir}/`),
           )
-        : doc.route === "/templates/blood-test-tracker"
-          ? [BLOOD_TEST_TRACKER_CSV.file]
+        : templateSpec(doc.route.replace("/templates/", ""))
+          ? [TEMPLATES_MODULE]
           : [];
     return files.map((file) => LASTMOD_MANIFEST.files[file]!.date);
   }
@@ -2276,19 +2289,149 @@ describe("help pages from docs/help (#590)", () => {
     }
   });
 
-  test("the blood test tracker is served byte for byte and linked as a download", async () => {
-    const built = await readFile(join(outDir, BLOOD_TEST_TRACKER_CSV.path.slice(1)));
-    const source = await readFile(join(REPO_ROOT, BLOOD_TEST_TRACKER_CSV.file));
-    expect(built.equals(source)).toBe(true);
-    const markup = await html("templates/blood-test-tracker.html");
-    expect(markup).toContain(
-      `href="${BLOOD_TEST_TRACKER_CSV.path}" download="${BLOOD_TEST_TRACKER_CSV.filename}"`,
-    );
+  test("each template's downloads are generated files, linked as downloads, served as attachments", async () => {
+    for (const spec of TEMPLATE_SPECS) {
+      for (const locale of ["en", "pt"] as const) {
+        const page = `${templatesRoute(locale).slice(1)}/${spec.slug}.html`;
+        const markup = await html(page);
+        for (const download of templateDownloads(spec, locale)) {
+          const label = { page, file: download.path };
+          const built = new Uint8Array(await readFile(join(outDir, download.path.slice(1))));
+          // Written at build time from lib/templates.ts, byte for byte.
+          expect({
+            ...label,
+            same: Bun.deepEquals(built, downloadBody(spec, locale, download.format)),
+          }).toEqual({
+            ...label,
+            same: true,
+          });
+          expect({
+            ...label,
+            linked: markup.includes(`href="${download.path}" download="${download.filename}"`),
+          }).toEqual({
+            ...label,
+            linked: true,
+          });
+          const header = templateSheet(spec, locale).columns.map((column) => column.header);
+          if (download.format === "csv") {
+            const text = new TextDecoder().decode(built);
+            const firstLine = text.replace(/^\uFEFF/, "").split("\r\n")[0]!;
+            expect(firstLine.split(locale === "pt" ? ";" : ",")).toEqual(header);
+          } else {
+            const parts = unzipSync(built);
+            expect(Object.keys(parts)).toContain("xl/worksheets/sheet1.xml");
+            const sheet = new TextDecoder().decode(parts["xl/worksheets/sheet1.xml"]);
+            const firstRow = /<row r="1">([\s\S]*?)<\/row>/.exec(sheet)?.[1] ?? "";
+            const cells = [...firstRow.matchAll(/<t xml:space="preserve">([^<]*)<\/t>/g)].map(
+              (match) => match[1]!.replaceAll("&amp;", "&"),
+            );
+            expect(cells).toEqual(header);
+          }
+        }
+      }
+    }
+    // No hand-made file is kept beside the Markdown any more.
+    expect(
+      (await readdir(join(REPO_ROOT, HELP_SECTIONS.templates.dir))).filter(
+        (name) => !name.endsWith(".md"),
+      ),
+    ).toEqual([]);
     const conf = await readNginx();
-    const csv = /location ~ \^\/templates\/[^{]*\\\.csv\$ \{([\s\S]*?)\n    \}/.exec(conf)?.[1];
-    expect(csv).toContain("default_type text/csv;");
-    expect(csv).toContain('add_header Content-Disposition "attachment";');
-    expect(csv).toContain("include /etc/nginx/site-security-headers.conf;");
+    const block = /location ~ \^\(\/pt\)\?\/templates\/[^{]*\{([\s\S]*?)\n    \}/.exec(conf)?.[1];
+    expect(block).toContain("text/csv csv;");
+    expect(block).toContain(`${XLSX_CONTENT_TYPE} xlsx;`);
+    expect(block).toContain('add_header Content-Disposition "attachment";');
+    expect(block).toContain("include /etc/nginx/site-security-headers.conf;");
+  });
+
+  test("each template page has its printable sheet, and the print styles that print only the sheet", async () => {
+    const css = (
+      await Promise.all(
+        (await readdir(join(outDir, "_astro")))
+          .filter((name) => name.endsWith(".css"))
+          .map((name) => readFile(join(outDir, "_astro", name), "utf8")),
+      )
+    ).join("\n");
+    expect(css).toMatch(/@media print/);
+    expect(css).toMatch(/\.prose:has\(>\s*\.print-sheet\)\s*>\s*:not\(\.print-sheet\)/);
+    expect(css).toMatch(/@page\s*\{\s*margin:\s*12mm/);
+    for (const spec of TEMPLATE_SPECS) {
+      for (const locale of ["en", "pt"] as const) {
+        const page = `${templatesRoute(locale).slice(1)}/${spec.slug}.html`;
+        const markup = await html(page);
+        const sheet = /<section class="print-sheet"[\s\S]*?<\/section>/.exec(markup)?.[0] ?? "";
+        expect({ page, title: sheet.includes(spec.printable.title[locale]) }).toEqual({
+          page,
+          title: true,
+        });
+        const rows = spec.printable.tables.reduce(
+          (sum, table) => sum + table.groups.reduce((n, group) => n + group.rows, 0),
+          0,
+        );
+        expect({
+          page,
+          rows: (sheet.match(/<tbody>[\s\S]*?<\/tbody>/g) ?? []).join("").split("<tr").length - 1,
+        }).toEqual({ page, rows });
+        // The sheet's stylesheet is the page's.
+        const sheets = [
+          ...markup.matchAll(/<link rel="stylesheet" href="(\/_astro\/[^"]+\.css)"/g),
+        ].map((m) => m[1]!);
+        const linkedCss = (
+          await Promise.all(sheets.map((href) => readFile(join(outDir, href.slice(1)), "utf8")))
+        ).join("\n");
+        expect({ page, printCss: linkedCss.includes(".print-sheet") }).toEqual({
+          page,
+          printCss: true,
+        });
+      }
+    }
+  });
+
+  test("the templates hub lists every template, in both languages", async () => {
+    const en = await html("templates.html");
+    const pt = await html("pt/templates.html");
+    for (const spec of TEMPLATE_SPECS) {
+      expect(en).toContain(`href="/templates/${spec.slug}"`);
+      expect(pt).toContain(`href="/pt/templates/${spec.slug}"`);
+    }
+    expect(en).toContain('href="/templates/doctor-visit-summary"');
+    // The doctor visit summary is English only; pt-PT links it as such.
+    expect(pt).toContain('href="/templates/doctor-visit-summary" hreflang="en"');
+    for (const [file, other] of [
+      ["templates.html", "https://openvalens.com/pt/templates"],
+      ["pt/templates.html", "https://openvalens.com/templates"],
+    ] as const) {
+      expect(await html(file)).toContain(`href="${other}"`);
+    }
+  });
+
+  test("every template with a sheet has an English and a pt-PT page that name each other", async () => {
+    for (const spec of TEMPLATE_SPECS) {
+      for (const source of [
+        join(REPO_ROOT, HELP_SECTIONS.templates.dir, `${spec.slug}.md`),
+        join(SITE_DIR, "src", "content", "pt", "templates", `${spec.slug}.md`),
+      ]) {
+        expect({ source, exists: await Bun.file(source).exists() }).toEqual({
+          source,
+          exists: true,
+        });
+      }
+      const en = await html(`templates/${spec.slug}.html`);
+      const pt = await html(`pt/templates/${spec.slug}.html`);
+      for (const markup of [en, pt]) {
+        expect(markup).toContain(
+          `hreflang="en" href="https://openvalens.com/templates/${spec.slug}"`,
+        );
+        expect(markup).toContain(
+          `hreflang="pt-PT" href="https://openvalens.com/pt/templates/${spec.slug}"`,
+        );
+      }
+      expect(pt).toContain('<html lang="pt-PT">');
+    }
+    // No pt-PT page for the doctor visit summary, so no hreflang to one.
+    expect(await html("templates/doctor-visit-summary.html")).not.toContain(
+      `<link rel="alternate" hreflang="pt-PT"`,
+    );
   });
 
   test("every page's footer links the export guides", async () => {
@@ -3241,5 +3384,26 @@ describe.skipIf(!hasDocker)("nginx serves the agent files (#592, #594)", () => {
     }
     // The API's discovery documents still go to the app.
     expect((await get("/.well-known/openvalens")).status).toBe(301);
+  });
+
+  test("the templates' downloads are attachments with their media types (#622)", async () => {
+    for (const spec of TEMPLATE_SPECS) {
+      for (const locale of ["en", "pt"] as const) {
+        for (const download of templateDownloads(spec, locale)) {
+          const response = await get(download.path);
+          const label = { path: download.path };
+          expect({ ...label, status: response.status }).toEqual({ ...label, status: 200 });
+          expect({ ...label, type: response.headers.get("content-type") }).toEqual({
+            ...label,
+            type: download.contentType,
+          });
+          expect(response.headers.get("content-disposition")).toBe("attachment");
+          expect(response.headers.get("content-security-policy")).toBeTruthy();
+          const body = new Uint8Array(await response.arrayBuffer());
+          expect(Bun.deepEquals(body, downloadBody(spec, locale, download.format))).toBe(true);
+        }
+      }
+    }
+    expect((await get("/templates/nope.xlsx")).status).toBe(404);
   });
 });

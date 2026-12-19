@@ -56,6 +56,10 @@
       "date": "2026-12-11",
       "sha256": "1dadb7efc31d313a25e723764e16aa4b52ee2770729a6abaf9d747b9a12e3b20"
     },
+    "apps/site/src/components/pages/TemplatesHub.astro": {
+      "date": "2026-12-19",
+      "sha256": "3801439a3ed43c6946a1af42e9d899dbe74155ef9c9de5a596db07c9c3f6a0fa"
+    },
     "apps/site/src/components/viewer/Chart.tsx": {
       "date": "2026-12-11",
       "sha256": "95e9c28b603ee164de46002b7c1322b1d2b7cb7e007f5b7db54a6d718a62a8b1"
@@ -218,7 +222,7 @@
     },
     "apps/site/src/content/learn/pt/labs/valores-de-referencia.md": {
       "date": "2026-12-19",
-      "sha256": "c58d87a531640e3b5193e9b6504f1d90fd2124fa5e06140672221a700a4eb684"
+      "sha256": "649cdff3edd0b104ac1af5881e4d0e7dc41c0e2fcf2665d8849b842dca0f854b"
     },
     "apps/site/src/content/learn/pt/privacy/enviar-analises-ao-chatgpt.md": {
       "date": "2026-12-19",
@@ -231,6 +235,26 @@
     "apps/site/src/content/pt/preventive-care/portugal.md": {
       "date": "2026-12-11",
       "sha256": "a975961b8d32899b17471a1d8cc81c6c77656b727aab5f8198b47e904ecc83aa"
+    },
+    "apps/site/src/content/pt/templates/blood-pressure-log.md": {
+      "date": "2026-12-19",
+      "sha256": "015646392e7f91c450e153bd98f632b1fd506ad45567bfe044e3e192d7aa2ff0"
+    },
+    "apps/site/src/content/pt/templates/blood-test-tracker.md": {
+      "date": "2026-12-19",
+      "sha256": "a0446446314bf928d73395c5aba67ab995a4b5c3db9c332b5d305a85c9b69f7c"
+    },
+    "apps/site/src/content/pt/templates/body-measurement-tracker.md": {
+      "date": "2026-12-19",
+      "sha256": "ec1ffb25378850573acafb011f39de33132eb6cdb5bea6e588cf384aba84d7ae"
+    },
+    "apps/site/src/content/pt/templates/food-and-symptom-diary.md": {
+      "date": "2026-12-19",
+      "sha256": "0a152d13d158afbdbc176fa27ca9c62e85dc41d48fcf40ce39fa7fe5fc75851d"
+    },
+    "apps/site/src/content/pt/templates/food-diary.md": {
+      "date": "2026-12-19",
+      "sha256": "a77189f8321554c15bbd43c8193039c639f85097ebbd3c38863c6edb034f6dfe"
     },
     "apps/site/src/export-viewer/apple.ts": {
       "date": "2026-12-11",
@@ -278,7 +302,7 @@
     },
     "apps/site/src/i18n/index.ts": {
       "date": "2026-12-19",
-      "sha256": "56c1b9f498b648eaa67d241fee9159051ca5de85bd15798c8c92b6780514cf76"
+      "sha256": "62dc6960ec61157756c54f746ba71f0f2359feacd49403fe4411c598f6910ae3"
     },
     "apps/site/src/i18n/lab-units.ts": {
       "date": "2026-12-19",
@@ -327,6 +351,10 @@
     "apps/site/src/lib/labUnits.ts": {
       "date": "2026-12-19",
       "sha256": "6eedd07d465b5612a1810af76af2982417116ef32ab534f5d1e292f1849c387a"
+    },
+    "apps/site/src/lib/templates.ts": {
+      "date": "2026-12-19",
+      "sha256": "12bde9d68f4f06b4e0bf1a407f40c518233596ee186b2775f96905850e55f32c"
     },
     "apps/site/src/pages/404.astro": {
       "date": "2026-12-11",
@@ -457,8 +485,8 @@
       "sha256": "e3b2698e4408306c3bddaa071dcd89ac666cdc6547175c2bdb69b178b62577bc"
     },
     "apps/site/src/pages/pt/preventive-care/portugal.astro": {
-      "date": "2026-12-11",
-      "sha256": "54086ac2c2e5331674278a986ed8c335eddb2e8039b9b45c8eb91e716196b794"
+      "date": "2026-12-19",
+      "sha256": "e04f0558bb7990fbdc53ba2e3a855196599a116f83c1cbbf18859c3b405c6f60"
     },
     "apps/site/src/pages/pt/self-hosting/index.astro": {
       "date": "2026-12-11",
@@ -467,6 +495,14 @@
     "apps/site/src/pages/pt/support.astro": {
       "date": "2026-12-11",
       "sha256": "bee4ce844b44f186115299a93bfd9f02e497fb9f6d9c160480d56879b63f8592"
+    },
+    "apps/site/src/pages/pt/templates/[slug].astro": {
+      "date": "2026-12-19",
+      "sha256": "05e8e4837d459a71f3053ff7e098a4b50631052fd407659ed9d41163826dde60"
+    },
+    "apps/site/src/pages/pt/templates/index.astro": {
+      "date": "2026-12-19",
+      "sha256": "d267756a3ea560ef4cc1b419268a4d588538309d9cf52016c8a9666db083fd11"
     },
     "apps/site/src/pages/pt/tools/lab-units/[marker].astro": {
       "date": "2026-12-19",
@@ -493,8 +529,12 @@
       "sha256": "8baa1119f6c057834b3077701d6e1351707312d074ad09e433eb40be360cea9b"
     },
     "apps/site/src/pages/templates/[slug].astro": {
-      "date": "2026-12-11",
-      "sha256": "3f1caa0ab8d15cab76922e375720f0f0598b52085b6aa896c80a73b97c974ab6"
+      "date": "2026-12-19",
+      "sha256": "fef2028cd20a176859628fca0f91e346a74229f290cddf0d2ce4ae1aba200424"
+    },
+    "apps/site/src/pages/templates/index.astro": {
+      "date": "2026-12-19",
+      "sha256": "8454a394fbce53a9ec9f336f4d63d4d6f76c4677865a6f4989a4e67c591e1432"
     },
     "apps/site/src/pages/terms.astro": {
       "date": "2026-12-11",
@@ -561,8 +601,8 @@
       "sha256": "51bfd0a970876bbe72d1141c6496f86cb9a687983f5b52f841c67c2cdc29e0b6"
     },
     "docs/help/export/README.md": {
-      "date": "2026-12-11",
-      "sha256": "602e55e7bc895cd2607833e1541847d9c0f477d7bfbc9d8d185f5ec1fb7d8d1b"
+      "date": "2026-12-19",
+      "sha256": "4e52202b6533da86ad0327584e0cdc0ee16ead09699827594d586013bc875fd7"
     },
     "docs/help/export/apple-health.md": {
       "date": "2026-12-11",
@@ -620,17 +660,29 @@
       "date": "2026-12-11",
       "sha256": "f4b2f2b2ff5259436d5d33469649bf8234865255487dbe9afb4dac6a05f89940"
     },
-    "docs/help/templates/blood-test-tracker.csv": {
-      "date": "2026-12-11",
-      "sha256": "2dc489b2dc5e83c159a408c3f9a3fd14302f49d0e6b664828301f78b4db8d895"
+    "docs/help/templates/blood-pressure-log.md": {
+      "date": "2026-12-19",
+      "sha256": "9624ddcb9cfa7a4d2ea4c63743f5b58bd9769f07798076155c42e74d13311fb8"
     },
     "docs/help/templates/blood-test-tracker.md": {
-      "date": "2026-12-11",
-      "sha256": "05686692ca9e091296efe80feab304e156654264b924d254a28f1d3637df2389"
+      "date": "2026-12-19",
+      "sha256": "12c11e7b0bac6d69366992be674ae0c0411f35ea6c688239833a40c99d578313"
+    },
+    "docs/help/templates/body-measurement-tracker.md": {
+      "date": "2026-12-19",
+      "sha256": "10863d39295c72c3a6c826e0354c9aab17677c149b8994564a8f5864ef67c94d"
     },
     "docs/help/templates/doctor-visit-summary.md": {
       "date": "2026-12-11",
       "sha256": "df57024d213c36747d6941a46ffbd7cfc5245b18c6721d503548640da4eff020"
+    },
+    "docs/help/templates/food-and-symptom-diary.md": {
+      "date": "2026-12-19",
+      "sha256": "bac21d559dea0139722ca9d6ef42e9ff05eb0bed06cedd6a434c3eb6eebca2a7"
+    },
+    "docs/help/templates/food-diary.md": {
+      "date": "2026-12-19",
+      "sha256": "893a7afcf1d3242163764e41879a155ea744e83a1fd74208f3fdef99b9c7f51d"
     },
     "docs/reference/mcp-tools.json": {
       "date": "2026-12-11",

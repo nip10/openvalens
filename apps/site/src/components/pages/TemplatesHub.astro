@@ -1,0 +1,196 @@
+---
+/**
+ * The templates hub (#622), `/templates` and `/pt/templates`: every template,
+ * with what it is for and the formats it comes in. English lists the pages in
+ * `docs/help/templates`; pt-PT lists its translations in
+ * `src/content/pt/templates`, and the doctor visit summary, which is in
+ * English only, marked as such.
+ */
+import { getCollection } from "astro:content";
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LastUpdated from "../LastUpdated.astro";
+import SiteFooter from "../SiteFooter.astro";
+import SiteHeader from "../SiteHeader.astro";
+import { helpCta, helpRepoPath, helpRoute, HELP_SECTIONS } from "../../lib/help";
+import { signupUrl, type Locale } from "../../lib/site";
+import { breadcrumbSchema, homeCrumb, itemListSchema } from "../../lib/structuredData";
+import { TEMPLATE_SPECS, templatesRoute } from "../../lib/templates";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const route = templatesRoute(locale);
+const pt = locale === "pt";
+
+type Item = { path: string; name: string; description: string; formats: string; file: string };
+
+const englishEntries = await getCollection("templates");
+const english: Item[] = englishEntries.map((entry) => {
+  const file = helpRepoPath(entry.filePath ?? "");
+  const path = file && helpRoute(file);
+  if (!file || !path) throw new Error(`no site route for ${entry.filePath}`);
+  const slug = path.split("/").at(-1)!;
+  const hasSheet = TEMPLATE_SPECS.some((spec) => spec.slug === slug);
+  return {
+    path,
+    name: entry.data.title,
+    description: entry.data.description,
+    formats: hasSheet ? "Printable sheet · Excel (.xlsx) · CSV" : "Printable page",
+    file,
+  };
+});
+const ptEntries = (await getCollection("ptPages")).filter((entry) =>
+  entry.id.startsWith("templates/"),
+);
+const items: Item[] = pt
+  ? TEMPLATE_SPECS.map((spec) => {
+      const entry = ptEntries.find((candidate) => candidate.id === `templates/${spec.slug}`);
+      if (!entry) throw new Error(`src/content/pt/templates/${spec.slug}.md is missing`);
+      return {
+        path: `${route}/${spec.slug}`,
+        name: entry.data.title,
+        description: entry.data.description,
+        formats: "Folha para imprimir · Excel (.xlsx) · CSV",
+        file: `apps/site/${entry.filePath}`,
+      };
+    })
+  : TEMPLATE_SPECS.map((spec) => english.find((item) => item.path === `${route}/${spec.slug}`)!);
+// The pages without a sheet (the doctor visit summary) come last; pt-PT links the English page.
+const others = english
+  .filter((item) => !TEMPLATE_SPECS.some((spec) => item.path === `/templates/${spec.slug}`))
+  .map((item) =>
+    pt
+      ? {
+          ...item,
+          name: "Resumo para a consulta médica (em inglês)",
+          description:
+            "Uma página para preencher antes de uma consulta: motivo, medicamentos e suplementos, resultados a falar, perguntas e alterações recentes.",
+          formats: "Página para imprimir",
+        }
+      : item,
+  );
+const listed = [...items, ...others];
+
+const words = pt
+  ? {
+      title: "Modelos gratuitos para imprimir e folhas de cálculo de saúde · OpenValens",
+      description:
+        "Diário alimentar, registo da tensão arterial, de análises e de medidas corporais: folhas para imprimir em A4 e ficheiros Excel e CSV, grátis e sem registo.",
+      eyebrow: "Modelos",
+      heading: "Modelos gratuitos: registos para imprimir e folhas de cálculo",
+      crumb: "Modelos",
+      intro:
+        "Folhas simples para registar a alimentação, a tensão arterial, as análises e as medidas do corpo. Cada modelo tem uma folha para imprimir, que cabe numa folha A4, e um ficheiro para Excel ou Google Sheets com as mesmas colunas. São gratuitos e não pedem registo nem e-mail.",
+      note: "São folhas para os seus próprios registos. Não dizem se um valor está bem ou mal, nem substituem a conversa com o seu médico, enfermeiro ou nutricionista.",
+      listHeading: "Escolha um modelo",
+      howHeading: "Como são feitos",
+      how: "As colunas de cada ficheiro e a folha para imprimir vêm da mesma definição, por isso dizem sempre o mesmo. Os ficheiros são gerados quando o site é construído, a partir do código aberto do OpenValens. Quando uma página explica como medir ou registar alguma coisa, cita a fonte. Veja a",
+      policy: "política editorial",
+      relatedHeading: "Páginas relacionadas",
+      related: [
+        { href: "/pt/tools/lab-units", label: "Conversor de unidades de análises" },
+        { href: "/pt/preventive-care/portugal", label: "Cuidados preventivos em Portugal" },
+        { href: "/pt/learn", label: "Aprender" },
+      ],
+      cta: {
+        heading: "Guarde-o como registo no OpenValens",
+        text: "O OpenValens não importa estas folhas. Na aplicação, regista as mesmas coisas à medida que acontecem: refeições, tensão arterial, análises e medidas corporais, cada uma com a sua data, para as rever ao longo do tempo.",
+        label: "Criar a sua conta OpenValens",
+      },
+    }
+  : {
+      title: "Free health templates: printable logs and spreadsheets · OpenValens",
+      description:
+        "Free food diary, blood pressure log, blood test tracker and body measurement templates: printable sheets for A4 or Letter, and Excel and CSV files.",
+      eyebrow: HELP_SECTIONS.templates.name,
+      heading: "Free health templates: printable logs and spreadsheets",
+      crumb: HELP_SECTIONS.templates.name,
+      intro:
+        "Simple sheets for keeping track of what you eat, your blood pressure, your lab results and your body measurements. Each template has a printable sheet that fits on one A4 or US Letter page, and a file for Excel or Google Sheets with the same columns. They are free, with no sign-up and no email.",
+      note: "They are sheets for your own records. They don’t say whether a value is good or bad, and they don’t replace a conversation with your doctor, nurse or dietitian.",
+      listHeading: "Choose a template",
+      howHeading: "How they are made",
+      how: "Each file’s columns and its printable sheet come from one definition, so they always match. The files are generated when the site is built, from OpenValens’s open-source code. Where a page explains how to measure or record something, it cites its source. See the",
+      policy: "editorial policy",
+      relatedHeading: "Related pages",
+      related: [
+        { href: "/tools/lab-units", label: "Lab unit converters" },
+        { href: "/preventive-care", label: "Preventive care checklists by country" },
+        { href: "/export", label: "Export your health data: guides by app" },
+      ],
+      cta: { ...helpCta("templates", undefined, ""), label: "Create your OpenValens account" },
+    };
+const ctaHref = signupUrl("templates-index");
+const home = homeCrumb(locale);
+---
+
+<BaseLayout
+  title={words.title}
+  description={words.description}
+  jsonLd={[
+    breadcrumbSchema([{ name: words.crumb, path: route }], locale),
+    itemListSchema(
+      words.heading,
+      listed.map((item) => ({ name: item.name, path: item.path })),
+    ),
+  ]}
+  lastmodFiles={[...listed.map((item) => item.file), "apps/site/src/lib/templates.ts"]}
+  alternates={{ en: "/templates", pt: "/pt/templates" }}
+>
+  <SiteHeader />
+  <main id="top" class="wrap legal help-page">
+    <article class="prose">
+      <nav class="breadcrumbs" aria-label={pt ? "Navegação estrutural" : "Breadcrumb"}>
+        <ol>
+          <li><a href={home.path}>{home.name}</a></li>
+          <li aria-current="page">{words.crumb}</li>
+        </ol>
+      </nav>
+      <p class="eyebrow">{words.eyebrow}</p>
+      <h1>{words.heading}</h1>
+      <LastUpdated author />
+      <p>{words.intro}</p>
+      <p class="note">{words.note}</p>
+
+      <h2 id="templates">{words.listHeading}</h2>
+      <ul class="help-list">
+        {
+          listed.map((item) => (
+            <li>
+              <a href={item.path} hreflang={pt && !item.path.startsWith("/pt/") ? "en" : undefined}>
+                <strong>{item.name}</strong>
+              </a>
+              : {item.description} <span class="meta">{item.formats}.</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2 id="how">{words.howHeading}</h2>
+      <p>
+        {words.how} <a href={pt ? "/pt/editorial-policy" : "/editorial-policy"}>{words.policy}</a>.
+      </p>
+
+      <h2 id="related">{words.relatedHeading}</h2>
+      <ul>
+        {
+          words.related.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <section class="note help-cta" aria-labelledby="keep-it">
+        <h2 id="keep-it">{words.cta.heading}</h2>
+        <p>{words.cta.text}</p>
+        <p><a class="button" href={ctaHref}>{words.cta.label}</a></p>
+      </section>
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

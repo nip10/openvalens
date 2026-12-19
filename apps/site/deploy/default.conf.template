@@ -119,13 +119,18 @@ server {
         try_files $uri =404;
     }
 
-    # Downloadable templates (#590), as text/csv and saved as a file.
-    location ~ ^/templates/[a-z0-9-]+\.csv$ {
+    # The templates' downloads (#590, #622), in English and pt-PT, saved as a
+    # file: CSV as text/csv (charset=utf-8 from charset_types) and the Excel
+    # workbooks with their Office media type, which mime.types may not name.
+    location ~ ^(/pt)?/templates/[a-z0-9-]+\.(csv|xlsx)$ {
         include /etc/nginx/site-security-headers.conf;
         add_header Cache-Control "public, max-age=3600";
         add_header Content-Disposition "attachment";
-        types { }
-        default_type text/csv;
+        types {
+            text/csv csv;
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet xlsx;
+        }
+        default_type application/octet-stream;
         try_files $uri =404;
     }
 

@@ -1,0 +1,120 @@
+---
+/**
+ * A template's printable sheet (#622), from its layout in `lib/templates.ts`:
+ * the title, lines to fill in, the tables (with meal or day labels where the
+ * layout has them), ruled lines and a short reminder. On screen it is a
+ * preview; printed, it is all that prints (`styles.css`, `@media print`), on
+ * one page that fits both A4 and US Letter. The page's language picks the
+ * words.
+ *
+ * The print button needs JavaScript, so it stays hidden until the script runs;
+ * the browser's own Print works without it.
+ */
+import { localeOfPath } from "../i18n";
+import { templatesRoute, type TemplateSpec } from "../lib/templates";
+import "../styles/templates.css";
+
+interface Props {
+  spec: TemplateSpec;
+}
+
+const { spec } = Astro.props;
+const locale = localeOfPath(Astro.url.pathname);
+const { printable } = spec;
+const words =
+  locale === "pt"
+    ? {
+        heading: "Folha para imprimir",
+        intro:
+          "Cabe numa folha A4 ou US Letter. Imprima esta página e só a folha sai na impressora; para guardar um PDF, escolha “Guardar como PDF” na janela de impressão.",
+        print: "Imprimir ou guardar em PDF",
+      }
+    : {
+        heading: "Printable sheet",
+        intro:
+          "It fits on one A4 or US Letter page. Print this page and only the sheet comes out; to keep a PDF, choose “Save as PDF” in the print dialog.",
+        print: "Print or save as PDF",
+      };
+const address = `openvalens.com${templatesRoute(locale)}/${spec.slug}`;
+---
+
+<section class="print-sheet" aria-labelledby="printable">
+  <h2 id="printable">{words.heading}</h2>
+  <p class="sheet-intro">
+    {words.intro}
+    <button type="button" class="button secondary" data-print hidden>{words.print}</button>
+  </p>
+  <div class="sheet-frame">
+    <div class={`sheet rows-${printable.rowHeight}`}>
+      <div class="sheet-head">
+        <p class="sheet-title">{printable.title[locale]}</p>
+        <p class="sheet-fields">
+          {
+            printable.fields.map((field) => (
+              <span class="sheet-field">
+                {field[locale]}: <span class="sheet-blank" />
+              </span>
+            ))
+          }
+        </p>
+      </div>
+      {
+        printable.tables.map((table) => (
+          <table class="sheet-table">
+            {table.caption && <caption>{table.caption[locale]}</caption>}
+            <colgroup>
+              {table.columns.map((column) => (
+                <col class={`col-${column.size}`} />
+              ))}
+            </colgroup>
+            <thead>
+              <tr>
+                {table.columns.map((column) => (
+                  <th scope="col">{column.label[locale]}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {table.groups.flatMap((group, groupIndex) =>
+                Array.from({ length: group.rows }, (_, row) => (
+                  <tr class={row === 0 && groupIndex > 0 ? "group-start" : undefined}>
+                    {table.grouped && row === 0 && (
+                      <th scope="rowgroup" rowspan={group.rows}>
+                        {group.label?.[locale]}
+                      </th>
+                    )}
+                    {table.rowLabelled && <th scope="row">{group.rowLabels?.[row]?.[locale]}</th>}
+                    {table.columns
+                      .slice((table.grouped ? 1 : 0) + (table.rowLabelled ? 1 : 0))
+                      .map(() => (
+                        <td />
+                      ))}
+                  </tr>
+                )),
+              )}
+            </tbody>
+          </table>
+        ))
+      }
+      {
+        printable.lines?.map((line) => (
+          <div class="sheet-lines">
+            <p>{line.label[locale]}</p>
+            {Array.from({ length: line.count }, () => (
+              <span class="sheet-line" />
+            ))}
+          </div>
+        ))
+      }
+      {printable.tip && <p class="sheet-tip">{printable.tip[locale]}</p>}
+      <p class="sheet-address">{address}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-print]")) {
+    button.hidden = false;
+    button.addEventListener("click", () => window.print());
+  }
+</script>

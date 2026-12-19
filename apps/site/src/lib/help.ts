@@ -24,18 +24,6 @@ export const HELP_SECTIONS = {
 
 export type HelpSection = keyof typeof HELP_SECTIONS;
 
-/** The blood test tracker download, as the page links it and nginx serves it. */
-export const BLOOD_TEST_TRACKER_CSV = {
-  file: "docs/help/templates/blood-test-tracker.csv",
-  path: "/templates/blood-test-tracker.csv",
-  filename: "blood-test-tracker.csv",
-} as const;
-
-/** Files besides `.md` pages that the site serves from a help folder, by repository path. */
-export const HELP_DOWNLOADS: Readonly<Record<string, string>> = {
-  [BLOOD_TEST_TRACKER_CSV.file]: BLOOD_TEST_TRACKER_CSV.path,
-};
-
 /** Joins and normalises a POSIX path (`a/b/../c` → `a/c`). */
 function normalizePath(path: string): string {
   const parts: string[] = [];
@@ -50,10 +38,11 @@ function normalizePath(path: string): string {
 /**
  * The site path of a repository file under `docs/help`, or undefined when the
  * site has no page for it: `docs/help/export/garmin.md` → `/export/garmin`,
- * `docs/help/export/README.md` → `/export`.
+ * `docs/help/export/README.md` → `/export`. The templates' downloads are
+ * written at build time (`templates.ts`, #622), not kept in `docs/help`, so
+ * the Markdown links them by their site URL.
  */
 export function helpRoute(repoPath: string): string | undefined {
-  if (HELP_DOWNLOADS[repoPath]) return HELP_DOWNLOADS[repoPath];
   for (const { dir, route } of Object.values(HELP_SECTIONS)) {
     const prefix = `${dir}/`;
     if (!repoPath.startsWith(prefix)) continue;
@@ -70,7 +59,7 @@ export function helpRoute(repoPath: string): string | undefined {
 
 /**
  * A link in a help page, as the site should render it:
- * - a relative link to another help page or download → its site path;
+ * - a relative link to another help page → its site path;
  * - a relative link to any other repository file → the file on GitHub;
  * - an absolute link to this site → a root-relative path, so the build checks it;
  * - anything else (other sites, `mailto:`, `#anchors`) unchanged.
@@ -177,6 +166,28 @@ const CTA_HEADING = "Keep it as a record in OpenValens";
 const CTA_LABEL = "Create your OpenValens account";
 
 /**
+ * What a template page's call to action says the app does with the same
+ * records (#622). No sheet can be imported, and each text says so; the
+ * doctor visit summary is a page to print, not a sheet.
+ */
+const TEMPLATE_CTA_TEXT: Readonly<Record<string, string>> = {
+  index:
+    "OpenValens can’t import these sheets. In the app you log the same things as you go: meals, blood pressure, lab results and body measurements, each with its date, so you can look back over time.",
+  "doctor-visit-summary":
+    "OpenValens makes a printable page from your own records for an appointment: lab results, medications, supplements and more, for the period you choose.",
+  "blood-test-tracker":
+    "OpenValens can’t import this sheet. In the app you log each result under Labs, with the reference range your lab printed, and see each marker’s readings over time.",
+  "food-diary":
+    "OpenValens can’t import this sheet. In the app you log meals as you eat them, from a food search, a barcode or your own recipes, and see each day’s totals.",
+  "food-and-symptom-diary":
+    "OpenValens can’t import this sheet. In the app you log meals, and a custom tracker can hold a symptom as a number or a 1–5 scale, so both sit on the same days.",
+  "blood-pressure-log":
+    "OpenValens can’t import this sheet. In the app you log blood pressure with your pulse, by hand or from a supported Bluetooth cuff, and see your readings over time.",
+  "body-measurement-tracker":
+    "OpenValens can’t import this sheet. In the app, private body measurements keep your weight, waist, hips, chest, arm and thigh with their dates, visible only to you.",
+};
+
+/**
  * The call to action of a help page, honest about what OpenValens can bring
  * in: no export file or spreadsheet can be imported today (the guides say so
  * where it matters). `href` is the sign-up link with the page's
@@ -192,11 +203,7 @@ export function helpCta(section: HelpSection, slug: string | undefined, href: st
     );
   }
   if (section === "templates") {
-    return cta(
-      slug === "doctor-visit-summary"
-        ? "OpenValens makes a printable page from your own records for an appointment: lab results, medications, supplements and more, for the period you choose."
-        : "OpenValens can’t import this sheet. In the app you log each result under Labs, with the reference range your lab printed, and see each marker’s readings over time.",
-    );
+    return cta(TEMPLATE_CTA_TEXT[slug ?? "index"] ?? TEMPLATE_CTA_TEXT.index!);
   }
   return cta(
     "In the OpenValens app, Preventive care lists these items for your region and age band, and lets you record when you had each one.",

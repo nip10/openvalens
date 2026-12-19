@@ -12,6 +12,10 @@
  *
  * A pt-PT help page (#595) is written in `src/content/pt`; the frame's words
  * follow the page's language.
+ *
+ * Slots: `lead` goes between the date and the Markdown (a template's download
+ * buttons), `after` between the Markdown and the sources (its printable
+ * sheet, #622).
  */
 import { type CollectionEntry, render } from "astro:content";
 
@@ -108,6 +112,7 @@ const sources = /^## Sources\s*$/m.test(body) ? [] : sourceLinks(entry.data.sour
       <LastUpdated author />
       <slot name="lead" />
       <Content />
+      <slot name="after" />
       {
         sources.length > 0 && (
           <section aria-labelledby="sources">

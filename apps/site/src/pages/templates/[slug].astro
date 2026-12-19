@@ -1,8 +1,11 @@
 ---
 /**
- * `/templates/<slug>` (#590): the blood test tracker (with its CSV download,
- * `blood-test-tracker.csv.ts`) and the printable doctor visit summary,
- * rendered from `docs/help/templates/<slug>.md`.
+ * `/templates/<slug>` (#590, #622), rendered from `docs/help/templates/<slug>.md`.
+ * A template with a sheet in `lib/templates.ts` adds its downloads (XLSX and
+ * CSV, written at build time by `[name].xlsx.ts` and `[name].csv.ts`) above
+ * the text and its printable sheet below it, and has a pt-PT page at
+ * `/pt/templates/<slug>`. The doctor visit summary is a printable page in
+ * Markdown, in English only.
  *
  * The doctor visit summary has no filled-in example: the synthetic demo
  * account (`packages/demo-seed`) is written into a database through the API,
@@ -11,14 +14,13 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 
 import HelpPage from "../../components/HelpPage.astro";
-import {
-  BLOOD_TEST_TRACKER_CSV,
-  helpCta,
-  helpRepoPath,
-  helpRoute,
-  HELP_SECTIONS,
-} from "../../lib/help";
+import TemplateDownloads from "../../components/TemplateDownloads.astro";
+import TemplateSheet from "../../components/TemplateSheet.astro";
+import { hasTranslation } from "../../i18n";
+import { helpCta, helpRepoPath, helpRoute, HELP_SECTIONS, type RelatedLink } from "../../lib/help";
+import { routeInLocale } from "../../lib/locales";
 import { signupUrl } from "../../lib/site";
+import { templateSpec } from "../../lib/templates";
 
 export async function getStaticPaths() {
   const entries = await getCollection("templates");
@@ -35,38 +37,67 @@ interface Props {
 
 const { entry } = Astro.props;
 const { slug } = Astro.params;
-const { route } = HELP_SECTIONS.templates;
-const hasDownload = slug === "blood-test-tracker";
-const exportSection = HELP_SECTIONS.export;
+const { route, name } = HELP_SECTIONS.templates;
+const path = `${route}/${slug}`;
+const spec = templateSpec(slug!);
+
+/** Each template's related pages, besides the templates hub. */
+const RELATED: Readonly<Record<string, readonly RelatedLink[]>> = {
+  "food-diary": [
+    { href: "/templates/food-and-symptom-diary", label: "Food and symptom diary template" },
+    { href: "/templates/body-measurement-tracker", label: "Body measurement tracker template" },
+  ],
+  "food-and-symptom-diary": [
+    { href: "/templates/food-diary", label: "Food diary template" },
+    { href: "/templates/doctor-visit-summary", label: "Doctor visit summary template" },
+  ],
+  "blood-pressure-log": [
+    { href: "/devices", label: "Devices that sync with the OpenValens app over Bluetooth" },
+    { href: "/templates/doctor-visit-summary", label: "Doctor visit summary template" },
+  ],
+  "blood-test-tracker": [
+    { href: "/tools/lab-units", label: "Lab unit converters" },
+    {
+      href: "/learn/labs/reference-range-vs-optimal-range",
+      label: "Reference range vs optimal range",
+    },
+    { href: "/templates/doctor-visit-summary", label: "Doctor visit summary template" },
+  ],
+  "body-measurement-tracker": [
+    { href: "/templates/food-diary", label: "Food diary template" },
+    { href: "/templates/blood-pressure-log", label: "Blood pressure log template" },
+  ],
+  "doctor-visit-summary": [
+    { href: "/templates/blood-test-tracker", label: "Blood test tracker template" },
+    { href: "/preventive-care", label: "Preventive care checklists by country" },
+    { href: "/export", label: "Export your health data: guides by app" },
+  ],
+};
+const related = [
+  ...(RELATED[slug!] ?? []),
+  { href: route, label: "All templates: printable logs and spreadsheets" },
+];
+// The doctor visit summary has no translation: no hreflang for it.
+const alternates = hasTranslation(path) ? { en: path, pt: routeInLocale(path, "pt") } : {};
+const title = spec
+  ? `${entry.data.title}: free printable and Excel · OpenValens`
+  : `${entry.data.title}: free download · OpenValens`;
 ---
 
 <HelpPage
   entry={entry}
-  title={`${entry.data.title}: free download · OpenValens`}
+  title={title}
   heading={entry.data.title}
   eyebrow="Free template"
-  crumbs={[{ name: entry.data.title, path: `${route}/${slug}` }]}
-  lastmodFiles={hasDownload ? [BLOOD_TEST_TRACKER_CSV.file] : []}
-  related={[
-    slug === "blood-test-tracker"
-      ? { href: "/templates/doctor-visit-summary", label: "Doctor visit summary template" }
-      : { href: "/templates/blood-test-tracker", label: "Blood test tracker template" },
-    { href: "/preventive-care", label: "Preventive care checklists by country" },
-    { href: exportSection.route, label: "Export your health data: guides by app" },
+  crumbs={[
+    { name, path: route },
+    { name: entry.data.title, path },
   ]}
+  lastmodFiles={spec ? ["apps/site/src/lib/templates.ts"] : []}
+  related={related}
   cta={helpCta("templates", slug, signupUrl(`templates-${slug}`))}
+  alternates={alternates}
 >
-  {
-    hasDownload && (
-      <p slot="lead">
-        <a
-          class="button primary"
-          href={BLOOD_TEST_TRACKER_CSV.path}
-          download={BLOOD_TEST_TRACKER_CSV.filename}
-        >
-          Download {BLOOD_TEST_TRACKER_CSV.filename}
-        </a>
-      </p>
-    )
-  }
+  {spec && <TemplateDownloads slot="lead" spec={spec} />}
+  {spec && <TemplateSheet slot="after" spec={spec} />}
 </HelpPage>

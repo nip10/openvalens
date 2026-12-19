@@ -84,6 +84,14 @@ export const TRANSLATED_PAGES = [
   "/preventive-care/portugal",
   "/tools/lab-units",
   "/tools/lab-units/*",
+  // The templates hub and the templates with a sheet (#622); the doctor visit
+  // summary is English only.
+  "/templates",
+  "/templates/food-diary",
+  "/templates/food-and-symptom-diary",
+  "/templates/blood-pressure-log",
+  "/templates/blood-test-tracker",
+  "/templates/body-measurement-tracker",
 ] as const;
 
 const TRANSLATED_PATTERNS = TRANSLATED_PAGES.map(
