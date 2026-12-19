@@ -29,12 +29,12 @@
       "sha256": "2ba754c13b0dc921c4845a1e9312e2d3371c3581c315876acfc64eee88e993b2"
     },
     "apps/site/src/components/pages/DeviceHubPage.astro": {
-      "date": "2026-12-11",
-      "sha256": "d780836b221f5ac9fb571954f0ea9d856986d32aca1a5d2241799a64cf3bd955"
+      "date": "2026-12-19",
+      "sha256": "af3cef4e5a259d99475412bd98360aefcb6369f3b320d447564406460a3b8fea"
     },
     "apps/site/src/components/pages/DeviceModelPage.astro": {
-      "date": "2026-12-11",
-      "sha256": "fb790baaee25455a0e8629a5477c2a4c164d7c3f487ff5f36b045480bf77756d"
+      "date": "2026-12-19",
+      "sha256": "8c7706206f08f18f63e0a3a260e6abb32af8fe82dec767616b0807c8c34b9d7a"
     },
     "apps/site/src/components/pages/DevicesPage.astro": {
       "date": "2026-12-11",
@@ -54,11 +54,11 @@
     },
     "apps/site/src/components/pages/LabUnitPage.astro": {
       "date": "2026-12-19",
-      "sha256": "6a6de0d34fe44ffd6fc8ef75e58240127cdc68b36bc5e924b5cb938716b2cefc"
+      "sha256": "0293de97fc466b77b0273f52314b609eb6d51502a4a2ae3f93c8bf11b60329f2"
     },
     "apps/site/src/components/pages/LabUnitsHub.astro": {
       "date": "2026-12-19",
-      "sha256": "a343d54df7110cde79e0a69e1a4b3ad6d3bbb6991774c90cda4f7e62bad7ea09"
+      "sha256": "bd42071eca442beecbc093eb835b07226f41c23820d1a646080efc4fcb439f67"
     },
     "apps/site/src/components/pages/LearnArticlePage.astro": {
       "date": "2026-12-19",
@@ -450,7 +450,7 @@
     },
     "apps/site/src/content/learn/pt/data/guardar-comparar-resultados-laboratorios.md": {
       "date": "2026-12-19",
-      "sha256": "7f1e7de5d59f25db5f5e59c36e7db419a36cef781393516d79cd619562406628"
+      "sha256": "fba0e458e0a42766873ea402fa9141668d35b83886726a0b9e1d75dc9a896fee"
     },
     "apps/site/src/content/learn/pt/data/mudar-de-apple-watch-para-garmin.md": {
       "date": "2026-12-19",
@@ -574,7 +574,7 @@
     },
     "apps/site/src/content/learn/pt/labs/valores-de-referencia.md": {
       "date": "2026-12-19",
-      "sha256": "5f75dd8c8a3bab7a819862fdc122d17b57e746fb1eee3af3ad39358249170277"
+      "sha256": "65f2ce426b0fe0b112ec97820b9e3942f3af3d84bf724ffdc542b86a813bc4bf"
     },
     "apps/site/src/content/learn/pt/labs/vitamina-b12.md": {
       "date": "2026-12-19",
@@ -720,6 +720,38 @@
       "date": "2026-12-11",
       "sha256": "242a3b42249d731daf9b633a9e4c5dde436ab152b37d6cae9df3cea406402358"
     },
+    "apps/site/src/content/pt/export/coros.md": {
+      "date": "2026-12-19",
+      "sha256": "c2673ec4b701162715aec11b2dd09644e906e7153d059f1b3646a81ece76f26c"
+    },
+    "apps/site/src/content/pt/export/fitbit.md": {
+      "date": "2026-12-19",
+      "sha256": "e22e1b930230aa8bdc01e09868b20f13db3b91bcf8b99552182dfaff0a82fcae"
+    },
+    "apps/site/src/content/pt/export/health-connect.md": {
+      "date": "2026-12-19",
+      "sha256": "6d21b4f12b75ce52b94b3627ffaa23f477df3ae421172d99239c8436d5569760"
+    },
+    "apps/site/src/content/pt/export/index.md": {
+      "date": "2026-12-19",
+      "sha256": "341de251c1711a1d2291631ee09b441cffd1edb686ee6db68bec5980503d088c"
+    },
+    "apps/site/src/content/pt/export/mi-fitness.md": {
+      "date": "2026-12-19",
+      "sha256": "196b109482c816c88d5b6336265bfc1cb1f4c7a8ada2346c1dba6c0a7433fcf6"
+    },
+    "apps/site/src/content/pt/export/polar.md": {
+      "date": "2026-12-19",
+      "sha256": "31131be15bc9afa05a489935a787169a01ecc662b00bca58d80128043c5805aa"
+    },
+    "apps/site/src/content/pt/export/suunto.md": {
+      "date": "2026-12-19",
+      "sha256": "c261cf98cb1682a07e61b74535ab0ccc4dde80306ca156bae4f580401e974509"
+    },
+    "apps/site/src/content/pt/export/withings.md": {
+      "date": "2026-12-19",
+      "sha256": "74ceca166913e428adc44b45f20d081b30f8afd9086cde86e8bbb76a6576d921"
+    },
     "apps/site/src/content/pt/preventive-care/portugal.md": {
       "date": "2026-12-11",
       "sha256": "a975961b8d32899b17471a1d8cc81c6c77656b727aab5f8198b47e904ecc83aa"
@@ -777,8 +809,8 @@
       "sha256": "8294aeeebc43d375d3a43512a378039baf435ecc7d1bf52b1b5d172318524c5e"
     },
     "apps/site/src/i18n/en/devices.ts": {
-      "date": "2026-12-11",
-      "sha256": "6c36d0debe5e34ebe8ff69ad25e53aaf974743fa66c1ac03f7c4b2aea9fecfae"
+      "date": "2026-12-19",
+      "sha256": "edc38c05cc6b11826e9aa92e8fbe8bd918a587683433b03b9aefe8a47eeb6506"
     },
     "apps/site/src/i18n/en/editorial-policy.ts": {
       "date": "2026-12-16",
@@ -858,7 +890,7 @@
     },
     "apps/site/src/i18n/index.ts": {
       "date": "2026-12-19",
-      "sha256": "aaea8ac4d1f0c790b9cd9d3097c3544c0e4514f0cec6247b3de1a8346de6baec"
+      "sha256": "e9515851da7b4d4ec787c6a5a2dad351c90cda59780f4f42c302fd772a95934c"
     },
     "apps/site/src/i18n/lab-units.ts": {
       "date": "2026-12-19",
@@ -873,8 +905,8 @@
       "sha256": "43b365b99639a5f08be8b6dde7663e3395ce28ffa7537af4308fa0b7a1cde0c1"
     },
     "apps/site/src/i18n/pt-PT/devices.ts": {
-      "date": "2026-12-11",
-      "sha256": "b16ded300a8fde622f85a543fefca1396b25fbdffcb7a3792b734e8db756e6de"
+      "date": "2026-12-19",
+      "sha256": "ed6866f5e476472ee3f08f142b9882e7a0e2ccca0395c825936ef485b6c1f94c"
     },
     "apps/site/src/i18n/pt-PT/editorial-policy.ts": {
       "date": "2026-12-16",
@@ -969,8 +1001,8 @@
       "sha256": "ccf86c9d3a9e5a8d70fd6a12c3a60369cad6654ef6f5325a23045c17fa4ecccd"
     },
     "apps/site/src/lib/device-pages.ts": {
-      "date": "2026-12-11",
-      "sha256": "14944db66ec946d96772d9fb71d3a075b649bb5aa4ee26306a060fa2030d502a"
+      "date": "2026-12-19",
+      "sha256": "3975b642748a939564f8875e91f40bfed9176dbfc7480bec09c52c327b1b1198"
     },
     "apps/site/src/lib/features.ts": {
       "date": "2026-12-19",
@@ -1033,8 +1065,8 @@
       "sha256": "5244739e90f15212bf6d7d55db9c3487450095927612e3e2526690a84c01d7e3"
     },
     "apps/site/src/pages/devices/[brand]/[model].astro": {
-      "date": "2026-12-11",
-      "sha256": "de8ad7428999b473badae9baae678664d43d009a84c4a976d5fb74718240b205"
+      "date": "2026-12-19",
+      "sha256": "4f55913d97535689ed57a16f173408b6667573192dd7584aba7339797ab85a92"
     },
     "apps/site/src/pages/editorial-policy.astro": {
       "date": "2026-12-11",
@@ -1073,12 +1105,12 @@
       "sha256": "7250dc1654a3a6dbe322df778427c2c964c23a5aec0e7596fcb257a9a8d47730"
     },
     "apps/site/src/pages/preventive-care/[region].astro": {
-      "date": "2026-12-11",
-      "sha256": "9bf9b899ff29b99ac3bf05b9383f1b5af4c520e061e998628c7b68e90687ac0a"
+      "date": "2026-12-19",
+      "sha256": "52b1c4848118f02bf2fb5caf0329647adaf0e57d2a16203f0a1d8a921b905143"
     },
     "apps/site/src/pages/preventive-care/index.astro": {
-      "date": "2026-12-11",
-      "sha256": "13133ae338ec3bbc68cf902bf4ae6828f3d67a49744ef6b4f382f2020fbbeb7f"
+      "date": "2026-12-19",
+      "sha256": "369e6e5154b044a8760e271a9d2c0e5cd3474f61e40e3b43093a316be5048df8"
     },
     "apps/site/src/pages/privacy.astro": {
       "date": "2026-11-15",
@@ -1101,12 +1133,20 @@
       "sha256": "ff80dc331971e5196ac38f965a1676f26cd1a5a8adf596f11cd71553720672b4"
     },
     "apps/site/src/pages/pt/devices/[brand]/[model].astro": {
-      "date": "2026-12-11",
-      "sha256": "158ea5fd0c25a84ba0ef28bf7207505b053d1ccf5218ebb9f4149087b6412755"
+      "date": "2026-12-19",
+      "sha256": "9ae95a9735d0b9ed7ddd66c17a1ab80bacb7229b6e0e3a3abf5945af9e8dcecc"
     },
     "apps/site/src/pages/pt/editorial-policy.astro": {
       "date": "2026-12-11",
       "sha256": "82e9cfe59ad10de2044efdd8034586108b05e746b17bb6cc994561ce862d0e8a"
+    },
+    "apps/site/src/pages/pt/export/[slug].astro": {
+      "date": "2026-12-19",
+      "sha256": "3dc0db34b1f4d74585742ea3b596fa2ffb7734ce3f2b439d778acc5f7082bc07"
+    },
+    "apps/site/src/pages/pt/export/index.astro": {
+      "date": "2026-12-19",
+      "sha256": "6ad5c4e18656404781345a4013bb5717dc87e14650c4fd3c084844abb0843195"
     },
     "apps/site/src/pages/pt/features/[slug].astro": {
       "date": "2026-12-19",
@@ -1133,8 +1173,8 @@
       "sha256": "e3b2698e4408306c3bddaa071dcd89ac666cdc6547175c2bdb69b178b62577bc"
     },
     "apps/site/src/pages/pt/preventive-care/portugal.astro": {
-      "date": "2026-12-11",
-      "sha256": "54086ac2c2e5331674278a986ed8c335eddb2e8039b9b45c8eb91e716196b794"
+      "date": "2026-12-19",
+      "sha256": "3c4b423be8f6f68d15fce3953721e35cc34591cb46292a9f9dff342b4f6d1508"
     },
     "apps/site/src/pages/pt/self-hosting/index.astro": {
       "date": "2026-12-11",
@@ -1185,8 +1225,8 @@
       "sha256": "8baa1119f6c057834b3077701d6e1351707312d074ad09e433eb40be360cea9b"
     },
     "apps/site/src/pages/templates/[slug].astro": {
-      "date": "2026-12-11",
-      "sha256": "3f1caa0ab8d15cab76922e375720f0f0598b52085b6aa896c80a73b97c974ab6"
+      "date": "2026-12-19",
+      "sha256": "db0f868626e6cc16bfa1d21e888157697ecd653832f011f1bd9e02b7646624a4"
     },
     "apps/site/src/pages/templates/index.astro": {
       "date": "2026-12-19",
@@ -1266,11 +1306,15 @@
     },
     "docs/help/export/README.md": {
       "date": "2026-12-19",
-      "sha256": "f02bb22f1216717b8adb9e4ae52d18ff1bb929b8fedcf7aa0d2c493b9e9f4ffb"
+      "sha256": "e157352576b499f5877f3a3b5e5cc0aa070a23e0f2f594ab104bc5845648b7b2"
     },
     "docs/help/export/apple-health.md": {
       "date": "2026-12-11",
       "sha256": "54c64d172981c3669b0a4bd520a7decdbfbef674356a10f055430630756655a7"
+    },
+    "docs/help/export/coros.md": {
+      "date": "2026-12-19",
+      "sha256": "a1b2a6d4ffaac049deaaf6bf689d7aaf560cfef2678fd9de65f88aeddcb7ebd0"
     },
     "docs/help/export/cronometer.md": {
       "date": "2026-12-11",
@@ -1292,6 +1336,10 @@
       "date": "2026-12-11",
       "sha256": "b873b4efe39aade553745eba8ee759477a50a78ee4bf915702001aa99291366d"
     },
+    "docs/help/export/mi-fitness.md": {
+      "date": "2026-12-19",
+      "sha256": "6961ae4bb165f8ffb1e8ba06bff9fb1b15b6105461d3b6aeaf65e5a961651f80"
+    },
     "docs/help/export/myfitnesspal.md": {
       "date": "2026-12-11",
       "sha256": "e19e93e38bab25777123c5d2ca85ae0a0ce3dfa164111bf620dca25e3235fd45"
@@ -1300,13 +1348,25 @@
       "date": "2026-12-11",
       "sha256": "c20bbce1fff1abc595f845646f3473a4dbcbb902d80d8c19474909c24ce665d3"
     },
+    "docs/help/export/polar.md": {
+      "date": "2026-12-19",
+      "sha256": "49b625c91d7de09aead0390db84a822d25fd08fb0c31753f02f502bac80f8da6"
+    },
     "docs/help/export/samsung-health.md": {
       "date": "2026-12-11",
       "sha256": "63fbc498213a864ee91ebcfc0fbc06564d3a69cb9e27fa7fca0b3462afe3c299"
     },
+    "docs/help/export/suunto.md": {
+      "date": "2026-12-19",
+      "sha256": "32a40fbc57a2f5e17374ceebaff59473d391ea79515f6d8df016dc932671823b"
+    },
     "docs/help/export/whoop.md": {
       "date": "2026-12-11",
       "sha256": "9a8df9e4c1d6afaebec14432415958380c5da140cbf8aea03ab60ff9704c5ef2"
+    },
+    "docs/help/export/withings.md": {
+      "date": "2026-12-19",
+      "sha256": "8da36ce507267d07807ab6ddc477ac1fcbccb0b3ac1aeb8e3a2aab0a5726a7da"
     },
     "docs/help/export/zepp.md": {
       "date": "2026-12-11",
@@ -1329,8 +1389,8 @@
       "sha256": "9624ddcb9cfa7a4d2ea4c63743f5b58bd9769f07798076155c42e74d13311fb8"
     },
     "docs/help/templates/blood-test-tracker.md": {
-      "date": "2026-12-11",
-      "sha256": "05686692ca9e091296efe80feab304e156654264b924d254a28f1d3637df2389"
+      "date": "2026-12-19",
+      "sha256": "12c11e7b0bac6d69366992be674ae0c0411f35ea6c688239833a40c99d578313"
     },
     "docs/help/templates/body-measurement-tracker.md": {
       "date": "2026-12-19",
@@ -1467,70 +1527,6 @@
     "packages/i18n/src/locales.ts": {
       "date": "2026-10-23",
       "sha256": "8816765c26e0845822b209d98faf6e07d0ca3c05a7c36dd69ec98ac39cd22906"
-    },
-    "apps/site/src/content/pt/export/coros.md": {
-      "date": "2026-12-19",
-      "sha256": "c2673ec4b701162715aec11b2dd09644e906e7153d059f1b3646a81ece76f26c"
-    },
-    "apps/site/src/content/pt/export/fitbit.md": {
-      "date": "2026-12-19",
-      "sha256": "e22e1b930230aa8bdc01e09868b20f13db3b91bcf8b99552182dfaff0a82fcae"
-    },
-    "apps/site/src/content/pt/export/health-connect.md": {
-      "date": "2026-12-19",
-      "sha256": "6d21b4f12b75ce52b94b3627ffaa23f477df3ae421172d99239c8436d5569760"
-    },
-    "apps/site/src/content/pt/export/index.md": {
-      "date": "2026-12-19",
-      "sha256": "341de251c1711a1d2291631ee09b441cffd1edb686ee6db68bec5980503d088c"
-    },
-    "apps/site/src/content/pt/export/mi-fitness.md": {
-      "date": "2026-12-19",
-      "sha256": "196b109482c816c88d5b6336265bfc1cb1f4c7a8ada2346c1dba6c0a7433fcf6"
-    },
-    "apps/site/src/content/pt/export/polar.md": {
-      "date": "2026-12-19",
-      "sha256": "31131be15bc9afa05a489935a787169a01ecc662b00bca58d80128043c5805aa"
-    },
-    "apps/site/src/content/pt/export/suunto.md": {
-      "date": "2026-12-19",
-      "sha256": "c261cf98cb1682a07e61b74535ab0ccc4dde80306ca156bae4f580401e974509"
-    },
-    "apps/site/src/content/pt/export/withings.md": {
-      "date": "2026-12-19",
-      "sha256": "74ceca166913e428adc44b45f20d081b30f8afd9086cde86e8bbb76a6576d921"
-    },
-    "apps/site/src/pages/pt/export/[slug].astro": {
-      "date": "2026-12-19",
-      "sha256": "3dc0db34b1f4d74585742ea3b596fa2ffb7734ce3f2b439d778acc5f7082bc07"
-    },
-    "apps/site/src/pages/pt/export/index.astro": {
-      "date": "2026-12-19",
-      "sha256": "6ad5c4e18656404781345a4013bb5717dc87e14650c4fd3c084844abb0843195"
-    },
-    "docs/help/export/coros.md": {
-      "date": "2026-12-19",
-      "sha256": "a1b2a6d4ffaac049deaaf6bf689d7aaf560cfef2678fd9de65f88aeddcb7ebd0"
-    },
-    "docs/help/export/mi-fitness.md": {
-      "date": "2026-12-19",
-      "sha256": "6961ae4bb165f8ffb1e8ba06bff9fb1b15b6105461d3b6aeaf65e5a961651f80"
-    },
-    "docs/help/export/polar.md": {
-      "date": "2026-12-19",
-      "sha256": "49b625c91d7de09aead0390db84a822d25fd08fb0c31753f02f502bac80f8da6"
-    },
-    "docs/help/export/suunto.md": {
-      "date": "2026-12-19",
-      "sha256": "32a40fbc57a2f5e17374ceebaff59473d391ea79515f6d8df016dc932671823b"
-    },
-    "docs/help/export/withings.md": {
-      "date": "2026-12-19",
-      "sha256": "8da36ce507267d07807ab6ddc477ac1fcbccb0b3ac1aeb8e3a2aab0a5726a7da"
-    },
-    "docs/help/templates/blood-test-tracker.csv": {
-      "date": "2026-12-11",
-      "sha256": "2dc489b2dc5e83c159a408c3f9a3fd14302f49d0e6b664828301f78b4db8d895"
     }
   }
 }
