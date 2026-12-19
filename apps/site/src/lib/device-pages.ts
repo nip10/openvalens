@@ -6,8 +6,11 @@
  *
  * A model gets a page of its own only when it passes the minimum-content bar
  * ({@link modelPageFacts}): it is Supported and the data says something about
- * it that its brand hub's defaults do not. Every other model is a row on its
- * hub, so no page is a copy of another with a different name.
+ * it that its brand hub's defaults do not. The popular models people search
+ * for (#628, `device-model-groups.ts`) get a page too, with their size and
+ * edition variants merged onto it and facts from the same data
+ * ({@link featuredFacts}). Every other model is a row on its hub, so no page
+ * is a copy of another with a different name.
  *
  * The pages never claim iPhone sync the data does not give: every platform
  * statement comes from `devicePlatformSupport`.
@@ -22,6 +25,7 @@ import {
   STATUS_DESCRIPTIONS,
   STATUS_LABELS,
 } from "./devices";
+import { FEATURED_MODEL_GROUPS, type FeaturedModelGroup } from "./device-model-groups";
 import { latestDate } from "./lastmod";
 import {
   DEVICE_METRICS,
@@ -33,7 +37,9 @@ import {
   type DeviceSetupStep,
 } from "../../../../packages/health-record/src/device-capabilities";
 import { findGadgetbridgeDevice } from "../../../../packages/health-record/src/device-catalog";
+import type { ExperimentalReason } from "../../../../packages/health-record/src/device-support-status";
 import {
+  type DeviceDataPath,
   type DevicePlatform,
   type DirectDevicePlatformEntry,
   directDevicePlatformList,
@@ -63,6 +69,11 @@ export type FamilyPage = Readonly<{
   syncNote?: string;
   /** For the pairing-key step: Gadgetbridge's guide to getting the key. */
   keyGuideUrl?: string;
+  /**
+   * How the records arrive, from the family's protocol code, for the popular
+   * models' pages (#628). Not on the hub.
+   */
+  dataNote?: string;
 }>;
 
 const HUAMI_KEY_GUIDE = "https://gadgetbridge.org/basics/pairing/huami-xiaomi-server/";
@@ -81,6 +92,8 @@ export const FAMILY_PAGES: Readonly<Record<DirectDeviceFamily, FamilyPage>> = {
     description:
       "Sync steps, heart rate, sleep, HRV, SpO₂ and workouts from your Garmin to your own records over Bluetooth. No Garmin Connect, no Garmin account.",
     makerScores: "Body Battery and Training Readiness",
+    dataNote:
+      "The app reads the watch’s own activity files (FIT files), the same files Garmin Connect reads. Body Battery and Training Readiness stay in Garmin Connect.",
   },
   huawei: {
     brand: "Huawei or Honor",
@@ -100,6 +113,7 @@ export const FAMILY_PAGES: Readonly<Record<DirectDeviceFamily, FamilyPage>> = {
     makerScores: "PAI and Readiness",
     syncNote: "On older models, sleep is estimated from activity minutes.",
     keyGuideUrl: HUAMI_KEY_GUIDE,
+    dataNote: "Steps arrive minute by minute, each minute with its heart rate.",
   },
   huami_legacy: {
     brand: "Mi Band or older Amazfit",
@@ -120,6 +134,8 @@ export const FAMILY_PAGES: Readonly<Record<DirectDeviceFamily, FamilyPage>> = {
       "Sync steps from your Xiaomi Smart Band, Redmi Watch or Xiaomi Watch to your own records over Bluetooth, without Mi Fitness.",
     syncNote: "Only steps sync for now.",
     keyGuideUrl: HUAMI_KEY_GUIDE,
+    dataNote:
+      "Only steps sync for now: the app reads them from the band’s daily activity files. Heart rate and sleep don’t sync from it yet.",
   },
   pebble: {
     brand: "Pebble",
@@ -128,6 +144,7 @@ export const FAMILY_PAGES: Readonly<Record<DirectDeviceFamily, FamilyPage>> = {
     heading: "Sync your Pebble’s steps and sleep",
     description:
       "Sync steps, sleep and heart rate from Pebble Classic 2, Pebble 2 Duo and Pebble Time 2 to your own records over Bluetooth.",
+    dataNote: "The app reads the watch’s health log when you tap “Sync steps”.",
   },
   fossil_hr: {
     brand: "Fossil or Skagen hybrid",
@@ -164,6 +181,8 @@ export const FAMILY_PAGES: Readonly<Record<DirectDeviceFamily, FamilyPage>> = {
     heading: "Use your Colmi ring without the QRing app",
     description:
       "Sync steps, heart rate and sleep from your Colmi or Yawell smart ring to your own records over Bluetooth, without the QRing app.",
+    dataNote:
+      "Steps arrive in 15-minute blocks and heart rate every 5 minutes. Sleep arrives as nights with their stages: awake, light, deep and REM.",
   },
   gloryfit: {
     brand: "GloryFit watch",
@@ -294,8 +313,13 @@ export function modelSlug(model: DeviceModel): string {
     : kebab;
 }
 
+/**
+ * The page a model is on: its own, or the page of the popular model it is a
+ * variant of (#628). A model without a page gets its slug, as its row anchor
+ * does.
+ */
 export function modelPath(model: DeviceModel): string {
-  return `${hubPath(model.family)}/${modelSlug(model)}`;
+  return `${hubPath(model.family)}/${modelPageOf(model)?.slug ?? modelSlug(model)}`;
 }
 
 /** The anchor of a model's row on its hub. */
@@ -351,10 +375,21 @@ function metricsReason(model: DeviceModel): string | undefined {
  *  - `metrics`: it syncs other records than the family default;
  *  - `ios_connection_only`: it syncs on Android, but on iPhone the app can
  *    only check the connection;
- *  - `ios_caveat`: it syncs on iPhone with a limit.
+ *  - `ios_caveat`: it syncs on iPhone with a limit;
+ *  - the rest are a popular model's page facts ({@link featuredPageFacts}).
  */
 export type ModelFact = Readonly<{
-  kind: "metrics" | "ios_connection_only" | "ios_caveat";
+  kind:
+    | "metrics"
+    | "ios_connection_only"
+    | "ios_caveat"
+    // A popular model's page (#628): see `featuredPageFacts`.
+    | "data"
+    | "transport"
+    | "key"
+    | "variants"
+    | "experimental"
+    | "upstream";
   text: string;
 }>;
 
@@ -387,14 +422,219 @@ export function modelPageFacts(model: DeviceModel): ModelFact[] {
   return facts;
 }
 
-/** The minimum-content bar for a model page (see {@link modelPageFacts}). */
-export function hasModelPage(model: DeviceModel): boolean {
+/** The minimum-content bar for a model page of its own (see {@link modelPageFacts}). */
+export function meetsModelBar(model: DeviceModel): boolean {
   return model.support.status === "supported" && modelPageFacts(model).length > 0;
 }
 
-/** Every model with a page of its own. */
+/**
+ * One model page: the model it is named after and every model it covers.
+ * A page either passes the minimum-content bar alone ({@link meetsModelBar})
+ * or is a popular model's page with its variants (#628,
+ * `device-model-groups.ts`), built on {@link featuredFacts}.
+ */
+export type ModelPage = Readonly<{
+  /** The model the page is named after. */
+  model: DeviceModel;
+  /** Every model on the page, `model` first. */
+  models: readonly DeviceModel[];
+  /** Its path segment under the brand hub. */
+  slug: string;
+  /** Its name, the same in every language: "Garmin Forerunner 265/265S". */
+  name: string;
+  /** The popular-model group, when the page is one (#628). */
+  group?: FeaturedModelGroup;
+}>;
+
+/**
+ * Why a popular-model group can't have a page, or an empty list. One page must
+ * be true for every model on it: every model syncs on some phone, and all of
+ * them sync on the same phones, over the same path, with the same records.
+ */
+export function groupProblems(group: FeaturedModelGroup): string[] {
+  const problems: string[] = [];
+  const all = directDevicePlatformList();
+  const models = group.models.map((id) => all.find((model) => model.modelId === id));
+  group.models.forEach((id, index) => {
+    const model = models[index];
+    if (!model) problems.push(`${id} is not a registered model`);
+    else if (model.family !== group.family) problems.push(`${id} is not a ${group.family} model`);
+    else if (model.platforms.android.level !== "sync" && model.platforms.ios.level !== "sync")
+      problems.push(`${id} syncs on no phone`);
+  });
+  const [first] = models;
+  if (!first) return problems;
+  const shape = (model: DeviceModel) =>
+    JSON.stringify([model.dataPath, model.platforms, deviceMetrics(model)]);
+  for (const model of models.slice(1)) {
+    if (model && shape(model) !== shape(first)) {
+      problems.push(`${model.modelId} doesn't sync like ${first.modelId}`);
+    }
+  }
+  return problems;
+}
+
+const byName = (a: ModelPage, b: ModelPage) => collator.compare(a.name, b.name);
+
+let pageCache: readonly ModelPage[] | undefined;
+
+/** Every model page, by family in hub order, then by name. */
+export function modelPages(): readonly ModelPage[] {
+  if (pageCache) return pageCache;
+  const all = directDevicePlatformList();
+  const featured: ModelPage[] = FEATURED_MODEL_GROUPS.map((group) => {
+    const problems = groupProblems(group);
+    if (problems.length > 0) {
+      throw new Error(`The model page for ${group.models[0]}:\n${problems.join("\n")}`);
+    }
+    const models = group.models.map((id) => all.find((model) => model.modelId === id)!);
+    const model = models[0]!;
+    return {
+      model,
+      models,
+      slug: group.slug ?? modelSlug(model),
+      name: group.name ?? model.displayName,
+      group,
+    };
+  });
+  const grouped = featured.flatMap((page) => page.models.map((model) => model.modelId));
+  if (new Set(grouped).size !== grouped.length) {
+    throw new Error("A model is on two popular-model pages (device-model-groups.ts)");
+  }
+  const single: ModelPage[] = all
+    .filter((model) => !grouped.includes(model.modelId) && meetsModelBar(model))
+    .map((model) => ({ model, models: [model], slug: modelSlug(model), name: model.displayName }));
+  const pages = [...single, ...featured];
+  pageCache = FAMILY_ORDER.flatMap((family) =>
+    pages.filter((page) => page.model.family === family).sort(byName),
+  );
+  return pageCache;
+}
+
+/** The page a model is on, its own or the one it is a variant on; undefined for a hub row only. */
+export function modelPageOf(model: DeviceModel): ModelPage | undefined {
+  return modelPages().find((page) => page.models.some((entry) => entry.modelId === model.modelId));
+}
+
+/** Whether a page is named after this model. */
+export function hasModelPage(model: DeviceModel): boolean {
+  return modelPages().some((page) => page.model.modelId === model.modelId);
+}
+
+/** The model every page is named after. */
 export function modelPageModels(): DeviceModel[] {
-  return FAMILY_ORDER.flatMap((family) => familyModels(family).filter(hasModelPage));
+  return modelPages().map((page) => page.model);
+}
+
+/** The name a model's page goes by: the group's ("Garmin Venu 3/3S") or the model's. */
+export function modelPageName(model: DeviceModel): string {
+  return modelPageOf(model)?.name ?? model.displayName;
+}
+
+/** What Gadgetbridge, whose protocol work the app ports, says about a model. */
+export type UpstreamStatus = "listed" | "experimental" | "unlisted";
+
+export function upstreamStatus(model: DeviceModel): UpstreamStatus {
+  const device = findGadgetbridgeDevice(model.modelId);
+  if (!device) return "unlisted";
+  return device.experimental ? "experimental" : "listed";
+}
+
+/**
+ * The facts of a popular model's page (#628), all from the device data, in
+ * no language: the pages put them in words ({@link featuredPageFacts} and its
+ * pt-PT twin).
+ */
+export type FeaturedFacts = Readonly<{
+  /** How its records reach the phone: Bluetooth LE or Classic. */
+  dataPath: DeviceDataPath;
+  /** It needs its pairing key once (`auth_key` in its family's setup). */
+  needsKey: boolean;
+  /** The experimental models on the page, by reason. */
+  experimental: ReadonlyArray<Readonly<{ reason: ExperimentalReason; models: DeviceModel[] }>>;
+  /** Models Supported here although Gadgetbridge marks them experimental. */
+  supportedOverUpstream: readonly DeviceModel[];
+  /** Whether the family has a note on how the records arrive. */
+  dataNote: boolean;
+}>;
+
+export function featuredFacts(page: ModelPage): FeaturedFacts {
+  const experimental = new Map<ExperimentalReason, DeviceModel[]>();
+  for (const model of page.models) {
+    if (model.support.status !== "experimental") continue;
+    experimental.set(model.support.reason, [
+      ...(experimental.get(model.support.reason) ?? []),
+      model,
+    ]);
+  }
+  return {
+    dataPath: page.model.dataPath,
+    needsKey: FAMILY_CAPABILITIES[page.model.family].setup.includes("auth_key"),
+    experimental: [...experimental].map(([reason, models]) => ({ reason, models })),
+    supportedOverUpstream: page.models.filter(
+      (model) => model.support.status === "supported" && upstreamStatus(model) === "experimental",
+    ),
+    dataNote: FAMILY_PAGES[page.model.family].dataNote !== undefined,
+  };
+}
+
+/** "It is" on a page of one model, else "The Fenix 8 Solar and the Fenix 8 Pro are". */
+function subject(page: ModelPage, models: readonly DeviceModel[]): string {
+  if (page.models.length === 1) return "It is";
+  const names = listText(models.map((model) => `the ${model.displayName}`));
+  return `${names.charAt(0).toUpperCase()}${names.slice(1)} ${models.length === 1 ? "is" : "are"}`;
+}
+
+const EXPERIMENTAL_REASON_TEXT: Readonly<Record<ExperimentalReason, (many: boolean) => string>> = {
+  upstream_experimental: (many) =>
+    `Gadgetbridge, whose protocol work the app builds on, marks ${many ? "them" : "it"} experimental.`,
+  new_capture_path: () => "Pebble sync is new in the app.",
+  no_records_yet: () => "No records sync from it yet.",
+};
+
+/**
+ * A popular model's page in words: how its records arrive, the Bluetooth it
+ * uses, the pairing key, the variants it covers and their status. Empty for a
+ * page that passes the bar alone.
+ */
+export function featuredPageFacts(page: ModelPage): ModelFact[] {
+  if (!page.group) return [];
+  const facts = featuredFacts(page);
+  const family = FAMILY_PAGES[page.model.family];
+  const list: ModelFact[] = [];
+  if (facts.dataNote) list.push({ kind: "data", text: family.dataNote! });
+  list.push({
+    kind: "transport",
+    text:
+      facts.dataPath === "bt_classic"
+        ? "It sends its records over Bluetooth Classic, which only the Android app can use."
+        : "It talks to the app over Bluetooth LE, which the iPhone and Android apps both use.",
+  });
+  list.push({
+    kind: "key",
+    text: facts.needsKey
+      ? `It needs its pairing key once: 32 characters from your ${family.makerAccount ?? "maker"} account. The setup steps link to a guide.`
+      : `It needs no pairing key and no ${family.makerAccount ? `${family.makerAccount} ` : ""}account.`,
+  });
+  if (page.models.length > 1) {
+    list.push({
+      kind: "variants",
+      text: `This page covers ${page.models.length} models that sync the same records the same way: the ${listText(page.models.map((model) => model.displayName))}.`,
+    });
+  }
+  for (const { reason, models } of facts.experimental) {
+    list.push({
+      kind: "experimental",
+      text: `${subject(page, models)} experimental: ${EXPERIMENTAL_REASON_TEXT[reason](models.length > 1)}`,
+    });
+  }
+  for (const model of facts.supportedOverUpstream) {
+    list.push({
+      kind: "upstream",
+      text: `Gadgetbridge marks the ${model.displayName} experimental. Here it is Supported: its pairing and history sync have been checked against the app’s code.`,
+    });
+  }
+  return list;
 }
 
 /** The short note in a model's table row: why it is experimental, or what it syncs if that differs. */
@@ -650,14 +890,20 @@ export function vendorLabel(vendor: string): string {
 /** A model page's title: "<Model> without <maker app>". */
 export function modelHeading(model: DeviceModel): string {
   const { makerApp } = FAMILY_PAGES[model.family];
-  if (makerApp) return `${model.displayName} without ${makerApp}`;
-  if (model.modelId.startsWith("generic_")) return `${model.displayName} with OpenValens`;
-  return `${model.displayName} without the maker’s app`;
+  const name = modelPageName(model);
+  if (makerApp) return `${name} without ${makerApp}`;
+  if (model.modelId.startsWith("generic_")) return `${name} with OpenValens`;
+  return `${name} without the maker’s app`;
 }
 
-/** A model page's meta description, from its facts (at most 160 characters). */
+/**
+ * A model page's meta description, from its facts: the first that fits in 160
+ * characters (a long list of records, as Garmin watches sync, takes the last).
+ */
 export function modelDescription(model: DeviceModel): string {
   const metrics = metricPhrase(deviceMetrics(model));
+  const name = modelPageName(model);
+  const { makerApp } = FAMILY_PAGES[model.family];
   const { ios, android } = model.platforms;
   const where =
     ios.level === "sync" && android.level === "sync"
@@ -667,9 +913,12 @@ export function modelDescription(model: DeviceModel): string {
       : android.level === "sync"
         ? "on Android"
         : "";
-  return `${model.displayName}: sync ${metrics} over Bluetooth ${where}, straight to your own records. Setup and known limits.`
-    .replace(/\s+/g, " ")
-    .replace(" ,", ",");
+  const candidates = [
+    `${name}: sync ${metrics} over Bluetooth ${where}, straight to your own records. Setup and known limits.`,
+    `${name}: sync ${metrics} over Bluetooth ${where}, straight to your own records.`,
+    `${name}${makerApp ? ` without ${makerApp}` : ""}: what syncs over Bluetooth ${where}, the setup and known limits.`,
+  ].map((text) => text.replace(/\s+/g, " ").replace(" ,", ",").replace(" :", ":"));
+  return candidates.find((text) => text.length <= 160) ?? candidates.at(-1)!;
 }
 
 /** The hub's answer-first opening line, from the data. */
@@ -702,7 +951,7 @@ export function modelAnswer(model: DeviceModel): string {
         : "on iPhone and Android"
       : "on Android";
   const { makerApp } = FAMILY_PAGES[model.family];
-  return `The OpenValens app syncs ${metrics} from the ${model.displayName} ${where}, straight to your own records${makerApp ? `, without ${makerApp}` : ""}.`;
+  return `The OpenValens app syncs ${metrics} from the ${modelPageName(model)} ${where}, straight to your own records${makerApp ? `, without ${makerApp}` : ""}.`;
 }
 
 /** The page `<title>`, with the site name. */
@@ -722,7 +971,11 @@ export function platformCell(support: PlatformSupport): string {
  * (repository-relative, or `src/…` for this site's files, as `lastmodFiles`
  * takes them).
  */
-export const DEVICE_PAGE_FILES = [...DEVICE_DATA_FILES, "src/lib/device-pages.ts"] as const;
+export const DEVICE_PAGE_FILES = [
+  ...DEVICE_DATA_FILES,
+  "src/lib/device-pages.ts",
+  "src/lib/device-model-groups.ts",
+] as const;
 
 /**
  * The date a device page shows as "Last updated": the same date as its sitemap

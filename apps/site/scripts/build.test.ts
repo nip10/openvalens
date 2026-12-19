@@ -55,10 +55,13 @@ import {
   FAMILY_PAGES,
   familyModels,
   HARDWARE_REPORT_URL,
+  featuredPageFacts,
   modelAnchor,
   modelPageFacts,
   modelPageModels,
+  modelPages,
   modelPath,
+  upstreamStatus,
 } from "../src/lib/device-pages";
 import { DOC_SECTIONS } from "../src/lib/docs";
 import { latestDate, LASTMOD_MANIFEST } from "../src/lib/lastmod";
@@ -1660,12 +1663,55 @@ describe("device hubs and model pages (#586)", () => {
     const expected = modelPageModels().map(modelPath).sort();
     expect(built).toEqual(expected);
     expect(built.length).toBeGreaterThan(0);
-    for (const model of modelPageModels()) {
-      expect(model.support.status).toBe("supported");
-      const facts = modelPageFacts(model);
+    for (const page of modelPages()) {
+      const { model } = page;
+      if (!page.group) expect(model.support.status).toBe("supported");
+      const facts = [...modelPageFacts(model), ...featuredPageFacts(page)];
       expect(facts.length).toBeGreaterThan(0);
       const text = await pageText(outDir, `${modelPath(model).slice(1)}.html`);
       for (const fact of facts) expect(text).toContain(fact.text);
+    }
+  });
+
+  test("a popular model's page (#628) lists its models with their status and Gadgetbridge's, in both languages", async () => {
+    const pages = modelPages().filter((page) => page.group);
+    expect(pages.length).toBeGreaterThan(0);
+    for (const page of pages) {
+      for (const prefix of ["", "pt/"]) {
+        const file = `${prefix}${modelPath(page.model).slice(1)}.html`;
+        const markup = await html(file);
+        const rows = [
+          ...markup.matchAll(
+            /<tr data-model="([^"]+)">[\s\S]*?status-([a-z]+)[\s\S]*?data-upstream="([a-z]+)"/g,
+          ),
+        ].map((row) => ({ id: row[1], status: row[2], upstream: row[3] }));
+        expect({ file, rows }).toEqual({
+          file,
+          rows: page.models.map((model) => ({
+            id: model.modelId,
+            status: model.support.status,
+            upstream: upstreamStatus(model),
+          })),
+        });
+        // Links its brand hub, its /learn guide and the hardware report.
+        const hub = `${prefix ? "/pt" : ""}${hubPath(page.model.family)}`;
+        expect(markup).toContain(`href="${hub}"`);
+        expect(markup).toMatch(
+          new RegExp(`href="${prefix ? "/pt" : ""}/learn/devices/[a-z0-9-]+"`),
+        );
+        expect(markup).toContain(`href="${HARDWARE_REPORT_URL.replaceAll("&", "&amp;")}"`);
+      }
+      // Every variant's row on the hub links to the page.
+      const hubMarkup = await html(`${hubPath(page.model.family).slice(1)}.html`);
+      for (const model of page.models) {
+        const row = new RegExp(
+          `<tr id="${modelAnchor(model)}">\\s*<th scope="row">\\s*<a href="${modelPath(page.model)}">`,
+        );
+        expect({ model: model.modelId, linked: row.test(hubMarkup) }).toEqual({
+          model: model.modelId,
+          linked: true,
+        });
+      }
     }
   });
 

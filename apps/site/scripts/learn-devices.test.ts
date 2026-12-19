@@ -16,6 +16,7 @@ import {
   directDevicePlatformList,
   type DirectDevicePlatformEntry,
 } from "../../../packages/health-record/src/device-platform-support";
+import { FEATURED_MODEL_GROUPS } from "../src/lib/device-model-groups";
 import { modelPageModels, modelPath } from "../src/lib/device-pages";
 import { readLearnSources } from "./learn-sources";
 
@@ -262,6 +263,22 @@ describe("/learn device guides state what the device code says (#620)", () => {
       "resting_heart_rate",
       "workouts",
     ]);
+  });
+
+  test("every popular-model page (#628) links a device guide that exists in both languages", async () => {
+    const sources = await readLearnSources();
+    for (const group of FEATURED_MODEL_GROUPS) {
+      const locales = sources
+        .filter(
+          ({ article }) => article.category === "devices" && article.translationKey === group.guide,
+        )
+        .map(({ article }) => article.locale)
+        .sort();
+      expect({ group: group.models[0], locales }).toEqual({
+        group: group.models[0],
+        locales: ["en", "pt"],
+      });
+    }
   });
 
   test("every device page a guide links exists", async () => {

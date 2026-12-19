@@ -3,7 +3,8 @@
  * A brand hub in either language, one per device family (#586, #595): what
  * syncs, iPhone and Android, setup, what stays with the maker's app, the
  * models and a short FAQ, all generated from the allowlist and the device
- * data, with the words of `src/i18n/<locale>/devices.ts`.
+ * data, with the words of `src/i18n/<locale>/devices.ts`. A row links to the
+ * page its model is on: its own, or a popular model's page it is a variant on (#628).
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../Breadcrumbs.astro";
@@ -18,7 +19,7 @@ import {
   DEVICE_PAGE_FILES,
   devicePageLastmod,
   familyModels,
-  hasModelPage,
+  modelPageOf,
   modelAnchor,
 } from "../../lib/device-pages";
 import { pageSourceFile } from "../../lib/pages";
@@ -65,7 +66,7 @@ const trail = [
       t.ui.familyModels(label),
       models.map((model) => ({
         name: model.displayName,
-        path: hasModelPage(model)
+        path: modelPageOf(model)
           ? t.modelPath(model)
           : `${t.list.hubPath(family)}#${modelAnchor(model)}`,
       })),
@@ -175,7 +176,7 @@ const trail = [
               models.map((model) => (
                 <tr id={modelAnchor(model)}>
                   <th scope="row">
-                    {hasModelPage(model) ? (
+                    {modelPageOf(model) ? (
                       <a href={t.modelPath(model)}>{model.displayName}</a>
                     ) : (
                       model.displayName

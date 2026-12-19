@@ -20,6 +20,7 @@ import {
   modelDescription,
   modelHeading,
   modelPageFacts,
+  featuredPageFacts,
   modelPath,
   modelRowNote,
   pageTitle,
@@ -30,8 +31,10 @@ import {
   type DeviceModel,
   type Faq,
   type ModelFact,
+  type ModelPage,
   type PlatformSummary,
   type SetupStep,
+  type UpstreamStatus,
 } from "../../lib/device-pages";
 import { DEVICE_LIST_TEXT, type DeviceListText } from "../../lib/devices";
 import type {
@@ -90,6 +93,8 @@ export type DeviceText = {
   platformCell: (support: PlatformSupport) => string;
   modelRowNote: (model: DeviceModel) => string;
   modelPageFacts: (model: DeviceModel) => ModelFact[];
+  /** A popular model's page facts (#628); empty for a page that passes the bar alone. */
+  featuredPageFacts: (page: ModelPage) => ModelFact[];
   modelHeading: (model: DeviceModel) => string;
   modelDescription: (model: DeviceModel) => string;
   modelAnswer: (model: DeviceModel) => string;
@@ -119,11 +124,17 @@ export type DeviceText = {
     allDevices: string;
     goodToKnow: string;
     untried: string;
+    untriedMany: string;
     recordsSync: string;
     seeLimit: string;
     connectionOnly: string;
     backTo: (label: string) => string;
     onGadgetbridge: (name: string) => string;
+    /** A popular model's page (#628): its models' table and its /learn guide. */
+    pageModels: string;
+    upstreamColumn: string;
+    upstreamLabels: Readonly<Record<UpstreamStatus, string>>;
+    guide: string;
   };
 };
 
@@ -174,6 +185,7 @@ export const devices: DeviceText = {
   platformCell,
   modelRowNote,
   modelPageFacts,
+  featuredPageFacts,
   modelHeading,
   modelDescription,
   modelAnswer,
@@ -209,10 +221,20 @@ export const devices: DeviceText = {
     allDevices: "All supported devices",
     goodToKnow: "Good to know",
     untried: "Direct Bluetooth support is new: this model hasn’t been tried on real hardware yet.",
+    untriedMany:
+      "Direct Bluetooth support is new: these models haven’t been tried on real hardware yet.",
     recordsSync: "Records sync.",
     seeLimit: "See the limit below.",
     connectionOnly: "The app checks the connection; no records sync.",
     backTo: (label) => `Back to ${label}`,
     onGadgetbridge: (name) => `The ${name} on Gadgetbridge`,
+    pageModels: "Models on this page",
+    upstreamColumn: "Gadgetbridge",
+    upstreamLabels: {
+      listed: "Supported",
+      experimental: "Experimental",
+      unlisted: "Not listed",
+    },
+    guide: "Guide:",
   },
 };

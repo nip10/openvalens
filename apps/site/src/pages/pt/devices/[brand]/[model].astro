@@ -2,20 +2,20 @@
 /** A model page in pt-PT (#595): `DeviceModelPage.astro` with `src/i18n/pt-PT/devices.ts`. */
 import DeviceModelPage from "../../../../components/pages/DeviceModelPage.astro";
 import { FAMILY_SLUGS } from "../../../../lib/devices";
-import { modelPageModels, modelSlug, type DeviceModel } from "../../../../lib/device-pages";
+import { modelPages, type ModelPage } from "../../../../lib/device-pages";
 
 export function getStaticPaths() {
-  return modelPageModels().map((model) => ({
-    params: { brand: FAMILY_SLUGS[model.family], model: modelSlug(model) },
-    props: { model },
+  return modelPages().map((page) => ({
+    params: { brand: FAMILY_SLUGS[page.model.family], model: page.slug },
+    props: { page },
   }));
 }
 
 interface Props {
-  model: DeviceModel;
+  page: ModelPage;
 }
 
-const { model } = Astro.props;
+const { page } = Astro.props;
 ---
 
-<DeviceModelPage model={model} locale="pt" />
+<DeviceModelPage page={page} locale="pt" />
