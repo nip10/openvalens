@@ -5,8 +5,9 @@
  * not parse or disagrees with the page or with those sources.
  *
  * No ratings or reviews: the site shows none. FAQ entries only where a page
- * prints its questions and answers (the `/learn` articles, #617): Google
- * stopped showing FAQ rich results in 2026, but answer engines still read them.
+ * prints its questions and answers word for word (the `/learn` articles, #617,
+ * and the lab unit converters, #618): Google stopped showing FAQ rich results
+ * in 2026, but answer engines still read them.
  *
  * A pt-PT page (#595) states the same facts and prices, with its names in
  * Portuguese and `inLanguage: "pt-PT"`; the nodes it shares with the English
@@ -239,22 +240,31 @@ export function breadcrumbSchema(trail: readonly Crumb[], locale: Locale = "en")
   };
 }
 
-/** A free tool that runs in the browser, such as the health export viewer (#596). */
+/**
+ * A free tool that runs in the browser, such as the health export viewer
+ * (#596) or a lab unit converter (#618).
+ */
 export function webApplicationSchema(tool: {
   name: string;
   path: string;
   description: string;
   featureList: readonly string[];
+  /** What the browser needs; the export viewer's default. */
+  browserRequirements?: string;
+  locale?: Locale;
 }): JsonLd {
+  const locale = tool.locale ?? "en";
   return {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: tool.name,
     url: siteUrl(tool.path),
     description: tool.description,
+    ...(locale !== "en" && { inLanguage: LOCALES[locale].hreflang }),
     applicationCategory: "HealthApplication",
-    operatingSystem: "Any (runs in a web browser)",
-    browserRequirements: "Requires JavaScript and WebAssembly.",
+    operatingSystem:
+      locale === "pt" ? "Qualquer (corre num navegador)" : "Any (runs in a web browser)",
+    browserRequirements: tool.browserRequirements ?? "Requires JavaScript and WebAssembly.",
     isAccessibleForFree: true,
     featureList: [...tool.featureList],
     offers: { "@type": "Offer", price: "0", priceCurrency: PRICE_CURRENCY },

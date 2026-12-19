@@ -25,6 +25,8 @@ export type CtaSection =
   | "hero"
   | "pricing"
   | "faq"
+  // The free tools (#618): the lab unit converters.
+  | "tools"
   // The help pages (#590): `export-garmin`, `templates-blood-test-tracker`, `preventive-care-us`.
   | `export-${string}`
   | `templates-${string}`

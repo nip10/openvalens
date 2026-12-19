@@ -115,6 +115,9 @@ import {
   learnPath,
 } from "../src/lib/learn";
 import { readLearnSources } from "./learn-sources";
+import { LAB_MARKERS, labUnitPath, labUnitsHubPath } from "../src/lib/labUnits";
+import { labUnits as labEn } from "../src/i18n/en/lab-units";
+import { labUnits as labPt } from "../src/i18n/pt-PT/lab-units";
 
 const SITE_DIR = join(import.meta.dir, "..");
 const REPO_ROOT = join(SITE_DIR, "..", "..");
@@ -2682,6 +2685,167 @@ describe("/learn (#617)", () => {
     }
     expect(llms).toContain("(https://openvalens.com/learn.md)");
     expect(llms).toContain("(https://openvalens.com/pt/learn.md)");
+  });
+});
+
+describe("lab unit converters (#618)", () => {
+  const LOCALES_BUILT = ["en", "pt"] as const;
+  const copyOf = (locale: (typeof LOCALES_BUILT)[number]) => (locale === "pt" ? labPt : labEn);
+  const fileOf = (path: string) => `${path.slice(1)}.html`;
+
+  test("the hub and every marker are built in English and pt-PT, and name each other", async () => {
+    for (const locale of LOCALES_BUILT) {
+      const hub = labUnitsHubPath(locale);
+      const hubHtml = await html(fileOf(hub));
+      for (const marker of LAB_MARKERS) {
+        const path = labUnitPath(marker, locale);
+        expect(hubHtml).toContain(`href="${path}"`);
+        const page = await html(fileOf(path));
+        const other = labUnitPath(marker, locale === "pt" ? "en" : "pt");
+        expect(page).toContain(
+          `hreflang="${locale === "pt" ? "en" : "pt-PT"}" href="${siteUrlOf(other)}"`,
+        );
+        expect(page).toContain(
+          `hreflang="x-default" href="${siteUrlOf(labUnitPath(marker, "en"))}"`,
+        );
+      }
+    }
+    expect(LAB_MARKERS.length).toBe(12);
+  });
+
+  test("each page states its factor, a worked example and its tables as static HTML", async () => {
+    for (const locale of LOCALES_BUILT) {
+      for (const marker of LAB_MARKERS) {
+        const file = fileOf(labUnitPath(marker, locale));
+        const markup = await html(file);
+        const text = visibleText(markup);
+        for (const id of ["formula", "table", "regions", "example", "notes", "faq", "sources"]) {
+          expect({ file, id, found: markup.includes(`id="${id}"`) }).toEqual({
+            file,
+            id,
+            found: true,
+          });
+        }
+        // Every table row is in the HTML, so the page works without JavaScript.
+        const rows = marker.tables.reduce((sum, table) => sum + table.values.length, 0);
+        const tables = markup.slice(markup.indexOf('id="table"'), markup.indexOf('id="regions"'));
+        expect({ file, rows: (tables.match(/<th scope="row">/g) ?? []).length }).toEqual({
+          file,
+          rows,
+        });
+        // The calculator renders with the worked example, before any script runs.
+        expect(markup).toContain('client="visible"');
+        expect(markup).toMatch(/inputmode="decimal"/i);
+        // Both languages say what the page does not do, and that it is free.
+        expect(text).toContain(
+          marker.kind === "dose" ? copyOf(locale).ui.doseScope : copyOf(locale).ui.scope,
+        );
+        expect(text).toContain(copyOf(locale).ui.free);
+      }
+    }
+  });
+
+  test("pt-PT pages write numbers with a decimal comma, English pages with a point", async () => {
+    const en = await pageText(outDir, "tools/lab-units/vitamin-d.html");
+    const pt = await pageText(outDir, "pt/tools/lab-units/vitamin-d.html");
+    expect(en).toContain("30 ng/mL is 74.9 nmol/L");
+    expect(pt).toContain("30 ng/mL são 74,9 nmol/L");
+    expect(await pageText(outDir, "pt/tools/lab-units/hba1c.html")).toContain(
+      "7% são 53 mmol/mol, e 48 mmol/mol são 6,5%",
+    );
+    expect(await pageText(outDir, "tools/lab-units/hba1c.html")).toContain(
+      "For 7% it is 154 mg/dL (8.6 mmol/L)",
+    );
+  });
+
+  test("structured data: the calculator, its questions and the breadcrumb", async () => {
+    for (const locale of LOCALES_BUILT) {
+      for (const marker of LAB_MARKERS) {
+        const path = labUnitPath(marker, locale);
+        const blocks = jsonLdBlocks(await html(fileOf(path))).map((json) => JSON.parse(json));
+        const types = blocks.map((block) => block["@type"]);
+        expect(types.slice(0, 3)).toEqual(["WebApplication", "FAQPage", "BreadcrumbList"]);
+        const app = blocks[0];
+        expect(app).toMatchObject({ url: siteUrlOf(path), isAccessibleForFree: true });
+        const faq = blocks[1];
+        expect(faq.mainEntity.length).toBeGreaterThanOrEqual(2);
+        expect(faq.mainEntity.length).toBeLessThanOrEqual(4);
+        if (locale === "pt") expect(app.inLanguage).toBe("pt-PT");
+      }
+    }
+  });
+
+  test("blood markers cite at least two https sources, linked on the page", async () => {
+    for (const marker of LAB_MARKERS) {
+      expect(marker.sources.length).toBeGreaterThanOrEqual(marker.kind === "blood" ? 2 : 1);
+      for (const locale of LOCALES_BUILT) {
+        const markup = await html(fileOf(labUnitPath(marker, locale)));
+        const sources = markup.slice(markup.indexOf('id="sources"'));
+        for (const source of marker.sources) {
+          expect(source.url).toStartWith("https://");
+          expect(sources).toContain(`href="${source.url}"`);
+        }
+      }
+    }
+  });
+
+  test("states no reference range or threshold as advice, within the wording rules", async () => {
+    const hits: string[] = [];
+    for (const locale of LOCALES_BUILT) {
+      const files = [
+        labUnitsHubPath(locale),
+        ...LAB_MARKERS.map((m) => labUnitPath(m, locale)),
+      ].map(fileOf);
+      for (const file of files) {
+        const text = withoutAllowed(await pageText(outDir, file));
+        const banned =
+          locale === "pt" ? [...BANNED_TERMS, ...BANNED_TERMS_PT, ...PT_BR_MARKERS] : BANNED_TERMS;
+        for (const term of banned) if (term.test(text)) hits.push(`${file}: ${term}`);
+        // No "normal" or "optimal" levels: the lab's own range applies.
+        if (/\b(normal|optimal|healthy|ideal) (range|level|value)/i.test(text))
+          hits.push(`${file}: range`);
+        if (/valores? (normais|ideais|ótimos)/i.test(text)) hits.push(`${file}: range`);
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+
+  test("the call to action names its place, and the hub is linked from every footer and the viewer", async () => {
+    for (const locale of LOCALES_BUILT) {
+      const markup = await html(fileOf(labUnitPath(LAB_MARKERS[0]!, locale)));
+      expect(markup).toContain(`href="${signupUrl("tools")}"`);
+      expect(markup).toContain(`href="${demoUrl("tools").replace("&", "&amp;")}"`);
+      const footer = markup.slice(markup.lastIndexOf("<footer"));
+      expect(footer).toContain(`href="${labUnitsHubPath(locale)}"`);
+    }
+  });
+
+  test("llms.txt lists every converter with its factor", async () => {
+    const text = await readFile(join(outDir, "llms.txt"), "utf8");
+    const tools = text.slice(
+      text.indexOf("## Tools"),
+      text.indexOf("\n## ", text.indexOf("## Tools") + 3),
+    );
+    expect(tools).toContain("(https://openvalens.com/tools/lab-units.md)");
+    for (const marker of LAB_MARKERS) {
+      expect(tools).toContain(`(https://openvalens.com/tools/lab-units/${marker.slug}.md)`);
+    }
+    for (const factor of [
+      "18.016",
+      "38.67",
+      "0.0113",
+      "10.93",
+      "2.496",
+      "1 µg = 40 IU",
+      "0.738",
+      "88.4",
+      "59.48",
+      "28.84",
+      "3.671",
+    ]) {
+      expect(tools).toContain(factor);
+    }
+    expect(text).toContain("(https://openvalens.com/pt/tools/lab-units.md)");
   });
 });
 

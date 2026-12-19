@@ -8,6 +8,10 @@
       "date": "2026-12-11",
       "sha256": "054927d9c84fdedcc0b70b869d0bd80ebf6a7c17f39abb0b54a5dd4514a31729"
     },
+    "apps/site/src/components/LabUnitConverter.tsx": {
+      "date": "2026-12-19",
+      "sha256": "8c2cef76aac8191ef91cd5fdf9eb41c33bb3b1d82881775a88242172d7f95f8b"
+    },
     "apps/site/src/components/pages/ArticlePage.astro": {
       "date": "2026-12-11",
       "sha256": "31ae6717bddc4a89b8e00e865913056fbe269f12272d255cfc10b0f7f4f2e5f9"
@@ -27,6 +31,14 @@
     "apps/site/src/components/pages/HomePage.astro": {
       "date": "2026-12-19",
       "sha256": "110c3a3bb408e9987cbee73645e6a1b201bd270145eeefc317fb9757a5f7cdfc"
+    },
+    "apps/site/src/components/pages/LabUnitPage.astro": {
+      "date": "2026-12-19",
+      "sha256": "6a6de0d34fe44ffd6fc8ef75e58240127cdc68b36bc5e924b5cb938716b2cefc"
+    },
+    "apps/site/src/components/pages/LabUnitsHub.astro": {
+      "date": "2026-12-19",
+      "sha256": "a343d54df7110cde79e0a69e1a4b3ad6d3bbb6991774c90cda4f7e62bad7ea09"
     },
     "apps/site/src/components/pages/LearnArticlePage.astro": {
       "date": "2026-12-19",
@@ -108,6 +120,10 @@
       "date": "2026-12-19",
       "sha256": "ee12d2ab3dfa36d41853e5e74eabec36fc677e6a080cf49e2d239af93ab89592"
     },
+    "apps/site/src/i18n/en/lab-units.ts": {
+      "date": "2026-12-19",
+      "sha256": "fa24b53cc6f8c11c0a6ce2dce8f6cd2f5bf688031309bb3b6988bac69b098442"
+    },
     "apps/site/src/i18n/en/self-hosting.ts": {
       "date": "2026-12-11",
       "sha256": "e35a3d72a1d35c6a945113a27edcc04f291b2c2028c7b09b3c91639769a17ace"
@@ -118,7 +134,11 @@
     },
     "apps/site/src/i18n/index.ts": {
       "date": "2026-12-19",
-      "sha256": "52031f7a6cf9e1a0c37e12c5bf937e80879e523d7b3e1339cfbf1acde8dd32ae"
+      "sha256": "56c1b9f498b648eaa67d241fee9159051ca5de85bd15798c8c92b6780514cf76"
+    },
+    "apps/site/src/i18n/lab-units.ts": {
+      "date": "2026-12-19",
+      "sha256": "627c13065e013e19a91781f24ccb034f8f12d318d180977f5cb609a5dcb69c9e"
     },
     "apps/site/src/i18n/pt-PT/about.ts": {
       "date": "2026-12-11",
@@ -136,6 +156,10 @@
       "date": "2026-12-19",
       "sha256": "ce855f8dd6a978a00f95743da2a4aaa2773b1ebd01b7f999ada808fe6a39ccb6"
     },
+    "apps/site/src/i18n/pt-PT/lab-units.ts": {
+      "date": "2026-12-19",
+      "sha256": "99a251f194ea13e0f849ca449d1d076174a596eebcba21e75b0510b49ac727e0"
+    },
     "apps/site/src/i18n/pt-PT/self-hosting.ts": {
       "date": "2026-12-11",
       "sha256": "1d7b1e210e209df1c37dc5837fd6b14141a823619c66e7b6cf10670f9b67dd0e"
@@ -151,6 +175,14 @@
     "apps/site/src/lib/device-pages.ts": {
       "date": "2026-12-11",
       "sha256": "14944db66ec946d96772d9fb71d3a075b649bb5aa4ee26306a060fa2030d502a"
+    },
+    "apps/site/src/lib/labUnitMath.ts": {
+      "date": "2026-12-19",
+      "sha256": "1d598ad58b0f62874f415024ae4cf8b41f39761232834d0a27a2b6c2233d42b3"
+    },
+    "apps/site/src/lib/labUnits.ts": {
+      "date": "2026-12-19",
+      "sha256": "6eedd07d465b5612a1810af76af2982417116ef32ab534f5d1e292f1849c387a"
     },
     "apps/site/src/pages/404.astro": {
       "date": "2026-12-11",
@@ -292,6 +324,14 @@
       "date": "2026-12-11",
       "sha256": "bee4ce844b44f186115299a93bfd9f02e497fb9f6d9c160480d56879b63f8592"
     },
+    "apps/site/src/pages/pt/tools/lab-units/[marker].astro": {
+      "date": "2026-12-19",
+      "sha256": "28c3e10786d6ef7089c2c48f46773654572bd5d8facca95a3955ace027479bc2"
+    },
+    "apps/site/src/pages/pt/tools/lab-units/index.astro": {
+      "date": "2026-12-19",
+      "sha256": "45b515898a17d39f74066e12bc14ce1314f789ad27a82d9feb38b903d365ae10"
+    },
     "apps/site/src/pages/self-hosting/[slug].astro": {
       "date": "2026-12-11",
       "sha256": "e98caf7b0bcf150a95bf912c8a7c09a9121316e476f7e29268e83b002cd1d7ca"
@@ -319,6 +359,14 @@
     "apps/site/src/pages/tools/health-export-viewer.astro": {
       "date": "2026-12-11",
       "sha256": "01fd27bdd12bec3d38563237f9aae46f8bee56cf0af0c23ca61e584a7a55cfd8"
+    },
+    "apps/site/src/pages/tools/lab-units/[marker].astro": {
+      "date": "2026-12-19",
+      "sha256": "af506d956c4a31b2842bb0d2940accd600e96bbf12319bce3977190ef257ad1a"
+    },
+    "apps/site/src/pages/tools/lab-units/index.astro": {
+      "date": "2026-12-19",
+      "sha256": "04c43a560280691cdd9cb85e1722fbc2d3a9cd8c4e35b17d499d707808044347"
     },
     "docs/help/ai-apps/README.md": {
       "date": "2026-12-11",
