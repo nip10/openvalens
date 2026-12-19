@@ -1,0 +1,73 @@
+---
+/**
+ * A `/learn/<category>` hub in either language (#617): the category's intro
+ * and every article in it, newest first, so no article is an orphan. A pt-PT
+ * hub lists the English-only articles too, marked as English.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import LastUpdated from "../LastUpdated.astro";
+import LearnList from "../LearnList.astro";
+import SiteFooter from "../SiteFooter.astro";
+import SiteHeader from "../SiteHeader.astro";
+import {
+  articlePath,
+  articlesFor,
+  byUpdated,
+  categoryWords,
+  LEARN_WORDS,
+  learnPath,
+  type LearnCategory,
+} from "../../lib/learn";
+import type { LearnEntry } from "../../lib/learnEntries";
+import type { Locale } from "../../lib/site";
+import { breadcrumbSchema, itemListSchema } from "../../lib/structuredData";
+
+interface Props {
+  locale: Locale;
+  category: LearnCategory;
+  all: readonly LearnEntry[];
+}
+
+const { locale, category, all } = Astro.props;
+const t = LEARN_WORDS[locale];
+const { label, intro } = categoryWords(category, locale);
+const shown = articlesFor(
+  locale,
+  all.map((item) => item.article),
+)
+  .filter((article) => article.category === category)
+  .sort((a, b) => Number(a.locale !== locale) - Number(b.locale !== locale) || byUpdated(a, b));
+const trail = [
+  { name: t.section, path: learnPath(locale) },
+  { name: label, path: learnPath(locale, category) },
+];
+---
+
+<BaseLayout
+  title={`${t.categoryTitle(label)} · OpenValens`}
+  description={intro}
+  jsonLd={[
+    breadcrumbSchema(trail, locale),
+    itemListSchema(
+      label,
+      shown.map((article) => ({ name: article.title, path: articlePath(article) })),
+    ),
+  ]}
+  lastmodFiles={shown.map((article) => article.file)}
+  lastmodDates={shown.map((article) => article.updated)}
+>
+  <SiteHeader />
+  <main id="top" class="wrap legal compare-page">
+    <article class="prose">
+      <Breadcrumbs trail={trail} />
+      <p class="eyebrow"><a href={learnPath(locale)}>{t.section}</a></p>
+      <h1>{label}</h1>
+      <p class="lede">{intro}</p>
+      <LastUpdated author />
+      <h2 id="articles">{t.articles}</h2>
+      <LearnList articles={shown} locale={locale} />
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

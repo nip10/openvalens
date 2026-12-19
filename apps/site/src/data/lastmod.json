@@ -28,6 +28,18 @@
       "date": "2026-12-19",
       "sha256": "110c3a3bb408e9987cbee73645e6a1b201bd270145eeefc317fb9757a5f7cdfc"
     },
+    "apps/site/src/components/pages/LearnArticlePage.astro": {
+      "date": "2026-12-19",
+      "sha256": "d4d98a3b706bc3b0d3dcdefcceac5f1309eef0ca741637c2b0ae9051d0401e93"
+    },
+    "apps/site/src/components/pages/LearnCategoryPage.astro": {
+      "date": "2026-12-19",
+      "sha256": "fb51498ceeb16fd9711544b1291c531db567648132be4cbf3073167f7849103a"
+    },
+    "apps/site/src/components/pages/LearnHubPage.astro": {
+      "date": "2026-12-19",
+      "sha256": "cb365d10a0c352f313a7d57b89ed7588dd2625b551f4ab0291b9e3d060dee19f"
+    },
     "apps/site/src/components/pages/SelfHostingPage.astro": {
       "date": "2026-12-11",
       "sha256": "1dadb7efc31d313a25e723764e16aa4b52ee2770729a6abaf9d747b9a12e3b20"
@@ -35,6 +47,26 @@
     "apps/site/src/components/viewer/Chart.tsx": {
       "date": "2026-12-11",
       "sha256": "95e9c28b603ee164de46002b7c1322b1d2b7cb7e007f5b7db54a6d718a62a8b1"
+    },
+    "apps/site/src/content/learn/README.md": {
+      "date": "2026-12-19",
+      "sha256": "12c8742b9464ddb51de5e895fc9d7497659c59fd1f123bc617d8dafe99cf3929"
+    },
+    "apps/site/src/content/learn/en/ai/chatgpt-claude-health-data-europe.md": {
+      "date": "2026-12-19",
+      "sha256": "c8214016269131b05b82f3edbe3eaa9400f2fa866ba160c0c1af3e734311af5d"
+    },
+    "apps/site/src/content/learn/en/labs/reference-range-vs-optimal-range.md": {
+      "date": "2026-12-19",
+      "sha256": "2b7c8ab7f81cce2d63bafd4b95d88b15814b087192c78d0e4b0629526c41fb12"
+    },
+    "apps/site/src/content/learn/pt/ai/chatgpt-claude-dados-de-saude-europa.md": {
+      "date": "2026-12-19",
+      "sha256": "09f1142d9ed1a88ee6bd28b32f2b5def91a5fcb5e38bc69c8c2dc0a758e4a220"
+    },
+    "apps/site/src/content/learn/pt/labs/valores-de-referencia.md": {
+      "date": "2026-12-19",
+      "sha256": "c58d87a531640e3b5193e9b6504f1d90fd2124fa5e06140672221a700a4eb684"
     },
     "apps/site/src/content/pt/ai-apps.md": {
       "date": "2026-12-11",
@@ -86,7 +118,7 @@
     },
     "apps/site/src/i18n/index.ts": {
       "date": "2026-12-19",
-      "sha256": "b44c0dc4fa8da4c506b671e47ec6626847eaf6443160efc1993e30770d005b41"
+      "sha256": "52031f7a6cf9e1a0c37e12c5bf937e80879e523d7b3e1339cfbf1acde8dd32ae"
     },
     "apps/site/src/i18n/pt-PT/about.ts": {
       "date": "2026-12-11",
@@ -184,6 +216,18 @@
       "date": "2026-12-11",
       "sha256": "48afa48f615f3f8df69a8d562ab14486229d73c96eb71fb5a2bc6ed290d682bf"
     },
+    "apps/site/src/pages/learn/[category].astro": {
+      "date": "2026-12-19",
+      "sha256": "8d78df988173cd336578b22b3c9b812461d0685a5bee0e5b931c416b5f83f0ee"
+    },
+    "apps/site/src/pages/learn/[category]/[slug].astro": {
+      "date": "2026-12-19",
+      "sha256": "c143581025a39aeae57d082526f8c3529a49765f8358a33b82c9c14208745575"
+    },
+    "apps/site/src/pages/learn/index.astro": {
+      "date": "2026-12-19",
+      "sha256": "7250dc1654a3a6dbe322df778427c2c964c23a5aec0e7596fcb257a9a8d47730"
+    },
     "apps/site/src/pages/preventive-care/[region].astro": {
       "date": "2026-12-11",
       "sha256": "9bf9b899ff29b99ac3bf05b9383f1b5af4c520e061e998628c7b68e90687ac0a"
@@ -223,6 +267,18 @@
     "apps/site/src/pages/pt/index.astro": {
       "date": "2026-12-11",
       "sha256": "8d555be0faa00ed81855168e0c1881d2c37e3090e8e07b444c456ff813676c50"
+    },
+    "apps/site/src/pages/pt/learn/[category].astro": {
+      "date": "2026-12-19",
+      "sha256": "41cb0309bc3447dc26039f708df6372217d851e48aadc54790963a81452a6a52"
+    },
+    "apps/site/src/pages/pt/learn/[category]/[slug].astro": {
+      "date": "2026-12-19",
+      "sha256": "cbadef8ebaa119c2a674bb6903075c39c79eee304c1412d76512f651f7d7e16e"
+    },
+    "apps/site/src/pages/pt/learn/index.astro": {
+      "date": "2026-12-19",
+      "sha256": "e3b2698e4408306c3bddaa071dcd89ac666cdc6547175c2bdb69b178b62577bc"
     },
     "apps/site/src/pages/pt/preventive-care/portugal.astro": {
       "date": "2026-12-11",

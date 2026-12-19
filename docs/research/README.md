@@ -23,3 +23,4 @@ These documents inform product decisions. They are not clinical guidance and not
 | [Trademark knockout search, 2026-10-25](trademark-knockout-2026-10-25.md)                                 | #102                                                        |
 | [AI answer panel](ai-answer-panel.md) (monthly)                                                           | #584                                                        |
 | [Comparison research](comparisons/README.md)                                                              | #589                                                        |
+| [Content demand, 2026-12](content-demand-2026-12.md)                                                      | #615, #617                                                  |

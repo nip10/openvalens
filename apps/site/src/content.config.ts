@@ -11,6 +11,14 @@
  * - The pt-PT pages written in Markdown (#595), in `src/content/pt`: the
  *   AI-apps page and the Portugal checklist. Their links are site paths.
  *
+ * - The `/learn` articles (#617), in `src/content/learn/<locale>/<category>/<slug>.md`:
+ *   both languages in one folder tree inside the site, not in `docs/`. They are
+ *   site content, not product documentation, so they stay out of the wiki that
+ *   `docs/` syncs to; one tree with one schema keeps each article's English and
+ *   pt-PT files side by side, paired by `translationKey`, and the slug may
+ *   differ by language. The schema and the checks are in `lib/learn.ts`; the
+ *   folder's README is the authoring guide.
+ *
  * Relative links are rewritten by `docs-markdown.ts` and `helpMarkdown.ts`.
  */
 import { defineCollection } from "astro:content";
@@ -19,6 +27,7 @@ import { z } from "astro/zod";
 
 import { DOC_SECTIONS } from "./lib/docs";
 import { HELP_SECTIONS } from "./lib/help";
+import { LEARN_CONTENT_DIR, learnArticleSchema } from "./lib/learn";
 
 function docsCollection(dir: string) {
   return defineCollection({
@@ -70,4 +79,13 @@ export const collections = {
   exportGuides: helpCollection(HELP_SECTIONS.export.dir),
   templates: helpCollection(HELP_SECTIONS.templates.dir),
   preventiveCare: helpCollection(HELP_SECTIONS["preventive-care"].dir),
+  // `en/labs/reference-ranges`; the folder's README is not an article.
+  learn: defineCollection({
+    loader: glob({
+      pattern: "{en,pt}/*/*.md",
+      base: `./${LEARN_CONTENT_DIR}`,
+      generateId: ({ entry }) => entry.replace(/\.md$/, ""),
+    }),
+    schema: learnArticleSchema,
+  }),
 };

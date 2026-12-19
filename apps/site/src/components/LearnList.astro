@@ -1,0 +1,50 @@
+---
+/**
+ * A list of `/learn` articles (#617) on a hub: each title linked, with its
+ * description, category and the day it was checked. On a pt-PT hub, an
+ * English-only article is marked as English.
+ */
+import { formatDate } from "../i18n";
+import { articlePath, categoryWords, LEARN_WORDS, type LearnArticle } from "../lib/learn";
+import type { Locale } from "../lib/site";
+
+interface Props {
+  articles: readonly LearnArticle[];
+  locale: Locale;
+  /** Show each article's category (the main hub). */
+  showCategory?: boolean;
+}
+
+const { articles, locale, showCategory = false } = Astro.props;
+const t = LEARN_WORDS[locale];
+---
+
+<ul class="compare-list learn-list">
+  {
+    articles.map((article) => {
+      const english = article.locale !== locale;
+      return (
+        <li>
+          <h3>
+            <a href={articlePath(article)} hreflang={english ? "en" : undefined}>
+              {article.title}
+            </a>
+          </h3>
+          <p>{article.description}</p>
+          <p class="meta">
+            {showCategory && <>{categoryWords(article.category, locale).label} · </>}
+            {english && <>{t.englishOnly} · </>}
+            {t.checked} <time datetime={article.updated}>{formatDate(article.updated, locale)}</time>
+          </p>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .learn-list h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+  }
+</style>

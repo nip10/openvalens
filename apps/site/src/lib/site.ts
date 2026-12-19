@@ -28,7 +28,9 @@ export type CtaSection =
   // The help pages (#590): `export-garmin`, `templates-blood-test-tracker`, `preventive-care-us`.
   | `export-${string}`
   | `templates-${string}`
-  | `preventive-care-${string}`;
+  | `preventive-care-${string}`
+  // The `/learn` articles (#617).
+  | "learn";
 
 /** The Cloud sign-up link for a call to action in `section`. */
 export function signupUrl(section: CtaSection): string {

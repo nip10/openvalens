@@ -4,8 +4,9 @@
  * `package.json`, and `scripts/postbuild.ts` fails the build when a block does
  * not parse or disagrees with the page or with those sources.
  *
- * No ratings, reviews or FAQ entries: the site shows none, and Google stopped
- * showing FAQ rich results in 2026.
+ * No ratings or reviews: the site shows none. FAQ entries only where a page
+ * prints its questions and answers (the `/learn` articles, #617): Google
+ * stopped showing FAQ rich results in 2026, but answer engines still read them.
  *
  * A pt-PT page (#595) states the same facts and prices, with its names in
  * Portuguese and `inLanguage: "pt-PT"`; the nodes it shares with the English
@@ -317,6 +318,71 @@ export function selfHostedSoftwareSchema(locale: Locale = "en"): JsonLd {
       url,
     },
     publisher: { "@id": ORGANIZATION_ID },
+  };
+}
+
+/** What a `/learn` article (#617) states about itself, for its JSON-LD. */
+export type LearnPageFacts = {
+  path: string;
+  title: string;
+  description: string;
+  locale: Locale;
+  /** The day it was last checked against its sources (`updated`). */
+  checked: string;
+  /** The page's change date (`dcterms.modified`). */
+  modified: string;
+  /** Who checked it: the OpenValens team, or a named person. */
+  reviewed: string;
+  /** A YMYL category: a MedicalWebPage with its review date and reviewer. */
+  medical: boolean;
+  /** The source URLs, each linked on the page. */
+  sources: readonly string[];
+};
+
+/**
+ * A `/learn` article: a MedicalWebPage (with `lastReviewed` and `reviewedBy`)
+ * for the lab, wearable, nutrition and preventive-care pages, an Article for
+ * the others. `citation` lists the sources the page links.
+ */
+export function learnPageSchema(page: LearnPageFacts): JsonLd {
+  const team = page.reviewed === "OpenValens team";
+  const reviewer = team
+    ? { "@type": "Organization", "@id": ORGANIZATION_ID, name: SITE_NAME }
+    : { "@type": "Person", name: page.reviewed };
+  return {
+    "@context": "https://schema.org",
+    "@type": page.medical ? "MedicalWebPage" : "Article",
+    ...(page.medical ? {} : { headline: page.title }),
+    name: page.title,
+    description: page.description,
+    url: siteUrl(page.path),
+    inLanguage: LOCALES[page.locale].hreflang,
+    dateModified: page.modified,
+    ...(page.medical
+      ? { lastReviewed: page.checked, reviewedBy: reviewer }
+      : { author: team ? { "@id": ORGANIZATION_ID } : reviewer }),
+    publisher: { "@id": ORGANIZATION_ID },
+    isPartOf: { "@id": WEBSITE_ID },
+    citation: [...page.sources],
+  };
+}
+
+/** The questions and answers a page prints, word for word (`postbuild.ts` checks it). */
+export function faqPageSchema(
+  path: string,
+  faq: readonly { q: string; a: string }[],
+  locale: Locale,
+): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    url: siteUrl(path),
+    inLanguage: LOCALES[locale].hreflang,
+    mainEntity: faq.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
   };
 }
 

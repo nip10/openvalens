@@ -31,6 +31,11 @@ type Entry =
   | { page: string }
   /** The pages one level under `prefix`, in the order the page `orderedBy` links them. */
   | { childrenOf: string; orderedBy?: string }
+  /**
+   * Every page under `prefix`, at any depth, by path: each `/learn` category hub
+   * followed by its articles (#617).
+   */
+  | { under: string }
   /** A link that is not a page of this site (or a part of one). */
   | { title: string; url: string; description: string; mustExist?: string };
 
@@ -72,6 +77,7 @@ export const LLMS_SECTIONS: readonly Section[] = [
       { childrenOf: "/ai-apps/guides", orderedBy: "/ai-apps" },
     ],
   },
+  { title: "Learn", entries: [{ page: "/learn" }, { under: "/learn" }] },
   { title: "Self-hosting", entries: [{ page: "/self-hosting" }, { childrenOf: "/self-hosting" }] },
   { title: "Compare", entries: [{ page: "/compare" }, { childrenOf: "/compare" }] },
   {
@@ -98,6 +104,8 @@ export const LLMS_SECTIONS: readonly Section[] = [
       { page: "/pt/self-hosting" },
       { page: "/pt/ai-apps" },
       { page: "/pt/preventive-care/portugal" },
+      { page: "/pt/learn" },
+      { under: "/pt/learn" },
       { page: "/pt/about" },
       { page: "/pt/editorial-policy" },
       { page: "/pt/support" },
@@ -105,13 +113,18 @@ export const LLMS_SECTIONS: readonly Section[] = [
   },
 ];
 
-/** The sections whose pages `/llms-full.txt` holds: guides and reference rendered from docs/. */
+/**
+ * The sections whose pages `/llms-full.txt` holds: guides and reference
+ * rendered from docs/, and the `/learn` articles in both languages (#617).
+ */
 export const LLMS_FULL_SECTIONS = [
   "/ai-apps",
   "/self-hosting",
   "/export",
   "/templates",
   "/preventive-care",
+  "/learn",
+  "/pt/learn",
 ] as const;
 
 export function inLlmsFull(path: string): boolean {
@@ -174,11 +187,13 @@ export function buildLlmsTxt(
     const paths =
       "page" in entry
         ? [entry.page]
-        : childrenOf(entry.childrenOf, entry.orderedBy ?? entry.childrenOf, pages).filter(
-            (path) => !listed.has(path),
-          );
-    if ("childrenOf" in entry && paths.length === 0) {
-      problems.push(`llms.txt lists the pages under ${entry.childrenOf}, and none is built`);
+        : ("under" in entry
+            ? [...pages.keys()].filter((path) => path.startsWith(`${entry.under}/`)).sort()
+            : childrenOf(entry.childrenOf, entry.orderedBy ?? entry.childrenOf, pages)
+          ).filter((path) => !listed.has(path));
+    if (!("page" in entry) && paths.length === 0) {
+      const prefix = "under" in entry ? entry.under : entry.childrenOf;
+      problems.push(`llms.txt lists the pages under ${prefix}, and none is built`);
     }
     return paths.flatMap((path) => {
       const page = pages.get(path);
@@ -208,7 +223,7 @@ export function buildLlmsTxt(
     link(
       "Full text of the guides",
       `${SITE_URL}/llms-full.txt`,
-      "The AI-app, MCP, self-hosting, export and preventive-care pages above, as one Markdown file.",
+      "The AI-app, MCP, self-hosting, export, preventive-care and Learn pages above, as one Markdown file.",
     ),
     link("Source code", GITHUB_URL, "The server, web app and phone apps, under the GNU AGPL."),
     "",
@@ -246,7 +261,7 @@ export function buildLlmsFullTxt(
     "",
     `> ${oneLine(oneLiner)}`,
     "",
-    "The full text of the AI-app, MCP, self-hosting, export and preventive-care pages on openvalens.com, one page after another. The index is https://openvalens.com/llms.txt.",
+    "The full text of the AI-app, MCP, self-hosting, export, preventive-care and Learn pages on openvalens.com, one page after another. The index is https://openvalens.com/llms.txt.",
     "",
     ...parts,
   ].join("\n");

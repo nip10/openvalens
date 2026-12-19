@@ -77,6 +77,10 @@ export const TRANSLATED_PAGES = [
   "/devices/*/*",
   "/self-hosting",
   "/ai-apps",
+  // The `/learn` hubs (#617). Articles pair by `translationKey`, so their slugs may
+  // differ by language: each passes its own alternates (`lib/learn.ts`).
+  "/learn",
+  "/learn/*",
   "/preventive-care/portugal",
 ] as const;
 

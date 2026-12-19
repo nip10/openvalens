@@ -1,0 +1,9 @@
+---
+/** `/learn` (#617): `LearnHubPage.astro` in English. */
+import LearnHubPage from "../../components/pages/LearnHubPage.astro";
+import { learnEntries } from "../../lib/learnEntries";
+
+const all = await learnEntries();
+---
+
+<LearnHubPage locale="en" all={all} />
