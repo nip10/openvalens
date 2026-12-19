@@ -2277,6 +2277,15 @@ msgstr "Adicione um objetivo com um alvo para ver o progresso dos objetivos."
 msgid "Add a goal, or resume a paused one below."
 msgstr "Adicione um objetivo ou retome um que esteja em pausa, mais abaixo."
 
+#: apps/web/src/routes/_auth/records/labs.tsx
+msgid "Add a marker"
+msgstr "Adicionar um marcador"
+
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/routes/_auth/records/labs.tsx
+msgid "Add a marker…"
+msgstr "Adicionar um marcador…"
+
 #: apps/web/src/routes/_auth/private-measurements.tsx
 msgid "Add a measurement"
 msgstr "Adicionar uma medição"
@@ -2404,7 +2413,6 @@ msgid "Add plain water"
 msgstr "Adicionar água simples"
 
 #: apps/native/app/(drawer)/records/activity.tsx
-#: apps/native/app/(drawer)/records/labs.tsx
 #: apps/native/app/(drawer)/records/vitals.tsx
 msgid "Add reading"
 msgstr "Adicionar leitura"
@@ -2755,10 +2763,20 @@ msgstr "Utilização de IA"
 msgid "AI, reminders and usage analytics. All off until you turn them on."
 msgstr "IA, lembretes e análise de utilização. Tudo desligado até os ligar."
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Albumin"
+msgstr "Albumina"
+
 #: packages/api/src/presenters/drinks.ts
 #: packages/api/src/presenters/nutrition-diary.ts
 msgid "Alcohol"
 msgstr "Álcool"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Alkaline phosphatase"
+msgstr "Fosfatase alcalina"
 
 #: apps/web/src/routes/_auth/records/timeline.tsx
 msgid "All"
@@ -2879,6 +2897,11 @@ msgstr "Também registado"
 msgid "Also your readiness check-in"
 msgstr "Também é o seu check-in de prontidão"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "ALT"
+msgstr "ALT"
+
 #. safety
 #: packages/api/src/presenters/coach-settings.ts
 msgid "Always"
@@ -2990,6 +3013,11 @@ msgstr "Plano anual"
 msgid "another member"
 msgstr "outro membro"
 
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/routes/_auth/records/labs.tsx
+msgid "Another unit"
+msgstr "Outra unidade"
+
 #: apps/native/app/(drawer)/profile.tsx
 #: apps/web/src/components/wellness-profile-editor.tsx
 msgid "Answered"
@@ -3037,6 +3065,11 @@ msgstr "API desligada"
 #: apps/web/src/routes/index.tsx
 msgid "API Status"
 msgstr "Estado da API"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Apolipoprotein B (ApoB)"
+msgstr "Apolipoproteína B (ApoB)"
 
 #: apps/native/components/language-section.tsx
 #: apps/web/src/components/language-section.tsx
@@ -3195,6 +3228,11 @@ msgstr "Atribuir esta associação guardada a {capturedModelLabel}? Só continue
 #: apps/native/components/direct-device-settings.tsx
 msgid "Assign to this device"
 msgstr "Atribuir a este dispositivo"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "AST"
+msgstr "AST"
 
 #: apps/native/components/goal-editor.tsx
 #: apps/web/src/routes/_auth/-goal-editor.tsx
@@ -3832,6 +3870,11 @@ msgctxt "carbohydrate letter"
 msgid "C"
 msgstr "H"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "C-reactive protein (CRP)"
+msgstr "Proteína C reativa (PCR)"
+
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 msgid "Cached diary data will be removed from this device. Saved entries stay on the server."
 msgstr "Os dados do diário guardados em cache serão removidos deste dispositivo. Os registos guardados mantêm-se no servidor."
@@ -3846,6 +3889,11 @@ msgid "Caffeine and alcohol totals are hidden while numbers are hidden."
 msgstr "Os totais de cafeína e de álcool estão ocultos enquanto os números estão ocultos."
 
 #: packages/api/src/presenters/micronutrients.ts
+msgid "Calcium"
+msgstr "Cálcio"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
 msgid "Calcium"
 msgstr "Cálcio"
 
@@ -4358,6 +4406,7 @@ msgstr "Escolha um grupo"
 msgid "Choose a JPEG or PNG photo up to 10 MB. Nothing was sent."
 msgstr "Escolha uma fotografia JPEG ou PNG até 10 MB. Nada foi enviado."
 
+#: apps/native/app/log-lab-result.tsx
 #: apps/web/src/routes/_auth/records/labs.tsx
 msgid "Choose a marker"
 msgstr "Escolha um marcador"
@@ -4423,6 +4472,11 @@ msgstr "Escolha um suplemento."
 msgid "Choose a tracker"
 msgstr "Escolha um acompanhamento"
 
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/routes/_auth/records/labs.tsx
+msgid "Choose a unit"
+msgstr "Escolha uma unidade"
+
 #: apps/native/app/quick-log.tsx
 #: apps/native/components/trackers/tracker-log-form.tsx
 #: apps/web/src/components/trackers/tracker-log-form.tsx
@@ -4479,6 +4533,11 @@ msgstr "Escolher data do diário"
 #: apps/native/app/(drawer)/exports.tsx
 msgid "Choose domains and a format, then download."
 msgstr "Escolha os domínios e um formato e depois transfira."
+
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/routes/_auth/records/labs.tsx
+msgid "Choose from the list"
+msgstr "Escolha da lista"
 
 #: apps/web/src/components/product-settings-form.tsx
 msgid "Choose how weight and distance are displayed."
@@ -4629,6 +4688,7 @@ msgstr "Decisão do profissional de saúde em situações específicas"
 #: apps/native/app/(drawer)/goals.tsx
 #: apps/native/app/(drawer)/trackers.tsx
 #: apps/native/app/check-in.tsx
+#: apps/native/app/log-lab-result.tsx
 #: apps/native/app/modal.tsx
 #: apps/native/app/quick-log.tsx
 #: apps/native/components/change-server.tsx
@@ -5302,6 +5362,11 @@ msgstr "Não foi possível ativar o seu espaço de trabalho. Tente novamente."
 #: apps/web/src/components/ai-app-drafts.tsx
 msgid "Could not add the exercise. Try again."
 msgstr "Não foi possível adicionar o exercício. Tente novamente."
+
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/routes/_auth/records/labs.tsx
+msgid "Could not add the marker."
+msgstr "Não foi possível adicionar o marcador."
 
 #: apps/native/components/change-server.tsx
 msgid "Could not change server. Your data on this phone was kept. Try again."
@@ -6137,11 +6202,11 @@ msgstr "Não foi possível guardar a definição. Tente novamente."
 
 #: apps/native/app/(drawer)/(tabs)/body.tsx
 #: apps/native/app/(drawer)/records/activity.tsx
-#: apps/native/app/(drawer)/records/labs.tsx
 #: apps/native/app/(drawer)/records/vitals.tsx
 #: apps/native/app/(drawer)/settings.tsx
 #: apps/native/app/(drawer)/supplements.tsx
 #: apps/native/app/(drawer)/workouts.tsx
+#: apps/native/app/log-lab-result.tsx
 #: apps/native/components/blood-pressure-section.tsx
 #: apps/native/components/manual-sleep-section.tsx
 #: apps/native/components/onboarding/steps.tsx
@@ -6523,6 +6588,11 @@ msgid "Creating…"
 msgstr "A criar…"
 
 #: packages/api/src/presenters/care-links.ts
+msgid "Creatinine"
+msgstr "Creatinina"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
 msgid "Creatinine"
 msgstr "Creatinina"
 
@@ -7812,6 +7882,11 @@ msgstr "A EFSA é a escolha habitual na UE, no EEE e no Reino Unido; a NASEM nos
 msgid "EFSA is the usual choice in the EU, EEA and UK; NASEM in the United States. Pick the group that fits you."
 msgstr "A EFSA é a escolha habitual na UE, no EEE e no Reino Unido; a NASEM nos Estados Unidos. Escolha o grupo que se aplica a si."
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "eGFR"
+msgstr "TFGe"
+
 #: apps/native/app/(drawer)/sharing.tsx
 #: apps/native/components/sign-in.tsx
 #: apps/native/components/sign-up.tsx
@@ -8245,6 +8320,11 @@ msgstr "A apagar…"
 msgid "Espresso"
 msgstr "Café expresso"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "ESR"
+msgstr "VS (velocidade de sedimentação)"
+
 #: packages/api/src/presenters/cycle.ts
 msgid "Estimate"
 msgstr "Estimativa"
@@ -8653,6 +8733,11 @@ msgstr "Funcionalidades"
 msgid "Female"
 msgstr "Feminino"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Ferritin"
+msgstr "Ferritina"
+
 #: packages/api/src/presenters/nutrition-templates.ts
 msgid "Fetch recipe"
 msgstr "Obter receita"
@@ -8793,6 +8878,11 @@ msgstr "Fluxo (opcional)"
 #: apps/web/src/routes/_auth/cycle.tsx
 msgid "Flow not recorded"
 msgstr "Fluxo não registado"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Folate"
+msgstr "Ácido fólico"
 
 #: apps/native/app/(drawer)/(tabs)/_layout.tsx
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
@@ -8951,6 +9041,16 @@ msgstr "Fragmentado"
 #: packages/api/src/presenters/nutrition-diary.ts
 msgid "Free sugars"
 msgstr "Açúcares livres"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Free T3"
+msgstr "T3 livre"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Free T4"
+msgstr "T4 livre"
 
 #: apps/web/src/components/billing-plan-view.tsx
 msgid "Free trial"
@@ -9126,6 +9226,11 @@ msgstr "Primeiros passos"
 msgid "Get the phone app"
 msgstr "Obtenha a aplicação para telemóvel"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "GGT"
+msgstr "GGT"
+
 #: apps/native/components/trackers/tracker-editor.tsx
 #: apps/web/src/components/trackers/tracker-editor.tsx
 msgid "Give the tracker a name, up to 40 characters."
@@ -9140,6 +9245,11 @@ msgid "GloryFit history (steps, heart rate and sleep) syncs automatically while 
 msgstr "O histórico GloryFit (passos, frequência cardíaca e sono) sincroniza automaticamente enquanto ligado. Os registos são guardados em lotes e só são enviados quando toca em “Tentar enviar novamente”."
 
 #: packages/api/src/presenters/care-links.ts
+msgid "Glucose"
+msgstr "Glicose"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
 msgid "Glucose"
 msgstr "Glicose"
 
@@ -9343,6 +9453,16 @@ msgstr "Ginoide (ancas)"
 msgid "Habits"
 msgstr "Hábitos"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Haematocrit"
+msgstr "Hematócrito"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Haemoglobin"
+msgstr "Hemoglobina"
+
 #: packages/api/src/presenters/body-map.ts
 msgid "Hamstrings"
 msgstr "Isquiotibiais"
@@ -9360,6 +9480,16 @@ msgstr "Tem um código de início de sessão?"
 #: packages/api/src/presenters/care-links.ts
 msgid "HbA1c"
 msgstr "HbA1c"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "HbA1c"
+msgstr "HbA1c"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "HDL cholesterol"
+msgstr "Colesterol HDL"
 
 #: packages/api/src/presenters/body-map.ts
 msgctxt "dexa region"
@@ -9821,6 +9951,11 @@ msgstr "Como se sente (check-in)"
 #: packages/api/src/presenters/wellness-profile.ts
 msgid "How you'll add data"
 msgstr "Como vai adicionar dados"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "hs-CRP"
+msgstr "PCR de alta sensibilidade"
 
 #: apps/native/components/direct-device-settings.tsx
 msgid "Huawei authentication needs the device MAC address, which this platform does not expose. Sync is only available on Android."
@@ -10308,6 +10443,11 @@ msgstr "As predefinições da instância afetam a forma como o peso, a distânci
 msgid "Instructions (optional)"
 msgstr "Instruções (opcional)"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Insulin"
+msgstr "Insulina"
+
 #: apps/native/app/(drawer)/settings.tsx
 #: apps/native/app/(drawer)/settings/devices.tsx
 msgid "Integrations"
@@ -10439,6 +10579,11 @@ msgid "Inviting…"
 msgstr "A convidar…"
 
 #: packages/api/src/presenters/micronutrients.ts
+msgid "Iron"
+msgstr "Ferro"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
 msgid "Iron"
 msgstr "Ferro"
 
@@ -10907,6 +11052,11 @@ msgstr "lb, milhas"
 msgid "LDL cholesterol"
 msgstr "Colesterol LDL"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "LDL cholesterol"
+msgstr "Colesterol LDL"
+
 #: apps/web/src/routes/_auth/body.tsx
 #: packages/api/src/presenters/body-map.ts
 msgid "Lean mass"
@@ -11182,6 +11332,11 @@ msgctxt "lab panel"
 msgid "Lipids"
 msgstr "Lípidos"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Lipoprotein(a)"
+msgstr "Lipoproteína(a)"
+
 #. safety
 #: packages/api/src/presenters/preventive-care.ts
 msgid "Little or no benefit"
@@ -11364,6 +11519,7 @@ msgid "Location and other photo details are removed before sending. The photo is
 msgstr "A localização e outros detalhes da fotografia são removidos antes do envio. A fotografia não é guardada aqui e nenhum valor nutricional ou tamanho de porção vem da resposta. O fornecedor processa-a segundo os seus próprios termos."
 
 #: apps/native/app/(drawer)/(tabs)/_layout.tsx
+#: apps/native/app/(drawer)/records/labs.tsx
 #: apps/native/app/(drawer)/trackers/[trackerId].tsx
 #: apps/native/app/quick-log.tsx
 #: apps/native/components/trackers/tracker-log-form.tsx
@@ -11398,6 +11554,8 @@ msgstr "Registar {number} como…"
 msgid "Log a glass of water, take your next supplement or open the log in one tap."
 msgstr "Registe um copo de água, tome o próximo suplemento ou abra o registo com um toque."
 
+#: apps/native/app/(drawer)/records/labs.tsx
+#: apps/native/app/log-lab-result.tsx
 #: apps/web/src/routes/_auth/records/labs.tsx
 msgid "Log a lab result"
 msgstr "Registar uma análise"
@@ -11418,6 +11576,11 @@ msgstr "Registe um período para ver o histórico do seu ciclo."
 #: apps/web/src/routes/_auth/cycle.tsx
 msgid "Log a period with + to see your cycle here."
 msgstr "Registe um período com + para ver o seu ciclo aqui."
+
+#: apps/native/app/(drawer)/records/labs.tsx
+#: apps/web/src/routes/_auth/records/labs.tsx
+msgid "Log a result from your report: pick the marker, or add your own, with the unit your lab prints."
+msgstr "Registe um resultado da sua análise: escolha o marcador, ou adicione o seu, com a unidade que o laboratório imprime."
 
 #: apps/web/src/routes/_auth/workouts.tsx
 msgid "Log a session"
@@ -11871,6 +12034,7 @@ msgstr "marcado como completo"
 msgid "Marked complete"
 msgstr "Marcado como completo"
 
+#: apps/native/app/log-lab-result.tsx
 #: apps/web/src/routes/_auth/records/labs.tsx
 #: packages/api/src/presenters/log-kinds.ts
 msgid "Marker"
@@ -11878,8 +12042,8 @@ msgstr "Marcador"
 
 #: apps/native/app/(drawer)/records/labs.tsx
 #: apps/web/src/routes/_auth/records/labs.tsx
-msgid "Markers appear here once a lab reading is recorded for your account. Importing lab reports is not available yet."
-msgstr "Os marcadores aparecem aqui quando for registada uma leitura de análises na sua conta. Ainda não é possível importar relatórios de análises."
+msgid "Markers you added that have no results yet."
+msgstr "Marcadores que adicionou e que ainda não têm resultados."
 
 #: packages/api/src/presenters/nutrition-templates.ts
 msgid "Match every imported ingredient to a food before saving."
@@ -11953,6 +12117,11 @@ msgstr "Pode mudar"
 #: packages/api/src/presenters/preventive-care.ts
 msgid "May help slightly"
 msgstr "Pode ajudar ligeiramente"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "MCV"
+msgstr "VGM"
 
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 #: apps/native/components/ai-app-drafts.tsx
@@ -12519,6 +12688,11 @@ msgstr "O meu acompanhamento"
 msgid "Name"
 msgstr "Nome"
 
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/routes/_auth/records/labs.tsx
+msgid "Name as printed on your report"
+msgstr "Nome tal como aparece no boletim"
+
 #: apps/web/src/components/display-name-field.tsx
 msgid "Name saved"
 msgstr "Nome guardado"
@@ -12651,6 +12825,11 @@ msgstr "Novo alimento"
 #: apps/web/src/routes/_auth/goals.index.tsx
 msgid "New goal"
 msgstr "Nova meta"
+
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/routes/_auth/records/labs.tsx
+msgid "New marker"
+msgstr "Novo marcador"
 
 #: packages/email/src/templates/ai-app-key-created.tsx
 msgid "New personal API key"
@@ -13037,8 +13216,8 @@ msgstr "Nenhum item da sua região corresponde ao que partilhou."
 
 #: apps/native/app/(drawer)/records/labs.tsx
 #: apps/web/src/routes/_auth/records/labs.tsx
-msgid "No lab markers yet"
-msgstr "Ainda sem marcadores de análises"
+msgid "No lab results yet"
+msgstr "Ainda sem resultados de análises"
 
 #: packages/api/src/presenters/body-map.ts
 msgid "No logged sets"
@@ -13389,6 +13568,11 @@ msgstr "Ainda não há treinos"
 msgid "No, I'm under 18"
 msgstr "Não, tenho menos de 18 anos"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Non-HDL cholesterol"
+msgstr "Colesterol não-HDL"
+
 #: apps/native/app/(drawer)/nutrition-targets.tsx
 #: apps/web/src/components/admin-backup-status.tsx
 #: apps/web/src/components/ai-apps-view.tsx
@@ -13522,9 +13706,18 @@ msgstr "Não encontrado"
 msgid "Not granted"
 msgstr "Não concedido"
 
+#: apps/web/src/routes/_auth/records/labs.tsx
+msgid "Not listed"
+msgstr "Não está na lista"
+
 #: apps/native/components/direct-device-settings.tsx
 msgid "Not listed in the Gadgetbridge catalog."
 msgstr "Não consta no catálogo do Gadgetbridge."
+
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/routes/_auth/records/labs.tsx
+msgid "Not listed: type its name"
+msgstr "Não está na lista: escreva o nome"
 
 #: apps/web/src/routes/_auth/foods.tsx
 msgid "Not logged yet"
@@ -13963,8 +14156,8 @@ msgstr "As observações descrevem apenas a cronologia registada. Não são acon
 
 #: apps/native/app/(drawer)/(tabs)/body.tsx
 #: apps/native/app/(drawer)/records/activity.tsx
-#: apps/native/app/(drawer)/records/labs.tsx
 #: apps/native/app/(drawer)/records/vitals.tsx
+#: apps/native/app/log-lab-result.tsx
 #: apps/native/components/blood-pressure-section.tsx
 #: apps/web/src/routes/_auth/private-measurements.tsx
 #: apps/web/src/routes/_auth/records/labs.tsx
@@ -15112,6 +15305,11 @@ msgstr "Planeie um treino que quer repetir e inicie-o com um toque."
 msgid "Plan this week's workouts around a readiness of {score}"
 msgstr "Planeie os treinos desta semana com uma prontidão de {score}"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Platelets"
+msgstr "Plaquetas"
+
 #: packages/api/src/presenters/coach-settings.ts
 msgid "Plays it safe; avoids pushing limits."
 msgstr "Joga pelo seguro; evita forçar limites."
@@ -15166,6 +15364,11 @@ msgid "Possible duplicate: a device recorded sleep at the same time. The device 
 msgstr "Possível duplicado: um dispositivo registou sono à mesma hora. A noite do dispositivo é a que conta nos seus totais."
 
 #: packages/api/src/presenters/micronutrients.ts
+msgid "Potassium"
+msgstr "Potássio"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
 msgid "Potassium"
 msgstr "Potássio"
 
@@ -15495,6 +15698,11 @@ msgstr "Provisório · {0} de {1} dias abrangidos."
 #: apps/web/src/routes/_auth/goals.$goalId.tsx
 msgid "Provisional: {0} of {1} days covered."
 msgstr "Provisório: {0} de {1} dias abrangidos."
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "PSA"
+msgstr "PSA"
 
 #. safety
 #: packages/api/src/presenters/preventive-care.ts
@@ -15957,6 +16165,11 @@ msgstr "Pontuação de recuperação, VFC noturna, frequência cardíaca em repo
 msgid "Recurring"
 msgstr "Recorrente"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Red blood cells"
+msgstr "Eritrócitos"
+
 #: apps/web/src/components/magic-link-form.tsx
 #: apps/web/src/routes/index.tsx
 msgid "Redeem invitation"
@@ -16392,6 +16605,11 @@ msgstr "Restaurar acompanhamento"
 #: apps/web/src/components/ai-apps-view.tsx
 msgid "Result"
 msgstr "Resultado"
+
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/routes/_auth/records/labs.tsx
+msgid "Results for this marker are kept in this unit, exactly as you type them."
+msgstr "Os resultados deste marcador ficam guardados nesta unidade, exatamente como os escreve."
 
 #: packages/api/src/presenters/modules.ts
 msgid "Results with the lab's ranges"
@@ -16929,10 +17147,10 @@ msgstr "Sauna"
 #: apps/native/app/(drawer)/preventive-care.tsx
 #: apps/native/app/(drawer)/profile.tsx
 #: apps/native/app/(drawer)/records/activity.tsx
-#: apps/native/app/(drawer)/records/labs.tsx
 #: apps/native/app/(drawer)/records/vitals.tsx
 #: apps/native/app/(drawer)/settings.tsx
 #: apps/native/app/(drawer)/supplements.tsx
+#: apps/native/app/log-lab-result.tsx
 #: apps/native/app/quick-log.tsx
 #: apps/native/components/active-workout.tsx
 #: apps/native/components/blood-pressure-section.tsx
@@ -17144,7 +17362,6 @@ msgstr "Guardar treino"
 #: apps/native/app/(drawer)/(tabs)/body.tsx
 #: apps/native/app/(drawer)/profile.tsx
 #: apps/native/app/(drawer)/records/activity.tsx
-#: apps/native/app/(drawer)/records/labs.tsx
 #: apps/native/app/(drawer)/records/vitals.tsx
 #: apps/native/app/(drawer)/settings.tsx
 #: apps/native/app/(drawer)/supplements.tsx
@@ -17267,11 +17484,11 @@ msgstr "Guardar isto também apaga o seu ano de nascimento e o sexo."
 #: apps/native/app/(drawer)/private-measurements.tsx
 #: apps/native/app/(drawer)/profile.tsx
 #: apps/native/app/(drawer)/records/activity.tsx
-#: apps/native/app/(drawer)/records/labs.tsx
 #: apps/native/app/(drawer)/records/vitals.tsx
 #: apps/native/app/(drawer)/settings.tsx
 #: apps/native/app/(drawer)/supplements.tsx
 #: apps/native/app/(drawer)/trackers/[trackerId].tsx
+#: apps/native/app/log-lab-result.tsx
 #: apps/native/app/quick-log.tsx
 #: apps/native/components/blood-pressure-section.tsx
 #: apps/native/components/goal-editor.tsx
@@ -18436,6 +18653,11 @@ msgid "Snack"
 msgstr "Lanche"
 
 #: packages/api/src/presenters/nutrition-diary.ts
+msgid "Sodium"
+msgstr "Sódio"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
 msgid "Sodium"
 msgstr "Sódio"
 
@@ -20767,6 +20989,11 @@ msgctxt "dexa region"
 msgid "Total"
 msgstr "Total"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Total bilirubin"
+msgstr "Bilirrubina total"
+
 #. placeholder {0}: formatDexaValue(totalFat, "fat_pct")
 #: apps/web/src/routes/_auth/body-map.tsx
 msgid "Total body fat {0}"
@@ -20776,9 +21003,19 @@ msgstr "Gordura corporal total {0}"
 msgid "Total cholesterol"
 msgstr "Colesterol total"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Total cholesterol"
+msgstr "Colesterol total"
+
 #: packages/api/src/presenters/nutrition-diary.ts
 msgid "Total sugars"
 msgstr "Açúcares totais"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Total testosterone"
+msgstr "Testosterona total"
 
 #: packages/api/src/presenters/nutrition-diary.ts
 msgid "Totals are estimates from the foods you logged. They add up only the values each food's source provided."
@@ -20876,6 +21113,16 @@ msgstr "Dias de treino"
 msgid "Training this week"
 msgstr "Treino desta semana"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Transferrin"
+msgstr "Transferrina"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Transferrin saturation"
+msgstr "Saturação da transferrina"
+
 #: packages/api/src/presenters/body-map.ts
 msgid "Traps"
 msgstr "Trapézios"
@@ -20895,6 +21142,11 @@ msgstr "Período experimental terminado"
 #: packages/api/src/presenters/body-map.ts
 msgid "Triceps"
 msgstr "Tríceps"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Triglycerides"
+msgstr "Triglicerídeos"
 
 #: packages/api/src/presenters/body-map.ts
 msgctxt "dexa region"
@@ -20947,6 +21199,11 @@ msgid "Try the demo"
 msgstr "Experimentar a demonstração"
 
 #: packages/api/src/presenters/care-links.ts
+msgid "TSH"
+msgstr "TSH"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
 msgid "TSH"
 msgstr "TSH"
 
@@ -21242,6 +21499,11 @@ msgstr "Unidade (opcional)"
 msgid "Unit (text)"
 msgstr "Unidade (texto)"
 
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/routes/_auth/records/labs.tsx
+msgid "Unit as printed on your report"
+msgstr "Unidade tal como aparece no boletim"
+
 #: packages/api/src/presenters/nutrition-diary.ts
 msgid "Unit choices are unavailable for this saved entry. Its existing unit will be kept."
 msgstr "As opções de unidade não estão disponíveis para esta entrada guardada. A unidade atual será mantida."
@@ -21254,6 +21516,11 @@ msgstr "Unidade de {label}"
 #: packages/api/src/presenters/food-draft.ts
 msgid "Unit not stated"
 msgstr "Unidade não indicada"
+
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/routes/_auth/records/labs.tsx
+msgid "Unit on your report"
+msgstr "Unidade no boletim"
 
 #: apps/native/components/language-section.tsx
 #: apps/web/src/components/language-section.tsx
@@ -21416,6 +21683,16 @@ msgstr "Braço"
 msgid "Upper back and neck (back)"
 msgstr "Parte superior das costas e pescoço (costas)"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Urea"
+msgstr "Ureia"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Uric acid"
+msgstr "Ácido úrico"
+
 #: packages/api/src/presenters/reference-comparison.ts
 msgid "US civilian, non-institutionalised adults (NHANES), excluding pregnancy, likely infection, irregular pulse, out-of-range thyroid tests and medications that affect heart rate. Weighted to the US population."
 msgstr "Adultos civis dos EUA não institucionalizados (NHANES), excluindo gravidez, provável infeção, pulsação irregular, análises da tiroide fora do intervalo e medicamentos que afetam a frequência cardíaca. Ponderado para a população dos EUA."
@@ -21565,7 +21842,7 @@ msgid "Usually {amount}"
 msgstr "Habitualmente {amount}"
 
 #: apps/native/app/(drawer)/goals/[goalId].tsx
-#: apps/native/app/(drawer)/records/labs.tsx
+#: apps/native/app/log-lab-result.tsx
 #: apps/native/components/goal-editor.tsx
 #: apps/web/src/routes/_auth/-goal-checkin-dialog.tsx
 #: apps/web/src/routes/_auth/goals.$goalId.tsx
@@ -21599,6 +21876,7 @@ msgstr "Valor ({unit})"
 msgid "Value for {0}"
 msgstr "Valor de {0}"
 
+#: apps/native/app/log-lab-result.tsx
 #: apps/web/src/routes/_auth/records/labs.tsx
 msgid "Value must be between 0 and 100,000."
 msgstr "O valor tem de estar entre 0 e 100 000."
@@ -21770,6 +22048,11 @@ msgstr "Sinais vitais"
 msgid "Vitamin B12"
 msgstr "Vitamina B12"
 
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Vitamin B12"
+msgstr "Vitamina B12"
+
 #: packages/api/src/presenters/micronutrients.ts
 msgid "Vitamin C"
 msgstr "Vitamina C"
@@ -21777,6 +22060,11 @@ msgstr "Vitamina C"
 #: packages/api/src/presenters/micronutrients.ts
 msgid "Vitamin D"
 msgstr "Vitamina D"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "Vitamin D (25-OH)"
+msgstr "Vitamina D (25-OH)"
 
 #: packages/api/src/presenters/labs.ts
 msgctxt "lab panel"
@@ -22220,6 +22508,11 @@ msgstr "Se usou fio dentário hoje."
 #: apps/web/src/routes/_auth/workouts.tsx
 msgid "Which routine did you do?"
 msgstr "Que rotina fez?"
+
+#: packages/api/src/presenters/lab-marker-catalog.ts
+msgctxt "lab marker"
+msgid "White blood cells"
+msgstr "Leucócitos"
 
 #: apps/web/src/components/activity-load-panel.tsx
 msgid "WHO 2020 guidelines (opens the paper)"

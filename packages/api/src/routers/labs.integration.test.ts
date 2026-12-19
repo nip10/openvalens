@@ -303,4 +303,92 @@ describe.skipIf(!url)("labs.latest reference ranges against disposable PostgreSQ
     const result = await call("labs/history", { code: "weight" });
     expect(result.status).toBe(400);
   });
+
+  type Added = { code: string; displayName: string; unit: string | null; created: boolean };
+
+  test("addMarker adds a catalog marker with the unit the lab prints (#642)", async () => {
+    const added = await call<Added>(
+      "labs/addMarker",
+      { kind: "catalog", code: "tsh", unit: "µIU/mL" },
+      "user-b",
+    );
+    expect(added.status).toBe(200);
+    expect(added.body).toEqual({
+      code: "blood_marker_tsh",
+      displayName: "TSH",
+      unit: "µIU/mL",
+      created: true,
+    });
+    const markers = await latest("user-b");
+    expect(markers.get("blood_marker_tsh")).toMatchObject({ unit: "µIU/mL", latestValue: null });
+    // Only in this workspace.
+    expect((await latest("user-a")).has("blood_marker_tsh")).toBe(false);
+  });
+
+  test("addMarker returns an existing marker unchanged, unit included", async () => {
+    const again = await call<Added>(
+      "labs/addMarker",
+      { kind: "catalog", code: "tsh", unit: "mIU/L" },
+      "user-b",
+    );
+    expect(again.body).toEqual({
+      code: "blood_marker_tsh",
+      displayName: "TSH",
+      unit: "µIU/mL",
+      created: false,
+    });
+  });
+
+  test("addMarker takes a marker the member names, and results can then be logged to it", async () => {
+    const added = await call<Added>(
+      "labs/addMarker",
+      { kind: "custom", name: "Cortisol (morning)", unit: "µg/dL" },
+      "user-b",
+    );
+    expect(added.body).toEqual({
+      code: "blood_marker_cortisol_morning",
+      displayName: "Cortisol (morning)",
+      unit: "µg/dL",
+      created: true,
+    });
+    const logged = await ingest(
+      "blood_marker_cortisol_morning",
+      "2026-11-02T08:00:00.000Z",
+      14.2,
+      undefined,
+      "user-b",
+    );
+    expect(logged.status).toBe(200);
+    expect((await latest("user-b")).get("blood_marker_cortisol_morning")?.latestValue).toBe(14.2);
+  });
+
+  test("addMarker treats a typed catalog name as the catalog marker", async () => {
+    const added = await call<Added>(
+      "labs/addMarker",
+      { kind: "custom", name: "Folate", unit: "ng/mL" },
+      "user-b",
+    );
+    expect(added.body).toMatchObject({ code: "blood_marker_folate", displayName: "Folate" });
+  });
+
+  test("addMarker refuses an unknown catalog code and a name with nothing usable", async () => {
+    const unknown = await call(
+      "labs/addMarker",
+      { kind: "catalog", code: "made_up", unit: "mg/L" },
+      "user-b",
+    );
+    expect(unknown.status).toBe(404);
+    const blank = await call(
+      "labs/addMarker",
+      { kind: "custom", name: "!!!", unit: "mg/L" },
+      "user-b",
+    );
+    expect(blank.status).toBe(400);
+    const noUnit = await call(
+      "labs/addMarker",
+      { kind: "catalog", code: "tsh", unit: " " },
+      "user-b",
+    );
+    expect(noUnit.status).toBe(400);
+  });
 });

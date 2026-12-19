@@ -132,6 +132,7 @@ function StackLayout() {
         options={{ headerShown: false, presentation: "fullScreenModal" }}
       />
       <Stack.Screen name="quick-log" options={{ headerShown: false, presentation: "modal" }} />
+      <Stack.Screen name="log-lab-result" options={{ headerShown: false, presentation: "modal" }} />
       <Stack.Screen
         name="check-in"
         options={{ headerShown: false, presentation: "fullScreenModal" }}

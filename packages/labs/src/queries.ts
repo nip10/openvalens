@@ -165,3 +165,48 @@ export async function listLabMarkerHistory(
     truncated: samples.length > safeLimit,
   };
 }
+
+/**
+ * Add a lab marker to the workspace (#642): a `blood_marker_*` definition
+ * with the unit the member's lab prints. A marker that already exists is
+ * returned as it is, unit included: its stored results stay in their unit.
+ */
+export async function addLabMarker(
+  db: Database,
+  organizationId: string,
+  marker: { code: string; displayName: string; unit: string },
+): Promise<{ code: string; displayName: string; unit: string | null; created: boolean }> {
+  const code = `${BLOOD_MARKER_PREFIX}${marker.code}`;
+  const inserted = await db
+    .insert(metricDefinition)
+    .values({
+      organizationId,
+      code,
+      displayName: marker.displayName,
+      category: "labs",
+      unit: marker.unit,
+      valueType: "number",
+      aggregationDefault: "latest",
+      isActive: true,
+    })
+    .onConflictDoNothing({ target: [metricDefinition.organizationId, metricDefinition.code] })
+    .returning({
+      code: metricDefinition.code,
+      displayName: metricDefinition.displayName,
+      unit: metricDefinition.unit,
+    });
+  if (inserted[0]) return { ...inserted[0], created: true };
+  const [existing] = await db
+    .select({
+      code: metricDefinition.code,
+      displayName: metricDefinition.displayName,
+      unit: metricDefinition.unit,
+    })
+    .from(metricDefinition)
+    .where(
+      and(eq(metricDefinition.organizationId, organizationId), eq(metricDefinition.code, code)),
+    )
+    .limit(1);
+  if (!existing) throw new Error("Lab marker insert returned no row.");
+  return { ...existing, created: false };
+}
