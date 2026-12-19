@@ -1765,6 +1765,9 @@ describe("competitors are named only under /compare and the pages about them (#4
     expect(competitorNameHits("Garmin Connect+ alternatives", "/pt/learn")).toEqual([]);
     expect(competitorNameHits("Export Oura data to Claude", "/learn/ai/x")).toEqual([]);
     expect(competitorNameHits("Sync without Oura.", "/learning")).toEqual(["Oura"]);
+    // The wearable-metric explainers compare how named makers measure (#625).
+    expect(competitorNameHits("Oura and WHOOP HRV", "/learn/wearables/hrv-by-age")).toEqual([]);
+    expect(competitorNameHits("Oura and WHOOP HRV", "/pt/learn/wearables")).toEqual([]);
   });
 
   test("the guard itself matches the names", () => {

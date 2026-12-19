@@ -272,6 +272,58 @@
       "date": "2026-12-19",
       "sha256": "9384410467e30ebf09209884172bd5a4472c21b0a6a69e3180fb7fa104a74f10"
     },
+    "apps/site/src/content/learn/en/wearables/amazfit-pai.md": {
+      "date": "2026-12-19",
+      "sha256": "6652062237fea52c3d4d2eda360f8fc86671614a2479541025a04f406182d7d9"
+    },
+    "apps/site/src/content/learn/en/wearables/body-battery-readiness-recovery-scores.md": {
+      "date": "2026-12-19",
+      "sha256": "e46857d935c9cb8a297564028f050f6b05343168070f5fcc813b9b5b0197c97b"
+    },
+    "apps/site/src/content/learn/en/wearables/deep-sleep-and-rem-by-age.md": {
+      "date": "2026-12-19",
+      "sha256": "d527037d3551a4d65e49a430dffcb47ddc439d4211c93e677698c845bb5fd208"
+    },
+    "apps/site/src/content/learn/en/wearables/garmin-hrv-status.md": {
+      "date": "2026-12-19",
+      "sha256": "911b3a49e180271d3477f120f88530b0c3dcf90c25a3d4cde82c54fd17a74ab3"
+    },
+    "apps/site/src/content/learn/en/wearables/hrv-by-age-garmin-oura-whoop-apple-watch.md": {
+      "date": "2026-12-19",
+      "sha256": "1cf0654812e8e719b7d6d10e316599faa6ce7226fabbe101ce41d93fba81492a"
+    },
+    "apps/site/src/content/learn/en/wearables/huawei-trusleep.md": {
+      "date": "2026-12-19",
+      "sha256": "5bf642cf038e8766fd5684c2994bee82bdd2f5bd732baa6c84224f9eb3faedee"
+    },
+    "apps/site/src/content/learn/en/wearables/respiratory-rate-during-sleep.md": {
+      "date": "2026-12-19",
+      "sha256": "51971744d0141f4c01567cf423e1e428afdcf2cfc984e4ee23df4cb3912fc5f3"
+    },
+    "apps/site/src/content/learn/en/wearables/resting-heart-rate-trends.md": {
+      "date": "2026-12-19",
+      "sha256": "645ab7dc48323106bb0226a729c32cb4e914c243e989ebaeb89860fcbc20c07d"
+    },
+    "apps/site/src/content/learn/en/wearables/sleep-stage-accuracy-by-device.md": {
+      "date": "2026-12-19",
+      "sha256": "1d6d4632419e5aa784010fe11931c8d60275f42b648dca219c318d7517c1e016"
+    },
+    "apps/site/src/content/learn/en/wearables/spo2-during-sleep-wearable.md": {
+      "date": "2026-12-19",
+      "sha256": "c91b1c70846b95cb27db59a08b86547c2ee008726ccba7a346d9e25c2eeecb35"
+    },
+    "apps/site/src/content/learn/en/wearables/vo2-max-watch-accuracy.md": {
+      "date": "2026-12-19",
+      "sha256": "01660b6c6c0ffc6ad8c00a91797be75cf9eeeb720ef44f4b41fc0fe84d6f11de"
+    },
+    "apps/site/src/content/learn/en/wearables/wearable-metrics-explained.md": {
+      "date": "2026-12-19",
+      "sha256": "e161d9a32ad2db78b5b586ca3f7fbf80a8879a083e1669615d99cb52ffdc0e84"
+    },
+    "apps/site/src/content/learn/en/wearables/why-two-wearables-disagree.md": {
+      "date": "2026-12-19",
+      "sha256": "bdae1f8fa951c8be56460e801e0701c65fa6d0776fe92654dd9074dd7413e5dd"
+    },
     "apps/site/src/content/learn/pt/ai/chatgpt-claude-dados-de-saude-europa.md": {
       "date": "2026-12-19",
       "sha256": "9ce7069ca817ae08219fcbb007f2b6f7391db3675ceeef5b3d6b2d3e9ee4a008"
@@ -463,6 +515,58 @@
     "apps/site/src/content/learn/pt/privacy/enviar-analises-ao-chatgpt.md": {
       "date": "2026-12-19",
       "sha256": "7613008f2e7984d666f9f1211e7c80b9fb8ec198c9057a354c0a06d4a229529b"
+    },
+    "apps/site/src/content/learn/pt/wearables/amazfit-pai-explicado.md": {
+      "date": "2026-12-19",
+      "sha256": "3fb495d441571bb060bdba050df9ece8c5f8568cc0363377fb60d598dbcbfb35"
+    },
+    "apps/site/src/content/learn/pt/wearables/body-battery-prontidao-recuperacao.md": {
+      "date": "2026-12-19",
+      "sha256": "3a22e06a4223512c56851b8523fcee3ee4c9be97b26e84f53ec97a78778eaae7"
+    },
+    "apps/site/src/content/learn/pt/wearables/frequencia-cardiaca-em-repouso-tendencias.md": {
+      "date": "2026-12-19",
+      "sha256": "fc1c220d83ecd3e17098c72678a1f83ce9fcb83e138a5aecb08e6bfde5f7c2b8"
+    },
+    "apps/site/src/content/learn/pt/wearables/frequencia-respiratoria-durante-o-sono.md": {
+      "date": "2026-12-19",
+      "sha256": "8e14c16930b9d6d0a2a7091ea110849fd0a5d2e9a9787be098d94439f3c6c0b4"
+    },
+    "apps/site/src/content/learn/pt/wearables/garmin-hrv-status-explicado.md": {
+      "date": "2026-12-19",
+      "sha256": "95f2da9abf81d64dea241bd9f602e67935b0433836a6e5973d3203cf6eee9320"
+    },
+    "apps/site/src/content/learn/pt/wearables/huawei-trusleep-explicado.md": {
+      "date": "2026-12-19",
+      "sha256": "fe6209d12676d02902f449aac6c94c67db09bc1e6f688ae31cdf79a492b576ed"
+    },
+    "apps/site/src/content/learn/pt/wearables/metricas-dos-dispositivos-vestiveis.md": {
+      "date": "2026-12-19",
+      "sha256": "1ce564c53e5df4dda3eee8ead94c9495067aa2df38ab300678ed0524accf67ad"
+    },
+    "apps/site/src/content/learn/pt/wearables/porque-dois-dispositivos-nao-coincidem.md": {
+      "date": "2026-12-19",
+      "sha256": "0c54bd8f4539f659c450a6c1456bcc77f6cf6e9086dde6e4b9e8606c0985160d"
+    },
+    "apps/site/src/content/learn/pt/wearables/precisao-das-fases-do-sono-por-dispositivo.md": {
+      "date": "2026-12-19",
+      "sha256": "09f0b27a11295a17cd7cca3c06195e18d9e0cd7e79dcf2938365870107e98440"
+    },
+    "apps/site/src/content/learn/pt/wearables/sono-profundo-e-rem-por-idade.md": {
+      "date": "2026-12-19",
+      "sha256": "e69bd6738d6641e42d381c567f6c63c02eb2146a3c5688f804ee85f2cbc2f07e"
+    },
+    "apps/site/src/content/learn/pt/wearables/spo2-durante-o-sono.md": {
+      "date": "2026-12-19",
+      "sha256": "a56ec6d5f71cc225f8c0a1a36aa75fd96b5693b34996556cd4409e6e97b2d7a5"
+    },
+    "apps/site/src/content/learn/pt/wearables/vfc-por-idade-garmin-oura-whoop-apple-watch.md": {
+      "date": "2026-12-19",
+      "sha256": "19f0fdf2f0a19bcf3f1fd12cef1caadd654fb1a06d68d65e1e58e71804a74e70"
+    },
+    "apps/site/src/content/learn/pt/wearables/vo2-max-no-relogio-precisao.md": {
+      "date": "2026-12-19",
+      "sha256": "21e2afe324c9835eb6a94e061abdc98cd099c625de409f7ddd24cd718a19deae"
     },
     "apps/site/src/content/pt/ai-apps.md": {
       "date": "2026-12-11",
