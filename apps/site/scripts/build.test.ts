@@ -2685,6 +2685,9 @@ describe("/learn (#617)", () => {
     }
     expect(llms).toContain("(https://openvalens.com/learn.md)");
     expect(llms).toContain("(https://openvalens.com/pt/learn.md)");
+  });
+});
+
 describe("lab unit converters (#618)", () => {
   const LOCALES_BUILT = ["en", "pt"] as const;
   const copyOf = (locale: (typeof LOCALES_BUILT)[number]) => (locale === "pt" ? labPt : labEn);
