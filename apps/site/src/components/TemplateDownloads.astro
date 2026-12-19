@@ -1,0 +1,51 @@
+---
+/**
+ * A template's download buttons (#622): the Excel workbook first, then the
+ * CSV, each with the `download` attribute so the browser saves the file. The
+ * files are written at build time (`lib/templates.ts`); nginx also sends them
+ * as attachments. Below the buttons, a link to the printable sheet when the
+ * page has one.
+ */
+import { localeOfPath } from "../i18n";
+import { templateDownloads, type TemplateSpec } from "../lib/templates";
+import "../styles/templates.css";
+
+interface Props {
+  spec: TemplateSpec;
+}
+
+const { spec } = Astro.props;
+const locale = localeOfPath(Astro.url.pathname);
+const downloads = templateDownloads(spec, locale);
+const words =
+  locale === "pt"
+    ? {
+        xlsx: "Transferir para Excel (.xlsx)",
+        csv: "Transferir CSV",
+        printable: "Ver a folha para imprimir",
+        note: "Gratuito, sem registo. O .xlsx abre no Excel, Numbers, LibreOffice e Google Sheets.",
+      }
+    : {
+        xlsx: "Download for Excel (.xlsx)",
+        csv: "Download CSV",
+        printable: "See the printable sheet",
+        note: "Free, no sign-up. The .xlsx opens in Excel, Numbers, LibreOffice and Google Sheets.",
+      };
+---
+
+<div class="template-actions">
+  <p class="template-buttons">
+    {
+      downloads.map((download) => (
+        <a
+          class={`button ${download.format === "xlsx" ? "primary" : "secondary"}`}
+          href={download.path}
+          download={download.filename}
+          type={download.contentType.split(";")[0]}>{words[download.format]}</a
+        >
+      ))
+    }
+    <a class="button secondary" href="#printable">{words.printable}</a>
+  </p>
+  <p class="meta">{words.note}</p>
+</div>

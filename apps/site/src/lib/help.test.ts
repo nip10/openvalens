@@ -12,14 +12,11 @@ import {
 } from "./help";
 
 describe("helpRoute", () => {
-  test("maps help Markdown and downloads to site paths", () => {
+  test("maps help Markdown to site paths", () => {
     expect(helpRoute("docs/help/export/garmin.md")).toBe("/export/garmin");
     expect(helpRoute("docs/help/export/README.md")).toBe("/export");
     expect(helpRoute("docs/help/templates/blood-test-tracker.md")).toBe(
       "/templates/blood-test-tracker",
-    );
-    expect(helpRoute("docs/help/templates/blood-test-tracker.csv")).toBe(
-      "/templates/blood-test-tracker.csv",
     );
     expect(helpRoute("docs/help/preventive-care/us.md")).toBe("/preventive-care/us");
   });
@@ -27,7 +24,8 @@ describe("helpRoute", () => {
   test("has no page for other files", () => {
     expect(helpRoute("docs/help/ai-apps/claude-ai.md")).toBeUndefined();
     expect(helpRoute("docs/help/preventive-care/README.md")).toBeUndefined();
-    expect(helpRoute("docs/help/templates/other.csv")).toBeUndefined();
+    // The templates' downloads are written at build time, not kept in docs/help (#622).
+    expect(helpRoute("docs/help/templates/blood-test-tracker.csv")).toBeUndefined();
     expect(helpRoute("docs/wearables.md")).toBeUndefined();
   });
 });
@@ -43,9 +41,12 @@ describe("siteHref", () => {
     expect(siteHref("../templates/blood-test-tracker.md", from)).toBe(
       "/templates/blood-test-tracker",
     );
-    expect(siteHref("blood-test-tracker.csv", "docs/help/templates/blood-test-tracker.md")).toBe(
-      "/templates/blood-test-tracker.csv",
-    );
+    expect(
+      siteHref(
+        "https://openvalens.com/templates/blood-test-tracker.xlsx",
+        "docs/help/templates/blood-test-tracker.md",
+      ),
+    ).toBe("/templates/blood-test-tracker.xlsx");
     expect(siteHref("README.md", from)).toBe("/export");
   });
 
@@ -117,6 +118,11 @@ test("the call to action never says a file can be imported", () => {
     ["export", "garmin"],
     ["export", undefined],
     ["templates", "blood-test-tracker"],
+    ["templates", "food-diary"],
+    ["templates", "food-and-symptom-diary"],
+    ["templates", "blood-pressure-log"],
+    ["templates", "body-measurement-tracker"],
+    ["templates", undefined],
   ] as const) {
     expect(helpCta(section, slug, "x").text).toContain("can’t import");
   }

@@ -85,7 +85,9 @@ export const LLMS_SECTIONS: readonly Section[] = [
     entries: [
       { page: "/export" },
       { childrenOf: "/export" },
-      { childrenOf: "/templates", orderedBy: "/export" },
+      // The templates hub and its pages (#622), in the hub's order.
+      { page: "/templates" },
+      { childrenOf: "/templates", orderedBy: "/templates" },
       { page: "/tools/health-export-viewer" },
       { page: "/preventive-care" },
       { childrenOf: "/preventive-care" },
@@ -112,6 +114,8 @@ export const LLMS_SECTIONS: readonly Section[] = [
       { page: "/pt/learn" },
       { under: "/pt/learn" },
       { page: "/pt/tools/lab-units" },
+      { page: "/pt/templates" },
+      { childrenOf: "/pt/templates", orderedBy: "/pt/templates" },
       { page: "/pt/about" },
       { page: "/pt/editorial-policy" },
       { page: "/pt/support" },
@@ -132,6 +136,7 @@ export const LLMS_FULL_SECTIONS = [
   "/learn",
   "/pt/learn",
   "/tools/lab-units",
+  "/pt/templates",
 ] as const;
 
 export function inLlmsFull(path: string): boolean {

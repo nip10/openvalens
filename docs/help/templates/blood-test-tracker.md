@@ -1,15 +1,22 @@
 ---
 title: Blood test tracker template
-description: A free blood test tracker spreadsheet (CSV) for your lab results, with the reference range exactly as your lab printed it. Opens in Excel or Sheets.
-updated: 2026-12-11
-sources: []
+description: A free blood test tracker for Excel, Google Sheets or CSV, plus a printable sheet, with the reference range exactly as your lab printed it.
+updated: 2026-12-19
+sources:
+  - https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/
 ---
 
 # Blood test tracker template
 
 A plain spreadsheet for keeping your lab results in one place, one row per
-result. Download [`blood-test-tracker.csv`](blood-test-tracker.csv) and open
-it in Excel, Numbers, Google Sheets or LibreOffice.
+result. It comes in three forms with the same columns:
+
+- [blood-test-tracker.xlsx](https://openvalens.com/templates/blood-test-tracker.xlsx)
+  for Excel, Numbers, LibreOffice or Google Sheets;
+- [blood-test-tracker.csv](https://openvalens.com/templates/blood-test-tracker.csv),
+  plain text that any spreadsheet app or script can read;
+- a printable sheet with 20 rows, for A4 or US Letter paper, at the bottom of
+  [this page on the site](https://openvalens.com/templates/blood-test-tracker#printable).
 
 It is a record-keeping sheet only. It has no "optimal" ranges and no
 formulas, and it doesn't say whether a value is good or bad. The only range
@@ -28,21 +35,34 @@ in it is the one your lab printed on your report.
 | `lab`            | The lab or clinic that ran the test.                                                              | `Example Lab` |
 | `notes`          | Anything else you want to remember, such as "fasting" or "repeat test".                           | `fasting`     |
 
-The file comes with one example row. Delete it before you add your own.
+The file comes with one example row. Delete it before you add your own. In
+the Excel file, the date is a real date and the numbers are numbers, so you
+can sort the sheet and chart a marker straight away.
 
 ## Tips
 
 - **One result per row.** A report with ten markers becomes ten rows with the
   same date and lab.
 - **Copy the range from each report.** Labs set their own reference ranges,
-  and a range can change between reports or labs. Keeping it on each row
-  means you always see the range that came with that result.
+  and you can't compare results from different labs against one range
+  ([MedlinePlus: lab test results](https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/)).
+  A range can also change between reports. Keeping it on each row means you
+  always see the range that came with that result. See
+  [reference range vs optimal range](https://openvalens.com/learn/labs/reference-range-vs-optimal-range)
+  for why a lab's range is the one to keep.
 - **When a range is one-sided,** such as "< 5.0", fill in only
   `reference_high` and leave `reference_low` empty.
-- **Keep the units the lab used.** If a lab changes units, start new rows
-  rather than converting old ones.
-- **Save as CSV** if you want to keep the file in this format. Excel may
+- **Keep the units the lab used.** The same test can be reported in
+  different units, such as mg/dL or mmol/L (MedlinePlus). If a lab changes
+  units, start new rows rather than converting old ones. To see the same
+  value in another unit, use the
+  [lab unit converters](https://openvalens.com/tools/lab-units).
+- **Filter by marker** to see one test over time: in Excel or Google Sheets,
+  turn on a filter on the header row and pick a marker.
+- **Save as CSV** if you want to keep the CSV file in that format. Excel may
   offer to save it as a workbook instead.
+
+To open either file in Google Sheets, go to **File → Import → Upload**.
 
 ## Using it with OpenValens
 
