@@ -58,7 +58,7 @@ export const labUnits: LabUnitsCopy = {
       "Esta página só converte unidades de dose. Não diz quanta vitamina D deve tomar: siga o rótulo do produto ou o seu médico.",
     cta: {
       heading: "Guarde as suas análises num registo privado",
-      text: "O OpenValens guarda cada resultado nas unidades do seu laboratório, com os valores de referência do boletim, para guardar e comparar os seus resultados ao longo dos anos sem converter nada.",
+      text: "O OpenValens guarda os seus resultados parâmetro a parâmetro, para os acompanhar ao longo dos anos, e pode mostrar a glicose, o colesterol, os triglicéridos e a creatinina em mg/dL ou mmol/L, como preferir.",
       trial: "Começar o período experimental",
       demo: "Experimentar a demonstração",
     },

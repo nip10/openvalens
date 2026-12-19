@@ -133,5 +133,5 @@ shift that comes from the new method isn't mistaken for a change in you.
 
 You can keep a simple log with the [blood test tracker
 template](/templates/blood-test-tracker). In the OpenValens app, you log each
-result under Labs with the reference range your lab printed, and see each
-marker's readings over time.
+result under Labs and see each marker's readings over time; keep the report
+itself for the range your lab printed.
