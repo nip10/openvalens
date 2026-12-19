@@ -150,7 +150,7 @@ unidade impressos ao lado, para que uma diferença causada pelo novo método nã
 seja confundida com uma mudança em si.
 
 Pode manter um registo simples com o [modelo de registo de
-análises](/templates/blood-test-tracker) (em inglês). Na aplicação OpenValens,
+análises](/pt/templates/blood-test-tracker). Na aplicação OpenValens,
 regista cada resultado em Análises e vê os valores de cada parâmetro ao longo
 do tempo; guarde o boletim para os valores de referência que o seu laboratório
 imprimiu.

@@ -154,5 +154,5 @@ seja qual for o laboratório de onde vieram:
   ainda não é possível importar boletins de análises diretamente.
 
 Também pode manter um registo em folha de cálculo com o [modelo de registo de
-análises](/templates/blood-test-tracker) (em inglês), ou ver o que uma
+análises](/pt/templates/blood-test-tracker), ou ver o que uma
 aplicação de IA pode ler em [aplicações de IA](/pt/ai-apps).

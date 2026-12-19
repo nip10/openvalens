@@ -68,6 +68,13 @@ sync does.
   your lab results, with the reference range your lab printed.
 - [Doctor visit summary](../templates/doctor-visit-summary.md): a printable
   page to fill in before an appointment.
+- [Food diary](../templates/food-diary.md) and
+  [food and symptom diary](../templates/food-and-symptom-diary.md): a sheet to
+  print, one day per page, or a spreadsheet.
+- [Blood pressure log](../templates/blood-pressure-log.md): a week of morning
+  and evening readings, with how to measure at home.
+- [Body measurement tracker](../templates/body-measurement-tracker.md):
+  weight, waist, hips and more, with how to measure.
 - Preventive care checklists for the [United States](../preventive-care/us.md),
   [England](../preventive-care/england.md) and
   [Portugal](../preventive-care/portugal.md).

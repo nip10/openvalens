@@ -8,7 +8,9 @@
  *   relative links to site URLs, or to GitHub for other repository files
  *   (`help.ts` `siteHref`).
  * - `helpTablesHastPlugin` wraps each table in the site's `.table-scroll` box,
- *   so a wide table scrolls inside the page on a phone.
+ *   so a wide table scrolls inside the page on a phone. It also runs on the
+ *   `/learn` articles and the pt-PT pages in `src/content/pt` (the templates'
+ *   column tables, #622).
  */
 import { fileURLToPath } from "node:url";
 
@@ -50,8 +52,15 @@ function isLearnFile(fileURL: URL | undefined): boolean {
   return fileURL?.protocol === "file:" && learnFileParts(fileURLToPath(fileURL)) !== undefined;
 }
 
+/** Whether the file being compiled is a pt-PT page in `src/content/pt` (#595, #622). */
+function isPtPageFile(fileURL: URL | undefined): boolean {
+  return (
+    fileURL?.protocol === "file:" && /[\\/]src[\\/]content[\\/]pt[\\/]/.test(fileURLToPath(fileURL))
+  );
+}
+
 export const helpTablesHastPlugin: HastPluginEntry = ({ fileURL }) => {
-  if (!helpFile(fileURL) && !isLearnFile(fileURL)) return null;
+  if (!helpFile(fileURL) && !isLearnFile(fileURL) && !isPtPageFile(fileURL)) return null;
   return {
     name: "openvalens-help-tables",
     element: {
