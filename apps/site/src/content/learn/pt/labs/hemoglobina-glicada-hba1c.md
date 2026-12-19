@@ -6,6 +6,7 @@ reviewed: OpenValens team
 category: labs
 translationKey: hba1c
 related:
+  - hba1c-units
   - lab-markers
   - iron-panel
   - egfr

@@ -6,6 +6,8 @@ reviewed: OpenValens team
 category: labs
 translationKey: lab-markers
 related:
+  - read-lab-report
+  - fasting-blood-tests
   - reference-ranges
   - ferritin
   - vitamin-d

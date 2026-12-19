@@ -6,6 +6,7 @@ reviewed: OpenValens team
 category: labs
 translationKey: vitamin-d
 related:
+  - vitamin-d-portugal
   - lab-markers
   - reference-ranges
   - vitamin-b12
