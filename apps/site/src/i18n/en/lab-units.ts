@@ -54,7 +54,7 @@ export const labUnits: LabUnitsCopy = {
       "This page converts dose units only. It does not say how much vitamin D to take: follow the product's label or your doctor.",
     cta: {
       heading: "Keep your lab results in one private record",
-      text: "OpenValens keeps each result in your lab's own units, with the reference range from the report, so you can keep and compare your results over the years without converting anything.",
+      text: "OpenValens keeps your lab results marker by marker, so you can follow each one over the years, and it can show glucose, cholesterol, triglycerides and creatinine in mg/dL or mmol/L, whichever you prefer.",
       trial: "Start free trial",
       demo: "Try the demo",
     },
