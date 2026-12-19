@@ -213,7 +213,7 @@ export const COMPARE_SECTION = "/compare";
  * wearable integrations (#588), and the `/learn` articles: device guides ("Use
  * a Huawei watch on Android without installing Huawei Health", #620) and guides
  * to moving off a maker's app or exporting its data ("Export Oura data to
- * Claude", #619). They still
+ * Claude", #619), and the wearable-metric explainers (#625). They still
  * never name `COMPETITOR_NAMES`.
  */
 export const PRODUCT_SUBJECT_SECTIONS = [
