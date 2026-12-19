@@ -19,7 +19,8 @@ export const labs: FeatureText = {
     caption: "As análises na aplicação web, numa conta de demonstração sintética.",
   },
   can: [
-    "Adicionar uma leitura a um marcador: o valor, a unidade e o dia da colheita.",
+    "Adicionar um marcador de uma lista dos mais comuns, ou pelo nome impresso no boletim, com a unidade que o seu laboratório usa.",
+    "Registar uma leitura: o valor, na unidade do marcador, e o dia da colheita.",
     "Ver os marcadores agrupados por painel: lípidos, metabolismo, hemograma e ferro, tiroide, vitaminas, inflamação e outros.",
     "Quando um resultado chega com o intervalo que o laboratório imprimiu, guardar esse intervalo com ele e ver se a leitura fica acima ou abaixo.",
     "Abrir um marcador para ver o gráfico e todas as leituras anteriores, cada uma com o seu intervalo (aplicação web).",
@@ -43,7 +44,7 @@ export const labs: FeatureText = {
   privacy: [
     "Os resultados das análises fazem parte do seu registo. Uma aplicação de IA ligada só os lê se lhe der acesso de leitura, e o Coach só se ativar a IA.",
     "Os registos clínicos (exames cardíacos, imagiologia e antecedentes familiares) não estão disponíveis para aplicações de IA ligadas.",
-    "<strong>Ainda não é possível importar boletins de análises.</strong> Um marcador aparece em Análises quando há uma leitura registada na sua conta; a aplicação ainda não permite criar um marcador novo.",
+    "<strong>Ainda não é possível importar boletins de análises.</strong> Escreve cada resultado a partir do boletim, ou uma aplicação de IA ligada envia-o como rascunho que confirma.",
     "Nas aplicações para iPhone e Android, Análises mostra os valores e intervalos mais recentes, e Clínico é só de consulta.",
   ],
   faq: [
@@ -58,6 +59,10 @@ export const labs: FeatureText = {
     {
       q: "Posso ver os resultados em mmol/L em vez de mg/dL?",
       a: "Sim, para a glicose, o colesterol, os triglicerídeos e a creatinina. Escolha as unidades nas Definições; o valor guardado nunca muda.",
+    },
+    {
+      q: "E se o meu marcador não estiver na lista?",
+      a: "Escreva o nome tal como o boletim o imprime e a unidade que o seu laboratório usa. Os resultados ficam guardados nessa unidade, exatamente como os escreve.",
     },
   ],
 };
