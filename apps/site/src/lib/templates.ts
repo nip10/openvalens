@@ -484,6 +484,83 @@ const BODY_MEASUREMENT_TRACKER: TemplateSpec = {
   },
 };
 
+const CHECK = t("Check", "Rastreio ou consulta");
+const RECOMMENDED_FOR = t("Recommended for", "Para quem");
+const LAST_DONE = t("Last done", "Última vez");
+const NEXT_DUE = t("Next due", "Próxima");
+
+/**
+ * The preventive-care checklist (#631). No list of checks is printed on it:
+ * schedules differ by country and by personal history, so the reader copies
+ * each item from their country's official list or from their doctor. The
+ * example rows quote one programme each, with the source and its date.
+ */
+const PREVENTIVE_CARE_CHECKLIST: TemplateSpec = {
+  slug: "preventive-care-checklist",
+  name: t("Preventive care checklist", "Lista de cuidados preventivos"),
+  file: t("preventive-care-checklist", "lista-cuidados-preventivos"),
+  sheetName: t("Preventive care", "Cuidados preventivos"),
+  columns: [
+    { label: CHECK, type: "text", width: 32 },
+    { label: RECOMMENDED_FOR, type: "text", width: 40 },
+    { label: LAST_DONE, type: "date", width: 12 },
+    { label: NEXT_DUE, type: "date", width: 12 },
+    { label: NOTES, type: "text", width: 40 },
+  ],
+  examples: [
+    [
+      t("Bowel screening (FIT home kit)", "Rastreio do cancro do cólon e reto (FIT)"),
+      t(
+        "England: ages 50 to 74, a kit every 2 years (NHS, December 2026)",
+        "Dos 50 aos 74 anos, de 2 em 2 anos (DGS, Norma 011/2025)",
+      ),
+      "2025-03-10",
+      "2027-03-10",
+      t(
+        "Kit came by post. Example row: delete it and add your own.",
+        "O kit chegou pelo correio. Linha de exemplo: apague-a e acrescente as suas.",
+      ),
+    ],
+    [
+      t("Blood pressure check", "Medição da tensão arterial"),
+      t("US: adults 18 and over (USPSTF, 2021)", "Combinado com o médico de família"),
+      "2026-01-15",
+      null,
+      EXAMPLE_ROWS_NOTE,
+    ],
+  ],
+  printable: {
+    title: t("Preventive care checklist", "Lista de cuidados preventivos"),
+    fields: [t("Name", "Nome"), t("Date of birth", "Data de nascimento"), t("Country", "País")],
+    tables: [
+      {
+        columns: [
+          { label: CHECK, size: "l" },
+          { label: RECOMMENDED_FOR, size: "m" },
+          { label: LAST_DONE, size: "s" },
+          { label: NEXT_DUE, size: "s" },
+          { label: NOTES, size: "m" },
+        ],
+        groups: [{ rows: 15 }],
+      },
+    ],
+    lines: [
+      {
+        label: t(
+          "Family history to mention to your doctor",
+          "Antecedentes familiares a referir ao médico",
+        ),
+        count: 2,
+      },
+    ],
+    tip: t(
+      "Schedules depend on your country and on your personal and family history. Copy each item from your country's official list (USPSTF in the US, the NHS in the UK, the DGS in Portugal) or from your doctor, with who it is for and how often.",
+      "Os calendários dependem do país e da sua história pessoal e familiar. Copie cada linha da lista oficial do seu país (em Portugal, as normas da DGS) ou do que o seu médico de família indicar, com para quem é e de quanto em quanto tempo.",
+    ),
+    rowHeight: "l",
+  },
+};
+
 /** Every template with a spreadsheet and a printable sheet, in the order the hub lists them. */
 export const TEMPLATE_SPECS: readonly TemplateSpec[] = [
   FOOD_DIARY,
@@ -491,6 +568,7 @@ export const TEMPLATE_SPECS: readonly TemplateSpec[] = [
   BLOOD_PRESSURE_LOG,
   BLOOD_TEST_TRACKER,
   BODY_MEASUREMENT_TRACKER,
+  PREVENTIVE_CARE_CHECKLIST,
 ];
 
 export function templateSpec(slug: string): TemplateSpec | undefined {

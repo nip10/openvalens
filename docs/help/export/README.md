@@ -75,6 +75,9 @@ sync does.
   and evening readings, with how to measure at home.
 - [Body measurement tracker](../templates/body-measurement-tracker.md):
   weight, waist, hips and more, with how to measure.
+- [Preventive care checklist](../templates/preventive-care-checklist.md): a
+  sheet for your own screening and check-up dates, to fill in from your
+  country's list.
 - Preventive care checklists for the [United States](../preventive-care/us.md),
   [England](../preventive-care/england.md) and
   [Portugal](../preventive-care/portugal.md).

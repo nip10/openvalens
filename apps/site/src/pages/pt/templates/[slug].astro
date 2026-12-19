@@ -44,6 +44,8 @@ const CTA_TEXT: Readonly<Record<string, string>> = {
     "O OpenValens não importa esta folha. Na aplicação, regista cada resultado em Análises, com os valores de referência do laboratório, e vê os resultados de cada análise ao longo do tempo.",
   "body-measurement-tracker":
     "O OpenValens não importa esta folha. Na aplicação, as medições corporais privadas guardam o peso, a cintura, a anca, o peito, o braço e a coxa com as datas, visíveis só para si.",
+  "preventive-care-checklist":
+    "O OpenValens não importa esta folha. Na aplicação, os Cuidados preventivos mostram os itens da sua região e faixa etária, e deixam-no registar quando fez cada um e marcar a próxima data.",
 };
 
 const RELATED: Readonly<Record<string, readonly RelatedLink[]>> = {
@@ -69,6 +71,14 @@ const RELATED: Readonly<Record<string, readonly RelatedLink[]>> = {
   "body-measurement-tracker": [
     { href: "/pt/templates/food-diary", label: "Diário alimentar" },
     { href: "/pt/templates/blood-pressure-log", label: "Registo da tensão arterial" },
+  ],
+  "preventive-care-checklist": [
+    {
+      href: "/pt/learn/prevention/idades-rastreio-eua-reino-unido-portugal",
+      label: "Idades dos rastreios do cancro: EUA, Reino Unido e Portugal",
+    },
+    { href: "/pt/learn/prevention/rastreios-por-idade-portugal", label: "Rastreios por idade em Portugal" },
+    { href: "/pt/preventive-care/portugal", label: "Cuidados preventivos em Portugal" },
   ],
 };
 const related = [

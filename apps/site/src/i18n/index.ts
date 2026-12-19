@@ -99,6 +99,7 @@ export const TRANSLATED_PAGES = [
   "/templates/blood-pressure-log",
   "/templates/blood-test-tracker",
   "/templates/body-measurement-tracker",
+  "/templates/preventive-care-checklist",
 ] as const;
 
 const TRANSLATED_PATTERNS = TRANSLATED_PAGES.map(

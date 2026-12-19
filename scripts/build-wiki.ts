@@ -153,6 +153,11 @@ const SECTIONS: Record<WikiGroup, readonly (readonly [string, string, string])[]
       "Body measurement tracker template",
     ],
     [
+      "docs/help/templates/preventive-care-checklist.md",
+      "Preventive-care-checklist-template",
+      "Preventive care checklist template",
+    ],
+    [
       "docs/help/preventive-care/us.md",
       "Preventive-care-checklist-US",
       "Preventive care checklist: US",

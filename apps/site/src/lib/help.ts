@@ -185,6 +185,8 @@ const TEMPLATE_CTA_TEXT: Readonly<Record<string, string>> = {
     "OpenValens can’t import this sheet. In the app you log blood pressure with your pulse, by hand or from a supported Bluetooth cuff, and see your readings over time.",
   "body-measurement-tracker":
     "OpenValens can’t import this sheet. In the app, private body measurements keep your weight, waist, hips, chest, arm and thigh with their dates, visible only to you.",
+  "preventive-care-checklist":
+    "OpenValens can’t import this sheet. In the app, Preventive care lists the items for your region and age band, and lets you record when you had each one and set your own next date.",
 };
 
 /**

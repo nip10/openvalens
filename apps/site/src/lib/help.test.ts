@@ -122,6 +122,7 @@ test("the call to action never says a file can be imported", () => {
     ["templates", "food-and-symptom-diary"],
     ["templates", "blood-pressure-log"],
     ["templates", "body-measurement-tracker"],
+    ["templates", "preventive-care-checklist"],
     ["templates", undefined],
   ] as const) {
     expect(helpCta(section, slug, "x").text).toContain("can’t import");

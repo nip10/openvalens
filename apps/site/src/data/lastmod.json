@@ -78,7 +78,7 @@
     },
     "apps/site/src/components/pages/TemplatesHub.astro": {
       "date": "2026-12-19",
-      "sha256": "3801439a3ed43c6946a1af42e9d899dbe74155ef9c9de5a596db07c9c3f6a0fa"
+      "sha256": "f5be9d36f8b0c1e31d04c7c411ff87fcb8b861b55cec7fb82aeecbb8f42ddcc0"
     },
     "apps/site/src/components/pages/ToolsHub.astro": {
       "date": "2026-12-19",
@@ -328,13 +328,29 @@
       "date": "2026-12-19",
       "sha256": "6e351d7012ae7650f4f7fccc99ab34d60bb85e7a06f10fe0a29845a6c8eebfd5"
     },
+    "apps/site/src/content/learn/en/prevention/screening-ages-us-uk-portugal.md": {
+      "date": "2026-12-19",
+      "sha256": "4a54480d8f1f4f86e56c393fe994a19dad9ca67cac8c0ba9ac1bb3fdc124d912"
+    },
     "apps/site/src/content/learn/en/prevention/screening-by-age-portugal.md": {
       "date": "2026-12-19",
       "sha256": "2062a3f730948955eeb564116a66f677e9cbab347585e07a1b4dce7da11a617a"
     },
+    "apps/site/src/content/learn/en/privacy/cycle-tracking-app-privacy.md": {
+      "date": "2026-12-19",
+      "sha256": "1062dc0de3fca44672a518ac9a7da384d4857456d688e14e92c0c6afe618c2e4"
+    },
+    "apps/site/src/content/learn/en/privacy/smartwatch-privacy-by-brand.md": {
+      "date": "2026-12-19",
+      "sha256": "65353251d643b8572452c8c6e3bc033801dba63b4ba886534e40fc82c379641a"
+    },
     "apps/site/src/content/learn/en/privacy/upload-blood-test-results-to-chatgpt.md": {
       "date": "2026-12-19",
       "sha256": "9384410467e30ebf09209884172bd5a4472c21b0a6a69e3180fb7fa104a74f10"
+    },
+    "apps/site/src/content/learn/en/privacy/zepp-app-privacy.md": {
+      "date": "2026-12-19",
+      "sha256": "21dec767b0fb6b51d34382a2960a5d4c266168a33dbc9ba0e7fc33bf94766b2e"
     },
     "apps/site/src/content/learn/en/wearables/amazfit-pai.md": {
       "date": "2026-12-19",
@@ -624,6 +640,10 @@
       "date": "2026-12-19",
       "sha256": "4bd6b257f68d50e5df9005306cb8bcfdf7b79cc71bf2c298c7f867c105d473e0"
     },
+    "apps/site/src/content/learn/pt/prevention/idades-rastreio-eua-reino-unido-portugal.md": {
+      "date": "2026-12-19",
+      "sha256": "ec875eec7e1a7f27075f0ca33dae94f1c7bebc40c1a5c1020ed5148c7d46a2aa"
+    },
     "apps/site/src/content/learn/pt/prevention/rastreios-por-idade-portugal.md": {
       "date": "2026-12-19",
       "sha256": "9e37a3278ae3b9b30f75042728810c4134024fde68e98e6a0fcbf07db7339983"
@@ -631,6 +651,18 @@
     "apps/site/src/content/learn/pt/privacy/enviar-analises-ao-chatgpt.md": {
       "date": "2026-12-19",
       "sha256": "7613008f2e7984d666f9f1211e7c80b9fb8ec198c9057a354c0a06d4a229529b"
+    },
+    "apps/site/src/content/learn/pt/privacy/privacidade-app-zepp.md": {
+      "date": "2026-12-19",
+      "sha256": "06babf9fc6fd0793bbc0442cfae08a14c71029eb58cfe7818a2d90ed037952bf"
+    },
+    "apps/site/src/content/learn/pt/privacy/privacidade-apps-ciclo-menstrual.md": {
+      "date": "2026-12-19",
+      "sha256": "e3ff80be72c3b0ee9434459cad292fcb14b7a9a19e656c7c19ee97ecddef0b31"
+    },
+    "apps/site/src/content/learn/pt/privacy/privacidade-relogios-inteligentes-por-marca.md": {
+      "date": "2026-12-19",
+      "sha256": "1b60f4afad722a567056f090c5f8254feada081c46c521ec630029fa18933a3b"
     },
     "apps/site/src/content/learn/pt/wearables/amazfit-pai-explicado.md": {
       "date": "2026-12-19",
@@ -711,6 +743,10 @@
     "apps/site/src/content/pt/templates/food-diary.md": {
       "date": "2026-12-19",
       "sha256": "a77189f8321554c15bbd43c8193039c639f85097ebbd3c38863c6edb034f6dfe"
+    },
+    "apps/site/src/content/pt/templates/preventive-care-checklist.md": {
+      "date": "2026-12-19",
+      "sha256": "4a88faac42bd64d91692de1773776cd0b9396ee304f09f30d7f9ad329b9663f0"
     },
     "apps/site/src/export-viewer/apple.ts": {
       "date": "2026-12-11",
@@ -822,7 +858,7 @@
     },
     "apps/site/src/i18n/index.ts": {
       "date": "2026-12-19",
-      "sha256": "ff114872cd987ef654cb988fb911ca3c04ea4de80443c948d4a3d9c4466904f9"
+      "sha256": "3497447c43f487c54bbebc7fb6176f777d319c82ee3722b8b011ea4aa771ba61"
     },
     "apps/site/src/i18n/lab-units.ts": {
       "date": "2026-12-19",
@@ -950,7 +986,7 @@
     },
     "apps/site/src/lib/templates.ts": {
       "date": "2026-12-19",
-      "sha256": "12bde9d68f4f06b4e0bf1a407f40c518233596ee186b2775f96905850e55f32c"
+      "sha256": "3df8b08d01dd0bf85556179e9cb46a0d5250c78d1b58f38feef9a260077db64e"
     },
     "apps/site/src/pages/404.astro": {
       "date": "2026-12-11",
@@ -1037,12 +1073,12 @@
       "sha256": "7250dc1654a3a6dbe322df778427c2c964c23a5aec0e7596fcb257a9a8d47730"
     },
     "apps/site/src/pages/preventive-care/[region].astro": {
-      "date": "2026-12-11",
-      "sha256": "9bf9b899ff29b99ac3bf05b9383f1b5af4c520e061e998628c7b68e90687ac0a"
+      "date": "2026-12-19",
+      "sha256": "52b1c4848118f02bf2fb5caf0329647adaf0e57d2a16203f0a1d8a921b905143"
     },
     "apps/site/src/pages/preventive-care/index.astro": {
-      "date": "2026-12-11",
-      "sha256": "13133ae338ec3bbc68cf902bf4ae6828f3d67a49744ef6b4f382f2020fbbeb7f"
+      "date": "2026-12-19",
+      "sha256": "369e6e5154b044a8760e271a9d2c0e5cd3474f61e40e3b43093a316be5048df8"
     },
     "apps/site/src/pages/privacy.astro": {
       "date": "2026-11-15",
@@ -1098,7 +1134,7 @@
     },
     "apps/site/src/pages/pt/preventive-care/portugal.astro": {
       "date": "2026-12-19",
-      "sha256": "e04f0558bb7990fbdc53ba2e3a855196599a116f83c1cbbf18859c3b405c6f60"
+      "sha256": "3c4b423be8f6f68d15fce3953721e35cc34591cb46292a9f9dff342b4f6d1508"
     },
     "apps/site/src/pages/pt/self-hosting/index.astro": {
       "date": "2026-12-11",
@@ -1110,7 +1146,7 @@
     },
     "apps/site/src/pages/pt/templates/[slug].astro": {
       "date": "2026-12-19",
-      "sha256": "05e8e4837d459a71f3053ff7e098a4b50631052fd407659ed9d41163826dde60"
+      "sha256": "9747e23de929bb1968a3b24ba1703ee1c3efbf1394a39e2d61161405a602a86c"
     },
     "apps/site/src/pages/pt/templates/index.astro": {
       "date": "2026-12-19",
@@ -1150,7 +1186,7 @@
     },
     "apps/site/src/pages/templates/[slug].astro": {
       "date": "2026-12-19",
-      "sha256": "fef2028cd20a176859628fca0f91e346a74229f290cddf0d2ce4ae1aba200424"
+      "sha256": "db0f868626e6cc16bfa1d21e888157697ecd653832f011f1bd9e02b7646624a4"
     },
     "apps/site/src/pages/templates/index.astro": {
       "date": "2026-12-19",
@@ -1230,7 +1266,7 @@
     },
     "docs/help/export/README.md": {
       "date": "2026-12-19",
-      "sha256": "4e52202b6533da86ad0327584e0cdc0ee16ead09699827594d586013bc875fd7"
+      "sha256": "d3244f7995d7ded765d9828dc61563bf408b20d0f2ac1554c125c5368175a291"
     },
     "docs/help/export/apple-health.md": {
       "date": "2026-12-11",
@@ -1311,6 +1347,10 @@
     "docs/help/templates/food-diary.md": {
       "date": "2026-12-19",
       "sha256": "893a7afcf1d3242163764e41879a155ea744e83a1fd74208f3fdef99b9c7f51d"
+    },
+    "docs/help/templates/preventive-care-checklist.md": {
+      "date": "2026-12-19",
+      "sha256": "0b3113cc56d3378d2b0979917c760e83722a1e5b8477d4b5029cf628201840a3"
     },
     "docs/reference/mcp-tools.json": {
       "date": "2026-12-11",
