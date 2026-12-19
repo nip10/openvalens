@@ -2200,6 +2200,7 @@ describe("help pages from docs/help (#590)", () => {
       "/templates/food-and-symptom-diary",
       "/templates/blood-pressure-log",
       "/templates/body-measurement-tracker",
+      "/templates/preventive-care-checklist",
       "/preventive-care",
       "/preventive-care/us",
       "/preventive-care/england",
@@ -2831,7 +2832,8 @@ describe("/learn (#617)", () => {
       );
       const list = /<ol class="learn-sources"[^>]*>([\s\S]*?)<\/ol>/.exec(markup)?.[1] ?? "";
       for (const source of article.sources) {
-        expect(list).toContain(`href="${source.url}"`);
+        // An attribute escapes "&" in a query string (`?type=x&amp;locale=en_GB`).
+        expect(list).toContain(`href="${source.url.replaceAll("&", "&amp;")}"`);
         expect(visibleText(list)).toContain(source.title);
       }
       expect(markup).toContain('id="related"');
