@@ -850,7 +850,7 @@
     },
     "apps/site/src/i18n/en/feature-pages/labs.ts": {
       "date": "2026-12-19",
-      "sha256": "43998b92378d0f988aec8859859c9c225d387990a3403cbfc3df955ebee69c05"
+      "sha256": "d5335855e1022008234f0f7528c16a642e38327849c50b4dd62a09023dae6112"
     },
     "apps/site/src/i18n/en/feature-pages/preventive.ts": {
       "date": "2026-12-19",
@@ -946,7 +946,7 @@
     },
     "apps/site/src/i18n/pt-PT/feature-pages/labs.ts": {
       "date": "2026-12-19",
-      "sha256": "e2aa730b0c271a02d92334181a1f09d421ba97b92a3af6eab35a9441fe428fe6"
+      "sha256": "26d2f6e1bb4ec596505a094e0b4d17026b3edb14de76ed3ec69f059c2b713cb8"
     },
     "apps/site/src/i18n/pt-PT/feature-pages/preventive.ts": {
       "date": "2026-12-19",
