@@ -294,7 +294,7 @@
     },
     "apps/site/src/content/learn/en/nutrition/iron-daily-intake.md": {
       "date": "2026-12-19",
-      "sha256": "e5cf74101143cecd20d0a789e6acc74bbc07df7440087595d31289cfd5582dbe"
+      "sha256": "b863880749aa46b927f3067795076b4a39658ac2ef0d39792393f630de4bd35a"
     },
     "apps/site/src/content/learn/en/nutrition/magnesium-daily-intake.md": {
       "date": "2026-12-19",
@@ -322,11 +322,11 @@
     },
     "apps/site/src/content/learn/en/nutrition/vitamin-b12-daily-intake.md": {
       "date": "2026-12-19",
-      "sha256": "9025a59e8b60e491e17e0100331334df89420b319cb78048d8a1cfa7369a7705"
+      "sha256": "ac1e1607a6643ae90a4b701fea2d499073f7a017f89d38e89b4a6318dc91e989"
     },
     "apps/site/src/content/learn/en/nutrition/vitamin-d-daily-intake.md": {
       "date": "2026-12-19",
-      "sha256": "6e351d7012ae7650f4f7fccc99ab34d60bb85e7a06f10fe0a29845a6c8eebfd5"
+      "sha256": "c332a707940b3b5222e84ab1fed7b68d054c94d5fd43571afabb6b0662c9f039"
     },
     "apps/site/src/content/learn/en/prevention/screening-ages-us-uk-portugal.md": {
       "date": "2026-12-19",
@@ -602,7 +602,7 @@
     },
     "apps/site/src/content/learn/pt/nutrition/ferro-dose-diaria.md": {
       "date": "2026-12-19",
-      "sha256": "a7e2dc09a8a649e174d3217e6a24eaea4c0034ed7799c04dc5abd30340ab8e37"
+      "sha256": "169094845b1f53747da908d70e1197f3d2711a17f8147f6d7ff2f923ee0c447a"
     },
     "apps/site/src/content/learn/pt/nutrition/fibra-alimentar-dose-diaria.md": {
       "date": "2026-12-19",
@@ -634,11 +634,11 @@
     },
     "apps/site/src/content/learn/pt/nutrition/vitamina-b12-dose-diaria.md": {
       "date": "2026-12-19",
-      "sha256": "691fbf8f3b525b41fa31fbaca3566479e6e390e276ec7eed4d9856b59cbad1a6"
+      "sha256": "cb13b94d3cbfaaaf23d795fe99718b90375b831dfd7d77e6f49cae3c415c62d0"
     },
     "apps/site/src/content/learn/pt/nutrition/vitamina-d-dose-diaria.md": {
       "date": "2026-12-19",
-      "sha256": "4bd6b257f68d50e5df9005306cb8bcfdf7b79cc71bf2c298c7f867c105d473e0"
+      "sha256": "d41ed26e20be96801f187aca07fce5338c27c71d5fa4430cd5fb2042cbd499c1"
     },
     "apps/site/src/content/learn/pt/prevention/idades-rastreio-eua-reino-unido-portugal.md": {
       "date": "2026-12-19",
