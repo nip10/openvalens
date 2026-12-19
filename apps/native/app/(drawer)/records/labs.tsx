@@ -8,18 +8,12 @@ import {
   formatLabValue,
   labRangePosition,
 } from "@openvalens/api/presenters/labs";
-import {
-  defaultObservedAt,
-  makeManualEntryHash,
-  parseManualEntryValue,
-} from "@openvalens/api/presenters/manual-entry";
-import { useMutation } from "@tanstack/react-query";
+import { labMarkerName } from "@openvalens/api/presenters/lab-marker-catalog";
+import { useRouter } from "expo-router";
 import { Button } from "heroui-native";
 import { FlaskConical, Plus, TestTube } from "lucide-react-native";
-import { useState } from "react";
-import { RefreshControl, Text, TextInput, View } from "react-native";
+import { RefreshControl, Text, View } from "react-native";
 
-import { DecimalHint } from "@/components/decimal-hint";
 import {
   EmptyState,
   ErrorState,
@@ -33,92 +27,19 @@ import { Container } from "@/components/container";
 import { LabReading } from "@/components/lab-reading";
 import { SyncStatusBadge } from "@/components/sync-status-badge";
 import { useDisplayPreferences } from "@/lib/display-preferences";
-import { enqueueMetricSample, useCacheFirst } from "@/lib/offline/sync";
+import { useCacheFirst } from "@/lib/offline/sync";
 import { labRangeBar } from "@/utils/lab-range-bar";
 import { orpc } from "@/utils/orpc";
 import { useThemeColor } from "@/utils/theme";
 import { ModuleHiddenNote } from "@/components/module-hidden-note";
 import { AiAppLabDrafts } from "@/components/ai-app-drafts";
 
-function AddReadingForm({ markerCode, onSaved }: { markerCode: string; onSaved: () => void }) {
-  const [value, setValue] = useState("");
-  const { t, i18n } = useLingui();
-  const placeholderColor = useThemeColor("ink-3");
-  const [observedAt, setObservedAt] = useState(defaultObservedAt());
-
-  const save = useMutation(
-    orpc.healthRecord.ingestMetricSample.mutationOptions({
-      onSuccess: () => {
-        setValue("");
-        setObservedAt(defaultObservedAt());
-        onSaved();
-      },
-      onError: (error, variables) => enqueueMetricSample(variables, error),
-    }),
-  );
-
-  const field = { min: 0, max: 100_000 } as const;
-  const numeric = parseManualEntryValue(field, value, i18n.locale);
-
-  const submit = () => {
-    if (numeric === null) return;
-    save.mutate({
-      metricCode: markerCode as never,
-      observedAt,
-      valueNumeric: numeric,
-      dedupeHash: makeManualEntryHash(markerCode as never, observedAt, numeric),
-    });
-  };
-
-  return (
-    <Section icon={Plus} tone="water" title={t`Add reading`}>
-      <Sheet className="gap-4">
-        <View className="flex-row gap-3">
-          <View className="flex-1 gap-2">
-            <Text className="font-sans text-sm text-ink-3">{t`Value`}</Text>
-            <TextInput
-              testID="lab-value-input"
-              accessibilityLabel={t`Value`}
-              value={value}
-              onChangeText={setValue}
-              placeholder="0–100000"
-              keyboardType="numeric"
-              className="min-h-11 rounded-xl border border-rule-2 bg-paper-2 px-3 font-sans text-base text-ink"
-              placeholderTextColor={placeholderColor}
-            />
-            <DecimalHint value={value} />
-          </View>
-          <View className="flex-1 gap-2">
-            <Text className="font-sans text-sm text-ink-3">{t`Observed at`}</Text>
-            <TextInput
-              value={observedAt}
-              onChangeText={setObservedAt}
-              placeholder="YYYY-MM-DDTHH:MM"
-              className="min-h-11 rounded-xl border border-rule-2 bg-paper-2 px-3 font-sans text-base text-ink"
-              placeholderTextColor={placeholderColor}
-            />
-          </View>
-        </View>
-        <View className="flex-row flex-wrap items-center gap-3">
-          <Button onPress={submit} isDisabled={numeric === null || save.isPending}>
-            <Button.Label>{save.isPending ? t`Saving…` : t`Save`}</Button.Label>
-          </Button>
-          {numeric === null && value.length > 0 ? (
-            <Text className="font-sans text-sm text-destructive">0–100000</Text>
-          ) : save.isSuccess ? (
-            <Text className="font-sans text-sm text-success">{t`Saved`}</Text>
-          ) : save.isError ? (
-            <Text className="font-sans text-sm text-destructive">{t`Could not save.`}</Text>
-          ) : null}
-        </View>
-      </Sheet>
-    </Section>
-  );
-}
-
 export default function LabsScreen() {
   const foreground = useThemeColor("foreground");
+  const onPrimary = useThemeColor("primary-foreground");
   const { t, i18n } = useLingui();
+  const router = useRouter();
+  const openLog = () => router.push("/log-lab-result");
   const { formatLocale, labUnits } = useDisplayPreferences();
   // "App default" follows the app's language, as the rest of the screen does.
   const dateSettings = {
@@ -136,7 +57,24 @@ export default function LabsScreen() {
   );
 
   const header = (
-    <PageHeader title={t`Labs`} description={t`Latest markers`} actions={<SyncStatusBadge />} />
+    <PageHeader
+      title={t`Labs`}
+      description={t`Latest markers`}
+      actions={
+        <View className="flex-row items-center gap-2">
+          <SyncStatusBadge />
+          <Button
+            testID="lab-result-open"
+            size="sm"
+            onPress={openLog}
+            accessibilityLabel={t`Log a lab result`}
+          >
+            <Plus size={16} color={onPrimary} />
+            <Button.Label>{t`Log`}</Button.Label>
+          </Button>
+        </View>
+      }
+    />
   );
 
   if (markers.isPending)
@@ -172,7 +110,11 @@ export default function LabsScreen() {
       </Container>
     );
 
-  const list = markers.data;
+  // Catalog markers by their name in the member's language.
+  const list = markers.data.map((marker) => ({
+    ...marker,
+    displayName: labMarkerName(i18n, marker),
+  }));
   const withResults = list.filter((marker) => marker.latestValue !== null);
   const waiting = list.filter((marker) => marker.latestValue === null);
 
@@ -238,8 +180,13 @@ export default function LabsScreen() {
           <EmptyState
             icon={FlaskConical}
             tone="water"
-            title={t`No lab markers yet`}
-            description={t`Markers appear here once a lab reading is recorded for your account. Importing lab reports is not available yet.`}
+            title={t`No lab results yet`}
+            description={t`Log a result from your report: pick the marker, or add your own, with the unit your lab prints.`}
+            action={
+              <Button testID="lab-result-open-empty" onPress={openLog}>
+                <Button.Label>{t`Log a lab result`}</Button.Label>
+              </Button>
+            }
           />
         ) : (
           <>
@@ -253,15 +200,11 @@ export default function LabsScreen() {
                 icon={TestTube}
                 tone="water"
                 title={t`No readings yet`}
-                info={t`Markers appear here once a lab reading is recorded for your account. Importing lab reports is not available yet.`}
+                info={t`Markers you added that have no results yet.`}
               >
                 <View className="gap-3">{waiting.map(markerCard)}</View>
               </Section>
             ) : null}
-            <AddReadingForm
-              markerCode={list[0]?.code ?? ""}
-              onSaved={() => void markers.refetch()}
-            />
           </>
         )}
       </Page>

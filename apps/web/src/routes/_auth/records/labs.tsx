@@ -1,6 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { displayLabValue } from "@openvalens/api/presenters/clinical-units";
 import {
+  CUSTOM_LAB_MARKER_LIMITS,
+  customLabMarkerCode,
+  LAB_MARKER_CATALOG,
+  labMarkerCatalogEntry,
+  labMarkerName,
+} from "@openvalens/api/presenters/lab-marker-catalog";
+import {
   displayLabRange,
   formatLabDate,
   formatLabRangeShort,
@@ -22,7 +29,10 @@ import { Label } from "@openvalens/ui/components/label";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@openvalens/ui/components/select";
@@ -64,10 +74,20 @@ type MarkerRow = {
   referenceRange?: Parameters<typeof displayLabRange>[1];
 };
 
+/** Select values that aren't marker or unit codes. */
+const ADD_MARKER = "__add";
+const CUSTOM_MARKER = "__custom";
+const OTHER_UNIT = "__other";
+
 /**
  * A lab result typed in by hand: the marker, the value in the marker's unit
  * and when it was taken. There is no default marker: a reading saved to the
  * wrong marker reads as a real result.
+ *
+ * A marker that isn't in the workspace yet (always the case for a first
+ * result, #642) is added from the catalog or by name, with the unit printed
+ * on the member's report. No unit is preselected when there is a choice:
+ * the value is stored in the unit picked, as typed.
  */
 export function AddReadingForm({
   markers,
@@ -77,32 +97,81 @@ export function AddReadingForm({
   onSaved: () => void;
 }) {
   const { t, i18n } = useLingui();
-  const [markerCode, setMarkerCode] = useState("");
-  const marker = markers.find((option) => option.code === markerCode);
+  const [markerCode, setMarkerCode] = useState(markers.length === 0 ? ADD_MARKER : "");
+  const adding = markerCode === ADD_MARKER;
+  const marker = adding ? undefined : markers.find((option) => option.code === markerCode);
   const [value, setValue] = useState("");
   const [observedAt, setObservedAt] = useState(defaultObservedAt);
+
+  // The marker being added.
+  const [catalogCode, setCatalogCode] = useState("");
+  const [customName, setCustomName] = useState("");
+  const [unitChoice, setUnitChoice] = useState("");
+  const [unitText, setUnitText] = useState("");
+  const custom = catalogCode === CUSTOM_MARKER;
+  const entry = adding && !custom ? labMarkerCatalogEntry(catalogCode) : undefined;
+  const typedUnit = custom || unitChoice === OTHER_UNIT;
+  const newUnit = (typedUnit ? unitText : unitChoice).trim();
+  const newMarkerReady =
+    adding &&
+    (entry !== undefined || (custom && customLabMarkerCode(customName) !== null)) &&
+    newUnit.length > 0 &&
+    newUnit.length <= CUSTOM_LAB_MARKER_LIMITS.unit;
+  const unit = adding ? newUnit || null : (marker?.unit ?? null);
+
+  const have = new Set(markers.map((option) => option.code.replace(/^blood_marker_/, "")));
+  const catalogGroups = groupLabMarkersByPanel(
+    LAB_MARKER_CATALOG.filter((option) => !have.has(option.code)),
+  );
+
+  const pickCatalog = (code: string) => {
+    setCatalogCode(code);
+    const units = labMarkerCatalogEntry(code)?.units;
+    setUnitChoice(units?.length === 1 ? units[0] : "");
+    setUnitText("");
+  };
+
+  const reset = () => {
+    setValue("");
+    setObservedAt(defaultObservedAt());
+  };
 
   const save = useMutation(
     orpc.healthRecord.ingestMetricSample.mutationOptions({
       onSuccess: () => {
-        setValue("");
-        setObservedAt(defaultObservedAt());
+        reset();
         onSaved();
       },
       onError: (error, variables) => enqueueMetricSample(variables, error),
     }),
   );
+  const addMarker = useMutation(orpc.labs.addMarker.mutationOptions());
 
   const field = { min: 0, max: 100_000 } as const;
   const numeric = parseManualEntryValue(field, value, i18n.locale);
+  const pending = save.isPending || addMarker.isPending;
+  const ready = numeric !== null && (adding ? newMarkerReady : marker !== undefined);
 
-  const submit = () => {
-    if (numeric === null || !marker) return;
+  const submit = async () => {
+    if (numeric === null || !ready) return;
+    let code = marker?.code;
+    if (adding) {
+      const added = await addMarker
+        .mutateAsync(
+          custom
+            ? { kind: "custom", name: customName.trim(), unit: newUnit }
+            : { kind: "catalog", code: catalogCode, unit: newUnit },
+        )
+        .catch(() => null);
+      if (!added) return;
+      code = added.code;
+    }
+    if (!code) return;
     save.mutate({
-      metricCode: marker.code as never,
+      metricCode: code as never,
       observedAt,
       valueNumeric: numeric,
-      dedupeHash: makeManualEntryHash(marker.code as never, observedAt, numeric),
+      dedupeHash: makeManualEntryHash(code as never, observedAt, numeric),
     });
   };
 
@@ -111,27 +180,130 @@ export function AddReadingForm({
       className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        submit();
+        void submit();
       }}
     >
-      <div className="grid gap-2">
-        <Label className="text-sm font-medium">
-          <Trans>Marker</Trans>
-        </Label>
-        <Select value={markerCode} onValueChange={setMarkerCode}>
-          <SelectTrigger className="w-full" aria-label={t`Marker`}>
-            <SelectValue placeholder={t`Choose a marker`}>{marker?.displayName}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {markers.map((option) => (
-              <SelectItem key={option.code} value={option.code}>
-                {option.displayName}
-                {option.unit ? <span className="text-ink-3"> · {option.unit}</span> : null}
+      {markers.length > 0 ? (
+        <div className="grid gap-2">
+          <Label className="text-sm font-medium">
+            <Trans>Marker</Trans>
+          </Label>
+          <Select value={markerCode} onValueChange={setMarkerCode}>
+            <SelectTrigger className="w-full" aria-label={t`Marker`}>
+              <SelectValue placeholder={t`Choose a marker`}>
+                {adding ? t`Add a marker` : marker?.displayName}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {markers.map((option) => (
+                <SelectItem key={option.code} value={option.code}>
+                  {option.displayName}
+                  {option.unit ? <span className="text-ink-3"> · {option.unit}</span> : null}
+                </SelectItem>
+              ))}
+              <SelectSeparator />
+              <SelectItem value={ADD_MARKER}>
+                <Trans>Add a marker…</Trans>
               </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+            </SelectContent>
+          </Select>
+        </div>
+      ) : null}
+
+      {adding ? (
+        <fieldset className="grid gap-4 rounded-xl border border-rule p-4">
+          <legend className="px-1 text-sm font-semibold text-ink">
+            <Trans>New marker</Trans>
+          </legend>
+          <div className="grid gap-2">
+            <Label className="text-sm font-medium">
+              <Trans>Marker</Trans>
+            </Label>
+            <Select value={catalogCode} onValueChange={pickCatalog}>
+              <SelectTrigger className="w-full" aria-label={t`New marker`}>
+                <SelectValue placeholder={t`Choose from the list`}>
+                  {custom ? t`Not listed` : entry ? i18n._(entry.name) : undefined}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {catalogGroups.map(({ panel, markers: options }) => (
+                  <SelectGroup key={panel}>
+                    <SelectLabel>{i18n._(LAB_PANEL_LABELS[panel])}</SelectLabel>
+                    {options.map((option) => (
+                      <SelectItem key={option.code} value={option.code}>
+                        {i18n._(option.name)}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
+                <SelectSeparator />
+                <SelectItem value={CUSTOM_MARKER}>
+                  <Trans>Not listed: type its name</Trans>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {custom ? (
+            <div className="grid gap-2">
+              <Label htmlFor="lab-marker-name" className="text-sm font-medium">
+                <Trans>Name as printed on your report</Trans>
+              </Label>
+              <Input
+                id="lab-marker-name"
+                value={customName}
+                maxLength={CUSTOM_LAB_MARKER_LIMITS.name}
+                onChange={(event) => setCustomName(event.target.value)}
+              />
+            </div>
+          ) : null}
+          {entry && entry.units.length > 1 ? (
+            <div className="grid gap-2">
+              <Label className="text-sm font-medium">
+                <Trans>Unit on your report</Trans>
+              </Label>
+              <Select value={unitChoice} onValueChange={setUnitChoice}>
+                <SelectTrigger className="w-full" aria-label={t`Unit on your report`}>
+                  <SelectValue placeholder={t`Choose a unit`}>
+                    {unitChoice === OTHER_UNIT ? t`Another unit` : unitChoice || undefined}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {entry.units.map((option) => (
+                    <SelectItem key={option} value={option}>
+                      {option}
+                    </SelectItem>
+                  ))}
+                  <SelectSeparator />
+                  <SelectItem value={OTHER_UNIT}>
+                    <Trans>Another unit</Trans>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
+          {custom || unitChoice === OTHER_UNIT ? (
+            <div className="grid gap-2">
+              <Label htmlFor="lab-marker-unit" className="text-sm font-medium">
+                <Trans>Unit as printed on your report</Trans>
+              </Label>
+              <Input
+                id="lab-marker-unit"
+                value={unitText}
+                maxLength={CUSTOM_LAB_MARKER_LIMITS.unit}
+                onChange={(event) => setUnitText(event.target.value)}
+              />
+            </div>
+          ) : null}
+          {catalogCode ? (
+            <p className="text-sm text-ink-3">
+              <Trans>
+                Results for this marker are kept in this unit, exactly as you type them.
+              </Trans>
+            </p>
+          ) : null}
+        </fieldset>
+      ) : null}
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
           <Label htmlFor="lab-value" className="text-sm font-medium">
@@ -144,12 +316,12 @@ export function AddReadingForm({
               value={value}
               onChange={(event) => setValue(event.target.value)}
             />
-            {marker?.unit ? (
+            {unit ? (
               <span className="num shrink-0 text-sm text-ink-3">
                 <span className="sr-only">
                   <Trans>Unit</Trans>:{" "}
                 </span>
-                {marker.unit}
+                {unit}
               </span>
             ) : null}
           </div>
@@ -168,12 +340,16 @@ export function AddReadingForm({
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={numeric === null || !marker || save.isPending}>
-          {save.isPending ? <Trans>Saving…</Trans> : <Trans>Save</Trans>}
+        <Button type="submit" disabled={!ready || pending}>
+          {pending ? <Trans>Saving…</Trans> : <Trans>Save</Trans>}
         </Button>
         {numeric === null && value.length > 0 ? (
           <span className="text-sm text-destructive">
             <Trans>Value must be between 0 and 100,000.</Trans>
+          </span>
+        ) : addMarker.isError ? (
+          <span className="text-sm text-destructive">
+            <Trans>Could not add the marker.</Trans>
           </span>
         ) : save.isError ? (
           <span className="text-sm text-destructive">
@@ -399,9 +575,13 @@ function LabsPage() {
   const { t, i18n } = useLingui();
   const [logOpen, setLogOpen] = useState(false);
   const [openMarker, setOpenMarker] = useState<MarkerRow | null>(null);
-  const list = (markers.data ?? []) as MarkerRow[];
-  // The "+" opens the lab result form while there is a marker to log to.
-  useLogDialog("lab_result", list.length > 0 ? () => setLogOpen(true) : null);
+  // Catalog markers by their name in the member's language.
+  const list = ((markers.data ?? []) as MarkerRow[]).map((marker) => ({
+    ...marker,
+    displayName: labMarkerName(i18n, marker),
+  }));
+  // The "+" opens the lab result form; a first result adds its marker (#642).
+  useLogDialog("lab_result", () => setLogOpen(true));
   // The lab's own range stored with the latest reading, shown as recorded.
   // A link to one marker (clinical#7, "#marker-blood_marker_hba1c") lands on its
   // row once the list has loaded, not on the skeleton.
@@ -476,12 +656,17 @@ function LabsPage() {
       {list.length === 0 ? (
         <EmptyState
           icon={FlaskConical}
-          title={<Trans>No lab markers yet</Trans>}
+          title={<Trans>No lab results yet</Trans>}
           description={
             <Trans>
-              Markers appear here once a lab reading is recorded for your account. Importing lab
-              reports is not available yet.
+              Log a result from your report: pick the marker, or add your own, with the unit your
+              lab prints.
             </Trans>
+          }
+          action={
+            <Button onClick={() => setLogOpen(true)}>
+              <Trans>Log a lab result</Trans>
+            </Button>
           }
         />
       ) : (
@@ -523,12 +708,7 @@ function LabsPage() {
               icon={TestTube}
               tone="water"
               title={t`No readings yet`}
-              info={
-                <Trans>
-                  Markers appear here once a lab reading is recorded for your account. Importing lab
-                  reports is not available yet.
-                </Trans>
-              }
+              info={<Trans>Markers you added that have no results yet.</Trans>}
             >
               <ul className="sheet grid divide-y divide-rule px-5 py-1">
                 {waiting.map((marker) => (
@@ -545,14 +725,12 @@ function LabsPage() {
 
       <LabMarkerHistoryDialog marker={openMarker} onClose={() => setOpenMarker(null)} />
 
-      {list.length > 0 ? (
-        <LabResultDialog
-          markers={list}
-          open={logOpen}
-          onOpenChange={setLogOpen}
-          onSaved={() => void markers.refetch()}
-        />
-      ) : null}
+      <LabResultDialog
+        markers={list}
+        open={logOpen}
+        onOpenChange={setLogOpen}
+        onSaved={() => void markers.refetch()}
+      />
     </Page>
   );
 }
