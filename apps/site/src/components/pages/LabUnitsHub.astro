@@ -1,0 +1,140 @@
+---
+/**
+ * `/tools/lab-units` in either language (#618): every converter with its
+ * units and factor, the two unit systems, and what to check before comparing
+ * two results. The factors come from `lib/labUnits.ts`.
+ */
+import "../../styles/lab-units.css";
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import LastUpdated from "../LastUpdated.astro";
+import SiteFooter from "../SiteFooter.astro";
+import SiteHeader from "../SiteHeader.astro";
+import { labUnits as en } from "../../i18n/en/lab-units";
+import { labUnits as pt } from "../../i18n/pt-PT/lab-units";
+import { formatValue } from "../../lib/labUnitMath";
+import {
+  FACTORS_CHECKED,
+  LAB_MARKERS,
+  LAB_UNIT_FILES,
+  labUnitPath,
+  labUnitsHubPath,
+} from "../../lib/labUnits";
+import { demoUrl, LOCALES, signupUrl, type Locale } from "../../lib/site";
+import { breadcrumbSchema, faqPageSchema, itemListSchema } from "../../lib/structuredData";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = locale === "pt" ? pt : en;
+const intl = LOCALES[locale].intl;
+const n = (value: number, decimals: number) => formatValue(value, decimals, intl);
+const path = labUnitsHubPath(locale);
+const trail = [{ name: t.ui.hubCrumb, path }];
+const factors = t.hub.factors(n);
+const STRINGS_FILE = locale === "pt" ? "src/i18n/pt-PT/lab-units.ts" : "src/i18n/en/lab-units.ts";
+---
+
+<BaseLayout
+  title={`${t.hub.title} · OpenValens`}
+  description={t.hub.description}
+  lastmodFiles={[...LAB_UNIT_FILES, "src/components/pages/LabUnitsHub.astro", STRINGS_FILE]}
+  lastmodDates={[FACTORS_CHECKED]}
+  jsonLd={[
+    itemListSchema(
+      t.hub.heading,
+      LAB_MARKERS.map((marker) => ({
+        name: t.markers[marker.id].name,
+        path: labUnitPath(marker, locale),
+      })),
+    ),
+    faqPageSchema(
+      path,
+      t.hub.faqs.map(({ question, answer }) => ({ q: question, a: answer })),
+      locale,
+    ),
+    breadcrumbSchema(trail, locale),
+  ]}
+>
+  <SiteHeader />
+  <main id="top" class="wrap legal lab-units">
+    <article class="prose">
+      <Breadcrumbs trail={trail} />
+      <p class="eyebrow">{t.ui.eyebrow}</p>
+      <h1>{t.hub.heading}</h1>
+      <LastUpdated />
+      <p class="lede" set:html={t.hub.lede} />
+
+      <section aria-labelledby="converters">
+        <h2 id="converters">{t.hub.listHeading}</h2>
+        <div class="table-scroll">
+          <table class="lab-factors">
+            <thead>
+              <tr>
+                <th scope="col">{t.hub.columns.marker}</th>
+                <th scope="col">{t.hub.columns.units}</th>
+                <th scope="col">{t.hub.columns.factor}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                LAB_MARKERS.map((marker) => (
+                  <tr>
+                    <th scope="row">
+                      <a href={labUnitPath(marker, locale)}>{t.markers[marker.id].name}</a>
+                    </th>
+                    <td>
+                      {marker
+                        .units(locale)
+                        .map((unit) => unit.label)
+                        .join(" ↔ ")}
+                    </td>
+                    <td>{factors[marker.id]}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="systems">
+        <h2 id="systems">{t.hub.systemsHeading}</h2>
+        {t.hub.systems.map((paragraph) => <p set:html={paragraph} />)}
+      </section>
+
+      <section aria-labelledby="compare">
+        <h2 id="compare">{t.hub.compareHeading}</h2>
+        <ul>
+          {t.hub.compare.map((item) => <li set:html={item} />)}
+        </ul>
+        <p>{t.ui.scope}</p>
+      </section>
+
+      <section aria-labelledby="faq" class="lab-faq">
+        <h2 id="faq">{t.ui.faq}</h2>
+        {
+          t.hub.faqs.map((faq) => (
+            <div>
+              <h3>{faq.question}</h3>
+              <p>{faq.answer}</p>
+            </div>
+          ))
+        }
+      </section>
+
+      <section class="note lab-cta" aria-labelledby="keep-it">
+        <h2 id="keep-it">{t.ui.cta.heading}</h2>
+        <p>{t.ui.cta.text}</p>
+        <div class="actions">
+          <a class="button primary" href={signupUrl("tools")}>{t.ui.cta.trial}</a>
+          <a class="button" href={demoUrl("tools")}>{t.ui.cta.demo}</a>
+        </div>
+      </section>
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

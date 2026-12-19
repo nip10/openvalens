@@ -1,0 +1,17 @@
+---
+/** A lab unit converter (#618), one per marker in `lib/labUnits.ts`: `LabUnitPage.astro` in English. */
+import LabUnitPage from "../../../components/pages/LabUnitPage.astro";
+import { LAB_MARKERS, type LabMarker } from "../../../lib/labUnits";
+
+export function getStaticPaths() {
+  return LAB_MARKERS.map((marker) => ({ params: { marker: marker.slug }, props: { marker } }));
+}
+
+interface Props {
+  marker: LabMarker;
+}
+
+const { marker } = Astro.props;
+---
+
+<LabUnitPage marker={marker} locale="en" />

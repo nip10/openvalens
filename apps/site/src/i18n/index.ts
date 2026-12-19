@@ -82,6 +82,8 @@ export const TRANSLATED_PAGES = [
   "/learn",
   "/learn/*",
   "/preventive-care/portugal",
+  "/tools/lab-units",
+  "/tools/lab-units/*",
 ] as const;
 
 const TRANSLATED_PATTERNS = TRANSLATED_PAGES.map(

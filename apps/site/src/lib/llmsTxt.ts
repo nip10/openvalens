@@ -91,6 +91,11 @@ export const LLMS_SECTIONS: readonly Section[] = [
       { childrenOf: "/preventive-care" },
     ],
   },
+  // The lab unit converters (#618): each page's description states its factor.
+  {
+    title: "Tools",
+    entries: [{ page: "/tools/lab-units" }, { childrenOf: "/tools/lab-units" }],
+  },
   {
     title: "Legal",
     entries: [{ page: "/privacy" }, { page: "/terms" }, { page: "/subprocessors" }],
@@ -106,6 +111,7 @@ export const LLMS_SECTIONS: readonly Section[] = [
       { page: "/pt/preventive-care/portugal" },
       { page: "/pt/learn" },
       { under: "/pt/learn" },
+      { page: "/pt/tools/lab-units" },
       { page: "/pt/about" },
       { page: "/pt/editorial-policy" },
       { page: "/pt/support" },
@@ -125,6 +131,7 @@ export const LLMS_FULL_SECTIONS = [
   "/preventive-care",
   "/learn",
   "/pt/learn",
+  "/tools/lab-units",
 ] as const;
 
 export function inLlmsFull(path: string): boolean {
@@ -223,7 +230,7 @@ export function buildLlmsTxt(
     link(
       "Full text of the guides",
       `${SITE_URL}/llms-full.txt`,
-      "The AI-app, MCP, self-hosting, export, preventive-care and Learn pages above, as one Markdown file.",
+      "The AI-app, MCP, self-hosting, export, preventive-care, Learn and lab unit converter pages above, as one Markdown file.",
     ),
     link("Source code", GITHUB_URL, "The server, web app and phone apps, under the GNU AGPL."),
     "",
@@ -261,7 +268,7 @@ export function buildLlmsFullTxt(
     "",
     `> ${oneLine(oneLiner)}`,
     "",
-    "The full text of the AI-app, MCP, self-hosting, export, preventive-care and Learn pages on openvalens.com, one page after another. The index is https://openvalens.com/llms.txt.",
+    "The full text of the AI-app, MCP, self-hosting, export, preventive-care, Learn and lab unit converter pages on openvalens.com, one page after another. The index is https://openvalens.com/llms.txt.",
     "",
     ...parts,
   ].join("\n");

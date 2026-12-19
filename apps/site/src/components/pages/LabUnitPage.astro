@@ -1,0 +1,244 @@
+---
+/**
+ * A lab unit converter page in either language (#618): the answer with its
+ * factor, the calculator (a React island; the page is complete without it),
+ * the formula and its source, tables of common values, which unit labs use
+ * where, a worked example, pitfalls, questions and the sources. The numbers
+ * come from `lib/labUnits.ts`, the words from `src/i18n/<locale>/lab-units.ts`.
+ */
+import "../../styles/lab-units.css";
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import LabUnitConverter from "../LabUnitConverter";
+import LastUpdated from "../LastUpdated.astro";
+import SiteFooter from "../SiteFooter.astro";
+import SiteHeader from "../SiteHeader.astro";
+import { labUnits as en } from "../../i18n/en/lab-units";
+import { labUnits as pt } from "../../i18n/pt-PT/lab-units";
+import { formatDate } from "../../i18n";
+import { formatValue } from "../../lib/labUnitMath";
+import {
+  LAB_MARKERS,
+  LAB_UNIT_FILES,
+  labTable,
+  labUnitPath,
+  labUnitsHubPath,
+  type LabMarker,
+} from "../../lib/labUnits";
+import { demoUrl, LOCALES, signupUrl, type Locale } from "../../lib/site";
+import {
+  breadcrumbSchema,
+  faqPageSchema,
+  webApplicationSchema,
+} from "../../lib/structuredData";
+
+interface Props {
+  marker: LabMarker;
+  locale: Locale;
+}
+
+const { marker, locale } = Astro.props;
+const t = locale === "pt" ? pt : en;
+const copy = t.markers[marker.id];
+const intl = LOCALES[locale].intl;
+const n = (value: number, decimals: number) => formatValue(value, decimals, intl);
+/** A table cell in its column's unit, as the calculator shows it. */
+const cell = (value: number, unit: { decimals: number; minDecimals?: number }) =>
+  formatValue(value, unit.decimals, intl, true, unit.minDecimals);
+const units = marker.units(locale);
+const derived = marker.derived?.(locale) ?? [];
+const path = labUnitPath(marker, locale);
+const hub = labUnitsHubPath(locale);
+const trail = [
+  { name: t.ui.hubCrumb, path: hub },
+  { name: copy.name, path },
+];
+const faqs = copy.faqs(n);
+const related = LAB_MARKERS.filter((other) => other.id !== marker.id);
+/** ", CDC (in Portuguese)": the publisher, and the language when it is not the page's. */
+const sourceNote = (source: LabMarker["sources"][number]) =>
+  `, ${source.publisher}${source.lang === locale ? "" : ` ${t.ui.otherLanguage}`}`;
+const STRINGS_FILE =locale === "pt" ? "src/i18n/pt-PT/lab-units.ts" : "src/i18n/en/lab-units.ts";
+---
+
+<BaseLayout
+  title={`${copy.title} · OpenValens`}
+  description={copy.description}
+  lastmodFiles={[...LAB_UNIT_FILES, "src/components/pages/LabUnitPage.astro", STRINGS_FILE]}
+  lastmodDates={[marker.checked]}
+  jsonLd={[
+    webApplicationSchema({
+      name: copy.heading,
+      path,
+      description: copy.description,
+      featureList: copy.features,
+      browserRequirements: t.ui.browserRequirements,
+      locale,
+    }),
+    faqPageSchema(
+      path,
+      faqs.map((faq) => ({ q: faq.question, a: faq.answer })),
+      locale,
+    ),
+    breadcrumbSchema(trail, locale),
+  ]}
+>
+  <SiteHeader />
+  <main id="top" class="wrap legal lab-units">
+    <article class="prose">
+      <Breadcrumbs trail={trail} />
+      <p class="eyebrow">{t.ui.eyebrow}</p>
+      <h1>{copy.heading}</h1>
+      <LastUpdated />
+      <p class="lede" set:html={copy.answer(n)} />
+      <p>{marker.kind === "dose" ? t.ui.doseScope : t.ui.scope} {t.ui.free}</p>
+
+      <section class="lab-calculator" aria-labelledby="calculator">
+        <h2 id="calculator">{t.ui.calculator}</h2>
+        <LabUnitConverter
+          client:visible
+          intl={intl}
+          units={units}
+          inputLabels={copy.inputLabels}
+          derived={derived}
+          derivedHeading={copy.derivedHeading}
+          initial={marker.example}
+          hint={t.ui.hint}
+          invalid={t.ui.invalid}
+        />
+        <noscript><p class="note">{t.ui.noscript}</p></noscript>
+      </section>
+
+      <section aria-labelledby="formula">
+        <h2 id="formula">{t.ui.formula}</h2>
+        <ul class="lab-formulas">
+          {copy.formulas(n).map((line) => <li><code>{line}</code></li>)}
+        </ul>
+        {copy.formulaText(n).map((paragraph) => <p set:html={paragraph} />)}
+        <p class="meta">{t.ui.checked(formatDate(marker.checked, locale))}</p>
+      </section>
+
+      <section aria-labelledby="table">
+        <h2 id="table">{t.ui.table}</h2>
+        <div class="lab-tables">
+          {
+            marker.tables.map((table, index) => {
+              const { columns, rows } = labTable(marker, table, locale);
+              const [first, ...rest] = columns;
+              return (
+                <div class="table-scroll">
+                  <table>
+                    <caption>{copy.tableCaptions[index]}</caption>
+                    <thead>
+                      <tr>
+                        {columns.map((column) => (
+                          <th scope="col">{column.label}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map(([value, ...converted]) => (
+                        <tr>
+                          <th scope="row">{cell(value!, first!)}</th>
+                          {converted.map((other, column) => (
+                            <td>{cell(other, rest[column]!)}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })
+          }
+        </div>
+      </section>
+
+      <section aria-labelledby="regions">
+        <h2 id="regions">{t.ui.regions}</h2>
+        <div class="table-scroll">
+          <table class="lab-regions">
+            <thead>
+              <tr>
+                <th scope="col">{t.ui.place}</th>
+                <th scope="col">{t.ui.unit}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                copy.regions.map((region) => (
+                  <tr>
+                    <th scope="row">{region.place}</th>
+                    <td set:html={region.text} />
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="example">
+        <h2 id="example">{t.ui.example}</h2>
+        {copy.example(n).map((paragraph) => <p set:html={paragraph} />)}
+      </section>
+
+      <section aria-labelledby="notes">
+        <h2 id="notes">{t.ui.notes}</h2>
+        <ul>
+          {copy.notes(n).map((note) => <li set:html={note} />)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="faq" class="lab-faq">
+        <h2 id="faq">{t.ui.faq}</h2>
+        {
+          faqs.map((faq) => (
+            <div>
+              <h3>{faq.question}</h3>
+              <p>{faq.answer}</p>
+            </div>
+          ))
+        }
+      </section>
+
+      <section aria-labelledby="sources">
+        <h2 id="sources">{t.ui.sources}</h2>
+        <ul>
+          {
+            marker.sources.map((source) => (
+              <li>
+                <a href={source.url} hreflang={LOCALES[source.lang].hreflang}>{source.title}</a>{sourceNote(source)}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section aria-labelledby="related">
+        <h2 id="related">{t.ui.related}</h2>
+        <ul class="lab-related">
+          <li><a href={hub}>{t.ui.hubCrumb}</a></li>
+          {
+            related.map((other) => (
+              <li>
+                <a href={labUnitPath(other, locale)}>{t.markers[other.id].name}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="note lab-cta" aria-labelledby="keep-it">
+        <h2 id="keep-it">{t.ui.cta.heading}</h2>
+        <p>{t.ui.cta.text}</p>
+        <div class="actions">
+          <a class="button primary" href={signupUrl("tools")}>{t.ui.cta.trial}</a>
+          <a class="button" href={demoUrl("tools")}>{t.ui.cta.demo}</a>
+        </div>
+      </section>
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

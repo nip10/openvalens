@@ -8,6 +8,10 @@
       "date": "2026-12-11",
       "sha256": "054927d9c84fdedcc0b70b869d0bd80ebf6a7c17f39abb0b54a5dd4514a31729"
     },
+    "apps/site/src/components/LabUnitConverter.tsx": {
+      "date": "2026-12-19",
+      "sha256": "8c2cef76aac8191ef91cd5fdf9eb41c33bb3b1d82881775a88242172d7f95f8b"
+    },
     "apps/site/src/components/pages/ArticlePage.astro": {
       "date": "2026-12-11",
       "sha256": "31ae6717bddc4a89b8e00e865913056fbe269f12272d255cfc10b0f7f4f2e5f9"
@@ -25,20 +29,16 @@
       "sha256": "9d733a0fc5c8931ae3c5250fce4f7f5d33aa5483374d9fea289fc97388256335"
     },
     "apps/site/src/components/pages/HomePage.astro": {
-      "date": "2026-12-19",
-      "sha256": "110c3a3bb408e9987cbee73645e6a1b201bd270145eeefc317fb9757a5f7cdfc"
+      "date": "2026-12-11",
+      "sha256": "1ee5985261879c2a4f93469db484d784725557f8586641007770914111f6b6ba"
     },
-    "apps/site/src/components/pages/LearnArticlePage.astro": {
+    "apps/site/src/components/pages/LabUnitPage.astro": {
       "date": "2026-12-19",
-      "sha256": "d4d98a3b706bc3b0d3dcdefcceac5f1309eef0ca741637c2b0ae9051d0401e93"
+      "sha256": "7615ebda63f65cbba4d0d7a170689fd21a2de59890e1e44bf3783efa63d661af"
     },
-    "apps/site/src/components/pages/LearnCategoryPage.astro": {
+    "apps/site/src/components/pages/LabUnitsHub.astro": {
       "date": "2026-12-19",
-      "sha256": "fb51498ceeb16fd9711544b1291c531db567648132be4cbf3073167f7849103a"
-    },
-    "apps/site/src/components/pages/LearnHubPage.astro": {
-      "date": "2026-12-19",
-      "sha256": "cb365d10a0c352f313a7d57b89ed7588dd2625b551f4ab0291b9e3d060dee19f"
+      "sha256": "d3f65e46e148e9c90afc1f5edcb3a421185b872bf1e9f30a535944ecf276628d"
     },
     "apps/site/src/components/pages/SelfHostingPage.astro": {
       "date": "2026-12-11",
@@ -47,26 +47,6 @@
     "apps/site/src/components/viewer/Chart.tsx": {
       "date": "2026-12-11",
       "sha256": "95e9c28b603ee164de46002b7c1322b1d2b7cb7e007f5b7db54a6d718a62a8b1"
-    },
-    "apps/site/src/content/learn/README.md": {
-      "date": "2026-12-19",
-      "sha256": "12c8742b9464ddb51de5e895fc9d7497659c59fd1f123bc617d8dafe99cf3929"
-    },
-    "apps/site/src/content/learn/en/ai/chatgpt-claude-health-data-europe.md": {
-      "date": "2026-12-19",
-      "sha256": "c8214016269131b05b82f3edbe3eaa9400f2fa866ba160c0c1af3e734311af5d"
-    },
-    "apps/site/src/content/learn/en/labs/reference-range-vs-optimal-range.md": {
-      "date": "2026-12-19",
-      "sha256": "2b7c8ab7f81cce2d63bafd4b95d88b15814b087192c78d0e4b0629526c41fb12"
-    },
-    "apps/site/src/content/learn/pt/ai/chatgpt-claude-dados-de-saude-europa.md": {
-      "date": "2026-12-19",
-      "sha256": "09f1142d9ed1a88ee6bd28b32f2b5def91a5fcb5e38bc69c8c2dc0a758e4a220"
-    },
-    "apps/site/src/content/learn/pt/labs/valores-de-referencia.md": {
-      "date": "2026-12-19",
-      "sha256": "c58d87a531640e3b5193e9b6504f1d90fd2124fa5e06140672221a700a4eb684"
     },
     "apps/site/src/content/pt/ai-apps.md": {
       "date": "2026-12-11",
@@ -105,8 +85,12 @@
       "sha256": "3f16d740c3a54a924e46d69e4792890410c648e936557a07d793d124fa178aee"
     },
     "apps/site/src/i18n/en/home.ts": {
+      "date": "2026-12-11",
+      "sha256": "c5386a4a5ecd03623635ca747e07629cbdd829ac815bcf286c2d439d1f97b25c"
+    },
+    "apps/site/src/i18n/en/lab-units.ts": {
       "date": "2026-12-19",
-      "sha256": "ee12d2ab3dfa36d41853e5e74eabec36fc677e6a080cf49e2d239af93ab89592"
+      "sha256": "fa24b53cc6f8c11c0a6ce2dce8f6cd2f5bf688031309bb3b6988bac69b098442"
     },
     "apps/site/src/i18n/en/self-hosting.ts": {
       "date": "2026-12-11",
@@ -118,7 +102,11 @@
     },
     "apps/site/src/i18n/index.ts": {
       "date": "2026-12-19",
-      "sha256": "52031f7a6cf9e1a0c37e12c5bf937e80879e523d7b3e1339cfbf1acde8dd32ae"
+      "sha256": "5ef964ef20092250feba4affd10b06382443a77ac4aaffac339c94c835eebb27"
+    },
+    "apps/site/src/i18n/lab-units.ts": {
+      "date": "2026-12-19",
+      "sha256": "627c13065e013e19a91781f24ccb034f8f12d318d180977f5cb609a5dcb69c9e"
     },
     "apps/site/src/i18n/pt-PT/about.ts": {
       "date": "2026-12-11",
@@ -133,8 +121,12 @@
       "sha256": "987304508f145cf2ecede8c93dec0d8a7cafcd7a1210369bdb94703add6948e8"
     },
     "apps/site/src/i18n/pt-PT/home.ts": {
+      "date": "2026-12-11",
+      "sha256": "ea1b2fc6b98d56ca5071232b191e73641d2bbf9e4563712cd49d5bc38c7d06c4"
+    },
+    "apps/site/src/i18n/pt-PT/lab-units.ts": {
       "date": "2026-12-19",
-      "sha256": "ce855f8dd6a978a00f95743da2a4aaa2773b1ebd01b7f999ada808fe6a39ccb6"
+      "sha256": "99a251f194ea13e0f849ca449d1d076174a596eebcba21e75b0510b49ac727e0"
     },
     "apps/site/src/i18n/pt-PT/self-hosting.ts": {
       "date": "2026-12-11",
@@ -151,6 +143,14 @@
     "apps/site/src/lib/device-pages.ts": {
       "date": "2026-12-11",
       "sha256": "14944db66ec946d96772d9fb71d3a075b649bb5aa4ee26306a060fa2030d502a"
+    },
+    "apps/site/src/lib/labUnitMath.ts": {
+      "date": "2026-12-19",
+      "sha256": "1d598ad58b0f62874f415024ae4cf8b41f39761232834d0a27a2b6c2233d42b3"
+    },
+    "apps/site/src/lib/labUnits.ts": {
+      "date": "2026-12-19",
+      "sha256": "6eedd07d465b5612a1810af76af2982417116ef32ab534f5d1e292f1849c387a"
     },
     "apps/site/src/pages/404.astro": {
       "date": "2026-12-11",
@@ -216,18 +216,6 @@
       "date": "2026-12-11",
       "sha256": "48afa48f615f3f8df69a8d562ab14486229d73c96eb71fb5a2bc6ed290d682bf"
     },
-    "apps/site/src/pages/learn/[category].astro": {
-      "date": "2026-12-19",
-      "sha256": "8d78df988173cd336578b22b3c9b812461d0685a5bee0e5b931c416b5f83f0ee"
-    },
-    "apps/site/src/pages/learn/[category]/[slug].astro": {
-      "date": "2026-12-19",
-      "sha256": "c143581025a39aeae57d082526f8c3529a49765f8358a33b82c9c14208745575"
-    },
-    "apps/site/src/pages/learn/index.astro": {
-      "date": "2026-12-19",
-      "sha256": "7250dc1654a3a6dbe322df778427c2c964c23a5aec0e7596fcb257a9a8d47730"
-    },
     "apps/site/src/pages/preventive-care/[region].astro": {
       "date": "2026-12-11",
       "sha256": "9bf9b899ff29b99ac3bf05b9383f1b5af4c520e061e998628c7b68e90687ac0a"
@@ -268,18 +256,6 @@
       "date": "2026-12-11",
       "sha256": "8d555be0faa00ed81855168e0c1881d2c37e3090e8e07b444c456ff813676c50"
     },
-    "apps/site/src/pages/pt/learn/[category].astro": {
-      "date": "2026-12-19",
-      "sha256": "41cb0309bc3447dc26039f708df6372217d851e48aadc54790963a81452a6a52"
-    },
-    "apps/site/src/pages/pt/learn/[category]/[slug].astro": {
-      "date": "2026-12-19",
-      "sha256": "cbadef8ebaa119c2a674bb6903075c39c79eee304c1412d76512f651f7d7e16e"
-    },
-    "apps/site/src/pages/pt/learn/index.astro": {
-      "date": "2026-12-19",
-      "sha256": "e3b2698e4408306c3bddaa071dcd89ac666cdc6547175c2bdb69b178b62577bc"
-    },
     "apps/site/src/pages/pt/preventive-care/portugal.astro": {
       "date": "2026-12-11",
       "sha256": "54086ac2c2e5331674278a986ed8c335eddb2e8039b9b45c8eb91e716196b794"
@@ -291,6 +267,14 @@
     "apps/site/src/pages/pt/support.astro": {
       "date": "2026-12-11",
       "sha256": "bee4ce844b44f186115299a93bfd9f02e497fb9f6d9c160480d56879b63f8592"
+    },
+    "apps/site/src/pages/pt/tools/lab-units/[marker].astro": {
+      "date": "2026-12-19",
+      "sha256": "28c3e10786d6ef7089c2c48f46773654572bd5d8facca95a3955ace027479bc2"
+    },
+    "apps/site/src/pages/pt/tools/lab-units/index.astro": {
+      "date": "2026-12-19",
+      "sha256": "45b515898a17d39f74066e12bc14ce1314f789ad27a82d9feb38b903d365ae10"
     },
     "apps/site/src/pages/self-hosting/[slug].astro": {
       "date": "2026-12-11",
@@ -319,6 +303,14 @@
     "apps/site/src/pages/tools/health-export-viewer.astro": {
       "date": "2026-12-11",
       "sha256": "01fd27bdd12bec3d38563237f9aae46f8bee56cf0af0c23ca61e584a7a55cfd8"
+    },
+    "apps/site/src/pages/tools/lab-units/[marker].astro": {
+      "date": "2026-12-19",
+      "sha256": "af506d956c4a31b2842bb0d2940accd600e96bbf12319bce3977190ef257ad1a"
+    },
+    "apps/site/src/pages/tools/lab-units/index.astro": {
+      "date": "2026-12-19",
+      "sha256": "04c43a560280691cdd9cb85e1722fbc2d3a9cd8c4e35b17d499d707808044347"
     },
     "docs/help/ai-apps/README.md": {
       "date": "2026-12-11",
