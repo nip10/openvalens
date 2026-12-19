@@ -76,6 +76,7 @@ import {
   INDEXNOW_KEY,
   LEGAL_ENTITY,
   PLAY_STORE_URL,
+  signInUrl,
   signupUrl,
 } from "../src/lib/site";
 import { SOFTWARE_VERSION } from "../src/lib/structuredData";
@@ -378,7 +379,8 @@ describe("site copy", () => {
     expect(text).toContain("AI coach with a monthly usage cap");
     expect(text).toContain("The workspace owner pays; invited members are covered");
     expect(text).toContain("software is free");
-    expect(text).toContain("you choose and pay for hosting");
+    // Self-hosting is one short note near the end of the page (#616).
+    expect(text).toContain("OpenValens is free to self-host with Docker.");
     expect(text).not.toContain("One plan. No surprises.");
     expect(text).toContain("It never means your records are public");
     expect(text).toContain("OpenValens is not a medical device.");
@@ -423,9 +425,13 @@ describe("site copy", () => {
   });
 
   test("the install command matches the supported Compose install guide", async () => {
-    const markup = await html();
+    // The command lives on /self-hosting; the home page links there (#616).
+    const markup = await html("self-hosting.html");
     const install = await readFile(join(REPO_ROOT, "docs", "self-hosting", "install.md"), "utf8");
-    const command = /<pre><code>([\s\S]*?)<\/code><\/pre>/.exec(markup)?.[1];
+    const command = /<pre><code>([\s\S]*?)<\/code><\/pre>/
+      .exec(markup)?.[1]
+      ?.replaceAll("&quot;", '"')
+      .replaceAll("&#39;", "'");
     expect(command).toBeDefined();
     expect(command).toContain("deploy/setup.sh install");
     expect(install).toContain(command!);
@@ -496,7 +502,6 @@ describe("Cloud sign-up (#309)", () => {
     expect(markup).toContain(
       `<a class="button primary" href="${CLOUD_SIGNUP_URL}?src=site-hero">Start free trial</a>`,
     );
-    expect(text).toContain("Self-host it");
     expect(text).toContain("30-day free trial, no card required");
     for (const prelaunch of [
       "Cloud · coming soon",
@@ -529,18 +534,20 @@ describe("Cloud sign-up (#309)", () => {
         sources.push(src!);
       }
     }
-    for (const section of ["hero", "cloud-card", "pricing", "faq"] as const) {
+    for (const section of ["header", "hero", "pricing", "faq"] as const) {
       expect(sources).toContain(`site-${section}`);
       expect(signupUrl(section)).toBe(`${CLOUD_SIGNUP_URL}?src=site-${section}`);
     }
+    // The header's Sign in (#616).
+    expect(signInUrl("header")).toBe(`${APP_URL}/login?src=site-header`);
     expect(demoUrl("hero")).toBe(`${APP_URL}/login?demo=true&src=site-hero`);
     expect(await html()).toContain(`href="${APP_URL}/login?demo=true&amp;src=site-hero"`);
   });
 });
 
 describe("Cloud vs self-host and the store apps", () => {
-  test("compares who runs the server, where records live and the price", async () => {
-    const text = await pageText();
+  test("/self-hosting compares who runs the server, where records live and the price", async () => {
+    const text = await pageText(outDir, "self-hosting.html");
     expect(text).toContain("Cloud and self-host, side by side");
     expect(text).toContain("Who runs the server");
     expect(text).toContain("Where your records live");
@@ -1275,15 +1282,16 @@ describe("the site image", () => {
 });
 
 describe("positioning (#445)", () => {
-  test("the page follows the settled order: hero, pillars, screens, devices, Cloud or self-host, pricing, FAQ", async () => {
+  test("the page follows the settled order: hero, features, screens, devices, pricing, the self-hosting note, FAQ", async () => {
     const markup = await html();
     const order = [
       'id="hero-title"',
-      'id="why"',
+      'class="hero-facts"',
+      'id="features"',
       'id="screens-title"',
       'id="devices"',
-      'id="ways-to-use"',
       'id="pricing"',
+      'id="self-host"',
       'id="faq"',
       'id="purpose"',
     ].map((marker) => markup.indexOf(marker));
@@ -1293,7 +1301,7 @@ describe("positioning (#445)", () => {
 
   test("the four pillars and the FAQ questions, phrased as people ask them (#583)", async () => {
     const markup = await html();
-    const pillars = [...markup.matchAll(/<li class="pillar">[\s\S]*?<h3>([^<]+)<\/h3>/g)].map(
+    const pillars = [...markup.matchAll(/<li class="pillar[^"]*">[\s\S]*?<h3>([^<]+)<\/h3>/g)].map(
       (m) => m[1],
     );
     expect(pillars).toEqual([
@@ -1723,11 +1731,15 @@ describe("competitors are named only under /compare and the pages about them (#4
 });
 
 describe("answer-first home page (#583)", () => {
-  /** The visible text of the element right after the h1. */
+  /** The visible text of the paragraph right after the features section's h2 (#616). */
   async function answerParagraph(): Promise<string> {
     const markup = await html();
-    const afterH1 = markup.slice(markup.indexOf("</h1>") + "</h1>".length);
-    const paragraph = /^\s*<p class="lede home-answer"[^>]*>([\s\S]*?)<\/p>/.exec(afterH1)?.[1];
+    const heading = '<h2 id="features-title">';
+    const afterH2 = markup.slice(markup.indexOf("</h2>", markup.indexOf(heading)) + "</h2>".length);
+    const paragraph =
+      /^\s*<p class="section-lede home-answer" id="what-is-openvalens">([\s\S]*?)<\/p>/.exec(
+        afterH2,
+      )?.[1];
     expect(paragraph).toBeDefined();
     return paragraph!
       .replace(/<[^>]+>/g, " ")
@@ -1735,7 +1747,29 @@ describe("answer-first home page (#583)", () => {
       .trim();
   }
 
-  test("a 40-80 word 'What is OpenValens' paragraph follows the h1 in the static HTML", async () => {
+  test("the hero is short: an eyebrow, the h1, a subtitle of about 20 words and two actions (#616)", async () => {
+    const markup = await html();
+    const hero = markup.slice(
+      markup.indexOf('<section class="wrap hero"'),
+      markup.indexOf('<section id="features"'),
+    );
+    const subtitle = /<\/h1>\s*<p class="lede hero-subtitle">([^<]+)<\/p>/.exec(hero)?.[1] ?? "";
+    expect(subtitle.split(/\s+/).length).toBeLessThanOrEqual(25);
+    expect(hero).not.toContain("home-answer");
+    const actions = /<div class="actions">([\s\S]*?)<\/div>/.exec(hero)?.[1] ?? "";
+    expect([...actions.matchAll(/<a /g)].length).toBe(2);
+    expect(hero).toContain(
+      '<source srcset="/screenshots/dashboard-dark.webp" media="(prefers-color-scheme: dark)"',
+    );
+    // The facts row's device count is counted, never typed.
+    const facts = /<ul class="hero-facts"[\s\S]*?<\/ul>/.exec(hero)?.[0] ?? "";
+    expect(facts).toContain(
+      `<strong>${supportedDeviceCountLabel(platformDeviceCounts().android.sync)} devices</strong>`,
+    );
+    expect([...facts.matchAll(/<li>/g)].length).toBe(4);
+  });
+
+  test("a 40-80 word 'What is OpenValens' paragraph opens the features section in the static HTML", async () => {
     const answer = await answerParagraph();
     const words = answer.split(" ").length;
     expect(words).toBeGreaterThanOrEqual(40);
@@ -1756,11 +1790,11 @@ describe("answer-first home page (#583)", () => {
     }
   });
 
-  test("the In figures strip sits under the hero, every fact with a linked source", async () => {
+  test("the In figures strip follows the features, every fact with a linked source", async () => {
     const markup = await html();
     const start = markup.indexOf('class="wrap home-facts"');
-    expect(start).toBeGreaterThan(markup.indexOf('id="hero-title"'));
-    expect(start).toBeLessThan(markup.indexOf('id="why"'));
+    expect(start).toBeGreaterThan(markup.indexOf('id="features"'));
+    expect(start).toBeLessThan(markup.indexOf('id="screens-title"'));
     const strip = markup.slice(start, markup.indexOf("</section>", start));
     const items = [...strip.matchAll(/<li data-fact="([a-z]+)">([\s\S]*?)<\/li>/g)];
     const facts = homeFacts(readReleases());
@@ -1821,11 +1855,10 @@ describe("answer-first home page (#583)", () => {
       (match) => [match[1], match[2]!.replace(/\s+/g, " ").trim()],
     );
     expect(Object.fromEntries(headings)).toMatchObject({
-      why: "What makes OpenValens different from a closed health app?",
+      features: "What makes OpenValens different from a closed health app?",
       screens: "What can you keep in OpenValens?",
-      ways: "Should you use OpenValens Cloud or self-host it?",
-      install: "How do you self-host OpenValens?",
       pricing: "How much does OpenValens cost?",
+      "self-host": "Prefer your own server?",
       limits: "What can’t OpenValens do yet?",
       faq: "Frequently asked questions",
     });
@@ -2466,12 +2499,10 @@ describe("site navigation", () => {
       });
     }
     expect(headerLinks("/pt/about.html").map((link) => link.label)).toEqual([
+      "Funcionalidades",
       "Dispositivos",
       "Aplicações de IA",
-      "Alojamento próprio",
-      "Guias de exportação",
       "Preços",
-      "Código-fonte",
     ]);
     expect(await html("pt/devices/garmin.html")).toContain(
       '<a href="/pt/devices" aria-current="page">',
@@ -2480,12 +2511,40 @@ describe("site navigation", () => {
     expect(HEADER_LINKS.length).toBeLessThanOrEqual(6);
     const garmin = await html("devices/garmin.html");
     expect(garmin).toContain('<a href="/devices" aria-current="page">');
-    const template = await html("templates/blood-test-tracker.html");
-    expect(template).toContain('<a href="/export" aria-current="page">');
-    // Pricing is an anchor of the home page: in-page there, /#pricing elsewhere.
-    expect(await html()).toContain('<a href="#pricing">');
-    expect(garmin).toContain('<a href="/#pricing">');
-    expect(await html()).toContain('id="pricing"');
+    // Features and Pricing are anchors of the home page: in-page there, /#… elsewhere.
+    for (const section of ["features", "pricing"]) {
+      expect(await html()).toContain(`<a href="#${section}">`);
+      expect(garmin).toContain(`<a href="/#${section}">`);
+      expect(await html()).toContain(`id="${section}"`);
+    }
+    // Self-hosting, the export guides and the source left the header for the footer (#616).
+    for (const href of ["/self-hosting", "/export", GITHUB_URL]) {
+      expect(HEADER_LINKS.map((link) => link.href)).not.toContain(href);
+      expect(FOOTER_LINKS.map((link) => link.href)).toContain(href);
+    }
+  });
+
+  test("every header has Sign in and Start free trial beside the menu (#616)", async () => {
+    for (const page of await builtPages(outDir)) {
+      const header = /<header class="wrap site-header">([\s\S]*?)<\/header>/.exec(page.html)?.[1];
+      expect({
+        page: page.file,
+        signIn: header?.includes(`href="${APP_URL}/login?src=site-header"`),
+      }).toEqual({
+        page: page.file,
+        signIn: true,
+      });
+      expect({
+        page: page.file,
+        trial: header?.includes(`href="${CLOUD_SIGNUP_URL}?src=site-header"`),
+      }).toEqual({
+        page: page.file,
+        trial: true,
+      });
+    }
+    const pt = await html("pt.html");
+    expect(pt).toContain(">Iniciar sessão</a>");
+    expect(pt).toContain(">Experimentar grátis</a>");
   });
 
   test("every footer lists the site's sections and legal pages", async () => {
@@ -2505,12 +2564,7 @@ describe("site navigation", () => {
 
   test("the home page links the self-hosting and AI-app pages, not GitHub's copies (#587, #588)", async () => {
     const home = await html();
-    for (const href of [
-      "/self-hosting",
-      "/self-hosting/install",
-      "/self-hosting#guides",
-      "/ai-apps",
-    ]) {
+    for (const href of ["/self-hosting", "/self-hosting/install", "/ai-apps"]) {
       expect(home).toContain(`href="${href}"`);
     }
     expect(home).not.toContain('href="#install"');

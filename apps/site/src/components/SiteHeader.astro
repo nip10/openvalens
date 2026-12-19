@@ -1,15 +1,15 @@
 ---
 /**
  * The header of every page, the home page included: the brand, which links
- * home, the site menu (`lib/nav.ts`), with the page's section marked, and the
- * language switch (#595). The switch links the page's own translation when it
+ * home, the site menu (`lib/nav.ts`), with the page's section marked, the
+ * language switch (#595), and Sign in and Start free trial (#616). The switch links the page's own translation when it
  * has one, else the other language's home page; there is no redirect by the
  * browser's language, so crawlers and people reach both.
  */
 import { localeOfPath, UI } from "../i18n";
 import { routeInLocale } from "../lib/locales";
 import { headerLinks } from "../lib/nav";
-import { LOCALES, type Locale } from "../lib/site";
+import { LOCALES, signInUrl, signupUrl, type Locale } from "../lib/site";
 
 const links = headerLinks(Astro.url.pathname);
 const locale = localeOfPath(Astro.url.pathname);
@@ -35,11 +35,15 @@ const ui = UI[locale];
       ))
     }
   </nav>
-  <a
-    class="lang-switch"
-    href={switchHref}
-    hreflang={LOCALES[other].hreflang}
-    lang={LOCALES[other].hreflang}
-    title={ui.switchTitle}>{ui.switchLabel}</a
-  >
+  <div class="header-actions">
+    <a
+      class="lang-switch"
+      href={switchHref}
+      hreflang={LOCALES[other].hreflang}
+      lang={LOCALES[other].hreflang}
+      title={ui.switchTitle}>{ui.switchLabel}</a
+    >
+    <a class="sign-in" href={signInUrl("header")}>{ui.signIn}</a>
+    <a class="button primary header-trial" href={signupUrl("header")}>{ui.trial}</a>
+  </div>
 </header>

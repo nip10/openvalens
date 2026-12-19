@@ -6,7 +6,6 @@
  * string tables only, never from outside the repository.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import CloudSelfHostTable from "../CloudSelfHostTable.astro";
 import FooterLinks from "../FooterLinks.astro";
 import HomeFacts from "../HomeFacts.astro";
 import IntendedPurpose from "../IntendedPurpose.astro";
@@ -28,8 +27,6 @@ const { locale } = Astro.props;
 const t = locale === "pt" ? pt : en;
 /** A link to an English page, to its translation when there is one. */
 const to = (href: string) => localHref(href, locale);
-/** `hreflang="en"` on a pt-PT page's link to an English-only page. */
-const lang = (href: string) => (locale !== "en" && to(href) === href ? "en" : undefined);
 
 const platforms = platformDeviceCounts();
 const garmin = platformDeviceCounts("garmin");
@@ -62,6 +59,14 @@ const ICONS = [
   },
 ] as const;
 
+/** The hero's facts row icons, in the order of `hero.facts`: watch, code, globe, phone. */
+const FACT_ICONS = [
+  '<rect x="7" y="6" width="10" height="12" rx="3" /><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3" />',
+  '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4" />',
+  '<circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" />',
+  '<rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" />',
+] as const;
+
 /** The screenshots, in the order of `screens.shots`. */
 const SHOTS = ["sleep", "meal-diary", "labs", "dashboard-dark"] as const;
 ---
@@ -78,12 +83,12 @@ const SHOTS = ["sleep", "meal-diary", "labs", "dashboard-dark"] as const;
   <main id="top">
     <section class="wrap hero" aria-labelledby="hero-title">
       <div class="hero-text">
+        <p class="eyebrow">{t.hero.eyebrow}</p>
         <h1 id="hero-title">{t.hero.title}</h1>
-        <p class="lede home-answer" id="what-is-openvalens">{t.hero.answer}</p>
+        <p class="lede hero-subtitle">{t.hero.subtitle}</p>
         <div class="actions">
           <a class="button primary" href={signupUrl("hero")}>{t.hero.trial}</a>
-          <a class="button" href={demoUrl("hero")}>{t.hero.demo}</a>
-          <a class="button" href={to("/self-hosting")}>{t.hero.selfHost}</a>
+          <a class="button secondary" href={demoUrl("hero")}>{t.hero.demo}</a>
         </div>
         <p class="action-note">{t.hero.note}</p>
       </div>
@@ -107,31 +112,41 @@ const SHOTS = ["sleep", "meal-diary", "labs", "dashboard-dark"] as const;
         />
         <figcaption>{t.hero.caption}</figcaption>
       </figure>
+      <ul class="hero-facts" aria-label={t.hero.factsLabel}>
+        {
+          t.hero.facts(figures).map((html, index) => (
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true" set:html={FACT_ICONS[index]} />
+              <span set:html={html} />
+            </li>
+          ))
+        }
+      </ul>
     </section>
 
-    <HomeFacts facts={facts} locale={locale} />
-
-    <section id="why" class="wrap" aria-labelledby="why-title">
+    <section id="features" class="wrap" aria-labelledby="features-title">
       <p class="eyebrow">{t.why.eyebrow}</p>
-      <h2 id="why-title">{t.why.title}</h2>
-      <p class="section-lede">{t.why.lede}</p>
+      <h2 id="features-title">{t.why.title}</h2>
+      <p class="section-lede home-answer" id="what-is-openvalens">{t.why.answer}</p>
       <ul class="pillars">
         {
           t.why.pillars.map((pillar, index) => (
-            <li class="pillar">
+            <li class={index === t.why.pillars.length - 1 ? "pillar pillar-wide" : "pillar"}>
               <span class={`icon ${ICONS[index]!.tone}`} aria-hidden="true">
                 <svg viewBox="0 0 24 24" set:html={ICONS[index]!.svg} />
               </span>
               <h3>{pillar.title}</h3>
-              {pillar.paragraphs.map((html) => (
-                <p set:html={html} />
-              ))}
-              {pillar.note && <p class="pillar-note">{pillar.note}</p>}
-              {pillar.link && (
+              <div class="pillar-body">
+                {pillar.paragraphs.map((html) => (
+                  <p set:html={html} />
+                ))}
+              </div>
+              <div class="pillar-foot">
+                {pillar.note && <p class="pillar-note">{pillar.note}</p>}
                 <a class="text-link" href={pillar.link.href}>
                   {pillar.link.label} <span aria-hidden="true">{pillar.link.arrow}</span>
                 </a>
-              )}
+              </div>
             </li>
           ))
         }
@@ -159,6 +174,8 @@ const SHOTS = ["sleep", "meal-diary", "labs", "dashboard-dark"] as const;
         </tbody>
       </table>
     </section>
+
+    <HomeFacts facts={facts} locale={locale} />
 
     <section class="wrap" aria-labelledby="screens-title">
       <h2 id="screens-title">{t.screens.title}</h2>
@@ -193,89 +210,6 @@ const SHOTS = ["sleep", "meal-diary", "labs", "dashboard-dark"] as const;
       </div>
     </section>
 
-    <section id="ways-to-use" class="wrap" aria-labelledby="ways-title">
-      <p class="eyebrow">{t.ways.eyebrow}</p>
-      <h2 id="ways-title">{t.ways.title}</h2>
-      <p class="section-lede">{t.ways.lede}</p>
-      <div class="choice-grid">
-        <article class="choice-card cloud-card">
-          <span class="availability">{t.ways.cloud.availability}</span>
-          <h3>{t.ways.cloud.title}</h3>
-          <p>{t.ways.cloud.text}</p>
-          <p class="choice-note">{t.ways.cloud.note}</p>
-          <a class="text-link" href={signupUrl("cloud-card")}
-            >{t.ways.cloud.link} <span aria-hidden="true">→</span></a
-          >
-        </article>
-        <article class="choice-card">
-          <span class="availability">{t.ways.self.availability}</span>
-          <h3>{t.ways.self.title}</h3>
-          <p>{t.ways.self.text}</p>
-          <a class="text-link" href={to("/self-hosting")}
-            >{t.ways.self.link} <span aria-hidden="true">→</span></a
-          >
-        </article>
-      </div>
-      <p class="shared-note">{t.ways.shared}</p>
-
-      <CloudSelfHostTable
-        headingId="compare-title"
-        guidesHref={`${to("/self-hosting")}#guides`}
-        locale={locale}
-      />
-
-      <div class="apps">
-        <div>
-          <h3>{t.ways.apps.title}</h3>
-          <p>{t.ways.apps.text}</p>
-        </div>
-        <!--
-          Store badges (#309, #361): each store's official badge, served from badges/
-          (the CSP blocks remote images), linking to its store page. The footer carries
-          each store's trademark line.
-        -->
-        <ul class="store-badges" aria-label={t.ways.apps.label}>
-          <li>
-            <a class="store-badge-link app-store" href={APP_STORE_URL}
-              ><img
-                src="/badges/app-store.svg"
-                alt={t.ways.apps.appStore}
-                width="120"
-                height="40"
-            /></a>
-          </li>
-          <li>
-            <a class="store-badge-link" href={PLAY_STORE_URL}
-              ><img
-                src="/badges/google-play.png"
-                alt={t.ways.apps.googlePlay}
-                width="168"
-                height="65"
-            /></a>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section id="install" class="wrap split install" aria-labelledby="install-title">
-      <div>
-        <h2 id="install-title">{t.install.title}</h2>
-        <p>{t.install.text}</p>
-        <div class="actions">
-          <a
-            class="button primary"
-            href={to("/self-hosting/install")}
-            hreflang={lang("/self-hosting/install")}>{t.install.guide}</a
-          >
-          <a class="button" href={`${to("/self-hosting")}#guides`}>{t.install.all}</a>
-        </div>
-      </div>
-      <pre><code>git clone https://github.com/nip10/openvalens.git
-cd openvalens
-git checkout "$(git tag -l 'v*' --sort=-v:refname | head -n 1)"  # {t.install.newestTag}
-deploy/setup.sh install</code></pre>
-    </section>
-
     <section id="pricing" class="wrap pricing" aria-labelledby="pricing-title">
       <div class="pricing-intro">
         <p class="eyebrow">{t.pricing.eyebrow}</p>
@@ -293,6 +227,37 @@ deploy/setup.sh install</code></pre>
         </ul>
         <a class="button primary" href={signupUrl("pricing")}>{t.pricing.button}</a>
       </div>
+      <div class="apps">
+        <div>
+          <h3>{t.pricing.apps.title}</h3>
+          <p>{t.pricing.apps.text}</p>
+        </div>
+        <!--
+          Store badges (#309, #361): each store's official badge, served from badges/
+          (the CSP blocks remote images), linking to its store page. The footer carries
+          each store's trademark line.
+        -->
+        <ul class="store-badges" aria-label={t.pricing.apps.label}>
+          <li>
+            <a class="store-badge-link app-store" href={APP_STORE_URL}
+              ><img
+                src="/badges/app-store.svg"
+                alt={t.pricing.apps.appStore}
+                width="120"
+                height="40"
+            /></a>
+          </li>
+          <li>
+            <a class="store-badge-link" href={PLAY_STORE_URL}
+              ><img
+                src="/badges/google-play.png"
+                alt={t.pricing.apps.googlePlay}
+                width="168"
+                height="65"
+            /></a>
+          </li>
+        </ul>
+      </div>
     </section>
 
     <section id="limits" class="wrap split" aria-labelledby="limits-title">
@@ -300,6 +265,16 @@ deploy/setup.sh install</code></pre>
       <ul class="rows">
         {t.limits.items.map((html) => <li set:html={html} />)}
       </ul>
+    </section>
+
+    <section id="self-host" class="wrap self-host" aria-labelledby="self-host-title">
+      <div class="self-host-note">
+        <h2 id="self-host-title">{t.selfHost.title}</h2>
+        <p>{t.selfHost.text}</p>
+        <a class="text-link" href={to("/self-hosting")}
+          >{t.selfHost.link} <span aria-hidden="true">→</span></a
+        >
+      </div>
     </section>
 
     <section id="faq" class="wrap" aria-labelledby="faq-title">
