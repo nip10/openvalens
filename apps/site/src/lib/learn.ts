@@ -97,12 +97,12 @@ export const LEARN_CATEGORIES = {
     en: {
       label: "Nutrition",
       intro:
-        "Nutrient reference values in the EU and the US, and how food diaries count what you eat.",
+        "Nutrient reference values in the EU, the US and the UK, and how food diaries count what you eat.",
     },
     pt: {
       label: "Nutrição",
       intro:
-        "Os valores de referência de nutrientes na UE e nos EUA, e como os diários alimentares contam o que come.",
+        "Os valores de referência de nutrientes na UE, nos EUA e no Reino Unido, e como os diários alimentares contam o que come.",
     },
   },
   prevention: {

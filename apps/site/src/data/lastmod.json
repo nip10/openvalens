@@ -264,6 +264,58 @@
       "date": "2026-12-19",
       "sha256": "8ccbe0061ccb8f76e35f03a0afa4646502ff4262ae13ec9236507755b1a36136"
     },
+    "apps/site/src/content/learn/en/nutrition/calcium-daily-intake.md": {
+      "date": "2026-12-19",
+      "sha256": "ff2b38b7bb811556caa2f50ee9d9d024dcc4c99c03229e2f4c04ab2eb52d6835"
+    },
+    "apps/site/src/content/learn/en/nutrition/daily-nutrient-reference-values.md": {
+      "date": "2026-12-19",
+      "sha256": "26f35b808f1089c1b1561af97434029102bf7567a22babadbb07b2948dbbb583"
+    },
+    "apps/site/src/content/learn/en/nutrition/fibre-daily-intake.md": {
+      "date": "2026-12-19",
+      "sha256": "a0762467b27940dbe60f86b94b3556a5c430292e410b39ac4bd75db8a9955f57"
+    },
+    "apps/site/src/content/learn/en/nutrition/folate-daily-intake.md": {
+      "date": "2026-12-19",
+      "sha256": "2c2959be60595dd0f75544327ff25556b640adbd1e8db8430cde076edb85689e"
+    },
+    "apps/site/src/content/learn/en/nutrition/iron-daily-intake.md": {
+      "date": "2026-12-19",
+      "sha256": "e5cf74101143cecd20d0a789e6acc74bbc07df7440087595d31289cfd5582dbe"
+    },
+    "apps/site/src/content/learn/en/nutrition/magnesium-daily-intake.md": {
+      "date": "2026-12-19",
+      "sha256": "25626dee285fde50a20fa715dfbb3190d2a2c7a9e02e3a339dbb08b33ea62e0c"
+    },
+    "apps/site/src/content/learn/en/nutrition/omega-3-epa-dha-daily-intake.md": {
+      "date": "2026-12-19",
+      "sha256": "3172d43a7f3044c2217865bbf453ecfba83fb232e12c5d36ddc677758188ac5d"
+    },
+    "apps/site/src/content/learn/en/nutrition/potassium-daily-intake.md": {
+      "date": "2026-12-19",
+      "sha256": "dc751c8d2f479fa29c5c935b84da0808cfd4b090a05696b40ca23de9065412a2"
+    },
+    "apps/site/src/content/learn/en/nutrition/protein-daily-intake.md": {
+      "date": "2026-12-19",
+      "sha256": "b7b0c2241d2e1be592be73fbf57921b958d4060cc1a7a8af62ba651619a42f1a"
+    },
+    "apps/site/src/content/learn/en/nutrition/sodium-salt-daily-limit.md": {
+      "date": "2026-12-19",
+      "sha256": "8e6422192ad469339beb934c83ec1bde7bf10e871920a4129a7f7a4abb15142d"
+    },
+    "apps/site/src/content/learn/en/nutrition/sugar-daily-limit.md": {
+      "date": "2026-12-19",
+      "sha256": "44f10666f6b57a4bac5846c3c69ad0738f773114901d3aa26f732314dd1c02ec"
+    },
+    "apps/site/src/content/learn/en/nutrition/vitamin-b12-daily-intake.md": {
+      "date": "2026-12-19",
+      "sha256": "9025a59e8b60e491e17e0100331334df89420b319cb78048d8a1cfa7369a7705"
+    },
+    "apps/site/src/content/learn/en/nutrition/vitamin-d-daily-intake.md": {
+      "date": "2026-12-19",
+      "sha256": "6e351d7012ae7650f4f7fccc99ab34d60bb85e7a06f10fe0a29845a6c8eebfd5"
+    },
     "apps/site/src/content/learn/en/prevention/screening-by-age-portugal.md": {
       "date": "2026-12-19",
       "sha256": "2062a3f730948955eeb564116a66f677e9cbab347585e07a1b4dce7da11a617a"
@@ -507,6 +559,58 @@
     "apps/site/src/content/learn/pt/labs/vitamina-d-valores-de-referencia.md": {
       "date": "2026-12-19",
       "sha256": "6d45f040924902b566847c79708cd5075de682b4694745b16e45520a13e58ea0"
+    },
+    "apps/site/src/content/learn/pt/nutrition/acucar-limite-diario.md": {
+      "date": "2026-12-19",
+      "sha256": "886128d22f1563167f37fad3302be132636f83e4910df2f2e9dfd3034057ce64"
+    },
+    "apps/site/src/content/learn/pt/nutrition/calcio-dose-diaria.md": {
+      "date": "2026-12-19",
+      "sha256": "a5652030de9f88077a88b4ebe01dd64850ca2b7eafdb3383f6b1265102181614"
+    },
+    "apps/site/src/content/learn/pt/nutrition/doses-diarias-recomendadas-nutrientes.md": {
+      "date": "2026-12-19",
+      "sha256": "84333bc9c21ff9882109d2d2b140a8475afe6663b1c724bb00943d240eff7b12"
+    },
+    "apps/site/src/content/learn/pt/nutrition/ferro-dose-diaria.md": {
+      "date": "2026-12-19",
+      "sha256": "a7e2dc09a8a649e174d3217e6a24eaea4c0034ed7799c04dc5abd30340ab8e37"
+    },
+    "apps/site/src/content/learn/pt/nutrition/fibra-alimentar-dose-diaria.md": {
+      "date": "2026-12-19",
+      "sha256": "62c316cc1b22d1c12e9a5459ac1dba49f966b8873b848bc49e246610962d1930"
+    },
+    "apps/site/src/content/learn/pt/nutrition/folato-acido-folico-dose-diaria.md": {
+      "date": "2026-12-19",
+      "sha256": "dcc95aa9409505f92fbc04a891a4d1d6a77594bf74289e10356be93398b6e1d6"
+    },
+    "apps/site/src/content/learn/pt/nutrition/magnesio-dose-diaria.md": {
+      "date": "2026-12-19",
+      "sha256": "e983ea201487eefbc2e80a5ec4569ebd52b8b8556f01e9bcf6b0dd08105c0f09"
+    },
+    "apps/site/src/content/learn/pt/nutrition/omega-3-epa-dha-dose-diaria.md": {
+      "date": "2026-12-19",
+      "sha256": "88281f936cc4aa1adb6df33efae9b375f6839966e69532f7ff07b3cc77ba1790"
+    },
+    "apps/site/src/content/learn/pt/nutrition/potassio-dose-diaria.md": {
+      "date": "2026-12-19",
+      "sha256": "203a313951de564904ab4287958d7f8be1eb16bfbe27c7f71d5e976a16479862"
+    },
+    "apps/site/src/content/learn/pt/nutrition/proteina-dose-diaria.md": {
+      "date": "2026-12-19",
+      "sha256": "7b1d47e85fbd03cfb16dedc3ddc600eff032f2f3644096ac87e6734ccefd57c2"
+    },
+    "apps/site/src/content/learn/pt/nutrition/sodio-e-sal-limite-diario.md": {
+      "date": "2026-12-19",
+      "sha256": "c421f44d22f2bb570a205808b11ea66ea4e86a848b945dfc955b5e31beaec339"
+    },
+    "apps/site/src/content/learn/pt/nutrition/vitamina-b12-dose-diaria.md": {
+      "date": "2026-12-19",
+      "sha256": "691fbf8f3b525b41fa31fbaca3566479e6e390e276ec7eed4d9856b59cbad1a6"
+    },
+    "apps/site/src/content/learn/pt/nutrition/vitamina-d-dose-diaria.md": {
+      "date": "2026-12-19",
+      "sha256": "4bd6b257f68d50e5df9005306cb8bcfdf7b79cc71bf2c298c7f867c105d473e0"
     },
     "apps/site/src/content/learn/pt/prevention/rastreios-por-idade-portugal.md": {
       "date": "2026-12-19",
