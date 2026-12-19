@@ -1,0 +1,260 @@
+---
+/**
+ * A health calculator page in either language (#630): the answer with the
+ * formula, the calculator (a React island; the page is complete without it),
+ * the formula and its source, the units in both systems, a worked example,
+ * tables, when the formula does not apply, what the number does not say,
+ * questions, the sources and related pages. The numbers come from
+ * `lib/calculatorMath.ts` and `lib/calculators.ts`, the words from
+ * `src/i18n/<locale>/calculators.ts`.
+ */
+import "../../styles/lab-units.css";
+import "../../styles/calculators.css";
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import HealthCalculator from "../HealthCalculator";
+import LastUpdated from "../LastUpdated.astro";
+import SiteFooter from "../SiteFooter.astro";
+import SiteHeader from "../SiteHeader.astro";
+import { calculators as en } from "../../i18n/en/calculators";
+import { calculators as pt } from "../../i18n/pt-PT/calculators";
+import { labUnits as labEn } from "../../i18n/en/lab-units";
+import { labUnits as labPt } from "../../i18n/pt-PT/lab-units";
+import { formatDate } from "../../i18n";
+import { formatValue } from "../../lib/labUnitMath";
+import {
+  CALCULATOR_FILES,
+  CALCULATOR_TABLES,
+  calculator as calculatorById,
+  calculatorPath,
+  toolsHubPath,
+  type Calculator,
+} from "../../lib/calculators";
+import { labMarker, labUnitPath } from "../../lib/labUnits";
+import { demoUrl, LOCALES, signupUrl, type Locale } from "../../lib/site";
+import {
+  breadcrumbSchema,
+  faqPageSchema,
+  webApplicationSchema,
+} from "../../lib/structuredData";
+
+interface Props {
+  calc: Calculator;
+  locale: Locale;
+}
+
+const { calc, locale } = Astro.props;
+const t = locale === "pt" ? pt : en;
+const lab = locale === "pt" ? labPt : labEn;
+const copy = t.calculators[calc.id];
+const intl = LOCALES[locale].intl;
+const n = (value: number, decimals: number) => formatValue(value, decimals, intl);
+const path = calculatorPath(calc, locale);
+const hub = toolsHubPath(locale);
+const trail = [
+  { name: t.ui.hubCrumb, path: hub },
+  { name: copy.name, path },
+];
+const faqs = copy.faqs(n);
+const tableRows = CALCULATOR_TABLES[calc.id](n, t.ui.words);
+const tableCopy = copy.tables(n);
+if (tableRows.length !== tableCopy.length) {
+  throw new Error(`${calc.id}: ${tableRows.length} tables, ${tableCopy.length} captions`);
+}
+/** ", Diabetologia, via PubMed (in Portuguese)": the publisher, and the language when it is not the page's. */
+const sourceNote = (source: Calculator["sources"][number]) =>
+  `, ${source.publisher}${source.lang === locale ? "" : ` ${t.ui.otherLanguage}`}`;
+const STRINGS_FILE =
+  locale === "pt" ? "src/i18n/pt-PT/calculators.ts" : "src/i18n/en/calculators.ts";
+---
+
+<BaseLayout
+  title={`${copy.title} · OpenValens`}
+  description={copy.description}
+  lastmodFiles={[...CALCULATOR_FILES, "src/components/pages/CalculatorPage.astro", STRINGS_FILE]}
+  lastmodDates={[calc.checked]}
+  jsonLd={[
+    webApplicationSchema({
+      name: copy.name,
+      path,
+      description: copy.description,
+      featureList: copy.features,
+      browserRequirements: t.ui.browserRequirements,
+      locale,
+    }),
+    faqPageSchema(
+      path,
+      faqs.map((faq) => ({ q: faq.question, a: faq.answer })),
+      locale,
+    ),
+    breadcrumbSchema(trail, locale),
+  ]}
+>
+  <SiteHeader />
+  <main id="top" class="wrap legal lab-units calculator-page">
+    <article class="prose">
+      <Breadcrumbs trail={trail} />
+      <p class="eyebrow">{t.ui.eyebrow}</p>
+      <h1>{copy.heading}</h1>
+      <LastUpdated />
+      <p class="lede" set:html={copy.answer(n)} />
+      <p>{copy.scope} {t.ui.free}</p>
+
+      <section class="lab-calculator" aria-labelledby="calculator">
+        <h2 id="calculator">{t.ui.calculator}</h2>
+        <HealthCalculator client:visible calculator={calc.id} intl={intl} text={t.island} />
+        <noscript><p class="note">{t.ui.noscript}</p></noscript>
+      </section>
+
+      <section aria-labelledby="formula">
+        <h2 id="formula">{t.ui.formula}</h2>
+        <ul class="lab-formulas">
+          {copy.formulas(n).map((line) => <li><code>{line}</code></li>)}
+        </ul>
+        {copy.formulaText(n).map((paragraph) => <p set:html={paragraph} />)}
+        <p class="meta">{t.ui.checked(formatDate(calc.checked, locale))}</p>
+      </section>
+
+      <section aria-labelledby="units">
+        <h2 id="units">{t.ui.units}</h2>
+        {copy.units(n).map((paragraph) => <p set:html={paragraph} />)}
+      </section>
+
+      <section aria-labelledby="example">
+        <h2 id="example">{t.ui.example}</h2>
+        {copy.example(n).map((paragraph) => <p set:html={paragraph} />)}
+      </section>
+
+      <section aria-labelledby="table">
+        <h2 id="table">{t.ui.table}</h2>
+        <div class="calc-tables">
+          {
+            tableRows.map((rows, index) => {
+              const { caption, head, note } = tableCopy[index]!;
+              return (
+                <div class="calc-table">
+                  <div class="table-scroll">
+                    <table>
+                      <caption>{caption}</caption>
+                      <thead>
+                        <tr>
+                          {head.map((column) => (
+                            <th scope="col">{column}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map(([first, ...rest]) => (
+                          <tr>
+                            <th scope="row">{first}</th>
+                            {rest.map((cell) => (
+                              <td>{cell}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {note && <p class="meta">{note}</p>}
+                </div>
+              );
+            })
+          }
+        </div>
+      </section>
+
+      <section aria-labelledby="limits">
+        <h2 id="limits">{t.ui.limits}</h2>
+        <ul>
+          {copy.limits(n).map((item) => <li set:html={item} />)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="meaning">
+        <h2 id="meaning">{t.ui.meaning}</h2>
+        {copy.meaning(n).map((paragraph) => <p set:html={paragraph} />)}
+      </section>
+
+      <section aria-labelledby="faq" class="lab-faq">
+        <h2 id="faq">{t.ui.faq}</h2>
+        {
+          faqs.map((faq) => (
+            <div>
+              <h3>{faq.question}</h3>
+              <p>{faq.answer}</p>
+            </div>
+          ))
+        }
+      </section>
+
+      <section aria-labelledby="sources">
+        <h2 id="sources">{t.ui.sources}</h2>
+        <ul>
+          {
+            calc.sources.map((source) => (
+              <li>
+                <a href={source.url} hreflang={LOCALES[source.lang].hreflang}
+                  ><cite class="source-title">{source.title}</cite></a
+                >{sourceNote(source)}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section aria-labelledby="related">
+        <h2 id="related">{t.ui.related}</h2>
+        {
+          copy.learn.length > 0 && (
+            <>
+              <h3>{t.ui.learn}</h3>
+              <ul class="lab-related">
+                {copy.learn.map((link) => (
+                  <li>
+                    <a href={link.href}>{link.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+        {
+          calc.converters.length > 0 && (
+            <>
+              <h3>{t.ui.converters}</h3>
+              <ul class="lab-related">
+                {calc.converters.map((id) => (
+                  <li>
+                    <a href={labUnitPath(labMarker(id), locale)}>{lab.markers[id].name}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+        <h3>{t.ui.calculators}</h3>
+        <ul class="lab-related">
+          {
+            calc.calculators.map((id) => (
+              <li>
+                <a href={calculatorPath(calculatorById(id), locale)}>{t.calculators[id].name}</a>
+              </li>
+            ))
+          }
+          <li><a href={hub}>{t.ui.allTools}</a></li>
+        </ul>
+      </section>
+
+      <section class="note lab-cta" aria-labelledby="keep-it">
+        <h2 id="keep-it">{t.ui.cta.heading}</h2>
+        <p>{t.ui.cta.text}</p>
+        <div class="actions">
+          <a class="button primary" href={signupUrl("tools")}>{t.ui.cta.trial}</a>
+          <a class="button" href={demoUrl("tools")}>{t.ui.cta.demo}</a>
+        </div>
+      </section>
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

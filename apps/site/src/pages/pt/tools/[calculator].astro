@@ -1,0 +1,17 @@
+---
+/** A health calculator in pt-PT (#630): `CalculatorPage.astro` with `src/i18n/pt-PT/calculators.ts`. */
+import CalculatorPage from "../../../components/pages/CalculatorPage.astro";
+import { CALCULATORS, type Calculator } from "../../../lib/calculators";
+
+export function getStaticPaths() {
+  return CALCULATORS.map((calc) => ({ params: { calculator: calc.slug }, props: { calc } }));
+}
+
+interface Props {
+  calc: Calculator;
+}
+
+const { calc } = Astro.props;
+---
+
+<CalculatorPage calc={calc} locale="pt" />

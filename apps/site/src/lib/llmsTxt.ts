@@ -10,6 +10,7 @@
  * the page's own title and meta description. `/llms-full.txt` is the plain
  * Markdown of the guide and reference pages in one file.
  */
+import { CALCULATORS, calculatorPath } from "./calculators";
 import { CLOUD_MCP_URL } from "./mcpReference";
 import { markdownPath } from "./pageMarkdown";
 import { CLOUD_PRICES, GITHUB_URL, SITE_URL } from "./site";
@@ -95,10 +96,15 @@ export const LLMS_SECTIONS: readonly Section[] = [
       { childrenOf: "/preventive-care" },
     ],
   },
-  // The lab unit converters (#618): each page's description states its factor.
+  // The tools hub, the health calculators (#630) and the lab unit converters
+  // (#618): each page's description states its formula or factor.
   {
     title: "Tools",
-    entries: [{ page: "/tools/lab-units" }, { childrenOf: "/tools/lab-units" }],
+    entries: [
+      { page: "/tools" },
+      { childrenOf: "/tools", orderedBy: "/tools" },
+      { childrenOf: "/tools/lab-units" },
+    ],
   },
   {
     title: "Legal",
@@ -117,6 +123,7 @@ export const LLMS_SECTIONS: readonly Section[] = [
       { page: "/pt/preventive-care/portugal" },
       { page: "/pt/learn" },
       { under: "/pt/learn" },
+      { page: "/pt/tools" },
       { page: "/pt/tools/lab-units" },
       { page: "/pt/templates" },
       { childrenOf: "/pt/templates", orderedBy: "/pt/templates" },
@@ -143,7 +150,9 @@ export const LLMS_FULL_SECTIONS = [
   "/pt/learn",
   "/tools/lab-units",
   "/pt/templates",
-] as const;
+  // The calculators one by one: `/tools` itself would take in the export viewer.
+  ...CALCULATORS.map((calc) => calculatorPath(calc, "en")),
+];
 
 export function inLlmsFull(path: string): boolean {
   return LLMS_FULL_SECTIONS.some((section) => path === section || path.startsWith(`${section}/`));
@@ -241,7 +250,7 @@ export function buildLlmsTxt(
     link(
       "Full text of the guides",
       `${SITE_URL}/llms-full.txt`,
-      "The feature, AI-app, MCP, self-hosting, export, preventive-care, Learn and lab unit converter pages above, as one Markdown file.",
+      "The feature, AI-app, MCP, self-hosting, export, preventive-care, Learn, health calculator and lab unit converter pages above, as one Markdown file.",
     ),
     link("Source code", GITHUB_URL, "The server, web app and phone apps, under the GNU AGPL."),
     "",
@@ -279,7 +288,7 @@ export function buildLlmsFullTxt(
     "",
     `> ${oneLine(oneLiner)}`,
     "",
-    "The full text of the feature, AI-app, MCP, self-hosting, export, preventive-care, Learn and lab unit converter pages on openvalens.com, one page after another. The index is https://openvalens.com/llms.txt.",
+    "The full text of the feature, AI-app, MCP, self-hosting, export, preventive-care, Learn, health calculator and lab unit converter pages on openvalens.com, one page after another. The index is https://openvalens.com/llms.txt.",
     "",
     ...parts,
   ].join("\n");

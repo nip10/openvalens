@@ -124,6 +124,17 @@ import {
 import { LAB_MARKERS, labUnitPath, labUnitsHubPath } from "../src/lib/labUnits";
 import { labUnits as labEn } from "../src/i18n/en/lab-units";
 import { labUnits as labPt } from "../src/i18n/pt-PT/lab-units";
+import {
+  CALCULATOR_IDS,
+  CALCULATOR_TABLES,
+  CALCULATORS,
+  calculator,
+  calculatorPath,
+  toolsHubPath,
+} from "../src/lib/calculators";
+import { calculators as calcEn } from "../src/i18n/en/calculators";
+import { calculators as calcPt } from "../src/i18n/pt-PT/calculators";
+import { formatValue } from "../src/lib/labUnitMath";
 import { feature, FEATURE_SLUGS, featurePath, featureProblems } from "../src/lib/features";
 
 const SITE_DIR = join(import.meta.dir, "..");
@@ -3001,6 +3012,214 @@ describe("lab unit converters (#618)", () => {
       expect(tools).toContain(factor);
     }
     expect(text).toContain("(https://openvalens.com/pt/tools/lab-units.md)");
+  });
+});
+
+describe("health calculators (#630)", () => {
+  const LOCALES_BUILT = ["en", "pt"] as const;
+  const copyOf = (locale: (typeof LOCALES_BUILT)[number]) => (locale === "pt" ? calcPt : calcEn);
+  const fileOf = (path: string) => `${path.slice(1)}.html`;
+
+  test("the tools hub and every calculator are built in English and pt-PT, and name each other", async () => {
+    expect(CALCULATORS.map((calc) => calc.id)).toEqual([...CALCULATOR_IDS]);
+    for (const locale of LOCALES_BUILT) {
+      const hubHtml = await html(fileOf(toolsHubPath(locale)));
+      // One hub for both kinds of tool: the calculators and the converters.
+      expect(hubHtml).toContain(`href="${labUnitsHubPath(locale)}"`);
+      for (const marker of LAB_MARKERS)
+        expect(hubHtml).toContain(`href="${labUnitPath(marker, locale)}"`);
+      for (const calc of CALCULATORS) {
+        expect(calc.slug).toEndWith("-calculator");
+        const path = calculatorPath(calc, locale);
+        expect(hubHtml).toContain(`href="${path}"`);
+        const page = await html(fileOf(path));
+        const other = calculatorPath(calc, locale === "pt" ? "en" : "pt");
+        expect(page).toContain(
+          `hreflang="${locale === "pt" ? "en" : "pt-PT"}" href="${siteUrlOf(other)}"`,
+        );
+        expect(page).toContain(
+          `hreflang="x-default" href="${siteUrlOf(calculatorPath(calc, "en"))}"`,
+        );
+        // Back to the hub, and on to the related calculators.
+        expect(page).toContain(`href="${toolsHubPath(locale)}"`);
+        for (const id of calc.calculators) {
+          expect(page).toContain(`href="${calculatorPath(calculator(id), locale)}"`);
+        }
+      }
+      // The converters sit under the tools hub too.
+      const converter = await html(fileOf(labUnitPath(LAB_MARKERS[0]!, locale)));
+      expect(converter).toContain(`href="${toolsHubPath(locale)}"`);
+    }
+  });
+
+  test("each page states the formula, its units, a worked example, tables and limits as static HTML", async () => {
+    for (const locale of LOCALES_BUILT) {
+      const intl = locale === "pt" ? "pt-PT" : "en-GB";
+      const n = (value: number, decimals: number) => formatValue(value, decimals, intl);
+      for (const calc of CALCULATORS) {
+        const file = fileOf(calculatorPath(calc, locale));
+        const markup = await html(file);
+        const text = visibleText(markup);
+        for (const id of [
+          "formula",
+          "units",
+          "example",
+          "table",
+          "limits",
+          "meaning",
+          "faq",
+          "sources",
+        ]) {
+          expect({ file, id, found: markup.includes(`id="${id}"`) }).toEqual({
+            file,
+            id,
+            found: true,
+          });
+        }
+        // Every table row is in the HTML, so the page works without JavaScript.
+        const rows = CALCULATOR_TABLES[calc.id](n, copyOf(locale).ui.words).reduce(
+          (sum, table) => sum + table.length,
+          0,
+        );
+        const tables = markup.slice(markup.indexOf('id="table"'), markup.indexOf('id="limits"'));
+        expect({ file, rows: (tables.match(/<th scope="row">/g) ?? []).length }).toEqual({
+          file,
+          rows,
+        });
+        // The calculator renders with the worked example, before any script runs.
+        expect(markup).toContain('client="visible"');
+        expect(markup).toMatch(/inputmode="decimal"/i);
+        expect(text).toContain(copyOf(locale).ui.free);
+        expect(text).not.toContain("undefined");
+        expect(text).not.toContain("NaN");
+      }
+    }
+  });
+
+  test("the published worked examples show on the pages, in each language's decimal mark", async () => {
+    const en = (slug: string) => pageText(outDir, `tools/${slug}.html`);
+    const pt = (slug: string) => pageText(outDir, `pt/tools/${slug}.html`);
+    // HOMA-IR: 5.0 mmol/L × 10 µIU/mL ÷ 22.5.
+    expect(await en("homa-ir-calculator")).toContain("2.22");
+    expect(await pt("homa-ir-calculator")).toContain("2,22");
+    // The three LDL equations on 200/50/150 mg/dL: 120, 124 and 123.
+    const ldl = await en("ldl-calculator");
+    expect(ldl).toMatch(/they give 120, 124 and 123 mg\/dL/);
+    // The 180-cell Martin-Hopkins table, in full: 30 rows of 6, first and last as published.
+    const markup = await html("tools/ldl-calculator.html");
+    /** A table row's cells, in order, whatever the whitespace between them. */
+    const cells = (row: string) =>
+      new RegExp(
+        row
+          .split(" ")
+          .map((cell) => `<t[dh][^>]*>${cell.replaceAll(".", "\\.")}</t[dh]>`)
+          .join("\\s*"),
+      );
+    expect(markup).toMatch(cells("7–49 3.5 3.4 3.3 3.3 3.2 3.1"));
+    expect(markup).toMatch(cells("400–13,975 11.9 10.0 8.8 8.1 7.5 6.7"));
+    const factors = markup.slice(markup.indexOf("Martin-Hopkins factors"));
+    expect(factors.slice(0, factors.indexOf("</table>")).match(/<td>/g)).toHaveLength(180);
+    // CKD-EPI 2021: a woman of 50 with creatinine 1.0 mg/dL.
+    expect(await en("egfr-calculator")).toContain("eGFR of 69 mL/min/1.73 m²");
+    // Heart rate: both maximum formulas meet at 40.
+    expect(await en("heart-rate-zone-calculator")).toContain("At 40 both formulas give 180 bpm");
+    // Sleep debt: target 8 h, the example week.
+    expect(await en("sleep-debt-calculator")).toContain("the debt is 3.5 hours");
+    expect(await pt("sleep-debt-calculator")).toContain("3,5");
+  });
+
+  test("structured data: the calculator, its questions and the breadcrumb", async () => {
+    for (const locale of LOCALES_BUILT) {
+      for (const calc of CALCULATORS) {
+        const path = calculatorPath(calc, locale);
+        const blocks = jsonLdBlocks(await html(fileOf(path))).map((json) => JSON.parse(json));
+        const types = blocks.map((block) => block["@type"]);
+        expect(types.slice(0, 3)).toEqual(["WebApplication", "FAQPage", "BreadcrumbList"]);
+        const app = blocks[0];
+        expect(app).toMatchObject({ url: siteUrlOf(path), isAccessibleForFree: true });
+        const faq = blocks[1];
+        expect(faq.mainEntity.length).toBeGreaterThanOrEqual(2);
+        expect(faq.mainEntity.length).toBeLessThanOrEqual(4);
+        const crumbs = blocks[2].itemListElement.map((item: { item: string }) => item.item);
+        expect(crumbs).toContain(siteUrlOf(toolsHubPath(locale)));
+        if (locale === "pt") expect(app.inLanguage).toBe("pt-PT");
+      }
+    }
+  });
+
+  test("every calculator cites at least two https sources, its formula's paper first, linked on the page", async () => {
+    for (const calc of CALCULATORS) {
+      expect(calc.sources.length).toBeGreaterThanOrEqual(2);
+      for (const locale of LOCALES_BUILT) {
+        const markup = await html(fileOf(calculatorPath(calc, locale)));
+        const sources = markup.slice(markup.indexOf('id="sources"'));
+        for (const source of calc.sources) {
+          expect(source.url).toStartWith("https://");
+          expect(sources).toContain(`href="${source.url}"`);
+        }
+      }
+    }
+  });
+
+  test("calls no result good or bad, within the wording rules", async () => {
+    const hits: string[] = [];
+    for (const locale of LOCALES_BUILT) {
+      const files = [
+        toolsHubPath(locale),
+        ...CALCULATORS.map((c) => calculatorPath(c, locale)),
+      ].map(fileOf);
+      for (const file of files) {
+        const text = withoutAllowed(await pageText(outDir, file, { withoutCitedTitles: true }));
+        const banned =
+          locale === "pt" ? [...BANNED_TERMS, ...BANNED_TERMS_PT, ...PT_BR_MARKERS] : BANNED_TERMS;
+        for (const term of banned) if (term.test(text)) hits.push(`${file}: ${term}`);
+        if (/\b(normal|optimal|healthy|ideal|good|bad) (range|level|value|result)/i.test(text))
+          hits.push(`${file}: range`);
+        if (/(valores?|resultados?) (normais|ideais|ótimos|bons|maus)/i.test(text))
+          hits.push(`${file}: range`);
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+
+  test("the call to action names its place, and the hub is in every footer", async () => {
+    for (const locale of LOCALES_BUILT) {
+      const markup = await html(fileOf(calculatorPath(CALCULATORS[0]!, locale)));
+      expect(markup).toContain(`href="${signupUrl("tools")}"`);
+      expect(markup).toContain(`href="${demoUrl("tools").replace("&", "&amp;")}"`);
+      const footer = (await html(locale === "pt" ? "pt.html" : "index.html")).slice(
+        (await html(locale === "pt" ? "pt.html" : "index.html")).lastIndexOf("<footer"),
+      );
+      expect(footer).toContain(`href="${toolsHubPath(locale)}"`);
+    }
+  });
+
+  test("llms.txt lists the hub and every calculator with its formula", async () => {
+    const text = await readFile(join(outDir, "llms.txt"), "utf8");
+    const tools = text.slice(
+      text.indexOf("## Tools"),
+      text.indexOf("\n## ", text.indexOf("## Tools") + 3),
+    );
+    expect(tools).toContain("(https://openvalens.com/tools.md)");
+    for (const calc of CALCULATORS) {
+      expect(tools).toContain(`(https://openvalens.com/tools/${calc.slug}.md)`);
+    }
+    for (const formula of [
+      "÷ 22.5",
+      "TC − HDL − TG/5",
+      "total cholesterol − HDL cholesterol",
+      "total cholesterol − HDL − LDL",
+      "total ÷ HDL",
+      "2.29 ×",
+      "0.9938^age",
+      "208 − 0.7 × age",
+      "target × nights − hours slept",
+    ]) {
+      expect(tools).toContain(formula);
+    }
+    expect(text).toContain("(https://openvalens.com/pt/tools.md)");
+    const full = await readFile(join(outDir, "llms-full.txt"), "utf8");
+    expect(full).toContain("https://openvalens.com/tools/ldl-calculator.md");
   });
 });
 

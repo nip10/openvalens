@@ -16,6 +16,9 @@ import SiteFooter from "../SiteFooter.astro";
 import SiteHeader from "../SiteHeader.astro";
 import { labUnits as en } from "../../i18n/en/lab-units";
 import { labUnits as pt } from "../../i18n/pt-PT/lab-units";
+import { calculators as calcEn } from "../../i18n/en/calculators";
+import { calculators as calcPt } from "../../i18n/pt-PT/calculators";
+import { toolsHubPath } from "../../lib/calculators";
 import { formatDate } from "../../i18n";
 import { formatValue } from "../../lib/labUnitMath";
 import {
@@ -50,7 +53,10 @@ const units = marker.units(locale);
 const derived = marker.derived?.(locale) ?? [];
 const path = labUnitPath(marker, locale);
 const hub = labUnitsHubPath(locale);
+/** The tools hub (#630) above the converters' own hub. */
+const tools = { name: (locale === "pt" ? calcPt : calcEn).ui.hubCrumb, path: toolsHubPath(locale) };
 const trail = [
+  tools,
   { name: t.ui.hubCrumb, path: hub },
   { name: copy.name, path },
 ];
@@ -220,6 +226,7 @@ const STRINGS_FILE =locale === "pt" ? "src/i18n/pt-PT/lab-units.ts" : "src/i18n/
         <h2 id="related">{t.ui.related}</h2>
         <ul class="lab-related">
           <li><a href={hub}>{t.ui.hubCrumb}</a></li>
+          <li><a href={tools.path}>{tools.name}</a></li>
           {
             related.map((other) => (
               <li>
