@@ -210,8 +210,10 @@ export const COMPARE_SECTION = "/compare";
  * export guides ("How to export your Oura data", #590), the device hubs and
  * model pages (what stays in the maker's app, #586), the AI-app guides that
  * start from a maker's app (#587), the self-hosting configuration of the
- * wearable integrations (#588) and the `/learn` device guides ("Use a Huawei
- * watch on Android without installing Huawei Health", #620). They still
+ * wearable integrations (#588), and the `/learn` articles: device guides ("Use
+ * a Huawei watch on Android without installing Huawei Health", #620) and guides
+ * to moving off a maker's app or exporting its data ("Export Oura data to
+ * Claude", #619). They still
  * never name `COMPETITOR_NAMES`.
  */
 export const PRODUCT_SUBJECT_SECTIONS = [
@@ -219,7 +221,7 @@ export const PRODUCT_SUBJECT_SECTIONS = [
   "/devices",
   "/ai-apps",
   "/self-hosting",
-  "/learn/devices",
+  "/learn",
 ];
 
 /**
