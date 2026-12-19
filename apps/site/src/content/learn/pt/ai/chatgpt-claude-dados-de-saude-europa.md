@@ -7,6 +7,9 @@ category: ai
 translationKey: ai-health-data-europe
 related:
   - reference-ranges
+  - blood-tests-in-chatgpt
+  - oura-to-ai
+  - garmin-to-chatgpt
 sources:
   - title: "OpenAI Help Center: Health in ChatGPT (em inglês)"
     url: https://help.openai.com/en/articles/20001036-health-in-chatgpt
