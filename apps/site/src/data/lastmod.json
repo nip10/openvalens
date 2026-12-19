@@ -66,7 +66,7 @@
     },
     "apps/site/src/content/learn/en/ai/chatgpt-claude-health-data-europe.md": {
       "date": "2026-12-19",
-      "sha256": "cc86d8f1875928e65e1e1895798185c8bb99993b58c98bf47671f95ade589e7f"
+      "sha256": "c8214016269131b05b82f3edbe3eaa9400f2fa866ba160c0c1af3e734311af5d"
     },
     "apps/site/src/content/learn/en/ai/export-garmin-data-to-chatgpt.md": {
       "date": "2026-12-19",
@@ -146,7 +146,7 @@
     },
     "apps/site/src/content/learn/pt/ai/chatgpt-claude-dados-de-saude-europa.md": {
       "date": "2026-12-19",
-      "sha256": "9ce7069ca817ae08219fcbb007f2b6f7391db3675ceeef5b3d6b2d3e9ee4a008"
+      "sha256": "09f1142d9ed1a88ee6bd28b32f2b5def91a5fcb5e38bc69c8c2dc0a758e4a220"
     },
     "apps/site/src/content/learn/pt/ai/exportar-dados-garmin-chatgpt.md": {
       "date": "2026-12-19",
@@ -278,7 +278,7 @@
     },
     "apps/site/src/i18n/index.ts": {
       "date": "2026-12-19",
-      "sha256": "56c1b9f498b648eaa67d241fee9159051ca5de85bd15798c8c92b6780514cf76"
+      "sha256": "52031f7a6cf9e1a0c37e12c5bf937e80879e523d7b3e1339cfbf1acde8dd32ae"
     },
     "apps/site/src/i18n/lab-units.ts": {
       "date": "2026-12-19",
@@ -747,6 +747,54 @@
     "packages/i18n/src/locales.ts": {
       "date": "2026-10-23",
       "sha256": "8816765c26e0845822b209d98faf6e07d0ca3c05a7c36dd69ec98ac39cd22906"
+    },
+    "apps/site/src/content/learn/en/data/compare-results-from-different-labs.md": {
+      "date": "2026-12-19",
+      "sha256": "caf23394ef203209af96f6f17c4686759bc9d620bab31c911ea730a9dc3a7ced"
+    },
+    "apps/site/src/content/learn/en/labs/fasting-before-blood-test.md": {
+      "date": "2026-12-19",
+      "sha256": "f9e9a61540c5e553a05dfe91af203e4b96c2da24f032c71231b779ef03217916"
+    },
+    "apps/site/src/content/learn/en/labs/hba1c-percent-mmol-mol.md": {
+      "date": "2026-12-19",
+      "sha256": "f24878ceaad0ea7e99e7267b2e8472e51c7597e5fa214794ae1e542b61265d89"
+    },
+    "apps/site/src/content/learn/en/labs/how-to-read-blood-test-results.md": {
+      "date": "2026-12-19",
+      "sha256": "cde76820349269c4d04210bf4808ddc5adb900c311e001d4e4a1f44382edb4db"
+    },
+    "apps/site/src/content/learn/en/labs/vitamin-d-levels-portugal.md": {
+      "date": "2026-12-19",
+      "sha256": "bba686c3a46063a5668bf1456e2da3b9f5802cfece7d2bd5f6065fc03781751e"
+    },
+    "apps/site/src/content/learn/en/prevention/screening-by-age-portugal.md": {
+      "date": "2026-12-19",
+      "sha256": "2062a3f730948955eeb564116a66f677e9cbab347585e07a1b4dce7da11a617a"
+    },
+    "apps/site/src/content/learn/pt/data/guardar-comparar-resultados-laboratorios.md": {
+      "date": "2026-12-19",
+      "sha256": "7f1e7de5d59f25db5f5e59c36e7db419a36cef781393516d79cd619562406628"
+    },
+    "apps/site/src/content/learn/pt/labs/analises-em-jejum.md": {
+      "date": "2026-12-19",
+      "sha256": "fdbbf9fccc679a2da79599d58f6437c64c65a738609f4da2548408bbfd295f18"
+    },
+    "apps/site/src/content/learn/pt/labs/como-ler-analises-ao-sangue.md": {
+      "date": "2026-12-19",
+      "sha256": "4183f7d07a2ab7741c2be1d5568c0f680a7e7f05e68fa108a3571b477db008c0"
+    },
+    "apps/site/src/content/learn/pt/labs/hemoglobina-glicada-hba1c-ifcc.md": {
+      "date": "2026-12-19",
+      "sha256": "b80492f93e60d8b64804c72bad29af880418d60d35aab45e0c7539ab1a4ab82b"
+    },
+    "apps/site/src/content/learn/pt/labs/vitamina-d-valores-de-referencia.md": {
+      "date": "2026-12-19",
+      "sha256": "6d45f040924902b566847c79708cd5075de682b4694745b16e45520a13e58ea0"
+    },
+    "apps/site/src/content/learn/pt/prevention/rastreios-por-idade-portugal.md": {
+      "date": "2026-12-19",
+      "sha256": "9e37a3278ae3b9b30f75042728810c4134024fde68e98e6a0fcbf07db7339983"
     }
   }
 }
