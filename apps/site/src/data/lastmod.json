@@ -738,7 +738,7 @@
     },
     "apps/site/src/i18n/en/calculators.ts": {
       "date": "2026-12-19",
-      "sha256": "911ccc6ce633268e464accc806236308ff60241c125a5ba6c00e03ca2e3d9577"
+      "sha256": "8294aeeebc43d375d3a43512a378039baf435ecc7d1bf52b1b5d172318524c5e"
     },
     "apps/site/src/i18n/en/devices.ts": {
       "date": "2026-12-11",
@@ -834,7 +834,7 @@
     },
     "apps/site/src/i18n/pt-PT/calculators.ts": {
       "date": "2026-12-19",
-      "sha256": "5486f63c51bcc8610d8196b9f185a35479d45006062bcc492b225d164df91bd0"
+      "sha256": "43b365b99639a5f08be8b6dde7663e3395ce28ffa7537af4308fa0b7a1cde0c1"
     },
     "apps/site/src/i18n/pt-PT/devices.ts": {
       "date": "2026-12-11",

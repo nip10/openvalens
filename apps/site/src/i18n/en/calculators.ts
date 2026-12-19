@@ -39,6 +39,25 @@ const EGFR_F = ckdEpi2021(1, 50, "female");
 const EGFR_M = ckdEpi2021(1, 50, "male");
 const WEEK = sleepDebt(EXAMPLES.sleepTarget, EXAMPLES.sleepWeek);
 
+// The lab marker guides (#645) each calculator links first.
+const NON_HDL = {
+  href: "/learn/labs/non-hdl-cholesterol",
+  text: "Non-HDL cholesterol: how it's calculated",
+};
+const APOB = { href: "/learn/labs/apob-vs-ldl-cholesterol", text: "ApoB vs LDL cholesterol" };
+const TG_HDL = {
+  href: "/learn/labs/triglyceride-hdl-ratio",
+  text: "Triglyceride/HDL ratio: why the unit changes the number",
+};
+const EGFR = {
+  href: "/learn/labs/egfr-kidney-function",
+  text: "eGFR: what the kidney filtration estimate means",
+};
+const HBA1C = {
+  href: "/learn/labs/hba1c-test",
+  text: "The HbA1c test: what the 3-month average shows",
+};
+
 const LIPID_LEARN = [
   { href: "/learn/labs/fasting-before-blood-test", text: "Fasting before a blood test" },
   {
@@ -286,6 +305,7 @@ export const calculators: CalculatorsCopy = {
         },
       ],
       learn: [
+        HBA1C,
         { href: "/learn/labs/fasting-before-blood-test", text: "Fasting before a blood test" },
         { href: "/learn/labs/hba1c-percent-mmol-mol", text: "HbA1c in % and mmol/mol" },
         {
@@ -399,7 +419,7 @@ export const calculators: CalculatorsCopy = {
           answer: `Convert to mg/dL, apply the equation and convert back; this calculator does it for you. For Friedewald alone, divide triglycerides in mmol/L by about ${n(5 * CHOL * TG, 2)} (2.2 is a common rounding).`,
         },
       ],
-      learn: LIPID_LEARN,
+      learn: [APOB, NON_HDL, ...LIPID_LEARN],
       features: [
         "Friedewald, Martin-Hopkins (180-cell table) and Sampson/NIH LDL side by side",
         "Inputs in mg/dL or mmol/L",
@@ -467,7 +487,7 @@ export const calculators: CalculatorsCopy = {
             "Non-HDL uses only total and HDL cholesterol, which change little after a meal, so it does not need a fasting sample. Follow your lab's instructions for the rest of the panel.",
         },
       ],
-      learn: LIPID_LEARN,
+      learn: [NON_HDL, APOB, ...LIPID_LEARN],
       features: [
         "Computes non-HDL cholesterol from total and HDL",
         "Works in mg/dL or mmol/L",
@@ -530,7 +550,7 @@ export const calculators: CalculatorsCopy = {
           answer: `Multiply mmol/L by ${n(CHOL, 2)}: ${n(0.8, 1)} mmol/L is ${n(0.8 * CHOL, 0)} mg/dL. Or subtract in mg/dL from the start.`,
         },
       ],
-      learn: LIPID_LEARN,
+      learn: [NON_HDL, TG_HDL, ...LIPID_LEARN],
       features: [
         "Computes remnant cholesterol from total, HDL and LDL",
         "Works in mmol/L or mg/dL",
@@ -599,7 +619,7 @@ export const calculators: CalculatorsCopy = {
             "It is one of the inputs to QRISK3, the calculator GPs in England use to estimate a person's 10-year cardiovascular risk, together with age, blood pressure and other factors.",
         },
       ],
-      learn: LIPID_LEARN,
+      learn: [NON_HDL, ...LIPID_LEARN],
       features: [
         "Computes the total/HDL cholesterol ratio",
         "Works in mmol/L or mg/dL",
@@ -673,7 +693,7 @@ export const calculators: CalculatorsCopy = {
           answer: `Multiply by ${n(TG_HDL_FACTOR, 2)}. A ratio of ${n(1, 1)} in mmol/L is ${n(TG_HDL_FACTOR, 2)} in mg/dL.`,
         },
       ],
-      learn: LIPID_LEARN,
+      learn: [TG_HDL, ...LIPID_LEARN],
       features: [
         "Computes the triglyceride/HDL ratio",
         "Shows the ratio in mg/dL and in mmol/L",
@@ -756,6 +776,7 @@ export const calculators: CalculatorsCopy = {
         },
       ],
       learn: [
+        EGFR,
         {
           href: "/learn/labs/how-to-read-blood-test-results",
           text: "How to read a Portuguese blood test report",

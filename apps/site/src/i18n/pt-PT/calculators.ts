@@ -40,6 +40,25 @@ const EGFR_F = ckdEpi2021(1, 50, "female");
 const EGFR_M = ckdEpi2021(1, 50, "male");
 const WEEK = sleepDebt(EXAMPLES.sleepTarget, EXAMPLES.sleepWeek);
 
+// Os guias das análises (#645) que cada calculadora liga primeiro.
+const NON_HDL = {
+  href: "/pt/learn/labs/colesterol-nao-hdl",
+  text: "Colesterol não-HDL: como se calcula",
+};
+const APOB = { href: "/pt/learn/labs/apob-vs-colesterol-ldl", text: "ApoB e colesterol LDL" };
+const TG_HDL = {
+  href: "/pt/learn/labs/razao-trigliceridos-hdl",
+  text: "Razão triglicéridos/HDL: porque a unidade muda o número",
+};
+const EGFR = {
+  href: "/pt/learn/labs/taxa-de-filtracao-glomerular",
+  text: "Taxa de filtração glomerular estimada: o que significa",
+};
+const HBA1C = {
+  href: "/pt/learn/labs/hemoglobina-glicada-hba1c",
+  text: "Hemoglobina glicada (HbA1c): o que mostra a média de 3 meses",
+};
+
 const LIPID_LEARN = [
   {
     href: "/pt/learn/labs/analises-em-jejum",
@@ -300,6 +319,7 @@ export const calculators: CalculatorsCopy = {
         },
       ],
       learn: [
+        HBA1C,
         {
           href: "/pt/learn/labs/analises-em-jejum",
           text: "Análises ao sangue em jejum: quantas horas e se pode beber água",
@@ -419,7 +439,7 @@ export const calculators: CalculatorsCopy = {
           answer: `Passe para mg/dL, aplique a equação e volte a converter; esta calculadora faz isso por si. Só para Friedewald, divida os triglicéridos em mmol/L por cerca de ${n(5 * CHOL * TG, 2)} (2,2 é um arredondamento comum).`,
         },
       ],
-      learn: LIPID_LEARN,
+      learn: [APOB, NON_HDL, ...LIPID_LEARN],
       features: [
         "LDL por Friedewald, Martin-Hopkins (tabela de 180 células) e Sampson/NIH lado a lado",
         "Valores em mg/dL ou mmol/L",
@@ -487,7 +507,7 @@ export const calculators: CalculatorsCopy = {
             "O não-HDL usa só o colesterol total e o HDL, que mudam pouco depois de uma refeição, por isso não precisa de uma colheita em jejum. Siga as instruções do laboratório para o resto das análises.",
         },
       ],
-      learn: LIPID_LEARN,
+      learn: [NON_HDL, APOB, ...LIPID_LEARN],
       features: [
         "Calcula o colesterol não-HDL a partir do total e do HDL",
         "Funciona em mg/dL ou mmol/L",
@@ -550,7 +570,7 @@ export const calculators: CalculatorsCopy = {
           answer: `Multiplique mmol/L por ${n(CHOL, 2)}: ${n(0.8, 1)} mmol/L são ${n(0.8 * CHOL, 0)} mg/dL. Ou faça a subtração em mg/dL desde o início.`,
         },
       ],
-      learn: LIPID_LEARN,
+      learn: [NON_HDL, TG_HDL, ...LIPID_LEARN],
       features: [
         "Calcula o colesterol remanescente a partir do total, do HDL e do LDL",
         "Funciona em mmol/L ou mg/dL",
@@ -619,7 +639,7 @@ export const calculators: CalculatorsCopy = {
             "É um dos dados do QRISK3, a calculadora que os médicos de família em Inglaterra usam para estimar o risco cardiovascular a 10 anos, juntamente com a idade, a tensão arterial e outros fatores.",
         },
       ],
-      learn: LIPID_LEARN,
+      learn: [NON_HDL, ...LIPID_LEARN],
       features: [
         "Calcula a razão colesterol total/HDL",
         "Funciona em mmol/L ou mg/dL",
@@ -693,7 +713,7 @@ export const calculators: CalculatorsCopy = {
           answer: `Multiplique por ${n(TG_HDL_FACTOR, 2)}. Uma razão de ${n(1, 1)} em mmol/L é ${n(TG_HDL_FACTOR, 2)} em mg/dL.`,
         },
       ],
-      learn: LIPID_LEARN,
+      learn: [TG_HDL, ...LIPID_LEARN],
       features: [
         "Calcula a razão triglicéridos/HDL",
         "Mostra a razão em mg/dL e em mmol/L",
@@ -776,6 +796,7 @@ export const calculators: CalculatorsCopy = {
         },
       ],
       learn: [
+        EGFR,
         {
           href: "/pt/learn/labs/como-ler-analises-ao-sangue",
           text: "Como ler os resultados das análises ao sangue",
