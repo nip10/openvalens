@@ -154,7 +154,7 @@
     },
     "apps/site/src/content/learn/en/labs/reference-range-vs-optimal-range.md": {
       "date": "2026-12-19",
-      "sha256": "2b7c8ab7f81cce2d63bafd4b95d88b15814b087192c78d0e4b0629526c41fb12"
+      "sha256": "e0e638ef4a6f4f5c3d4db1ac926c16365229b0283d78234022ba51e767d98dec"
     },
     "apps/site/src/content/learn/en/labs/vitamin-d-levels-portugal.md": {
       "date": "2026-12-19",
@@ -258,7 +258,7 @@
     },
     "apps/site/src/content/learn/pt/labs/valores-de-referencia.md": {
       "date": "2026-12-19",
-      "sha256": "c58d87a531640e3b5193e9b6504f1d90fd2124fa5e06140672221a700a4eb684"
+      "sha256": "5f75dd8c8a3bab7a819862fdc122d17b57e746fb1eee3af3ad39358249170277"
     },
     "apps/site/src/content/learn/pt/labs/vitamina-d-valores-de-referencia.md": {
       "date": "2026-12-19",
@@ -314,7 +314,7 @@
     },
     "apps/site/src/i18n/en/lab-units.ts": {
       "date": "2026-12-19",
-      "sha256": "fa24b53cc6f8c11c0a6ce2dce8f6cd2f5bf688031309bb3b6988bac69b098442"
+      "sha256": "724a76a212d094b8388f760ea1c02ee86b443dce3d7f1676cd4171f0c8a6c587"
     },
     "apps/site/src/i18n/en/self-hosting.ts": {
       "date": "2026-12-11",
@@ -350,7 +350,7 @@
     },
     "apps/site/src/i18n/pt-PT/lab-units.ts": {
       "date": "2026-12-19",
-      "sha256": "99a251f194ea13e0f849ca449d1d076174a596eebcba21e75b0510b49ac727e0"
+      "sha256": "d5664e009b6519d5008827fa06a97d692a9d00837ceb9fe3571ed832a44987f3"
     },
     "apps/site/src/i18n/pt-PT/self-hosting.ts": {
       "date": "2026-12-11",
