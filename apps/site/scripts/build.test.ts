@@ -2186,7 +2186,7 @@ describe("help pages from docs/help (#590)", () => {
 
   test("every guide, template and checklist is a built page in the sitemap", async () => {
     const docs = await helpDocs();
-    expect(docs.filter((doc) => doc.route.startsWith("/export/")).length).toBe(11);
+    expect(docs.filter((doc) => doc.route.startsWith("/export/")).length).toBe(16);
     const lastmod = await sitemapLastmod();
     for (const route of [
       "/export",
@@ -2259,7 +2259,7 @@ describe("help pages from docs/help (#590)", () => {
       expect(markup).toContain(`<meta name="description" content="${doc.description}">`);
     }
     const index = await html("export.html");
-    expect(index).toContain("<h1>Export your health data: guides for 11 apps</h1>");
+    expect(index).toContain("<h1>Export your health data: guides for 16 apps</h1>");
   });
 
   test("each page lists its sources, labelled with the page's own link text, never a bare URL", async () => {
@@ -2499,11 +2499,28 @@ describe("help pages from docs/help (#590)", () => {
   test("every page's footer links the export guides", async () => {
     for (const page of (await builtPages(outDir)).filter((built) => built.path !== "/404")) {
       const footer = page.html.slice(page.html.lastIndexOf("<footer"));
-      expect({ page: page.file, linked: footer.includes('href="/export"') }).toEqual({
+      // The pt-PT pages link the pt-PT hub (#629).
+      const hub = localeOfRoute(page.path) === "pt" ? "/pt/export" : "/export";
+      expect({ page: page.file, linked: footer.includes(`href="${hub}"`) }).toEqual({
         page: page.file,
         linked: true,
       });
     }
+  });
+
+  test("the pt-PT export guides pair with their English guides, and only they do (#629)", async () => {
+    const fitbit = await html("pt/export/fitbit.html");
+    expect(fitbit).toContain('hreflang="en" href="https://openvalens.com/export/fitbit"');
+    expect(fitbit).toContain("<h1>Como exportar os seus dados da Fitbit</h1>");
+    expect(await html("export/withings.html")).toContain(
+      'hreflang="pt-PT" href="https://openvalens.com/pt/export/withings"',
+    );
+    expect(await html("export/garmin.html")).not.toContain('rel="alternate" hreflang="pt-PT"');
+    expect(await Bun.file(join(outDir, "pt/export/garmin.html")).exists()).toBe(false);
+    // The pt-PT hub lists every guide: the pt-PT ones here, the rest in English.
+    const hub = await html("pt/export.html");
+    expect(hub).toContain('href="/pt/export/mi-fitness"');
+    expect(hub).toContain('href="/export/garmin"');
   });
 
   test("/preventive-care is the site's page, not a redirect to the app", async () => {

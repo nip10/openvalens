@@ -94,7 +94,7 @@ cabeçalho antes de tentar.
    **Fitness** da aplicação Google Health, toque em **More** e depois em
    **Export**, e guarde o ficheiro TCX.
 
-O [guia de exportação da Fitbit](/export/fitbit) (em inglês) tem os passos
+O [guia de exportação da Fitbit](/pt/export/fitbit) tem os passos
 completos. Guarde o ZIP do Takeout mesmo depois de mudar: é a única cópia
 completa dos seus anos de Fitbit.
 

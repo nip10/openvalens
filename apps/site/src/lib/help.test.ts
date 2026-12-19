@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 
+import { hasTranslation } from "../i18n";
 import {
   exportGuideHeading,
   exportGuideName,
@@ -7,9 +10,12 @@ import {
   helpCta,
   helpRepoPath,
   helpRoute,
+  PT_EXPORT_GUIDES,
   siteHref,
   sourceLinks,
 } from "./help";
+
+const REPO_ROOT = join(import.meta.dir, "../../../..");
 
 describe("helpRoute", () => {
   test("maps help Markdown to site paths", () => {
@@ -111,6 +117,35 @@ test("an export guide links its maker's device hub only when hubs are built", ()
   expect(exportGuideRelated("zepp", true)[0]!.href).toBe("/devices/amazfit");
   expect(exportGuideRelated("huawei-health", false)[0]!.href).toBe("/devices");
   expect(exportGuideRelated("oura", true).map((link) => link.href)).not.toContain("/devices");
+  // Xiaomi bands and Polar's straps sync over Bluetooth; Polar's watches don't (#629).
+  expect(exportGuideRelated("mi-fitness", true)[0]!.href).toBe("/devices/xiaomi");
+  expect(exportGuideRelated("polar", true)[0]).toEqual({
+    href: "/devices/sensors",
+    label: "Use your Polar H9 or H10 strap with OpenValens over Bluetooth",
+  });
+  for (const slug of ["withings", "coros", "suunto", "fitbit"]) {
+    const hrefs = exportGuideRelated(slug, true).map((link) => link.href);
+    expect({ slug, hub: hrefs.some((href) => href.startsWith("/devices")) }).toEqual({
+      slug,
+      hub: false,
+    });
+  }
+});
+
+test("the export guides answering the same searches link the viewer and /learn (#629)", () => {
+  const hrefs = (slug: string) => exportGuideRelated(slug, true).map((link) => link.href);
+  expect(hrefs("health-connect")).toContain("/tools/health-export-viewer");
+  expect(hrefs("fitbit")).toContain("/learn/data/google-health-app-alternatives");
+});
+
+test("every pt-PT export guide has its English guide and hreflang pair (#629)", () => {
+  for (const slug of Object.keys(PT_EXPORT_GUIDES)) {
+    expect(existsSync(join(REPO_ROOT, `docs/help/export/${slug}.md`))).toBe(true);
+    expect(existsSync(join(REPO_ROOT, `apps/site/src/content/pt/export/${slug}.md`))).toBe(true);
+    expect(hasTranslation(`/export/${slug}`)).toBe(true);
+  }
+  expect(hasTranslation("/export")).toBe(true);
+  expect(hasTranslation("/export/garmin")).toBe(false);
 });
 
 test("the call to action never says a file can be imported", () => {

@@ -124,6 +124,11 @@ const SECTIONS: Record<WikiGroup, readonly (readonly [string, string, string])[]
     ["docs/help/export/zepp.md", "Export-Zepp-Amazfit-data", "Zepp (Amazfit)"],
     ["docs/help/export/huawei-health.md", "Export-Huawei-Health-data", "Huawei Health"],
     ["docs/help/export/fitbit.md", "Export-Fitbit-data", "Fitbit (Google)"],
+    ["docs/help/export/withings.md", "Export-Withings-data", "Withings"],
+    ["docs/help/export/polar.md", "Export-Polar-data", "Polar"],
+    ["docs/help/export/coros.md", "Export-COROS-data", "COROS"],
+    ["docs/help/export/suunto.md", "Export-Suunto-data", "Suunto"],
+    ["docs/help/export/mi-fitness.md", "Export-Xiaomi-Mi-Fitness-data", "Xiaomi Mi Fitness"],
     ["docs/help/export/myfitnesspal.md", "Export-MyFitnessPal-data", "MyFitnessPal"],
     ["docs/help/export/cronometer.md", "Export-Cronometer-data", "Cronometer"],
     [
