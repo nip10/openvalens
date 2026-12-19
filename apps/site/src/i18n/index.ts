@@ -84,6 +84,9 @@ export const TRANSLATED_PAGES = [
   "/preventive-care/portugal",
   "/tools/lab-units",
   "/tools/lab-units/*",
+  // The feature pages (#621), at the same slugs in both languages.
+  "/features",
+  "/features/*",
 ] as const;
 
 const TRANSLATED_PATTERNS = TRANSLATED_PAGES.map(

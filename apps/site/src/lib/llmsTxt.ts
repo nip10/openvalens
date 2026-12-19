@@ -61,6 +61,8 @@ export const LLMS_SECTIONS: readonly Section[] = [
       { page: "/support" },
     ],
   },
+  // What the app does, page by page (#621): what AI answers about OpenValens quote.
+  { title: "Features", entries: [{ page: "/features" }, { childrenOf: "/features" }] },
   { title: "Devices", entries: [{ page: "/devices" }, { childrenOf: "/devices" }] },
   {
     title: "AI apps and MCP",
@@ -105,6 +107,8 @@ export const LLMS_SECTIONS: readonly Section[] = [
     title: "Português",
     entries: [
       { page: "/pt" },
+      { page: "/pt/features" },
+      { childrenOf: "/pt/features", orderedBy: "/pt/features" },
       { page: "/pt/devices" },
       { page: "/pt/self-hosting" },
       { page: "/pt/ai-apps" },
@@ -121,9 +125,11 @@ export const LLMS_SECTIONS: readonly Section[] = [
 
 /**
  * The sections whose pages `/llms-full.txt` holds: guides and reference
- * rendered from docs/, and the `/learn` articles in both languages (#617).
+ * rendered from docs/, the `/learn` articles in both languages (#617), and the
+ * English feature pages (#621).
  */
 export const LLMS_FULL_SECTIONS = [
+  "/features",
   "/ai-apps",
   "/self-hosting",
   "/export",
@@ -230,7 +236,7 @@ export function buildLlmsTxt(
     link(
       "Full text of the guides",
       `${SITE_URL}/llms-full.txt`,
-      "The AI-app, MCP, self-hosting, export, preventive-care, Learn and lab unit converter pages above, as one Markdown file.",
+      "The feature, AI-app, MCP, self-hosting, export, preventive-care, Learn and lab unit converter pages above, as one Markdown file.",
     ),
     link("Source code", GITHUB_URL, "The server, web app and phone apps, under the GNU AGPL."),
     "",
@@ -268,7 +274,7 @@ export function buildLlmsFullTxt(
     "",
     `> ${oneLine(oneLiner)}`,
     "",
-    "The full text of the AI-app, MCP, self-hosting, export, preventive-care, Learn and lab unit converter pages on openvalens.com, one page after another. The index is https://openvalens.com/llms.txt.",
+    "The full text of the feature, AI-app, MCP, self-hosting, export, preventive-care, Learn and lab unit converter pages on openvalens.com, one page after another. The index is https://openvalens.com/llms.txt.",
     "",
     ...parts,
   ].join("\n");

@@ -6,6 +6,7 @@
  * string tables only, never from outside the repository.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import FeatureCards from "../FeatureCards.astro";
 import FooterLinks from "../FooterLinks.astro";
 import HomeFacts from "../HomeFacts.astro";
 import IntendedPurpose from "../IntendedPurpose.astro";
@@ -14,6 +15,7 @@ import { home as en, type HomeFigures } from "../../i18n/en/home";
 import { home as pt } from "../../i18n/pt-PT/home";
 import { localHref } from "../../i18n";
 import { readReleases } from "../../lib/changelog";
+import { FEATURE_SLUGS, featurePath, type FeatureSlug } from "../../lib/features";
 import { DEVICE_DATA_FILES, platformDeviceCounts, supportedDeviceCountLabel } from "../../lib/devices";
 import { APP_LOCALES_FILE, homeFacts } from "../../lib/homeFacts";
 import { APP_STORE_URL, demoUrl, PLAY_STORE_URL, signupUrl, type Locale } from "../../lib/site";
@@ -67,8 +69,13 @@ const FACT_ICONS = [
   '<rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" />',
 ] as const;
 
-/** The screenshots, in the order of `screens.shots`. */
-const SHOTS = ["sleep", "meal-diary", "labs", "dashboard-dark"] as const;
+/** The screenshots, in the order of `screens.shots`, each with the feature page it links (#621). */
+const SHOTS: readonly { file: string; feature?: FeatureSlug }[] = [
+  { file: "sleep", feature: "sleep" },
+  { file: "meal-diary", feature: "food-diary" },
+  { file: "labs", feature: "labs" },
+  { file: "dashboard-dark" },
+];
 ---
 
 <BaseLayout
@@ -186,17 +193,26 @@ const SHOTS = ["sleep", "meal-diary", "labs", "dashboard-dark"] as const;
             <figure>
               <img
                 class="shot"
-                src={`/screenshots/${SHOTS[index]}.webp`}
+                src={`/screenshots/${SHOTS[index]!.file}.webp`}
                 width="2560"
                 height="1600"
                 loading="lazy"
                 alt={shot.alt}
               />
-              <figcaption>{shot.caption}</figcaption>
+              <figcaption>
+                <a href={featurePath(locale, SHOTS[index]!.feature)}>{shot.caption}</a>
+              </figcaption>
             </figure>
           ))
         }
       </div>
+      <h3 id="all-features-title" class="home-features-title">{t.screens.featuresTitle}</h3>
+      <FeatureCards locale={locale} slugs={FEATURE_SLUGS} compact label={t.screens.featuresTitle} />
+      <p class="home-features-link">
+        <a class="text-link" href={featurePath(locale)}
+          >{t.screens.allFeatures} <span aria-hidden="true">→</span></a
+        >
+      </p>
     </section>
 
     <section id="devices" class="wrap split devices-intro" aria-labelledby="devices-title">

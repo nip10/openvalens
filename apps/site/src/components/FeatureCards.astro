@@ -1,0 +1,53 @@
+---
+/**
+ * Feature cards (#621): an icon in its tone, the feature's name and, unless
+ * `compact`, its one line and a "Read more" footer pinned to the bottom, so
+ * the cards of a row line up. The name is the link, stretched over the whole
+ * card by CSS, so the card's Markdown copy reads as a heading link and its
+ * line (the footer is decorative). Used by the
+ * `/features` hub, the related features of a feature page and the home page.
+ */
+import { feature, FEATURES_WORDS, featurePath, type FeatureSlug } from "../lib/features";
+import type { Locale } from "../lib/site";
+
+interface Props {
+  locale: Locale;
+  slugs: readonly FeatureSlug[];
+  /** Icon and name only (the home page). */
+  compact?: boolean;
+  /** The list's accessible name. */
+  label?: string;
+  /** The heading level of each card's name. */
+  level?: 2 | 3;
+}
+
+const { locale, slugs, compact = false, label, level = 3 } = Astro.props;
+const t = FEATURES_WORDS[locale];
+// A compact card's name is not a heading: the home page lists them under one.
+const Heading = compact ? "span" : level === 2 ? "h2" : "h3";
+---
+
+<ul class:list={["feature-cards", { compact }]} aria-label={label}>
+  {
+    slugs.map((slug) => {
+      const meta = feature(slug);
+      const text = meta.text[locale];
+      return (
+        <li class="feature-card">
+          <span class={`icon tone-${meta.tone}`} aria-hidden="true">
+            <svg viewBox="0 0 24 24" set:html={meta.icon} />
+          </span>
+          <Heading class="feature-card-name">
+            <a href={featurePath(locale, slug)}>{text.name}</a>
+          </Heading>
+          {!compact && <p>{text.summary}</p>}
+          {!compact && (
+            <span class="feature-card-foot" aria-hidden="true">
+              {t.readMore} →
+            </span>
+          )}
+        </li>
+      );
+    })
+  }
+</ul>
