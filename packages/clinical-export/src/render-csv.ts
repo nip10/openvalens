@@ -17,6 +17,9 @@ type BloodCsvRow = {
   markerName: unknown;
   value: unknown;
   unit: unknown;
+  refRangeLow: unknown;
+  refRangeHigh: unknown;
+  refRangeText: unknown;
   flag: unknown;
 };
 
@@ -180,7 +183,17 @@ export type CsvExportFile = {
 };
 
 const SCHEMA_BLOOD: CsvSchemaByDomain["blood"] = {
-  headers: ["recordedAt", "markerKey", "markerName", "value", "unit", "flag"],
+  headers: [
+    "recordedAt",
+    "markerKey",
+    "markerName",
+    "value",
+    "unit",
+    "refRangeLow",
+    "refRangeHigh",
+    "refRangeText",
+    "flag",
+  ],
   rows: (data) =>
     (data ?? []).map((row) => ({
       recordedAt: row.recordedAt,
@@ -188,6 +201,9 @@ const SCHEMA_BLOOD: CsvSchemaByDomain["blood"] = {
       markerName: row.markerName,
       value: row.value,
       unit: row.unit,
+      refRangeLow: row.refRangeLow,
+      refRangeHigh: row.refRangeHigh,
+      refRangeText: row.refRangeText,
       flag: row.flag,
     })),
 };

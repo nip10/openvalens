@@ -36,7 +36,18 @@ export function referenceRangeFromSample(
   const high = finite(meta.refRangeHigh);
   const text = rangeText(meta.refRangeText);
   if (low === null && high === null && text === null) return null;
+  return { low, high, text, unit: labReadingUnit(sampleUnit, markerUnit) };
+}
+
+/**
+ * The unit one lab reading is in: the sample's own unit when it names one,
+ * otherwise the marker's. Blood-marker samples are stored with the family's
+ * placeholder unit ("varies"), so in practice this is the marker's unit.
+ */
+export function labReadingUnit(
+  sampleUnit: string | null,
+  markerUnit: string | null,
+): string | null {
   const ownUnit = sampleUnit?.trim();
-  const unit = ownUnit && !PLACEHOLDER_UNITS.has(ownUnit.toLowerCase()) ? ownUnit : markerUnit;
-  return { low, high, text, unit };
+  return ownUnit && !PLACEHOLDER_UNITS.has(ownUnit.toLowerCase()) ? ownUnit : markerUnit;
 }

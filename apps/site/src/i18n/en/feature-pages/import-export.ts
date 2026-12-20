@@ -7,7 +7,8 @@
  * server's operator), `docs/help/export/README.md` ("does not import export
  * files yet"), `packages/clinical-export/src/render-pdf.ts` (the printable
  * page is HTML), `apps/web/src/routes/_auth/exports.tsx` (appointment export
- * sections), `docs/data-export.md` and `docs/self-hosting/privacy.md` (JSON,
+ * sections), `packages/clinical-export/src/extractors/clinical.ts` (Labs-screen
+ * readings and their stored range are in the appointment export, #643), `docs/data-export.md` and `docs/self-hosting/privacy.md` (JSON,
  * the full ZIP backup, 24 hours, 3 a day; account deletion).
  */
 import type { FeatureText } from "../../../lib/features";
@@ -45,7 +46,7 @@ export const importExport: FeatureText = {
   ],
   privacy: [
     "<strong>OpenValens doesn’t import export files yet:</strong> no Apple Health export.zip, Health Connect file, FIT or CSV upload, and no lab reports. To look inside an export file, use the free health export viewer, which runs in your browser.",
-    "The appointment export covers body measurements, medications, supplements, workouts, goals and clinical records. Sleep, activity, vitals, cycle and meals, and lab results added on the Labs screen, are in the full backup.",
+    "The appointment export covers lab results, with the range from your report when it was saved, body measurements, medications, supplements, workouts, goals and clinical records. Sleep, activity, vitals, cycle and meals are in the full backup.",
     "Cycle data is never in an appointment export, only in your own full backup.",
     "The printable page is an HTML page you print from your browser, not a PDF file.",
   ],

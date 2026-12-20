@@ -2,8 +2,8 @@ import type { Database } from "@openvalens/db";
 import { metricDefinition, metricSample } from "@openvalens/db/schema/health-record";
 import { and, desc, eq, isNull, like, sql } from "drizzle-orm";
 
-import { referenceRangeFromSample } from "./reference-range";
-import type { LabMarkerHistory, LabMarkerLatest } from "./types";
+import { labReadingUnit, referenceRangeFromSample } from "./reference-range";
+import type { LabMarkerHistory, LabMarkerLatest, LabReading } from "./types";
 
 const BLOOD_MARKER_PREFIX = "blood_marker_";
 
@@ -164,6 +164,62 @@ export async function listLabMarkerHistory(
     readings,
     truncated: samples.length > safeLimit,
   };
+}
+
+/**
+ * Every lab reading in the workspace, newest first, for the exports (#643).
+ * The same rows the Labs screen reads (`listLabMarkerLatest`,
+ * `listLabMarkerHistory`): numeric, non-superseded samples of the
+ * workspace's own `blood_marker_*` markers, with no limit.
+ */
+export async function listLabReadings(db: Database, organizationId: string): Promise<LabReading[]> {
+  const rows = await db
+    .select({
+      id: metricSample.id,
+      code: metricDefinition.code,
+      displayName: metricDefinition.displayName,
+      markerUnit: metricDefinition.unit,
+      sampledAt: metricSample.sampledAt,
+      numericValue: metricSample.numericValue,
+      sampleUnit: metricSample.unit,
+      metadataJson: metricSample.metadataJson,
+    })
+    .from(metricSample)
+    .innerJoin(
+      metricDefinition,
+      and(
+        eq(metricDefinition.id, metricSample.metricDefinitionId),
+        eq(metricDefinition.organizationId, metricSample.organizationId),
+      ),
+    )
+    .where(
+      and(
+        eq(metricSample.organizationId, organizationId),
+        like(metricDefinition.code, `${BLOOD_MARKER_PREFIX}%`),
+        isNull(metricSample.supersededAt),
+        sql`${metricSample.numericValue} IS NOT NULL`,
+      ),
+    )
+    .orderBy(desc(metricSample.sampledAt), desc(metricSample.id));
+
+  return rows.flatMap((row) =>
+    row.numericValue === null
+      ? []
+      : [
+          {
+            code: row.code,
+            displayName: row.displayName,
+            sampledAt: row.sampledAt.toISOString(),
+            value: row.numericValue,
+            unit: labReadingUnit(row.sampleUnit, row.markerUnit),
+            referenceRange: referenceRangeFromSample(
+              row.metadataJson,
+              row.sampleUnit,
+              row.markerUnit,
+            ),
+          },
+        ],
+  );
 }
 
 /**

@@ -248,4 +248,37 @@ describe.skipIf(!url)("clinical-export real PostgreSQL schema", () => {
       if (link.sourceTable === "metric_sample") expect(link.sourceId).not.toBe(999999);
     }
   });
+  test("a lab reading names its marker and unit, with the range stored with it (#643)", async () => {
+    const [marker] = await db
+      .insert(metricDefinition)
+      .values({
+        organizationId: "org-a",
+        code: "blood_marker_glucose",
+        displayName: "Glucose",
+        category: "labs",
+        unit: "mg/dL",
+      })
+      .returning();
+    const [reading] = await db
+      .insert(metricSample)
+      .values({
+        organizationId: "org-a",
+        metricDefinitionId: marker!.id,
+        sampledAt: new Date("2026-03-09T08:00:00.000Z"),
+        numericValue: 91,
+        unit: "varies",
+        dedupeHash: "lab-glucose-1",
+        metadataJson: { refRangeLow: 70, refRangeHigh: 99, refRangeSource: "report" },
+      })
+      .returning();
+    const bundle = await repo.buildBundle("org-a");
+    const item = bundle.items.find((entry) => entry.id === `metric_sample:${reading!.id}`);
+    expect(item?.canonicalSnapshot).toEqual({
+      metricDefinitionId: marker!.id,
+      metricCode: "blood_marker_glucose",
+      value: 91,
+      unit: "mg/dL",
+      metadata: { refRangeLow: 70, refRangeHigh: 99, refRangeSource: "report" },
+    });
+  });
 });

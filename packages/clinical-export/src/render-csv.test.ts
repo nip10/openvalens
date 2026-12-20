@@ -22,7 +22,7 @@ test("renders stable headers for representative domains", () => {
   const byName = new Map(files.map((file) => [file.fileName, file.content]));
 
   expect(byName.get("health-export-blood-2026-03-02.csv")).toBe(
-    '"recordedAt","markerKey","markerName","value","unit","flag"\n',
+    '"recordedAt","markerKey","markerName","value","unit","refRangeLow","refRangeHigh","refRangeText","flag"\n',
   );
   expect(byName.get("health-export-supplements-2026-03-02.csv")).toBe(
     '"id","scheduleId","name","dose","form","category","timeOfDay","quantity","frequency","status","notes"\n',
@@ -54,6 +54,9 @@ test("escapes commas, quotes, and newlines", () => {
           markerName: 'AST, "GOT"\nNext line',
           value: "high,maybe",
           unit: "U/L",
+          refRangeLow: 10,
+          refRangeHigh: 40,
+          refRangeText: "10, 40",
           flag: "H",
         },
       ],
@@ -62,7 +65,7 @@ test("escapes commas, quotes, and newlines", () => {
 
   const [file] = renderCsvExport(payload);
   expect(file?.content).toBe(
-    '"recordedAt","markerKey","markerName","value","unit","flag"\n"2026-02-28","ast","AST, ""GOT""\nNext line","high,maybe","U/L","H"\n',
+    '"recordedAt","markerKey","markerName","value","unit","refRangeLow","refRangeHigh","refRangeText","flag"\n"2026-02-28","ast","AST, ""GOT""\nNext line","high,maybe","U/L","10","40","10, 40","H"\n',
   );
 });
 
@@ -77,6 +80,9 @@ test("neutralizes dangerous formula prefixes before quoting", () => {
           markerName: "-1",
           value: "@foo",
           unit: "\tTabbed",
+          refRangeLow: null,
+          refRangeHigh: null,
+          refRangeText: "=HYPERLINK(1)",
           flag: "\rCarriage",
         },
       ],
@@ -85,7 +91,7 @@ test("neutralizes dangerous formula prefixes before quoting", () => {
 
   const [file] = renderCsvExport(payload);
   expect(file?.content).toBe(
-    '"recordedAt","markerKey","markerName","value","unit","flag"\n"\'=SUM(A1:A2)","\'+cmd","\'-1","\'@foo","\'\tTabbed","\'\rCarriage"\n',
+    '"recordedAt","markerKey","markerName","value","unit","refRangeLow","refRangeHigh","refRangeText","flag"\n"\'=SUM(A1:A2)","\'+cmd","\'-1","\'@foo","\'\tTabbed","","","\'=HYPERLINK(1)","\'\rCarriage"\n',
   );
 });
 

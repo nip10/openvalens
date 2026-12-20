@@ -8,6 +8,7 @@ import {
   provenanceLink,
   ingestionRawArtifact,
 } from "@openvalens/db/schema/health-record";
+import { labReadingUnit } from "@openvalens/labs";
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import {
   buildClinicalExportBundle,
@@ -58,20 +59,28 @@ export function createClinicalExportRepository(db: Database) {
                 id: metricSample.id,
                 at: metricSample.sampledAt,
                 metricDefinitionId: metricSample.metricDefinitionId,
+                metricCode: metricDefinition.code,
+                markerUnit: metricDefinition.unit,
                 numericValue: metricSample.numericValue,
                 textValue: metricSample.textValue,
                 unit: metricSample.unit,
                 metadataJson: metricSample.metadataJson,
               })
               .from(metricSample)
+              // The definition must be the workspace's own; it names the metric
+              // (a lab reading's marker, #643) and its unit.
+              .innerJoin(
+                metricDefinition,
+                and(
+                  eq(metricDefinition.id, metricSample.metricDefinitionId),
+                  eq(metricDefinition.organizationId, organizationId),
+                ),
+              )
               .where(
                 and(
                   eq(metricSample.organizationId, organizationId),
                   ownOrUnattributed(metricSample.userId, options.userId),
                   isNull(metricSample.supersededAt),
-                  sql`exists (select 1 from ${metricDefinition}
-              where ${metricDefinition.id} = ${metricSample.metricDefinitionId}
-              and ${metricDefinition.organizationId} = ${organizationId})`,
                   sql`(${metricSample.dataSourceId} is null or exists (
               select 1 from ${dataSource} where ${dataSource.id} = ${metricSample.dataSourceId}
               and ${dataSource.organizationId} = ${organizationId}))`,
@@ -98,8 +107,11 @@ export function createClinicalExportRepository(db: Database) {
               at: metric.at,
               canonicalSnapshot: {
                 metricDefinitionId: metric.metricDefinitionId,
+                metricCode: metric.metricCode,
                 value: metric.numericValue ?? metric.textValue,
-                unit: metric.unit,
+                // Lab readings are stored with the placeholder unit "varies";
+                // their marker's unit is the reading's.
+                unit: labReadingUnit(metric.unit, metric.markerUnit),
                 metadata: metric.metadataJson,
               },
             })),

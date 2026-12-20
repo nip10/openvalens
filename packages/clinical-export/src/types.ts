@@ -15,12 +15,21 @@ export type ExportDomainCollection = JsonObject[];
 
 export type ExportDomainSummary = JsonObject;
 
+/**
+ * One lab result: a reading logged on the Labs screen (a `blood_marker_*`
+ * metric sample) or a row of an older imported blood panel (#643). The
+ * reference range is the lab's own, as stored with the result; never a
+ * population range.
+ */
 export type ExportBloodRecord = {
   recordedAt: string | null;
   markerKey: string;
   markerName: string;
   value: number | string | null;
   unit: string | null;
+  refRangeLow: number | null;
+  refRangeHigh: number | null;
+  refRangeText: string | null;
   flag: string | null;
 };
 

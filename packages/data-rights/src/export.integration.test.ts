@@ -191,6 +191,19 @@ describe.skipIf(!url)("data-rights export against disposable PostgreSQL", () => 
     `),
     );
 
+    // A reading logged on the Labs screen (#643), with the range its report printed.
+    await db.execute(
+      sql.raw(`
+      with marker as (
+        insert into metric_definition (organization_id, code, display_name, category, unit)
+          values ('org-a', 'blood_marker_glucose', 'Glucose', 'labs', 'mg/dL') returning id
+      ) insert into metric_sample (organization_id, metric_definition_id, sampled_at, dedupe_hash, numeric_value, unit, metadata_json)
+          select 'org-a', id, '2026-09-20T08:00:00Z', 'lab-glucose-a', 91, 'varies',
+            '{"refRangeLow":70,"refRangeHigh":99,"refRangeText":"70-99","refRangeSource":"report"}'::jsonb
+          from marker;
+    `),
+    );
+
     // Stored objects: A owns org-a but is only a collaborator in
     // org-photo-collab. Photos follow their uploader across memberships; other
     // objects keep the owned-organization scope. Another uploader's photo in
@@ -362,7 +375,7 @@ describe.skipIf(!url)("data-rights export against disposable PostgreSQL", () => 
         source: "re_consent",
       }),
     );
-    expect(parse("metric_sample")).toHaveLength(3);
+    expect(parse("metric_sample")).toHaveLength(4);
     expect(parse("user").map((r) => r.id)).toEqual(["user-a"]);
     expect(parse("organization").map((r) => r.id)).toEqual(["org-a"]);
     expect(parse("supplement").map((r) => r.name)).toEqual(["Supplement a"]);
@@ -375,6 +388,22 @@ describe.skipIf(!url)("data-rights export against disposable PostgreSQL", () => 
       expect(file.content).not.toContain("org-b");
       expect(file.content).not.toContain("Supplement b");
     }
+  });
+
+  test("lab readings from the Labs screen are in the JSON export with marker, unit and range (#643)", () => {
+    const marker = parse("metric_definition").find((row) => row.code === "blood_marker_glucose");
+    expect(marker).toMatchObject({ display_name: "Glucose", unit: "mg/dL" });
+    expect(parse("metric_sample")).toContainEqual(
+      expect.objectContaining({
+        metric_definition_id: marker!.id,
+        numeric_value: 91,
+        metadata_json: expect.objectContaining({
+          refRangeLow: 70,
+          refRangeHigh: 99,
+          refRangeText: "70-99",
+        }),
+      }),
+    );
   });
 
   test("nutrition settings export only for their subject, not every workspace member", () => {
@@ -655,7 +684,7 @@ describe.skipIf(!url)("data-rights export against disposable PostgreSQL", () => 
     const sample = exported.manifest.entities.find((e) => e.table === "metric_sample");
     expect(sample).toEqual({
       table: "metric_sample",
-      rows: 3,
+      rows: 4,
       files: ["entities/metric_sample.json", "entities/metric_sample.csv"],
     });
     expect(exported.files.at(-1)?.path).toBe("manifest.json");
