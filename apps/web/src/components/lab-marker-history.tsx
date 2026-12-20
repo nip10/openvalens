@@ -8,6 +8,10 @@ import {
   labRangePosition,
   type LabReferenceRangeLike,
 } from "@openvalens/api/presenters/labs";
+import {
+  labRangeFieldsFrom,
+  parseLabRangeFields,
+} from "@openvalens/api/presenters/lab-range-input";
 import { Button } from "@openvalens/ui/components/button";
 import {
   ChartContainer,
@@ -16,10 +20,13 @@ import {
   type ChartConfig,
 } from "@openvalens/ui/components/chart";
 import { Skeleton } from "@openvalens/ui/components/skeleton";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Pencil } from "lucide-react";
+import { useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { FormDialog } from "@/components/form-dialog";
+import { LabRangeInputs } from "@/components/lab-range-fields";
 import { ErrorState, StatusPill } from "@/components/page";
 import { useDisplayPreferences } from "@/lib/display-preferences";
 import { friendlyDate } from "@/utils/friendly";
@@ -27,9 +34,13 @@ import { orpc } from "@/utils/orpc";
 import { useProductSettings } from "@/utils/product-settings";
 
 export type LabHistoryReading = {
+  /** The reading's id, to edit its range (#640). */
+  id?: number;
   sampledAt: string;
   value: number;
   referenceRange: LabReferenceRangeLike | null;
+  /** The viewer saved it, so may change its range. */
+  editable?: boolean;
 };
 
 /**
@@ -53,6 +64,10 @@ export function labHistoryRows(
         ? displayLabRange(marker, { ...reading.referenceRange, text: null }, labUnits)
         : range;
     return {
+      id: reading.id ?? null,
+      editable: reading.editable === true && reading.id !== undefined,
+      /** The range as stored, in the reading's own unit, for the editor. */
+      storedRange: reading.referenceRange,
       sampledAt: reading.sampledAt,
       value: shown.value,
       unit: shown.unit,
@@ -62,20 +77,95 @@ export function labHistoryRows(
   });
 }
 
+type EditTarget = {
+  id: number;
+  sampledAt: string;
+  range: LabReferenceRangeLike | null;
+  unit: string | null;
+};
+
+/**
+ * Edit the range the lab printed with one reading (#640): low, high or the
+ * range as printed, in the unit the reading was saved in. Saving with every
+ * field blank, or "Remove range", clears it. Only the range changes.
+ */
+function LabRangeEditor({
+  target,
+  onDone,
+  onCancel,
+}: {
+  target: EditTarget;
+  onDone: () => void;
+  onCancel: () => void;
+}) {
+  const { i18n } = useLingui();
+  const [fields, setFields] = useState(() => labRangeFieldsFrom(target.range, i18n.locale));
+  const parsed = parseLabRangeFields(fields, i18n.locale);
+  const save = useMutation(orpc.labs.setReferenceRange.mutationOptions({ onSuccess: onDone }));
+  const when = friendlyDate(i18n, target.sampledAt);
+  return (
+    <form
+      className="grid gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (parsed.ok) save.mutate({ id: target.id, range: parsed.range });
+      }}
+    >
+      <LabRangeInputs
+        id="lab-range-edit"
+        value={fields}
+        onChange={setFields}
+        unit={target.unit}
+        error={parsed.ok ? null : parsed.error}
+        label={<Trans>Reference range · {when}</Trans>}
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" disabled={!parsed.ok || save.isPending}>
+          {save.isPending ? <Trans>Saving…</Trans> : <Trans>Save</Trans>}
+        </Button>
+        {target.range ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={save.isPending}
+            onClick={() => save.mutate({ id: target.id, range: null })}
+          >
+            <Trans>Remove range</Trans>
+          </Button>
+        ) : null}
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          <Trans>Back</Trans>
+        </Button>
+        {save.isError ? (
+          <span className="text-sm text-destructive">
+            <Trans>Could not save.</Trans>
+          </span>
+        ) : null}
+      </div>
+    </form>
+  );
+}
+
 /**
  * A marker's full history, opened from its row on Labs: every reading as a
- * chart and as a list, newest first, each with the lab's own range.
+ * chart and as a list, newest first, each with the lab's own range. A reading
+ * the member saved has an edit button for its range (#640), which turns the
+ * dialog into the range editor until it is saved or left.
  */
 export function LabMarkerHistoryDialog({
   marker,
   onClose,
+  onChanged,
 }: {
   marker: { code: string; displayName: string; unit: string | null } | null;
   onClose: () => void;
+  /** A reading's range changed; the caller refreshes what it shows. */
+  onChanged?: () => void;
 }) {
   const { t, i18n } = useLingui();
   const { labUnits } = useDisplayPreferences();
   const settings = useProductSettings().data;
+  const [editing, setEditing] = useState<EditTarget | null>(null);
   const history = useQuery({
     ...orpc.labs.history.queryOptions({ input: { code: marker?.code ?? "blood_marker_none" } }),
     enabled: marker !== null,
@@ -93,13 +183,26 @@ export function LabMarkerHistoryDialog({
     <FormDialog
       open
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (open) return;
+        setEditing(null);
+        onClose();
       }}
       size="lg"
       title={marker.displayName}
       description={unit ? t`Every reading on file, in ${unit}` : t`Every reading on file`}
     >
-      {history.isPending ? (
+      {editing ? (
+        <LabRangeEditor
+          key={editing.id}
+          target={editing}
+          onCancel={() => setEditing(null)}
+          onDone={() => {
+            setEditing(null);
+            void history.refetch();
+            onChanged?.();
+          }}
+        />
+      ) : history.isPending ? (
         <div className="grid gap-3" role="status" aria-label={t`Loading readings…`}>
           <Skeleton className="h-48 w-full rounded-3xl" />
           <Skeleton className="h-24 w-full rounded-3xl" />
@@ -172,6 +275,7 @@ export function LabMarkerHistoryDialog({
           ) : null}
           <ul className="grid divide-y divide-rule rounded-2xl border border-rule px-4">
             {[...rows].reverse().map((row) => {
+              const day = friendlyDate(i18n, row.sampledAt);
               const flag =
                 row.position === "above"
                   ? t`Above range`
@@ -199,8 +303,26 @@ export function LabMarkerHistoryDialog({
                   <span className="num text-sm text-ink-3">
                     {row.range ? formatLabRangeShort(i18n, row.range, row.unit) : null}
                   </span>
-                  <span className="justify-self-end">
+                  <span className="flex items-center gap-2 justify-self-end">
                     {flag ? <StatusPill tone="warn">{flag}</StatusPill> : null}
+                    {row.editable && row.id !== null ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={t`Edit the range for ${day}`}
+                        onClick={() =>
+                          setEditing({
+                            id: row.id as number,
+                            sampledAt: row.sampledAt,
+                            range: row.storedRange,
+                            unit: row.storedRange?.unit ?? data.unit,
+                          })
+                        }
+                      >
+                        <Pencil aria-hidden="true" />
+                      </Button>
+                    ) : null}
                   </span>
                 </li>
               );

@@ -3,7 +3,7 @@ import { metricDefinition, metricSample } from "@openvalens/db/schema/health-rec
 import { and, desc, eq, isNull, like, sql } from "drizzle-orm";
 
 import { labReadingUnit, referenceRangeFromSample } from "./reference-range";
-import type { LabMarkerHistory, LabMarkerLatest, LabReading } from "./types";
+import type { LabMarkerHistory, LabMarkerLatest, LabReading, LabReferenceRange } from "./types";
 
 const BLOOD_MARKER_PREFIX = "blood_marker_";
 
@@ -101,17 +101,27 @@ export async function listLabMarkerLatest(
 /** Most readings one history returns; a marker with more drops the oldest. */
 export const LAB_HISTORY_LIMIT = 500;
 
+/** The member who saved a reading, as stamped by `ingestMetricSample`. */
+function savedBy(metadataJson: unknown): string | null {
+  if (metadataJson === null || typeof metadataJson !== "object" || Array.isArray(metadataJson))
+    return null;
+  const author = (metadataJson as Record<string, unknown>).ingestedByUserId;
+  return typeof author === "string" ? author : null;
+}
+
 /**
  * Every reading of one lab marker for the workspace, oldest first, each with
  * the lab's own range stored with it. Superseded rows are left out. Returns
  * `null` when the workspace has no such marker, so another workspace's
- * marker code reads as missing rather than empty.
+ * marker code reads as missing rather than empty. A reading is `editable`
+ * when `viewerUserId` saved it (#640).
  */
 export async function listLabMarkerHistory(
   db: Database,
   organizationId: string,
   code: string,
   limit: number = LAB_HISTORY_LIMIT,
+  viewerUserId: string | null = null,
 ): Promise<LabMarkerHistory | null> {
   if (!code.startsWith(BLOOD_MARKER_PREFIX)) return null;
   const safeLimit = Math.max(1, Math.min(LAB_HISTORY_LIMIT, Math.floor(limit)));
@@ -131,6 +141,7 @@ export async function listLabMarkerHistory(
 
   const samples = await db
     .select({
+      id: metricSample.id,
       sampledAt: metricSample.sampledAt,
       numericValue: metricSample.numericValue,
       unit: metricSample.unit,
@@ -152,9 +163,11 @@ export async function listLabMarkerHistory(
     .slice(0, safeLimit)
     .filter((s): s is typeof s & { numericValue: number } => s.numericValue !== null)
     .map((s) => ({
+      id: s.id,
       sampledAt: s.sampledAt.toISOString(),
       value: s.numericValue,
       referenceRange: referenceRangeFromSample(s.metadataJson, s.unit, def.unit),
+      editable: viewerUserId !== null && savedBy(s.metadataJson) === viewerUserId,
     }))
     .reverse();
   return {
@@ -265,4 +278,69 @@ export async function addLabMarker(
     .limit(1);
   if (!existing) throw new Error("Lab marker insert returned no row.");
   return { ...existing, created: false };
+}
+
+/** The `metadataJson` keys a reading's range is stored under. */
+const RANGE_KEYS = ["refRangeLow", "refRangeHigh", "refRangeText", "refRangeSource"] as const;
+
+/**
+ * Replace or clear the reference range on one lab reading (#640), as printed
+ * on the member's report: stored with `refRangeSource: "report"`, exactly as
+ * given. Only a current reading of a lab marker in the workspace that the
+ * member saved themselves can change; anything else returns `null`. The value,
+ * unit and date never change.
+ */
+export async function setLabReferenceRange(
+  db: Database,
+  input: {
+    organizationId: string;
+    userId: string;
+    sampleId: number;
+    range: { low: number | null; high: number | null; text: string | null } | null;
+  },
+): Promise<{ id: number; code: string; referenceRange: LabReferenceRange | null } | null> {
+  const [row] = await db
+    .select({
+      id: metricSample.id,
+      unit: metricSample.unit,
+      metadataJson: metricSample.metadataJson,
+      code: metricDefinition.code,
+      markerUnit: metricDefinition.unit,
+    })
+    .from(metricSample)
+    .innerJoin(
+      metricDefinition,
+      and(
+        eq(metricDefinition.id, metricSample.metricDefinitionId),
+        eq(metricDefinition.organizationId, metricSample.organizationId),
+      ),
+    )
+    .where(
+      and(
+        eq(metricSample.id, input.sampleId),
+        eq(metricSample.organizationId, input.organizationId),
+        isNull(metricSample.supersededAt),
+        like(metricDefinition.code, `${BLOOD_MARKER_PREFIX}%`),
+      ),
+    )
+    .limit(1);
+  if (!row || savedBy(row.metadataJson) !== input.userId) return null;
+
+  const metadata = { ...(row.metadataJson as Record<string, unknown>) };
+  for (const key of RANGE_KEYS) delete metadata[key];
+  if (input.range) {
+    metadata.refRangeLow = input.range.low;
+    metadata.refRangeHigh = input.range.high;
+    metadata.refRangeText = input.range.text;
+    metadata.refRangeSource = "report";
+  }
+  await db
+    .update(metricSample)
+    .set({ metadataJson: metadata })
+    .where(and(eq(metricSample.id, row.id), eq(metricSample.organizationId, input.organizationId)));
+  return {
+    id: row.id,
+    code: row.code,
+    referenceRange: referenceRangeFromSample(metadata, row.unit, row.markerUnit),
+  };
 }

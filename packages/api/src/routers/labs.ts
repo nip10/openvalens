@@ -1,6 +1,11 @@
 import { writeAuditLog } from "@openvalens/audit-security";
 import { serverI18n } from "@openvalens/i18n/server";
-import { addLabMarker, listLabMarkerHistory, listLabMarkerLatest } from "@openvalens/labs";
+import {
+  addLabMarker,
+  listLabMarkerHistory,
+  listLabMarkerLatest,
+  setLabReferenceRange,
+} from "@openvalens/labs";
 import { z } from "zod";
 
 import { permissionedProcedure, raiseApiError, validateInput } from "../index";
@@ -9,6 +14,7 @@ import {
   customLabMarkerCode,
   labMarkerCatalogEntry,
 } from "../presenters/lab-marker-catalog";
+import { LAB_RANGE_TEXT_MAX, labRangeProblem } from "../presenters/lab-range-input";
 
 /**
  * Labs oRPC surface — `metric_sample` rows whose canonical code starts with
@@ -25,8 +31,14 @@ import {
  *
  * - `labs.history` — read, same permission: every reading of one marker
  *   (up to 500, oldest first), each with the range the lab printed with it,
- *   for the marker's history view. `null` when the workspace has no such
- *   marker.
+ *   for the marker's history view, and whether the viewer may change that
+ *   range (`editable`: they saved the reading). `null` when the workspace has
+ *   no such marker.
+ *
+ * - `labs.setReferenceRange` — write; `records` with `write`. Sets or clears
+ *   the range the lab printed on one reading the member saved (#640), stored
+ *   like an AI app's range (`refRangeSource: "report"`). Only the range
+ *   changes; the value, unit and date stay as recorded.
  *
  * - `labs.addMarker` — write; `records` with `write`. Adds a marker before
  *   its first result (#642): one from the shared catalog or one the member
@@ -83,14 +95,43 @@ const historyOutput = z
     unit: z.string().nullable(),
     readings: z.array(
       z.object({
+        id: z.number().int(),
         sampledAt: z.string(),
         value: z.number(),
         referenceRange: latestOutput.element.shape.referenceRange,
+        editable: z.boolean(),
       }),
     ),
     truncated: z.boolean(),
   })
   .nullable();
+
+/** A range as printed on the report: low, high or text, the low never above the high. */
+const referenceRangeInput = z
+  .strictObject({
+    low: z.number().finite().nullable(),
+    high: z.number().finite().nullable(),
+    text: z.string().trim().max(LAB_RANGE_TEXT_MAX).nullable(),
+  })
+  .superRefine((range, ctx) => {
+    const problem = labRangeProblem(range);
+    if (problem === "empty")
+      ctx.addIssue({ code: "custom", message: "Give low, high or text, or null to clear." });
+    if (problem === "order")
+      ctx.addIssue({ code: "custom", message: "The low is above the high.", path: ["low"] });
+  });
+
+const setReferenceRangeInput = z.strictObject({
+  id: z.number().int().positive(),
+  /** `null` clears the range. */
+  range: referenceRangeInput.nullable(),
+});
+
+const setReferenceRangeOutput = z.object({
+  id: z.number(),
+  code: z.string(),
+  referenceRange: latestOutput.element.shape.referenceRange,
+});
 
 const unitShape = z.string().trim().min(1).max(CUSTOM_LAB_MARKER_LIMITS.unit);
 
@@ -130,8 +171,48 @@ export const labsRouter = {
     .input(historyInput)
     .output(historyOutput)
     .handler(async ({ input, context }) =>
-      listLabMarkerHistory(context.db, context.authz.activeOrganizationId, input.code),
+      listLabMarkerHistory(
+        context.db,
+        context.authz.activeOrganizationId,
+        input.code,
+        undefined,
+        context.authz.user.id,
+      ),
     ),
+  setReferenceRange: permissionedProcedure({ resource: "records", action: "write" })
+    .use(validateInput(setReferenceRangeInput))
+    .input(setReferenceRangeInput)
+    .output(setReferenceRangeOutput)
+    .handler(async ({ input, context }) => {
+      const range = input.range
+        ? { low: input.range.low, high: input.range.high, text: input.range.text || null }
+        : null;
+      const row = await setLabReferenceRange(context.db, {
+        organizationId: context.authz.activeOrganizationId,
+        userId: context.authz.user.id,
+        sampleId: input.id,
+        range,
+      });
+      // Another workspace's reading, someone else's, or not a lab result.
+      if (!row) throw raiseApiError("NOT_FOUND", "No such lab result of yours.");
+      await writeAuditLog({
+        db: context.db,
+        organizationId: context.authz.activeOrganizationId,
+        actorUserId: context.authz.user.id,
+        eventType: "RECORD_UPDATED",
+        targetType: "metric_sample",
+        targetId: String(row.id),
+        correlationId: context.correlationId,
+        metadata: {
+          resource: "records",
+          action: "write",
+          metricCode: row.code,
+          field: "referenceRange",
+          cleared: range === null,
+        },
+      });
+      return row;
+    }),
   addMarker: permissionedProcedure({ resource: "records", action: "write" })
     .use(validateInput(addMarkerInput))
     .input(addMarkerInput)

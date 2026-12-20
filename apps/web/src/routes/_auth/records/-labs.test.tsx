@@ -41,4 +41,15 @@ describe("Labs add reading", () => {
     expect(html).toInclude("Choose from the list");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Save<\/button>/);
   });
+
+  test("offers the report's reference range, optional: low, high and as printed (#640)", () => {
+    const html = render();
+    expect(html).toInclude("Reference range (optional)");
+    expect(html).toMatch(/<label[^>]*for="lab-range-low"[^>]*>Low<\/label>/);
+    expect(html).toMatch(/<label[^>]*for="lab-range-high"[^>]*>High<\/label>/);
+    expect(html).toInclude('aria-label="Range as printed"');
+    expect(html).toInclude("Or as printed, e.g. &lt; 5.0");
+    // No per-result unit choice: a marker keeps the unit chosen when it was added (#642).
+    expect(html).not.toInclude("Unit on your report");
+  });
 });

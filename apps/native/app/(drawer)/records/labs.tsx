@@ -11,12 +11,13 @@ import {
 import { labMarkerName } from "@openvalens/api/presenters/lab-marker-catalog";
 import { useRouter } from "expo-router";
 import { Button } from "heroui-native";
-import { FlaskConical, Plus, TestTube } from "lucide-react-native";
+import { FlaskConical, Pencil, Plus, TestTube } from "lucide-react-native";
 import { RefreshControl, Text, View } from "react-native";
 
 import {
   EmptyState,
   ErrorState,
+  Icon,
   ListCard,
   Page,
   PageHeader,
@@ -40,6 +41,9 @@ export default function LabsScreen() {
   const { t, i18n } = useLingui();
   const router = useRouter();
   const openLog = () => router.push("/log-lab-result");
+  // The range printed on the report, on one of the marker's results (#640).
+  const editRange = (code: string) =>
+    router.push({ pathname: "/edit-lab-range", params: { code } });
   const { formatLocale, labUnits } = useDisplayPreferences();
   // "App default" follows the app's language, as the rest of the screen does.
   const dateSettings = {
@@ -119,6 +123,7 @@ export default function LabsScreen() {
   const waiting = list.filter((marker) => marker.latestValue === null);
 
   const markerCard = (marker: (typeof list)[number]) => {
+    const name = marker.displayName;
     const display = shown(marker);
     // The lab's own range stored with the latest reading, shown as recorded.
     const range =
@@ -137,6 +142,21 @@ export default function LabsScreen() {
           marker.latestValue === null
             ? t`No readings yet`
             : t`${formatLabDate(marker.latestSampledAt, dateSettings)}, ${plural(marker.sampleCount, { one: "# reading", other: "# readings" })}`
+        }
+        trailing={
+          marker.latestValue === null ? undefined : (
+            <Button
+              testID={`lab-range-edit-${marker.code}`}
+              size="sm"
+              variant="ghost"
+              isIconOnly
+              className="min-h-11 min-w-11"
+              accessibilityLabel={t`Edit the reference range for ${name}`}
+              onPress={() => editRange(marker.code)}
+            >
+              <Icon icon={Pencil} size={18} color="ink-2" />
+            </Button>
+          )
         }
       >
         {marker.latestValue === null ? null : (

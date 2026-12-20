@@ -3383,6 +3383,7 @@ msgstr "Awake"
 #: apps/native/app/quick-log.tsx
 #: apps/native/components/muscle-guide.tsx
 #: apps/native/components/onboarding/flow.tsx
+#: apps/web/src/components/lab-marker-history.tsx
 #: apps/web/src/components/muscle-guide.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 #: apps/web/src/components/quick-log/quick-form.tsx
@@ -4692,6 +4693,7 @@ msgstr "Clinician decision for specific situations"
 #: apps/native/app/(drawer)/goals.tsx
 #: apps/native/app/(drawer)/trackers.tsx
 #: apps/native/app/check-in.tsx
+#: apps/native/app/edit-lab-range.tsx
 #: apps/native/app/log-lab-result.tsx
 #: apps/native/app/modal.tsx
 #: apps/native/app/quick-log.tsx
@@ -5886,6 +5888,7 @@ msgstr "Could not load this goal."
 msgid "Could not load this lift."
 msgstr "Could not load this lift."
 
+#: apps/native/app/edit-lab-range.tsx
 #: apps/web/src/components/lab-marker-history.tsx
 msgid "Could not load this marker's readings."
 msgstr "Could not load this marker's readings."
@@ -6210,10 +6213,12 @@ msgstr "Could not save your setting. Try again."
 #: apps/native/app/(drawer)/settings.tsx
 #: apps/native/app/(drawer)/supplements.tsx
 #: apps/native/app/(drawer)/workouts.tsx
+#: apps/native/app/edit-lab-range.tsx
 #: apps/native/app/log-lab-result.tsx
 #: apps/native/components/blood-pressure-section.tsx
 #: apps/native/components/manual-sleep-section.tsx
 #: apps/native/components/onboarding/steps.tsx
+#: apps/web/src/components/lab-marker-history.tsx
 #: apps/web/src/routes/_auth/records/labs.tsx
 #: apps/web/src/routes/_auth/supplements.tsx
 #: apps/web/src/routes/_auth/workouts.tsx
@@ -7826,6 +7831,14 @@ msgstr "Edit session"
 #: apps/web/src/routes/_auth/nutrition-targets.tsx
 msgid "Edit target"
 msgstr "Edit target"
+
+#: apps/web/src/components/lab-marker-history.tsx
+msgid "Edit the range for {day}"
+msgstr "Edit the range for {day}"
+
+#: apps/native/app/(drawer)/records/labs.tsx
+msgid "Edit the reference range for {name}"
+msgstr "Edit the reference range for {name}"
 
 #: apps/native/components/workout-session-detail.tsx
 msgid "Edit workout"
@@ -9703,6 +9716,12 @@ msgctxt "goal priority"
 msgid "High"
 msgstr "High"
 
+#: apps/native/components/lab-range-inputs.tsx
+#: apps/web/src/components/lab-range-fields.tsx
+msgctxt "reference range"
+msgid "High"
+msgstr "High"
+
 #. safety
 #: packages/api/src/presenters/preventive-care.ts
 msgid "High certainty"
@@ -11444,6 +11463,7 @@ msgstr "Loading preview…"
 msgid "Loading progress photo from {date}"
 msgstr "Loading progress photo from {date}"
 
+#: apps/native/app/edit-lab-range.tsx
 #: apps/web/src/components/lab-marker-history.tsx
 msgid "Loading readings…"
 msgstr "Loading readings…"
@@ -11837,6 +11857,17 @@ msgstr "Low"
 msgctxt "goal priority"
 msgid "Low"
 msgstr "Low"
+
+#: apps/native/components/lab-range-inputs.tsx
+#: apps/web/src/components/lab-range-fields.tsx
+msgctxt "reference range"
+msgid "Low"
+msgstr "Low"
+
+#: apps/native/components/lab-range-inputs.tsx
+#: apps/web/src/components/lab-range-fields.tsx
+msgid "Low and high must be numbers."
+msgstr "Low and high must be numbers."
 
 #. safety
 #: packages/api/src/presenters/preventive-care.ts
@@ -14432,6 +14463,10 @@ msgstr "Only owners can invite or remove people."
 msgid "Only recipe details needed to create a draft are retained. Steps, photos and stories are not saved."
 msgstr "Only recipe details needed to create a draft are retained. Steps, photos and stories are not saved."
 
+#: apps/native/app/edit-lab-range.tsx
+msgid "Only results you saved yourself can be changed."
+msgstr "Only results you saved yourself can be changed."
+
 #: packages/api/src/presenters/reference-comparison.ts
 msgid "Only sessions with a recorded intensity count; sessions without one are left out, not counted as zero."
 msgstr "Only sessions with a recorded intensity count; sessions without one are left out, not counted as zero."
@@ -14664,6 +14699,11 @@ msgstr "Optional. Shown beside your daily totals."
 #: apps/web/src/components/sign-up-form.tsx
 msgid "or"
 msgstr "or"
+
+#: apps/native/components/lab-range-inputs.tsx
+#: apps/web/src/components/lab-range-fields.tsx
+msgid "Or as printed, e.g. < 5.0"
+msgstr "Or as printed, e.g. < 5.0"
 
 #: apps/native/components/active-workout.tsx
 #: apps/web/src/components/workout-routines.tsx
@@ -15846,6 +15886,11 @@ msgstr "Range {low}–{high} {unit}"
 msgid "Range {text} {unit}"
 msgstr "Range {text} {unit}"
 
+#: apps/native/components/lab-range-inputs.tsx
+#: apps/web/src/components/lab-range-fields.tsx
+msgid "Range as printed"
+msgstr "Range as printed"
+
 #. safety
 #: packages/api/src/presenters/labs.ts
 msgid "Range from {low} {unit}"
@@ -16212,6 +16257,19 @@ msgstr "Reference comparisons are for adults 18 and over, based on your profile 
 msgid "Reference data {version}"
 msgstr "Reference data {version}"
 
+#: apps/native/app/edit-lab-range.tsx
+msgid "Reference range"
+msgstr "Reference range"
+
+#: apps/web/src/components/lab-marker-history.tsx
+msgid "Reference range · {when}"
+msgstr "Reference range · {when}"
+
+#: apps/native/components/lab-range-inputs.tsx
+#: apps/web/src/components/lab-range-fields.tsx
+msgid "Reference range (optional)"
+msgstr "Reference range (optional)"
+
 #: packages/api/src/presenters/micronutrients.ts
 msgid "Reference values"
 msgstr "Reference values"
@@ -16396,6 +16454,11 @@ msgstr "Remove ingredient {0}"
 #: apps/web/src/routes/_auth/-goal-editor.tsx
 msgid "Remove milestone"
 msgstr "Remove milestone"
+
+#: apps/native/app/edit-lab-range.tsx
+#: apps/web/src/components/lab-marker-history.tsx
+msgid "Remove range"
+msgstr "Remove range"
 
 #. placeholder {0}: si + 1
 #: apps/web/src/components/workout-session-editor.tsx
@@ -16622,6 +16685,7 @@ msgstr "Restore this tracker to link it."
 msgid "Restore tracker"
 msgstr "Restore tracker"
 
+#: apps/native/app/edit-lab-range.tsx
 #: apps/web/src/components/ai-apps-view.tsx
 msgid "Result"
 msgstr "Result"
@@ -17170,6 +17234,7 @@ msgstr "Sauna"
 #: apps/native/app/(drawer)/records/vitals.tsx
 #: apps/native/app/(drawer)/settings.tsx
 #: apps/native/app/(drawer)/supplements.tsx
+#: apps/native/app/edit-lab-range.tsx
 #: apps/native/app/log-lab-result.tsx
 #: apps/native/app/quick-log.tsx
 #: apps/native/components/active-workout.tsx
@@ -17183,6 +17248,7 @@ msgstr "Sauna"
 #: apps/native/components/workout-exercise-tools.tsx
 #: apps/native/lib/quick-log/picker.ts
 #: apps/web/src/components/display-name-field.tsx
+#: apps/web/src/components/lab-marker-history.tsx
 #: apps/web/src/components/onboarding/setup-steps.tsx
 #: apps/web/src/components/pain/pain-panel.tsx
 #: apps/web/src/components/product-settings-form.tsx
@@ -17508,6 +17574,7 @@ msgstr "Saving this also clears your birth year and sex."
 #: apps/native/app/(drawer)/settings.tsx
 #: apps/native/app/(drawer)/supplements.tsx
 #: apps/native/app/(drawer)/trackers/[trackerId].tsx
+#: apps/native/app/edit-lab-range.tsx
 #: apps/native/app/log-lab-result.tsx
 #: apps/native/app/quick-log.tsx
 #: apps/native/components/blood-pressure-section.tsx
@@ -17523,6 +17590,7 @@ msgstr "Saving this also clears your birth year and sex."
 #: apps/web/src/components/display-name-field.tsx
 #: apps/web/src/components/exercise-library.tsx
 #: apps/web/src/components/health-data-consent-prompt.tsx
+#: apps/web/src/components/lab-marker-history.tsx
 #: apps/web/src/components/log-food-sheet.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 #: apps/web/src/components/pain/pain-panel.tsx
@@ -19969,6 +20037,11 @@ msgstr "The link only works for an existing account. New to OpenValens? <0>Creat
 msgid "The load stays the same because it cannot be increased for this exercise."
 msgstr "The load stays the same because it cannot be increased for this exercise."
 
+#: apps/native/components/lab-range-inputs.tsx
+#: apps/web/src/components/lab-range-fields.tsx
+msgid "The low is above the high."
+msgstr "The low is above the high."
+
 #: apps/native/components/goal-editor.tsx
 msgid "The maximum must be at least the minimum."
 msgstr "The maximum must be at least the minimum."
@@ -20074,6 +20147,11 @@ msgstr "The provider's reply could not be read, so nothing was guessed. Try agai
 #: packages/api/src/presenters/activity-load.ts
 msgid "The range comes from large observational studies, where more weekly activity was associated with lower mortality. It is a population guideline, not a personal target or an assessment of you."
 msgstr "The range comes from large observational studies, where more weekly activity was associated with lower mortality. It is a population guideline, not a personal target or an assessment of you."
+
+#: apps/native/components/lab-range-inputs.tsx
+#: apps/web/src/components/lab-range-fields.tsx
+msgid "The range is too long."
+msgstr "The range is too long."
 
 #: apps/web/src/routes/_auth/-goal-editor.tsx
 msgid "The range maximum must be at least the minimum."
@@ -21498,6 +21576,7 @@ msgstr "Unfinished sets will not be saved."
 #: apps/native/app/(drawer)/supplements.tsx
 #: apps/native/components/trackers/tracker-editor.tsx
 #: apps/web/src/components/food-draft-panel.tsx
+#: apps/web/src/components/lab-range-fields.tsx
 #: apps/web/src/components/log-food-sheet.tsx
 #: apps/web/src/components/trackers/tracker-editor.tsx
 #: apps/web/src/routes/_auth/-goal-editor.tsx
