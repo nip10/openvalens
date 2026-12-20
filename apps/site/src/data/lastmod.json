@@ -92,6 +92,10 @@
       "date": "2026-12-19",
       "sha256": "12c8742b9464ddb51de5e895fc9d7497659c59fd1f123bc617d8dafe99cf3929"
     },
+    "apps/site/src/content/learn/en/ai/add-blood-test-results-with-claude-chatgpt.md": {
+      "date": "2026-12-20",
+      "sha256": "afc8c9beb4b517972b5304df5fb73ba56fbbd41beb10b84d0fdee98e7efc5bb0"
+    },
     "apps/site/src/content/learn/en/ai/chatgpt-claude-health-data-europe.md": {
       "date": "2026-12-19",
       "sha256": "cc86d8f1875928e65e1e1895798185c8bb99993b58c98bf47671f95ade589e7f"
@@ -345,8 +349,8 @@
       "sha256": "65353251d643b8572452c8c6e3bc033801dba63b4ba886534e40fc82c379641a"
     },
     "apps/site/src/content/learn/en/privacy/upload-blood-test-results-to-chatgpt.md": {
-      "date": "2026-12-19",
-      "sha256": "9384410467e30ebf09209884172bd5a4472c21b0a6a69e3180fb7fa104a74f10"
+      "date": "2026-12-20",
+      "sha256": "728b9222654695b801ee4988d9105cf7a8cb35a868d0b40058a59761ebe1f745"
     },
     "apps/site/src/content/learn/en/privacy/zepp-app-privacy.md": {
       "date": "2026-12-19",
@@ -403,6 +407,10 @@
     "apps/site/src/content/learn/en/wearables/why-two-wearables-disagree.md": {
       "date": "2026-12-19",
       "sha256": "bdae1f8fa951c8be56460e801e0701c65fa6d0776fe92654dd9074dd7413e5dd"
+    },
+    "apps/site/src/content/learn/pt/ai/adicionar-analises-com-claude-chatgpt.md": {
+      "date": "2026-12-20",
+      "sha256": "9be30126f7b4c5d1aaeb85b94798291e2c16e73a2a66808d62d886ca219f4cb0"
     },
     "apps/site/src/content/learn/pt/ai/chatgpt-claude-dados-de-saude-europa.md": {
       "date": "2026-12-19",
@@ -649,8 +657,8 @@
       "sha256": "9e37a3278ae3b9b30f75042728810c4134024fde68e98e6a0fcbf07db7339983"
     },
     "apps/site/src/content/learn/pt/privacy/enviar-analises-ao-chatgpt.md": {
-      "date": "2026-12-19",
-      "sha256": "7613008f2e7984d666f9f1211e7c80b9fb8ec198c9057a354c0a06d4a229529b"
+      "date": "2026-12-20",
+      "sha256": "81f6876abfa1bba7cdb655b9145bd19aae4ddecac4a4536c8e07b7b821d963ff"
     },
     "apps/site/src/content/learn/pt/privacy/privacidade-app-zepp.md": {
       "date": "2026-12-19",
