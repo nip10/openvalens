@@ -6,6 +6,7 @@ reviewed: OpenValens team
 category: privacy
 translationKey: blood-tests-in-chatgpt
 related:
+  - lab-report-via-ai
   - ai-health-data-europe
   - reference-ranges
   - oura-to-ai
