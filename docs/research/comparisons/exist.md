@@ -1,7 +1,7 @@
 ---
 name: Exist
 slug: exist
-checked: 2026-12-11
+checked: 2026-12-20
 category: Personal tracker
 url: https://exist.io/
 ---
@@ -63,4 +63,5 @@ Exist (exist.io) is a paid personal tracking app made by Hello Code in Melbourne
 - Whether Exist publishes any source code or offers self-hosting: nothing found on exist.io either way.
 - The country or provider hosting Exist's data: the privacy policy only says outside the United States.
 - Whether Fitbit is still an Exist integration: a help article (https://kb.exist.io/article/17-how-often-is-my-data-updated) mentions Fitbit sync, but the current homepage list does not include it, so it is left out.
+  The Fitbit app became the Google Health app on 19 May 2026 (https://support.google.com/googlehealth/answer/17068213?hl=en); exist.io does not mention Google Health either (checked 2026-12-20).
 - Company size and funding beyond the two credited developers.

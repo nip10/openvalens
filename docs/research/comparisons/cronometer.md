@@ -1,7 +1,7 @@
 ---
 name: Cronometer
 slug: cronometer
-checked: 2026-12-11
+checked: 2026-12-20
 category: Food diary
 url: https://cronometer.com/
 ---

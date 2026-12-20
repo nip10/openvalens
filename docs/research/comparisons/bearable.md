@@ -1,7 +1,7 @@
 ---
 name: Bearable
 slug: bearable
-checked: 2026-12-11
+checked: 2026-12-20
 category: Symptom and mood tracker
 url: https://bearable.app/
 ---
@@ -63,5 +63,6 @@ Bearable is a symptom, mood and health tracking app for iPhone and Android, made
 - Trial length: the homepage says the subscription "comes with a 7 free trial" with no unit, and the pricing page does not mention a trial.
 - PDF or doctor-ready report export: the site says there are "a number of ways to export data and reports", but only CSV export is confirmed on fetched pages.
 - Whether the direct Fitbit sync still works: the homepage lists it, but recent iPhone release notes say Fitbit data now arrives through Apple Health.
+- What happens to the Google Fit route (Bearable's sync guide sends Oura and some Fitbit data on Android through Google Fit): Google's Fit migration guide (https://developer.android.com/health-and-fitness/health-connect/migration/fit, checked 2026-12-20) says Google will consolidate its consumer apps around the Google Health app over the course of 2027 and give notice before it deprecates the Fit APIs. Bearable's pages say nothing about it yet. The Fitbit app itself became the Google Health app on 19 May 2026 (https://support.google.com/googlehealth/answer/17068213?hl=en).
 - Whether Bearable publishes any source code or offers self-hosting: nothing found on bearable.app either way.
 - The Google Play listing and data-safety section did not load; Mozilla's Privacy Not Included review returned HTTP 403.

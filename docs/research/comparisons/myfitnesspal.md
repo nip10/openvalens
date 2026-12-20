@@ -1,7 +1,7 @@
 ---
 name: MyFitnessPal
 slug: myfitnesspal
-checked: 2026-12-11
+checked: 2026-12-20
 category: Food diary
 url: https://www.myfitnesspal.com/
 ---

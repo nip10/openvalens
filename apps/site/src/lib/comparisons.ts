@@ -27,6 +27,9 @@ import { deviceFigures } from "./devices";
 
 export type FaqEntry = { question: string; answer: string };
 
+/** A `/learn` article: its `<category>/<slug>` and the link text. */
+export type LearnLink = { path: string; label: string };
+
 export type ComparisonCopy = {
   slug: string;
   /** `<title>`, matching how people search, such as "Garmin Connect alternative: …". */
@@ -54,6 +57,12 @@ export type ComparisonCopy = {
   };
   /** `docs/help/export` guides for this product, linked once they exist in the repository. */
   exportGuides?: readonly { file: string; label: string }[];
+  /**
+   * The `/learn` roundups that cover this product's alternatives (#626), as
+   * `<category>/<slug>` of an English article: the page links them under
+   * "More options". Each must be an article in `src/content/learn/en`.
+   */
+  roundups: readonly LearnLink[];
   faq: readonly FaqEntry[];
   /**
    * Kept out of search and the sitemap. Gadgetbridge's page waits for the
@@ -104,6 +113,16 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
       ],
     },
     exportGuides: [{ file: "docs/help/export/garmin.md", label: "Export your data from Garmin" }],
+    roundups: [
+      {
+        path: "devices/garmin-connect-plus-alternative",
+        label: "Garmin Connect+ alternatives: is it worth it?",
+      },
+      {
+        path: "data/self-hosted-health-fitness-trackers",
+        label: "Self-hosted health and fitness trackers",
+      },
+    ],
     faq: [
       {
         question: "Can I use a Garmin watch without Garmin Connect?",
@@ -155,6 +174,16 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
       ],
     },
     exportGuides: [{ file: "docs/help/export/zepp.md", label: "Export your data from Zepp" }],
+    roundups: [
+      {
+        path: "devices/amazfit-iphone-without-zepp",
+        label: "Use an Amazfit watch on iPhone without the Zepp app",
+      },
+      {
+        path: "devices/mi-fitness-alternatives",
+        label: "Mi Fitness alternatives for Xiaomi bands and watches",
+      },
+    ],
     faq: [
       {
         question: "Can I use an Amazfit watch without the Zepp app?",
@@ -208,6 +237,16 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     exportGuides: [
       { file: "docs/help/export/huawei-health.md", label: "Export your data from Huawei Health" },
     ],
+    roundups: [
+      {
+        path: "devices/huawei-watch-android-without-huawei-health",
+        label: "Use a Huawei watch on Android without installing Huawei Health",
+      },
+      {
+        path: "devices/huawei-health-apple-health-health-connect",
+        label: "Get Huawei Health data into Apple Health or Health Connect",
+      },
+    ],
     faq: [
       {
         question: "Can I use a Huawei watch without the Huawei Health app?",
@@ -257,6 +296,13 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
         "On iPhone, pair a supported model with the OpenValens app directly.",
       ],
     },
+    roundups: [
+      { path: "devices/gadgetbridge-iphone", label: "Gadgetbridge for iPhone: is there one?" },
+      {
+        path: "data/open-source-health-apps-android-iphone",
+        label: "Open-source health apps for Android and iPhone",
+      },
+    ],
     faq: [
       {
         question: "Is there a Gadgetbridge for iPhone?",
@@ -304,6 +350,16 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     },
     exportGuides: [
       { file: "docs/help/export/myfitnesspal.md", label: "Export your data from MyFitnessPal" },
+    ],
+    roundups: [
+      {
+        path: "data/open-source-calorie-counters",
+        label: "Open-source calorie counters: MyFitnessPal alternatives",
+      },
+      {
+        path: "data/open-source-health-apps-android-iphone",
+        label: "Open-source health apps for Android and iPhone",
+      },
     ],
     faq: [
       {
@@ -357,6 +413,13 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     exportGuides: [
       { file: "docs/help/export/cronometer.md", label: "Export your data from Cronometer" },
     ],
+    roundups: [
+      { path: "data/open-source-calorie-counters", label: "Open-source calorie counters" },
+      {
+        path: "data/supplement-tracker-apps",
+        label: "Supplement tracker apps: the options compared",
+      },
+    ],
     faq: [
       {
         question: "Is there an open-source alternative to Cronometer?",
@@ -405,6 +468,16 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
         "Set up custom trackers for what you log by hand, and connect Apple Health or Health Connect in the OpenValens app for steps, heart rate, sleep, weight and workouts.",
       ],
     },
+    roundups: [
+      {
+        path: "data/open-source-health-apps-android-iphone",
+        label: "Open-source health apps for Android and iPhone",
+      },
+      {
+        path: "data/self-hosted-health-fitness-trackers",
+        label: "Self-hosted health and fitness trackers",
+      },
+    ],
     faq: [
       {
         question: "Is there an open-source alternative to Exist?",
@@ -453,6 +526,16 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
         "Set up custom trackers for what you log each day, and connect Apple Health or Health Connect in the OpenValens app for steps, heart rate, sleep, weight and workouts.",
       ],
     },
+    roundups: [
+      {
+        path: "data/supplement-tracker-apps",
+        label: "Supplement tracker apps: the options compared",
+      },
+      {
+        path: "data/open-source-health-apps-android-iphone",
+        label: "Open-source health apps for Android and iPhone",
+      },
+    ],
     faq: [
       {
         question: "Is there an open-source alternative to Bearable?",
@@ -501,6 +584,16 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
         "OpenValens has no FHIR import either: enter lab results marker by marker and clinical records by hand.",
       ],
     },
+    roundups: [
+      {
+        path: "data/self-hosted-health-fitness-trackers",
+        label: "Self-hosted health and fitness trackers",
+      },
+      {
+        path: "data/open-source-health-apps-android-iphone",
+        label: "Open-source health apps for Android and iPhone",
+      },
+    ],
     faq: [
       {
         question: "Is Fasten Health still maintained?",
@@ -554,6 +647,16 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
       { file: "docs/help/export/oura.md", label: "Export your data from Oura" },
       { file: "docs/help/export/whoop.md", label: "Export your data from WHOOP" },
     ],
+    roundups: [
+      {
+        path: "devices/smart-ring-without-subscription",
+        label: "Smart rings without a subscription",
+      },
+      {
+        path: "devices/fitness-tracker-without-subscription",
+        label: "Fitness trackers without a subscription: WHOOP alternatives",
+      },
+    ],
     faq: [
       {
         question: "Is there an Oura alternative with no subscription?",
@@ -577,6 +680,39 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
       },
     ],
   },
+];
+
+/**
+ * The alternatives roundups of #626, listed on the `/compare` hub for the apps
+ * and devices that have no page of their own (Fitbit and the Google Health
+ * app, Google Fit, Samsung Health, Mi Fitness, Apple Health on Android).
+ */
+export const ROUNDUPS: readonly LearnLink[] = [
+  {
+    path: "data/google-health-app-alternatives",
+    label: "Google Health app (ex-Fitbit) alternatives",
+  },
+  {
+    path: "devices/fitbit-alternatives-without-google",
+    label: "Fitbit alternatives without a Google account",
+  },
+  {
+    path: "data/google-fit-retired-what-to-do",
+    label: "Google Fit is being retired: what to do with your data",
+  },
+  { path: "devices/samsung-health-alternatives", label: "Samsung Health alternatives" },
+  { path: "devices/mi-fitness-alternatives", label: "Mi Fitness alternatives" },
+  { path: "data/apple-health-alternative-android", label: "Is there an Apple Health for Android?" },
+  { path: "data/open-source-calorie-counters", label: "Open-source calorie counters" },
+  {
+    path: "data/open-source-health-apps-android-iphone",
+    label: "Open-source health apps for Android and iPhone",
+  },
+  {
+    path: "data/self-hosted-health-fitness-trackers",
+    label: "Self-hosted health and fitness trackers",
+  },
+  { path: "data/supplement-tracker-apps", label: "Supplement tracker apps" },
 ];
 
 /** The research claim named `attribute`, or an error naming the file. */

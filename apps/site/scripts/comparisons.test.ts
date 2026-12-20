@@ -4,6 +4,7 @@
  * page copy keeps to the wording rules, and OpenValens's device figures come
  * from the code (tokens in the research, never typed-out counts). The built pages are tested in `build.test.ts`.
  */
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, test } from "bun:test";
@@ -24,6 +25,7 @@ import {
   COMPARISON_COPY,
   comparisons,
   inlineHtml,
+  ROUNDUPS,
   sourceLabel,
   visibleCopy,
 } from "../src/lib/comparisons";
@@ -202,6 +204,7 @@ describe("page copy", () => {
       page.switching.exportText,
       ...page.switching.intoOpenValens,
       ...page.faq.flatMap((entry) => [entry.question, entry.answer]),
+      ...page.roundups.map((link) => link.label),
     ].map(visibleCopy);
 
   test("every research file has a page and every page has its research", () => {
@@ -218,6 +221,16 @@ describe("page copy", () => {
       }
     }
     expect(hits).toEqual([]);
+  });
+
+  test("every page and the hub link /learn roundups that exist (#626)", () => {
+    const missing = [...COMPARISON_COPY.flatMap((page) => page.roundups), ...ROUNDUPS]
+      .map((link) => link.path)
+      .filter(
+        (path) => !existsSync(join(REPO_ROOT, "apps/site/src/content/learn/en", `${path}.md`)),
+      );
+    expect(missing).toEqual([]);
+    for (const page of COMPARISON_COPY) expect(page.roundups.length).toBeGreaterThan(0);
   });
 
   test("descriptions fit the snippet and questions number 3 to 5", () => {

@@ -3,7 +3,8 @@
  * One `/compare/<slug>` page (#589). What it says about the other product is
  * the research file in `docs/research/comparisons/` (claims with a source and
  * a checked date, where they're better, who should pick which); the page's own
- * copy is `lib/comparisons.ts`. Answer first, then the sourced table.
+ * copy is `lib/comparisons.ts`. Answer first, then the sourced table, then the
+ * `/learn` roundups of other options (#626).
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import LastUpdated from "../../components/LastUpdated.astro";
@@ -143,6 +144,18 @@ const researchUrl = `${GITHUB_URL}/blob/main/${research.file}`;
           >how to export</a
         >).
       </p>
+
+      <h2 id="more-options">More options</h2>
+      <p>Our guides cover more apps and devices, each with its sources:</p>
+      <ul data-roundups>
+        {
+          comparison.roundups.map((link) => (
+            <li>
+              <a href={`/learn/${link.path}`}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
 
       <h2 id="questions">Questions</h2>
       {
