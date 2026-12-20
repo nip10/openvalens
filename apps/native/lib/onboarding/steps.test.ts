@@ -134,6 +134,10 @@ describe("connect: the phone's health app", () => {
       "Weight",
       "BodyFat",
       "HeartRate",
+      "HeartRateVariabilityRmssd",
+      "OxygenSaturation",
+      "RestingHeartRate",
+      "RespiratoryRate",
     ]);
     expect(healthPermissionsForChoice("ios", ["activity"])).toEqual([
       "HKQuantityTypeIdentifierStepCount",

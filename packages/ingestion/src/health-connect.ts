@@ -23,6 +23,7 @@ export type CanonicalMetricWriteIntent = {
     | "distance"
     | "resting_heart_rate"
     | "hrv_rmssd"
+    | "hrv_sdnn"
     | "provider_score"
     | "body_temperature"
     | "blood_pressure_systolic"

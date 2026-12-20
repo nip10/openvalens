@@ -193,6 +193,28 @@ describe("adaptMobileHealthRecords", () => {
     });
   });
 
+  test("Apple Health SDNN stays SDNN: its own canonical code, value unchanged (#655)", () => {
+    const intents = adaptMobileHealthRecords([
+      {
+        ...base,
+        externalRecordId: "hk-sdnn-1",
+        type: "hrv_sdnn",
+        startTime: "2026-10-01T06:30:00.000Z",
+        endTime: "2026-10-01T06:31:00.000Z",
+        sdnnMs: 62.3,
+      },
+    ]);
+    expect(intents).toHaveLength(1);
+    expect(intents[0]).toMatchObject({
+      kind: "metric_sample",
+      canonicalType: "hrv_sdnn",
+      sampledAt: "2026-10-01T06:30:00.000Z",
+      value: 62.3,
+      unit: "ms",
+      externalId: "hk-sdnn-1",
+    });
+  });
+
   test("body temperature emits a single canonical sample in Celsius", () => {
     const intents = adaptMobileHealthRecords([
       {

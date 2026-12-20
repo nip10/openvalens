@@ -135,6 +135,11 @@ const METRIC_COPY: Record<string, MetricCopy> = {
     label: msg`Heart rate variability`,
     unit: msg({ message: "ms", comment: "Unit symbol; keep as is." }),
   },
+  // Apple Health's HRV (#655): a different measure from RMSSD, so named apart.
+  hrv_sdnn: {
+    label: msg`HRV (SDNN)`,
+    unit: msg({ message: "ms", comment: "Unit symbol; keep as is." }),
+  },
   provider_score: { label: msg`Device score` },
   oxygen_saturation: {
     label: msg`Blood oxygen`,

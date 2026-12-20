@@ -42,7 +42,8 @@ export type CanonicalMetricCode =
   | "body_water"
   | "bone_mass"
   | "oxygen_saturation"
-  | "respiratory_rate";
+  | "respiratory_rate"
+  | "hrv_sdnn";
 
 export type CanonicalMetricCategory = "body" | "activity" | "vitals" | "cardiac" | "sleep" | "labs";
 
@@ -305,6 +306,19 @@ const METRIC_TAXONOMY: Record<CanonicalMetricCode, CanonicalMetricDefinition> = 
     supportedSources: Object.freeze(["watch", "ring", "phone"]),
     hasDefaultPriority: true,
   },
+  // Issue #655 — Apple Health stores HRV as SDNN, not RMSSD. The two are
+  // different measures with different typical values, so SDNN is its own
+  // code and never converted into (or mixed with) `hrv_rmssd`.
+  hrv_sdnn: {
+    code: "hrv_sdnn",
+    displayName: "Heart Rate Variability (SDNN)",
+    category: "cardiac",
+    unit: "ms",
+    valueType: "number",
+    aggregationDefault: "avg",
+    supportedSources: Object.freeze(["watch", "phone"]),
+    hasDefaultPriority: true,
+  },
 };
 
 const METRIC_CODE_ALIASES = Object.freeze({
@@ -399,5 +413,7 @@ export function getDefaultSourcePriorityOrder(code: string): readonly string[] |
       return Object.freeze(["watch", "ring", "ble_sensor", "phone"]);
     case "respiratory_rate":
       return Object.freeze(["watch", "ring", "phone"]);
+    case "hrv_sdnn":
+      return Object.freeze(["watch", "phone"]);
   }
 }

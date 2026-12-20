@@ -79,6 +79,10 @@ export function HealthSyncSettings() {
   const sourceName = appleHealth ? "Apple Health" : "Health Connect";
   const granted = access.data?.grantedTypes.filter((type) => syncable.includes(type)).length ?? 0;
   const connected = granted > 0;
+  // Installs from before a data type was added (sleep, #131; the vitals,
+  // #655) keep syncing the rest and tap here to allow just the new ones: the
+  // permission sheet lists only types not granted (or asked for) yet.
+  const more = granted < total;
   const connectionSubtitle = !access.data
     ? t`Checking…`
     : !access.data.available
@@ -87,13 +91,14 @@ export function HealthSyncSettings() {
         ? t`Not connected`
         : appleHealth
           ? // HealthKit never says which read permissions were granted.
-            // Installs from before sleep sync (#131) can tap to add it.
-            granted < total
-            ? t`Access requested for ${granted} of ${total} data types`
+            more
+            ? t`Access requested for ${granted} of ${total} data types. Tap to add the rest.`
             : t`Access requested for ${total} data types`
-          : access.data.background
-            ? t`${granted} of ${total} data types`
-            : t`${granted} of ${total} data types, background access off`;
+          : !access.data.background
+            ? t`${granted} of ${total} data types, background access off`
+            : more
+              ? t`${granted} of ${total} data types. Tap to add the rest.`
+              : t`${granted} of ${total} data types`;
 
   const last = status.data;
   const errorCode = last?.lastErrorCode;
@@ -117,7 +122,7 @@ export function HealthSyncSettings() {
           subtitle={connectionSubtitle}
           showDivider
           onPress={
-            access.data?.available && (granted < total || !access.data.background)
+            access.data?.available && (more || !access.data.background)
               ? () => connect.mutate()
               : undefined
           }

@@ -252,6 +252,8 @@ export const HEALTH_SYNC_KINDS = [
   "heart_rate",
   "resting_heart_rate",
   "hrv",
+  "oxygen_saturation",
+  "respiratory_rate",
   "sleep",
   "weight",
   "body_fat",
@@ -266,6 +268,9 @@ export const HEALTH_SYNC_KIND_MODULES: Record<HealthSyncKind, PersonModule> = {
   heart_rate: "heart",
   resting_heart_rate: "heart",
   hrv: "heart",
+  // Shown with the other vitals (#655).
+  oxygen_saturation: "heart",
+  respiratory_rate: "heart",
   sleep: "sleep",
   weight: "body",
   body_fat: "body",

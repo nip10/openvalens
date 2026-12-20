@@ -6,8 +6,10 @@
  * average / max / min — samples are typically taken at intervals (a watch or
  * phone sample at a moment in time). Resting heart rate is averaged per day.
  * `hrv_rmssd` (overnight HRV, usually from a cloud wearable) is averaged per
- * day in milliseconds. `oxygen_saturation` (SpO₂, %) keeps the day's average
- * and lowest reading; `respiratory_rate` (breaths/min) is averaged per day.
+ * day in milliseconds. `hrv_sdnn` (Apple Health's HRV, #655) is a different
+ * measure, so it is averaged on its own (`hrvSdnn`) and never mixed with RMSSD.
+ * `oxygen_saturation` (SpO₂, %) keeps the day's average and lowest reading;
+ * `respiratory_rate` (breaths/min) is averaged per day.
  */
 export type DailyVitalsSummary = {
   date: string;
@@ -22,6 +24,10 @@ export type DailyVitalsSummary = {
     sampleCount: number;
   };
   hrv: {
+    avgMs: number | null;
+    sampleCount: number;
+  };
+  hrvSdnn: {
     avgMs: number | null;
     sampleCount: number;
   };

@@ -128,6 +128,50 @@ describe("mapHealthConnectRecord", () => {
     ).toMatchObject({ type: "body_fat", percent: 18.2 });
   });
 
+  describe("vitals (#655): instantaneous records become zero-length intervals", () => {
+    const at = { metadata: meta, time: "2026-10-01T06:30:00Z" };
+    const when = { startTime: "2026-10-01T06:30:00.000Z", endTime: "2026-10-01T06:30:00.000Z" };
+
+    test("HRV stays RMSSD", () => {
+      expect(map("hrv_rmssd", { ...at, heartRateVariabilityMillis: 42.5 })).toEqual({
+        type: "hrv_rmssd",
+        externalRecordId: "hc-1",
+        lastModifiedAt: "2026-10-01T09:00:00.000Z",
+        sourceApp: "com.withings.wiscale2",
+        sourceDevice: { type: "scale", model: "Body+" },
+        ...when,
+        rmssdMs: 42.5,
+      });
+    });
+
+    test("blood oxygen is already a percentage", () => {
+      expect(map("oxygen_saturation", { ...at, percentage: 96 })).toMatchObject({
+        type: "oxygen_saturation",
+        ...when,
+        samples: [{ time: "2026-10-01T06:30:00.000Z", percent: 96 }],
+      });
+    });
+
+    test("resting heart rate and respiratory rate", () => {
+      expect(map("resting_heart_rate", { ...at, beatsPerMinute: 52 })).toMatchObject({
+        type: "resting_heart_rate",
+        ...when,
+        bpm: 52,
+      });
+      expect(map("respiratory_rate", { ...at, rate: 15.2 })).toMatchObject({
+        type: "respiratory_rate",
+        samples: [{ time: "2026-10-01T06:30:00.000Z", breathsPerMinute: 15.2 }],
+      });
+    });
+
+    test("HealthKit-only shapes and invalid readings are dropped", () => {
+      expect(map("hrv_sdnn", { ...at, heartRateVariabilityMillis: 42 })).toBeNull();
+      expect(map("hrv_rmssd", { ...at })).toBeNull();
+      expect(map("oxygen_saturation", { ...at, percentage: 140 })).toBeNull();
+      expect(map("respiratory_rate", { metadata: meta, rate: 15 })).toBeNull();
+    });
+  });
+
   test("records the contract would reject are dropped instead of failing the batch", () => {
     expect(
       map("weight", { metadata: meta, time: "2026-10-01T07:00:00Z", weight: { inKilograms: -1 } }),

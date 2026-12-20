@@ -200,6 +200,8 @@ describe("phone health sync follows modules", () => {
       heart_rate: "heart",
       resting_heart_rate: "heart",
       hrv: "heart",
+      oxygen_saturation: "heart",
+      respiratory_rate: "heart",
       sleep: "sleep",
       weight: "body",
       body_fat: "body",

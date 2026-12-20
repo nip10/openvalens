@@ -906,6 +906,10 @@ msgstr "{granted} de {total} tipos de dados"
 msgid "{granted} of {total} data types, background access off"
 msgstr "{granted} de {total} tipos de dados, acesso em segundo plano desligado"
 
+#: apps/native/components/health-sync-settings.tsx
+msgid "{granted} of {total} data types. Tap to add the rest."
+msgstr "{granted} de {total} tipos de dados. Toque para adicionar os restantes."
+
 #: apps/web/src/routes/_auth/private-measurements.tsx
 msgid "{hipLabel} value"
 msgstr "Valor de {hipLabel}"
@@ -2084,8 +2088,8 @@ msgid "Access is revoked at the vendor and the stored tokens are deleted. Choose
 msgstr "O acesso é revogado junto do fornecedor e os tokens guardados são eliminados. Escolha se os registos que esta ligação já trouxe são mantidos ou eliminados."
 
 #: apps/native/components/health-sync-settings.tsx
-msgid "Access requested for {granted} of {total} data types"
-msgstr "Acesso pedido para {granted} de {total} tipos de dados"
+msgid "Access requested for {granted} of {total} data types. Tap to add the rest."
+msgstr "Acesso pedido para {granted} de {total} tipos de dados. Toque para adicionar os restantes."
 
 #: apps/native/components/health-sync-settings.tsx
 msgid "Access requested for {total} data types"
@@ -9952,6 +9956,16 @@ msgstr "Como se sente (check-in)"
 msgid "How you'll add data"
 msgstr "Como vai adicionar dados"
 
+#: apps/native/app/(drawer)/records/vitals.tsx
+#: apps/web/src/routes/_auth/records/vitals.tsx
+#: packages/api/src/presenters/timeline.ts
+msgid "HRV (SDNN)"
+msgstr "VFC (SDNN)"
+
+#: apps/web/src/routes/_auth/records/vitals.tsx
+msgid "HRV (SDNN), 30 days"
+msgstr "VFC (SDNN), 30 dias"
+
 #: packages/api/src/presenters/lab-marker-catalog.ts
 msgctxt "lab marker"
 msgid "hs-CRP"
@@ -12621,6 +12635,7 @@ msgstr "O histórico Moyoung (frequência cardíaca e sono) sincroniza automatic
 msgid "MRI, X-ray…"
 msgstr "RM, raio-X…"
 
+#. Unit symbol; keep as is.
 #. Unit symbol; keep as is.
 #: packages/api/src/presenters/timeline.ts
 msgid "ms"

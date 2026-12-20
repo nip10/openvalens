@@ -25,32 +25,26 @@ export { HEALTHKIT_QUANTITY_TYPES, HEALTHKIT_SLEEP_TYPE, HEALTHKIT_WORKOUT_TYPE 
  * walks the full history in pages, then keeps returning only changes and
  * deletions, so there is no separate backfill (`backfill: false`).
  */
-/** The types every install was first asked for (#26). */
-const HEALTHKIT_BASE_TYPES: HealthKitRecordType[] = [
-  ...(Object.keys(HEALTHKIT_QUANTITY_TYPES) as (keyof typeof HEALTHKIT_QUANTITY_TYPES)[]),
-  "workout",
-];
-const HEALTHKIT_BASE_READ_TYPES = [
-  ...Object.values(HEALTHKIT_QUANTITY_TYPES).map((entry) => entry.identifier),
-  HEALTHKIT_WORKOUT_TYPE,
-];
-
 /**
- * Sleep (#131) is read as raw stage segments (`sleep_segment`); the server
- * groups them into sessions, so a deleted segment (a bare UUID) is always
- * resolvable and the device keeps no sleep data.
+ * Every synced type: the quantity types (the #26 originals plus the #655
+ * vitals), workouts, and sleep (#131), which is read as raw stage segments
+ * (`sleep_segment`); the server groups them into sessions, so a deleted
+ * segment (a bare UUID) is always resolvable and the device keeps no sleep
+ * data.
  */
 export const HEALTHKIT_SYNCED_TYPES: HealthKitRecordType[] = [
-  ...HEALTHKIT_BASE_TYPES,
+  ...(Object.keys(HEALTHKIT_QUANTITY_TYPES) as (keyof typeof HEALTHKIT_QUANTITY_TYPES)[]),
+  "workout",
   "sleep_segment",
 ];
-export const HEALTHKIT_READ_TYPES = [...HEALTHKIT_BASE_READ_TYPES, HEALTHKIT_SLEEP_TYPE];
 
 /**
  * Types the user has been asked for, checked one type at a time: installs
- * that connected before sleep was added keep syncing everything else until
- * they reconnect from Settings, and a person who only turned some modules on
- * (onboarding stage 1) was only asked for those modules' types.
+ * that connected before a type was added (sleep, #131; the vitals, #655)
+ * keep syncing everything else until they allow the new ones from Settings,
+ * where HealthKit's sheet lists only the types not asked for yet. A person
+ * who only turned some modules on (onboarding stage 1) was only asked for
+ * those modules' types.
  */
 export async function healthKitAskedTypes(): Promise<HealthKitRecordType[]> {
   const { getRequestStatusForAuthorization, AuthorizationRequestStatus } =
@@ -123,8 +117,9 @@ export const healthKitSource: HealthSource = {
   },
 
   async getChanges(type, token): Promise<ChangesPage> {
-    // Whole sessions are Health Connect's shape; iOS sends `sleep_segment`.
-    if (type === "sleep_session")
+    // Whole sessions and RMSSD are Health Connect's shapes; iOS sends
+    // `sleep_segment` and `hrv_sdnn` instead.
+    if (type === "sleep_session" || type === "hrv_rmssd")
       return { upserts: [], deletions: [], nextToken: token, hasMore: false, expired: false };
     const hk = await import("@kingstinct/react-native-healthkit");
     const options = await getMapOptions();

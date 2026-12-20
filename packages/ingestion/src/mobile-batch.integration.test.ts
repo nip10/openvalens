@@ -1534,6 +1534,87 @@ describe.skipIf(!url)("mobile ingest batch on disposable PostgreSQL", () => {
     expect(links).toHaveLength(1);
   });
 
+  test("phone vitals (#655): Apple's SDNN stays SDNN, SpO₂ in percent, deletions supersede", async () => {
+    await registerMobileDevice(db, {
+      organizationId: "org-a",
+      userId: "u1",
+      deviceId: DEVICE,
+      platform: "ios",
+      now,
+    });
+    const at = {
+      sourceApp: "com.apple.health.81C2D3E4",
+      sourceDevice: { type: "watch", model: "Watch" },
+      startTime: "2026-10-01T06:30:00.000Z",
+      endTime: "2026-10-01T06:31:00.000Z",
+    };
+    const ios = (upserts: MobileIngestBatch["upserts"]) =>
+      batch({
+        provider: "apple_health",
+        recordType: upserts[0]!.type,
+        deletions: [],
+        upserts,
+      });
+    for (const upserts of [
+      [{ ...at, type: "hrv_sdnn", externalRecordId: "hk-hrv-1", sdnnMs: 58.4 }],
+      [{ ...at, type: "resting_heart_rate", externalRecordId: "hk-rhr-1", bpm: 53 }],
+      [
+        {
+          ...at,
+          type: "oxygen_saturation",
+          externalRecordId: "hk-spo2-1",
+          samples: [{ time: at.startTime, percent: 97 }],
+        },
+      ],
+      [
+        {
+          ...at,
+          type: "respiratory_rate",
+          externalRecordId: "hk-rr-1",
+          samples: [{ time: at.startTime, breathsPerMinute: 14.5 }],
+        },
+      ],
+    ] as MobileIngestBatch["upserts"][]) {
+      const res = await ingestMobileBatch(db, {
+        organizationId: "org-a",
+        batch: ios(upserts),
+        traceId: "t",
+        now,
+      });
+      expect(res).toMatchObject({ status: "applied", accepted: 1 });
+    }
+    const definitions = await db.select().from(metricDefinition);
+    const byId = new Map(definitions.map((definition) => [definition.id, definition]));
+    const rows = (await active()).map((row) => {
+      const definition = byId.get(row.metricDefinitionId)!;
+      return [definition.code, row.numericValue, definition.unit];
+    });
+    expect(rows.sort()).toEqual(
+      [
+        ["hrv_sdnn", 58.4, "ms"],
+        ["oxygen_saturation", 97, "%"],
+        ["respiratory_rate", 14.5, "breaths/min"],
+        ["resting_heart_rate", 53, "bpm"],
+      ].sort(),
+    );
+    // Never stored as RMSSD.
+    expect(definitions.some((definition) => definition.code === "hrv_rmssd")).toBe(false);
+
+    const deleted = await ingestMobileBatch(db, {
+      organizationId: "org-a",
+      batch: batch({
+        provider: "apple_health",
+        recordType: "oxygen_saturation",
+        upserts: [],
+        deletions: [{ externalRecordId: "hk-spo2-1" }],
+      }),
+      traceId: "t",
+      now,
+    });
+    expect(deleted).toMatchObject({ status: "applied", superseded: 1 });
+    expect(await active()).toHaveLength(3);
+  });
+
   test("an accepted batch whose apply failed stays queued and the cron tick applies it", async () => {
     await register();
     const res = await ingestMobileBatch(db, {

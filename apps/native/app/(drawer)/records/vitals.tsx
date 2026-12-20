@@ -280,6 +280,16 @@ export default function VitalsScreen() {
                   note={friendlyDate(i18n, summary.latestHrv.date)}
                 />
               ) : null}
+              {/* Apple Health's HRV is SDNN, not RMSSD: its own tile (#655). */}
+              {summary.latestHrvSdnn ? (
+                <StatTile
+                  icon={Waves}
+                  tone="heart"
+                  label={t`HRV (SDNN)`}
+                  value={formatMs(summary.latestHrvSdnn.avgMs)}
+                  note={friendlyDate(i18n, summary.latestHrvSdnn.date)}
+                />
+              ) : null}
               {summary.latestOxygenSaturation ? (
                 <StatTile
                   icon={Droplet}

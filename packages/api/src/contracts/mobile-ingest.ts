@@ -28,6 +28,12 @@ export const MOBILE_RECORD_TYPES = [
   "sleep_session",
   "workout",
   "sleep_segment",
+  // #655: vitals most watches write to the phone store.
+  "hrv_rmssd",
+  "hrv_sdnn",
+  "oxygen_saturation",
+  "resting_heart_rate",
+  "respiratory_rate",
 ] as const;
 
 /**
@@ -132,6 +138,49 @@ export const mobileHealthRecord = z.discriminatedUnion("type", [
     /** IANA zone from the sample's `HKTimeZone` metadata, when the writer set it. */
     timeZone: z.string().min(1).max(64).optional(),
   }),
+  // #655: instantaneous vitals. A point reading sends `startTime === endTime`.
+  z.strictObject({
+    ...base,
+    ...interval,
+    /** Health Connect `HeartRateVariabilityRmssdRecord`. */
+    type: z.literal("hrv_rmssd"),
+    rmssdMs: z.number().positive().max(500),
+  }),
+  z.strictObject({
+    ...base,
+    ...interval,
+    /**
+     * HealthKit `HeartRateVariabilitySDNN`. SDNN and RMSSD are different
+     * measures, so they are separate kinds and never converted into each other.
+     */
+    type: z.literal("hrv_sdnn"),
+    sdnnMs: z.number().positive().max(500),
+  }),
+  z.strictObject({
+    ...base,
+    ...interval,
+    type: z.literal("resting_heart_rate"),
+    bpm: z.number().min(20).max(250),
+  }),
+  z.strictObject({
+    ...base,
+    ...interval,
+    type: z.literal("oxygen_saturation"),
+    /** Percent, 0–100: HealthKit's 0–1 fraction is scaled on the device. */
+    samples: z
+      .array(z.strictObject({ time: isoUtc, percent: z.number().positive().max(100) }))
+      .min(1)
+      .max(5000),
+  }),
+  z.strictObject({
+    ...base,
+    ...interval,
+    type: z.literal("respiratory_rate"),
+    samples: z
+      .array(z.strictObject({ time: isoUtc, breathsPerMinute: z.number().positive().max(80) }))
+      .min(1)
+      .max(5000),
+  }),
 ]);
 
 export type MobileHealthRecordInput = z.infer<typeof mobileHealthRecord>;
@@ -165,6 +214,18 @@ export const ingestBatchInput = z
         code: "custom",
         path: ["recordType"],
         message: "sleep_segment is only sent by Apple Health.",
+      });
+    if (batch.recordType === "hrv_sdnn" && batch.provider !== "apple_health")
+      ctx.addIssue({
+        code: "custom",
+        path: ["recordType"],
+        message: "hrv_sdnn is only sent by Apple Health.",
+      });
+    if (batch.recordType === "hrv_rmssd" && batch.provider !== "health_connect")
+      ctx.addIssue({
+        code: "custom",
+        path: ["recordType"],
+        message: "hrv_rmssd is only sent by Health Connect.",
       });
     if (batch.window && batch.mode !== "backfill")
       ctx.addIssue({ code: "custom", path: ["window"], message: "window is only for backfill." });
