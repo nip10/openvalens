@@ -43,6 +43,12 @@ export type ExtractInput<T = Record<string, unknown>> = {
    */
   image?: { bytes: Uint8Array; mediaType: "image/jpeg" | "image/png" };
   /**
+   * Optional PDF sent with the prompt as one user message (Issue #654), for a
+   * provider that reads documents. The caller rewrites it without metadata
+   * first; the bytes are never logged.
+   */
+  document?: { bytes: Uint8Array; mediaType: "application/pdf" };
+  /**
    * Zod schema the parsed JSON must satisfy. Defaults to "any JSON object".
    * Only a caller-supplied schema is sent as a provider structured output.
    */
@@ -119,6 +125,7 @@ export async function extractStructured<T = Record<string, unknown>>(
     model: input.config.AI_MODEL,
     textLength: input.text.length,
     image: input.image !== undefined,
+    document: input.document !== undefined,
     structuredOutput: useStructuredOutput,
   });
 
@@ -136,14 +143,31 @@ export async function extractStructured<T = Record<string, unknown>>(
     try {
       const result = await generateFn({
         model,
-        ...(input.image
+        ...(input.image || input.document
           ? {
               messages: [
                 {
                   role: "user",
                   content: [
                     { type: "text", text: prompt },
-                    { type: "image", image: input.image.bytes, mediaType: input.image.mediaType },
+                    ...(input.image
+                      ? [
+                          {
+                            type: "image",
+                            image: input.image.bytes,
+                            mediaType: input.image.mediaType,
+                          },
+                        ]
+                      : []),
+                    ...(input.document
+                      ? [
+                          {
+                            type: "file",
+                            data: input.document.bytes,
+                            mediaType: input.document.mediaType,
+                          },
+                        ]
+                      : []),
                   ],
                 },
               ],

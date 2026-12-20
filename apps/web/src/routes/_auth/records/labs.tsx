@@ -64,6 +64,11 @@ import { useProductSettings } from "@/utils/product-settings";
 import { enqueueMetricSample, useCacheFirst } from "@/utils/sync-engine";
 import { ModuleHiddenNote } from "@/components/module-hidden-note";
 import { AiAppLabDrafts } from "@/components/ai-app-drafts";
+import {
+  LabReportScanDialog,
+  ScanLabReportButton,
+  useLabReportScanProvider,
+} from "@/components/lab-report-scan";
 
 export const Route = createFileRoute("/_auth/records/labs")({
   component: LabsPage,
@@ -595,6 +600,12 @@ function LabsPage() {
   const { labUnits } = useDisplayPreferences();
   const { t, i18n } = useLingui();
   const [logOpen, setLogOpen] = useState(false);
+  // Scan a lab report (#654): offered when an AI provider is set up.
+  const [scanOpen, setScanOpen] = useState(false);
+  const scanProvider = useLabReportScanProvider();
+  const scanAction = scanProvider.data?.available ? (
+    <ScanLabReportButton onClick={() => setScanOpen(true)} />
+  ) : null;
   const [openMarker, setOpenMarker] = useState<MarkerRow | null>(null);
   // Catalog markers by their name in the member's language.
   const list = ((markers.data ?? []) as MarkerRow[]).map((marker) => ({
@@ -666,7 +677,12 @@ function LabsPage() {
       <PageHeader
         title={<Trans>Labs</Trans>}
         description={latestDraw ? <Trans>Latest draw · {when}</Trans> : undefined}
-        actions={<SyncStatusBadge />}
+        actions={
+          <>
+            <SyncStatusBadge />
+            {scanAction}
+          </>
+        }
       />
 
       <ProductSettingsStatus />
@@ -685,9 +701,12 @@ function LabsPage() {
             </Trans>
           }
           action={
-            <Button onClick={() => setLogOpen(true)}>
-              <Trans>Log a lab result</Trans>
-            </Button>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button onClick={() => setLogOpen(true)}>
+                <Trans>Log a lab result</Trans>
+              </Button>
+              {scanAction}
+            </div>
           }
         />
       ) : (
@@ -755,6 +774,14 @@ function LabsPage() {
         open={logOpen}
         onOpenChange={setLogOpen}
         onSaved={() => void markers.refetch()}
+      />
+
+      <LabReportScanDialog
+        open={scanOpen}
+        onOpenChange={setScanOpen}
+        markers={list}
+        onSaved={() => void markers.refetch()}
+        onLogByHand={() => setLogOpen(true)}
       />
     </Page>
   );

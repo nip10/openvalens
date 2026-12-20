@@ -40,7 +40,8 @@ function setup() {
   const handler = new RPCHandler(appRouter, {
     clientInterceptors: [
       async ({ input, next }) => {
-        const value = (input as { photo?: unknown } | undefined)?.photo;
+        const fields = input as { photo?: unknown; file?: unknown } | undefined;
+        const value = fields?.photo ?? fields?.file;
         if (value instanceof Blob) decoded.push(value.size);
         return next();
       },
@@ -106,6 +107,14 @@ describe("photo uploads through the real router and oRPC client", () => {
     const result = await failure(
       client.nutritionFoodDrafts.parsePhoto({ photo: photo(9 * MB), sendToProvider }),
     );
+    expect(result).toEqual({ status: 401, tooLarge: false });
+    expect(decoded).toEqual([9 * MB]);
+  });
+
+  test("a 9 MB lab report PDF reaches labs.scanReport (#654)", async () => {
+    const { client, decoded } = setup();
+    const pdf = new File([new Uint8Array(9 * MB)], "report.pdf", { type: "application/pdf" });
+    const result = await failure(client.labs.scanReport({ file: pdf, sendToProvider }));
     expect(result).toEqual({ status: 401, tooLarge: false });
     expect(decoded).toEqual([9 * MB]);
   });

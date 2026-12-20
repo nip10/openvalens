@@ -58,6 +58,13 @@ export const LICENSE_EXCEPTIONS: Record<string, { license: string | null; reason
   // npm declares a licence and expo/config-plugins has no LICENSE file. It
   // only edits the native projects during `expo prebuild` (listed under
   // plugins in apps/native/app.json) and is never bundled into the app.
+  // Issue #654: zlib port used by pdf-lib, which rewrites a lab report PDF on
+  // the server before it is sent to the AI provider. MIT for the port, Zlib
+  // for the original zlib code; both are permissive and AGPL-compatible.
+  pako: {
+    license: "(MIT AND Zlib)",
+    reason: "Permissive zlib port (MIT plus the zlib licence) used by pdf-lib on the server.",
+  },
   "@config-plugins/react-native-ble-plx": {
     license: null,
     reason:

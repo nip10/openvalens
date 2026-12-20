@@ -526,6 +526,60 @@ describe("Anthropic path regression (Issue #59)", () => {
   });
 });
 
+/** Non-streaming Anthropic Messages API answer. */
+function anthropicMessage(text: string): Response {
+  return Response.json({
+    id: "msg_synthetic",
+    type: "message",
+    role: "assistant",
+    model: "claude-sonnet-5-5",
+    content: [{ type: "text", text }],
+    stop_reason: "end_turn",
+    stop_sequence: null,
+    usage: { input_tokens: 9, output_tokens: 4 },
+  });
+}
+
+describe("documents for extraction (Issue #654)", () => {
+  test("sends a PDF to Anthropic as a document block and never logs it", async () => {
+    const server = startMockServer(() => anthropicMessage('{"ferritin": 42, "unit": "ng/mL"}'));
+    const { logger, lines } = captureLogger();
+    const bytes = new TextEncoder().encode("%PDF-1.7 SYNTHETIC_PDF_BYTES");
+
+    const result = await extractStructured({
+      config: parseAiConfig({
+        ANTHROPIC_API_KEY: "sk-ant-synthetic-0123456789",
+        AI_BASE_URL: server.baseUrl,
+      }),
+      text: "",
+      promptHint: "Extract ferritin.",
+      jsonShape: '{ "ferritin": number, "unit": string }',
+      schema: z.strictObject({ ferritin: z.number(), unit: z.string() }),
+      document: { bytes, mediaType: "application/pdf" },
+      logger,
+    });
+
+    expect(result.status).toBe("ok");
+    const messages = server.requests[0]?.body.messages as {
+      role: string;
+      content: { type: string; source?: { type: string; media_type: string; data: string } }[];
+    }[];
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.content.map((part) => part.type)).toEqual(["text", "document"]);
+    expect(messages[0]?.content[1]?.source).toMatchObject({
+      type: "base64",
+      media_type: "application/pdf",
+      data: Buffer.from(bytes).toString("base64"),
+    });
+    const serialized = JSON.stringify(lines);
+    expect(serialized).not.toContain(Buffer.from(bytes).toString("base64"));
+    expect(lines.find((line) => line.event === "ai.extract.started")).toMatchObject({
+      document: true,
+      image: false,
+    });
+  });
+});
+
 describe("provider failure logs (Issue #59)", () => {
   test("summarise the failure by category and status, never the provider message", async () => {
     const server = startMockServer(() => jsonError(401, "SYNTHETIC_PROVIDER_MESSAGE bad key"));

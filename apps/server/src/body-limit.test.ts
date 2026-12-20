@@ -322,6 +322,7 @@ describe("bodyLimitMiddleware — upload routes", () => {
     expect(UPLOAD_MAX_BODY_BYTES).toBeGreaterThan(PHOTO_UPLOAD_MAX_BYTES);
     expect(UPLOAD_MAX_BODY_BYTES).toBe(11 * MiB);
     expect([...UPLOAD_ROUTE_PATHS].sort()).toEqual([
+      "/rpc/labs/scanReport",
       "/rpc/nutritionFoodDrafts/parsePhoto",
       "/rpc/privateBody/uploadPhoto",
     ]);

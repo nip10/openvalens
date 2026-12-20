@@ -239,6 +239,10 @@ export const PROCEDURE_ACCESS: Readonly<Record<string, ProcedureAccessClass>> = 
   "labs.history": R,
   "labs.addMarker": W,
   "labs.setReferenceRange": W,
+  "labs.reportScanProvider": R,
+  // Reading a report is AI drafting; saving the kept rows is a write.
+  "labs.scanReport": AI,
+  "labs.saveReport": W,
 
   // Phone sync: paused while ended (the app checks `access.status` first).
   "mobile.registerDevice": W,

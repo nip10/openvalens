@@ -5,12 +5,11 @@ import { writeAuditLog } from "@openvalens/audit-security";
 import type { Database } from "@openvalens/db";
 import { aiAppDraft, aiAppEntry, aiAppGrant } from "@openvalens/db/schema/ai-apps";
 import { exercise } from "@openvalens/db/schema/exercises";
-import { metricDefinition, metricSample } from "@openvalens/db/schema/health-record";
+import { metricSample } from "@openvalens/db/schema/health-record";
 import { plainWaterEntry } from "@openvalens/db/schema/nutrition";
 import { supplementIntake, workout } from "@openvalens/db/schema/plans";
 import { customTracker, customTrackerEntry } from "@openvalens/db/schema/trackers";
 import { BLOOD_MARKER_CODE_PREFIX, createHealthRecordRepository } from "@openvalens/health-record";
-import { serverI18n } from "@openvalens/i18n/server";
 import { addLabMarker } from "@openvalens/labs";
 import { ToolInputError } from "@openvalens/mcp/format";
 import type {
@@ -69,14 +68,16 @@ import {
   type TrackerType,
 } from "@openvalens/trackers";
 import { hasDeviceReadingNear } from "@openvalens/vitals/device-overlap";
-import { and, asc, between, eq, inArray, isNull, like, ne, or, sql } from "drizzle-orm";
+import { and, asc, between, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 
 import type { AiAppDraftKind } from "./presenters/ai-apps";
 import {
-  catalogLabMarkerFor,
-  CUSTOM_LAB_MARKER_LIMITS,
-  customLabMarkerCode,
-} from "./presenters/lab-marker-catalog";
+  acceptedLabUnits,
+  createLabMarkerMatcher,
+  labUnitKey,
+  listLabMarkers,
+} from "./lab-marker-match";
+import { CUSTOM_LAB_MARKER_LIMITS } from "./presenters/lab-marker-catalog";
 import { findLogKind } from "./presenters/log-kinds";
 import { MANUAL_ENTRY_FIELDS, parseBloodPressure } from "./presenters/manual-entry";
 import { checkManualSleepWindow, type ManualSleepError } from "./presenters/manual-sleep";
@@ -1054,65 +1055,6 @@ function foodWriter(db: Database): AiDomainWriter<FoodEntryInput> {
 
 // ─── Labs: a lab result the member confirms ───────────────────
 
-/** The member's lab markers: `blood_marker_*` definitions in this workspace. */
-async function labMarkers(db: Database, organizationId: string) {
-  return db
-    .select({
-      code: metricDefinition.code,
-      displayName: metricDefinition.displayName,
-      unit: metricDefinition.unit,
-    })
-    .from(metricDefinition)
-    .where(
-      and(
-        eq(metricDefinition.organizationId, organizationId),
-        like(metricDefinition.code, `${BLOOD_MARKER_CODE_PREFIX}%`),
-      ),
-    );
-}
-
-/** A marker reference as an app may write it: `ferritin`, `blood_marker_ferritin`, "Vitamin D". */
-function markerKey(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/^blood_marker_/, "")
-    .replace(/[\s-]+/g, "_");
-}
-
-/**
- * A unit compared only for spelling: case, spaces and the micro sign. No
- * other equivalence, and never a conversion.
- */
-export function labUnitKey(unit: string): string {
-  return unit
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, "")
-    .replace(/μ/g, "µ")
-    .replace(/^u(?=mol|g|iu)/, "µ");
-}
-
-/** Units a marker accepts: the one it already uses. A marker without one accepts none. */
-function acceptedUnits(marker: { unit: string | null }): string[] {
-  const unit = marker.unit?.trim();
-  return unit && unit.toLowerCase() !== "varies" ? [unit] : [];
-}
-
-/**
- * The marker a name the member doesn't have would add (#659): the catalog
- * marker it names, in English or pt-PT ("Glicose" is `glucose`), stored under
- * its English name like one added on the Labs screen; otherwise a marker of
- * the member's own, named as printed. `null` when the name can't be one.
- */
-function newLabMarker(name: string): { code: string; displayName: string } | null {
-  const entry = catalogLabMarkerFor(name, [serverI18n("en"), serverI18n("pt-PT")]);
-  if (entry) return { code: entry.code, displayName: serverI18n("en")._(entry.name) };
-  const displayName = name.trim();
-  const code = customLabMarkerCode(displayName);
-  return code && displayName.length <= CUSTOM_LAB_MARKER_LIMITS.name ? { code, displayName } : null;
-}
-
 /** The range printed on the report, saved only when the app sent one. */
 function reportRange(
   index: number,
@@ -1135,29 +1077,22 @@ const LAB_VALUE_RANGE = { min: 0, max: 100_000 } as const;
 function labWriter(db: Database): AiDomainWriter<LabEntryInput> {
   return {
     async prepare(context, entries) {
-      const markers = await labMarkers(db, context.scope.organizationId);
-      const byKey = new Map<string, (typeof markers)[number]>();
-      for (const marker of markers) {
-        byKey.set(markerKey(marker.code), marker);
-        if (!byKey.has(markerKey(marker.displayName)))
-          byKey.set(markerKey(marker.displayName), marker);
-      }
-      const byCode = new Map(markers.map((marker) => [marker.code, marker]));
+      const markers = await listLabMarkers(db, context.scope.organizationId);
+      const match = createLabMarkerMatcher(markers);
       // A new marker proposed twice in one call must be in one unit.
       const proposedUnits = new Map<string, string>();
       const known = markers
         .map((marker) => ({
           marker: marker.code.slice(BLOOD_MARKER_CODE_PREFIX.length),
           name: marker.displayName,
-          accepted_units: acceptedUnits(marker),
+          accepted_units: acceptedLabUnits(marker),
         }))
         .sort((a, b) => a.marker.localeCompare(b.marker))
         .slice(0, 50);
       return entries.map((entry, index): LabDraftPayload => {
-        const proposal = newLabMarker(entry.marker);
-        const marker =
-          byKey.get(markerKey(entry.marker)) ??
-          (proposal ? byCode.get(`${BLOOD_MARKER_CODE_PREFIX}${proposal.code}`) : undefined);
+        const found = match(entry.marker);
+        const marker = found?.kind === "existing" ? found.marker : undefined;
+        const proposal = found?.kind === "new" ? found.marker : null;
         if (!marker) {
           // A marker the member doesn't have yet (#659): proposed with the
           // result, in the unit printed on the report, and added only when
@@ -1206,7 +1141,7 @@ function labWriter(db: Database): AiDomainWriter<LabEntryInput> {
             referenceRange: reportRange(index, entry.referenceRange),
           };
         }
-        const accepted = acceptedUnits(marker);
+        const accepted = acceptedLabUnits(marker);
         const unit = accepted.find((item) => labUnitKey(item) === labUnitKey(entry.unit));
         if (!unit)
           throw new ToolInputError(
