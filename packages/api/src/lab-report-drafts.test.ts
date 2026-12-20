@@ -62,7 +62,13 @@ describe("labReportDraftFromReply", () => {
         "mmol/L",
         null,
       ],
-      ["Fosfatase ácida prostática", { kind: "new", name: "Fosfatase ácida prostática" }, 1.5, "U/L", null],
+      [
+        "Fosfatase ácida prostática",
+        { kind: "new", name: "Fosfatase ácida prostática" },
+        1.5,
+        "U/L",
+        null,
+      ],
       [
         "Ferritin",
         { kind: "existing", code: "blood_marker_ferritin", name: "Ferritin", unit: "ng/mL" },

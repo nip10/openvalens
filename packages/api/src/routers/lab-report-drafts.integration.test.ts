@@ -98,7 +98,11 @@ describe.skipIf(!url)("lab report drafts against disposable PostgreSQL", () => {
   const rpc = new RPCHandler(appRouter);
 
   /** What the stub provider received. */
-  const sent: { image?: { bytes: Uint8Array; mediaType: string }; document?: { bytes: Uint8Array; mediaType: string }; text: string }[] = [];
+  const sent: {
+    image?: { bytes: Uint8Array; mediaType: string };
+    document?: { bytes: Uint8Array; mediaType: string };
+    text: string;
+  }[] = [];
   let reply: unknown = {
     status: "ok",
     attempts: 1,
@@ -291,7 +295,11 @@ describe.skipIf(!url)("lab report drafts against disposable PostgreSQL", () => {
       expect(
         await status(client.labs.scanReport({ file: await jpeg(), sendToProvider: ANTHROPIC })),
       ).toBe(403);
-      expect(await status(clientFor("nobody").labs.scanReport({ file: await jpeg(), sendToProvider: ANTHROPIC }))).toBe(401);
+      expect(
+        await status(
+          clientFor("nobody").labs.scanReport({ file: await jpeg(), sendToProvider: ANTHROPIC }),
+        ),
+      ).toBe(401);
       expect(sent).toEqual([]);
     });
 
@@ -312,7 +320,9 @@ describe.skipIf(!url)("lab report drafts against disposable PostgreSQL", () => {
       expect(result.labName).toBe("Laboratório Exemplo");
       expect(result.collectedOn).toBe("2026-12-01");
       // The malformed row is dropped; the rest keep what was printed.
-      expect(result.rows.map((row) => [row.printedName, row.marker.kind, row.value, row.problem])).toEqual([
+      expect(
+        result.rows.map((row) => [row.printedName, row.marker.kind, row.value, row.problem]),
+      ).toEqual([
         ["Glicose", "existing", 92, null],
         ["Glucose", "existing", 5.1, "unit_mismatch"],
         ["PCR", "new", null, "censored"],
@@ -341,7 +351,10 @@ describe.skipIf(!url)("lab report drafts against disposable PostgreSQL", () => {
       const pdf = new File([await reportPdfWithMetadata(1)], "relatorio-CANARY_FILE.pdf", {
         type: "application/pdf",
       });
-      const result = await clientFor("user-a").labs.scanReport({ file: pdf, sendToProvider: ANTHROPIC });
+      const result = await clientFor("user-a").labs.scanReport({
+        file: pdf,
+        sendToProvider: ANTHROPIC,
+      });
       expect(result.status).toBe("ready");
       expect(sent).toHaveLength(1);
       expect(sent[0]!.document?.mediaType).toBe("application/pdf");
@@ -371,7 +384,8 @@ describe.skipIf(!url)("lab report drafts against disposable PostgreSQL", () => {
         type: "image/jpeg",
       });
       expect(
-        (await clientFor("user-a").labs.scanReport({ file: junk, sendToProvider: ANTHROPIC })).status,
+        (await clientFor("user-a").labs.scanReport({ file: junk, sendToProvider: ANTHROPIC }))
+          .status,
       ).toBe("invalid_file");
       expect(sent).toEqual([]);
 
@@ -379,17 +393,28 @@ describe.skipIf(!url)("lab report drafts against disposable PostgreSQL", () => {
       try {
         reply = { status: "unparseable", data: null, attempts: 2, model: "test-model" };
         expect(
-          await clientFor("user-a").labs.scanReport({ file: await jpeg(), sendToProvider: ANTHROPIC }),
+          await clientFor("user-a").labs.scanReport({
+            file: await jpeg(),
+            sendToProvider: ANTHROPIC,
+          }),
         ).toEqual({ status: "unparseable", labName: null, collectedOn: null, rows: [] });
         reply = new Error("provider down");
         expect(
-          (await clientFor("user-a").labs.scanReport({ file: await jpeg(), sendToProvider: ANTHROPIC }))
-            .status,
+          (
+            await clientFor("user-a").labs.scanReport({
+              file: await jpeg(),
+              sendToProvider: ANTHROPIC,
+            })
+          ).status,
         ).toBe("provider_error");
         reply = { status: "ok", attempts: 1, model: "test-model", data: { results: [] } };
         expect(
-          (await clientFor("user-a").labs.scanReport({ file: await jpeg(), sendToProvider: ANTHROPIC }))
-            .status,
+          (
+            await clientFor("user-a").labs.scanReport({
+              file: await jpeg(),
+              sendToProvider: ANTHROPIC,
+            })
+          ).status,
         ).toBe("unrecognized");
       } finally {
         reply = saved;

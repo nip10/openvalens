@@ -13,7 +13,6 @@ import {
   reportPdfWithMetadata as reportPdf,
 } from "./sanitize-pdf.fixtures";
 
-
 const latin1 = (bytes: Uint8Array) => Buffer.from(bytes).toString("latin1");
 
 async function codeOf(promise: Promise<unknown>): Promise<PdfSanitizationErrorCode | "ok"> {

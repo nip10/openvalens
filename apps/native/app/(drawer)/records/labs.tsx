@@ -9,9 +9,11 @@ import {
   labRangePosition,
 } from "@openvalens/api/presenters/labs";
 import { labMarkerName } from "@openvalens/api/presenters/lab-marker-catalog";
+import { LAB_REPORT_COPY } from "@openvalens/api/presenters/lab-report-draft";
+import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { Button } from "heroui-native";
-import { FlaskConical, Pencil, Plus, TestTube } from "lucide-react-native";
+import { FlaskConical, Pencil, Plus, ScanText, TestTube } from "lucide-react-native";
 import { RefreshControl, Text, View } from "react-native";
 
 import {
@@ -41,6 +43,10 @@ export default function LabsScreen() {
   const { t, i18n } = useLingui();
   const router = useRouter();
   const openLog = () => router.push("/log-lab-result");
+  // Scan a lab report (#654): offered when an AI provider is set up.
+  const scanProvider = useQuery(orpc.labs.reportScanProvider.queryOptions({ input: {} }));
+  const openScan = () => router.push("/scan-lab-report");
+  const canScan = scanProvider.data?.available === true;
   // The range printed on the report, on one of the marker's results (#640).
   const editRange = (code: string) =>
     router.push({ pathname: "/edit-lab-range", params: { code } });
@@ -67,6 +73,19 @@ export default function LabsScreen() {
       actions={
         <View className="flex-row items-center gap-2">
           <SyncStatusBadge />
+          {canScan ? (
+            <Button
+              testID="lab-report-scan-open"
+              size="sm"
+              variant="outline"
+              isIconOnly
+              className="min-h-11 min-w-11"
+              onPress={openScan}
+              accessibilityLabel={i18n._(LAB_REPORT_COPY.action)}
+            >
+              <ScanText size={18} color={foreground} />
+            </Button>
+          ) : null}
           <Button
             testID="lab-result-open"
             size="sm"
@@ -203,9 +222,16 @@ export default function LabsScreen() {
             title={t`No lab results yet`}
             description={t`Log a result from your report: pick the marker, or add your own, with the unit your lab prints.`}
             action={
-              <Button testID="lab-result-open-empty" onPress={openLog}>
-                <Button.Label>{t`Log a lab result`}</Button.Label>
-              </Button>
+              <View className="gap-2">
+                <Button testID="lab-result-open-empty" onPress={openLog}>
+                  <Button.Label>{t`Log a lab result`}</Button.Label>
+                </Button>
+                {canScan ? (
+                  <Button testID="lab-report-scan-open-empty" variant="outline" onPress={openScan}>
+                    <Button.Label>{i18n._(LAB_REPORT_COPY.action)}</Button.Label>
+                  </Button>
+                ) : null}
+              </View>
             }
           />
         ) : (

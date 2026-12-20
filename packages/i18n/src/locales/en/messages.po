@@ -723,6 +723,11 @@ msgstr "{count, plural, one {once} other {# times}}"
 msgid "{count, plural, one {Only # nutrient} other {Only # nutrients}}"
 msgstr "{count, plural, one {Only # nutrient} other {Only # nutrients}}"
 
+#: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "{count, plural, one {Save # result} other {Save # results}}"
+msgstr "{count, plural, one {Save # result} other {Save # results}}"
+
 #: packages/api/src/presenters/nutrition-diary.ts
 msgid "{count} from {label}"
 msgstr "{count} from {label}"
@@ -2447,6 +2452,10 @@ msgstr "Add supplements taken"
 msgid "Add target"
 msgstr "Add target"
 
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Add the date."
+msgstr "Add the date."
+
 #: apps/native/components/active-workout.tsx
 msgid "Add the first exercise to start logging sets."
 msgstr "Add the first exercise to start logging sets."
@@ -2462,6 +2471,10 @@ msgstr "Add the server address and your key to the app's MCP settings (mcp.json 
 #: apps/web/src/components/ai-apps-view.tsx
 msgid "Add the server address with your key, using the command in the guide."
 msgstr "Add the server address with your key, using the command in the guide."
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Add the unit printed on the report."
+msgstr "Add the unit printed on the report."
 
 #: packages/api/src/presenters/trackers.ts
 msgid "Add them up"
@@ -2643,6 +2656,7 @@ msgstr "Aggressive"
 msgid "Agree and turn on"
 msgstr "Agree and turn on"
 
+#: apps/native/app/scan-lab-report.tsx
 #: packages/api/src/presenters/food-logger-capture.ts
 msgid "Agree to send this photo to the AI provider now"
 msgstr "Agree to send this photo to the AI provider now"
@@ -2744,6 +2758,10 @@ msgstr "AI processing is off for you, so the coach and other AI features don't r
 #: apps/web/src/components/modules-settings.tsx
 msgid "AI processing is off for you."
 msgstr "AI processing is off for you."
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "AI processing is off. Turn it on in Settings to scan reports, or log each result by hand."
+msgstr "AI processing is off. Turn it on in Settings to scan reports, or log each result by hand."
 
 #: apps/native/components/onboarding/steps.tsx
 #: apps/web/src/components/onboarding/server-checklist.tsx
@@ -2892,6 +2910,10 @@ msgstr "Already have an account? <0>Sign in</0>"
 #: apps/native/components/sign-up.tsx
 msgid "Already have an account? Sign in"
 msgstr "Already have an account? Sign in"
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Already saved."
+msgstr "Already saved."
 
 #: packages/api/src/presenters/activity-load.ts
 msgid "Also recorded"
@@ -3981,6 +4003,7 @@ msgstr "Canada"
 #: apps/native/app/(drawer)/supplements.tsx
 #: apps/native/app/(drawer)/trackers/[trackerId].tsx
 #: apps/native/app/(drawer)/workouts.tsx
+#: apps/native/app/scan-lab-report.tsx
 #: apps/native/components/active-workout.tsx
 #: apps/native/components/ai-section.tsx
 #: apps/native/components/change-server.tsx
@@ -4220,6 +4243,10 @@ msgstr "Check"
 msgid "Check each item, fix anything misheard, then find the matching food in your diary and confirm it there. Quantities you did not say stay empty."
 msgstr "Check each item, fix anything misheard, then find the matching food in your diary and confirm it there. Quantities you did not say stay empty."
 
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Check each result, then save. Nothing is saved yet."
+msgstr "Check each result, then save. Nothing is saved yet."
+
 #: apps/web/src/routes/_auth/-goal-checkin-dialog.tsx
 #: apps/web/src/routes/_auth/goals.index.tsx
 msgid "Check in"
@@ -4412,9 +4439,15 @@ msgid "Choose a JPEG or PNG photo up to 10 MB. Nothing was sent."
 msgstr "Choose a JPEG or PNG photo up to 10 MB. Nothing was sent."
 
 #: apps/native/app/log-lab-result.tsx
+#: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/lab-report-scan.tsx
 #: apps/web/src/routes/_auth/records/labs.tsx
 msgid "Choose a marker"
 msgstr "Choose a marker"
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Choose a photo or PDF of your report and check each result before saving."
+msgstr "Choose a photo or PDF of your report and check each result before saving."
 
 #: apps/web/src/components/billing-plan-view.tsx
 msgid "Choose a plan"
@@ -4506,6 +4539,10 @@ msgstr "Choose a workspace."
 msgid "Choose an exercise"
 msgstr "Choose an exercise"
 
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "Choose another file"
+msgstr "Choose another file"
+
 #: apps/native/components/goal-editor.tsx
 #: apps/web/src/routes/_auth/-goal-editor.tsx
 msgid "Choose at least one weekday."
@@ -4564,6 +4601,10 @@ msgstr "Choose one to seven days per week."
 #: packages/api/src/presenters/supplements.ts
 msgid "Choose the days you train. Reminders go out on those days."
 msgstr "Choose the days you train. Reminders go out on those days."
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Choose the marker."
+msgstr "Choose the marker."
 
 #: apps/web/src/routes/_auth/settings/index.tsx
 #: apps/web/src/routes/_auth/settings/modules.tsx
@@ -4697,6 +4738,7 @@ msgstr "Clinician decision for specific situations"
 #: apps/native/app/log-lab-result.tsx
 #: apps/native/app/modal.tsx
 #: apps/native/app/quick-log.tsx
+#: apps/native/app/scan-lab-report.tsx
 #: apps/native/components/change-server.tsx
 #: apps/native/components/select-field.tsx
 #: apps/native/components/workout-session-detail.tsx
@@ -4914,6 +4956,10 @@ msgstr "Confirm device identity"
 #: apps/native/components/direct-device-settings.tsx
 msgid "Confirm saved device identity"
 msgstr "Confirm saved device identity"
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Confirm sending this file to the provider first."
+msgstr "Confirm sending this file to the provider first."
 
 #: packages/api/src/presenters/food-draft.ts
 msgid "Confirm sending this photo to the provider first."
@@ -6087,6 +6133,10 @@ msgstr "Could not read {storeName}. Check its permissions and try again."
 msgid "Could not read changes saved on this device. Entries on the server are unaffected."
 msgstr "Could not read changes saved on this device. Entries on the server are unaffected."
 
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Could not read the report. Nothing was saved."
+msgstr "Could not read the report. Nothing was saved."
+
 #: apps/native/components/health-sync-settings.tsx
 msgid "Could not read your health data. Check permissions."
 msgstr "Could not read your health data. Check permissions."
@@ -6215,10 +6265,12 @@ msgstr "Could not save your setting. Try again."
 #: apps/native/app/(drawer)/workouts.tsx
 #: apps/native/app/edit-lab-range.tsx
 #: apps/native/app/log-lab-result.tsx
+#: apps/native/app/scan-lab-report.tsx
 #: apps/native/components/blood-pressure-section.tsx
 #: apps/native/components/manual-sleep-section.tsx
 #: apps/native/components/onboarding/steps.tsx
 #: apps/web/src/components/lab-marker-history.tsx
+#: apps/web/src/components/lab-report-scan.tsx
 #: apps/web/src/routes/_auth/records/labs.tsx
 #: apps/web/src/routes/_auth/supplements.tsx
 #: apps/web/src/routes/_auth/workouts.tsx
@@ -6791,8 +6843,10 @@ msgid "Dataset {datasetVersion}."
 msgstr "Dataset {datasetVersion}."
 
 #: apps/native/app/(drawer)/goals/[goalId].tsx
+#: apps/native/app/scan-lab-report.tsx
 #: apps/native/components/goal-editor.tsx
 #: apps/web/src/components/clinical-record-dialog.tsx
+#: apps/web/src/components/lab-report-scan.tsx
 #: apps/web/src/components/workout-session-editor.tsx
 #: apps/web/src/routes/_auth/-goal-checkin-dialog.tsx
 #: apps/web/src/routes/_auth/body.tsx
@@ -7464,6 +7518,7 @@ msgstr "Domains"
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 #: apps/native/app/(drawer)/goals/[goalId].tsx
 #: apps/native/app/(drawer)/profile.tsx
+#: apps/native/app/scan-lab-report.tsx
 #: apps/native/components/active-workout.tsx
 #: apps/native/components/date-field.tsx
 #: apps/native/components/nutrition-date-picker.tsx
@@ -7472,6 +7527,7 @@ msgstr "Domains"
 #: apps/native/components/workout-overview-sheet.tsx
 #: apps/web/src/components/ai-app-key-form.tsx
 #: apps/web/src/components/invite-dialog.tsx
+#: apps/web/src/components/lab-report-scan.tsx
 #: apps/web/src/components/onboarding/setup-steps.tsx
 #: apps/web/src/components/wellness-profile-editor.tsx
 #: apps/web/src/routes/_auth/goals.$goalId.tsx
@@ -7779,6 +7835,8 @@ msgid "Edit {label} entry from {when}"
 msgstr "Edit {label} entry from {when}"
 
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
+#: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/lab-report-scan.tsx
 msgid "Edit {name}"
 msgstr "Edit {name}"
 
@@ -10768,6 +10826,11 @@ msgstr "Keep the other version"
 msgid "Keep your data on this phone"
 msgstr "Keep your data on this phone"
 
+#: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "Kept in {keptUnit}"
+msgstr "Kept in {keptUnit}"
+
 #: apps/native/app/(drawer)/admin/settings.tsx
 #: apps/web/src/components/admin-settings-view.tsx
 msgid "Keys"
@@ -11611,6 +11674,11 @@ msgstr "Log a period to see your cycle history."
 msgid "Log a period with + to see your cycle here."
 msgstr "Log a period with + to see your cycle here."
 
+#: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "Log a result by hand"
+msgstr "Log a result by hand"
+
 #: apps/native/app/(drawer)/records/labs.tsx
 #: apps/web/src/routes/_auth/records/labs.tsx
 msgid "Log a result from your report: pick the marker, or add your own, with the unit your lab prints."
@@ -11651,6 +11719,11 @@ msgstr "Log blood pressure with +, or sync a monitor."
 #: packages/api/src/presenters/ai-apps.ts
 msgid "Log blood pressure, heart rate, resting heart rate, blood oxygen and respiratory rate. The app can delete only the entries it added."
 msgstr "Log blood pressure, heart rate, resting heart rate, blood oxygen and respiratory rate. The app can delete only the entries it added."
+
+#: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "Log by hand"
+msgstr "Log by hand"
 
 #: apps/native/app/(drawer)/supplements.tsx
 msgid "Log dose"
@@ -12080,6 +12153,8 @@ msgid "Marked complete"
 msgstr "Marked complete"
 
 #: apps/native/app/log-lab-result.tsx
+#: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/lab-report-scan.tsx
 #: apps/web/src/routes/_auth/records/labs.tsx
 #: packages/api/src/presenters/log-kinds.ts
 msgid "Marker"
@@ -12695,6 +12770,10 @@ msgstr "Muscles (optional)"
 msgid "Muscles not shown on the map: {0}"
 msgstr "Muscles not shown on the map: {0}"
 
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Must be between 0 and 100,000."
+msgstr "Must be between 0 and 100,000."
+
 #: apps/native/app/(drawer)/_layout.tsx
 msgid "My body"
 msgstr "My body"
@@ -12876,6 +12955,11 @@ msgstr "New goal"
 #: apps/web/src/routes/_auth/records/labs.tsx
 msgid "New marker"
 msgstr "New marker"
+
+#: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "New marker: {newName}"
+msgstr "New marker: {newName}"
 
 #: apps/native/components/ai-app-drafts.tsx
 #: apps/web/src/components/ai-app-drafts.tsx
@@ -13487,6 +13571,10 @@ msgstr "No requests in the last 90 days."
 msgid "No result"
 msgstr "No result"
 
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "No results could be read from this file, so nothing was guessed."
+msgstr "No results could be read from this file, so nothing was guessed."
+
 #: apps/native/components/workout-routines.tsx
 #: apps/web/src/components/workout-routines.tsx
 msgid "No routines yet"
@@ -13661,6 +13749,10 @@ msgstr "None yet"
 msgctxt "goal priority"
 msgid "Normal"
 msgstr "Normal"
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Not a number."
+msgstr "Not a number."
 
 #: packages/api/src/presenters/ai-apps.ts
 msgctxt "ai app call"
@@ -13848,6 +13940,14 @@ msgstr "Not reported"
 #: packages/api/src/presenters/body-map.ts
 msgid "Not reported by this scan"
 msgstr "Not reported by this scan"
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Not saved: check the marker and range."
+msgstr "Not saved: check the marker and range."
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Not saved: the marker is kept in another unit."
+msgstr "Not saved: the marker is kept in another unit."
 
 #: packages/api/src/presenters/wellness-profile.ts
 msgid "Not saved: you seem to be offline. Saving needs a connection; your changes are still here."
@@ -14462,6 +14562,10 @@ msgstr "Only owners can invite or remove people."
 #: packages/api/src/presenters/nutrition-templates.ts
 msgid "Only recipe details needed to create a draft are retained. Steps, photos and stories are not saved."
 msgstr "Only recipe details needed to create a draft are retained. Steps, photos and stories are not saved."
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Only reports of up to 10 pages can be read. Try a photo of each page instead."
+msgstr "Only reports of up to 10 pages can be read. Try a photo of each page instead."
 
 #: apps/native/app/edit-lab-range.tsx
 msgid "Only results you saved yourself can be changed."
@@ -15224,6 +15328,10 @@ msgstr "Photo deleted."
 msgid "Photo drafts need an AI provider, and none is set up on this server."
 msgstr "Photo drafts need an AI provider, and none is set up on this server."
 
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "Photo or PDF, up to 10 MB"
+msgstr "Photo or PDF, up to 10 MB"
+
 #: packages/api/src/presenters/food-logger-capture.ts
 msgid "Photo ready to review"
 msgstr "Photo ready to review"
@@ -15239,6 +15347,10 @@ msgstr "Photo storage is not set up on this server, so photos cannot be added."
 #: apps/native/components/progress-photos.tsx
 msgid "Photo storage is not set up on this server."
 msgstr "Photo storage is not set up on this server."
+
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "Photo, up to 10 MB"
+msgstr "Photo, up to 10 MB"
 
 #. placeholder {0}: credit.license
 #. placeholder {1}: credit.author
@@ -15576,6 +15688,10 @@ msgstr "Primary: {primaryNames}"
 msgid "Printable page"
 msgstr "Printable page"
 
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Printed with < or >, so it can't be stored as a number."
+msgstr "Printed with < or >, so it can't be stored as a number."
+
 #: apps/web/src/routes/_auth/settings/index.tsx
 msgid "Privacy & data"
 msgstr "Privacy & data"
@@ -15896,6 +16012,11 @@ msgstr "Range as printed"
 msgid "Range from {low} {unit}"
 msgstr "Range from {low} {unit}"
 
+#: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "Range on the report"
+msgstr "Range on the report"
+
 #. safety
 #: packages/api/src/presenters/labs.ts
 msgid "Range up to {high} {unit}"
@@ -15904,6 +16025,11 @@ msgstr "Range up to {high} {unit}"
 #: apps/web/src/components/energy-estimate-card.tsx
 msgid "Range: {range}. An arithmetic range, not a confidence interval."
 msgstr "Range: {range}. An arithmetic range, not a confidence interval."
+
+#. safety
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Ranges are the ones printed on your report."
+msgstr "Ranges are the ones printed on your report."
 
 #: apps/web/src/routes/_auth/workouts.tsx
 msgid "Rate"
@@ -15981,6 +16107,11 @@ msgstr "Read our <0>Terms</0>."
 msgid "Read the privacy policy"
 msgstr "Read the privacy policy"
 
+#: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "Read the report"
+msgstr "Read the report"
+
 #: packages/api/src/presenters/preventive-care.ts
 msgid "Read the source"
 msgstr "Read the source"
@@ -16022,9 +16153,22 @@ msgstr "Readiness score, overnight HRV, resting heart rate, sleep sessions and d
 msgid "Readiness, last 30 days"
 msgstr "Readiness, last 30 days"
 
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Reading reports needs an AI provider, and none is set up on this server."
+msgstr "Reading reports needs an AI provider, and none is set up on this server."
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Reading reports needs an AI provider, and none is set up on this server. Log each result by hand instead."
+msgstr "Reading reports needs an AI provider, and none is set up on this server. Log each result by hand instead."
+
 #: apps/native/components/direct-device-settings.tsx
 msgid "Reading step history…"
 msgstr "Reading step history…"
+
+#: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "Reading…"
+msgstr "Reading…"
 
 #: apps/native/app/(drawer)/(tabs)/index.tsx
 #: apps/native/components/direct-device-settings.tsx
@@ -16690,6 +16834,10 @@ msgstr "Restore tracker"
 msgid "Result"
 msgstr "Result"
 
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "Results"
+msgstr "Results"
+
 #: apps/native/app/log-lab-result.tsx
 #: apps/web/src/routes/_auth/records/labs.tsx
 msgid "Results for this marker are kept in this unit, exactly as you type them."
@@ -17264,6 +17412,11 @@ msgstr "Sauna"
 msgid "Save"
 msgstr "Save"
 
+#: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "Save {name}"
+msgstr "Save {name}"
+
 #: apps/web/src/components/billing-plan-view.tsx
 msgid "Save {percent}%"
 msgstr "Save {percent}%"
@@ -17577,6 +17730,7 @@ msgstr "Saving this also clears your birth year and sex."
 #: apps/native/app/edit-lab-range.tsx
 #: apps/native/app/log-lab-result.tsx
 #: apps/native/app/quick-log.tsx
+#: apps/native/app/scan-lab-report.tsx
 #: apps/native/components/blood-pressure-section.tsx
 #: apps/native/components/goal-editor.tsx
 #: apps/native/components/manual-sleep-section.tsx
@@ -17591,6 +17745,7 @@ msgstr "Saving this also clears your birth year and sex."
 #: apps/web/src/components/exercise-library.tsx
 #: apps/web/src/components/health-data-consent-prompt.tsx
 #: apps/web/src/components/lab-marker-history.tsx
+#: apps/web/src/components/lab-report-scan.tsx
 #: apps/web/src/components/log-food-sheet.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 #: apps/web/src/components/pain/pain-panel.tsx
@@ -17637,6 +17792,14 @@ msgstr "Scan {scanDate}"
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 msgid "Scan a barcode"
 msgstr "Scan a barcode"
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Scan a lab report"
+msgstr "Scan a lab report"
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Scan a report"
+msgstr "Scan a report"
 
 #: packages/api/src/presenters/food-lookup.ts
 msgid "Scan barcode"
@@ -17901,12 +18064,19 @@ msgstr "Send invitation"
 msgid "Send invite"
 msgstr "Send invite"
 
+#. safety
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "Send this file to {providerName} now."
+msgstr "Send this file to {providerName} now."
+
 #: apps/native/app/(drawer)/settings/telegram.tsx
 #: apps/web/src/components/telegram-channel.tsx
 msgid "Send this message to this server's Telegram bot:"
 msgstr "Send this message to this server's Telegram bot:"
 
 #. safety
+#. safety
+#: apps/native/app/scan-lab-report.tsx
 #: apps/web/src/components/food-draft-panel.tsx
 msgid "Send this photo to {providerName} now."
 msgstr "Send this photo to {providerName} now."
@@ -18124,6 +18294,7 @@ msgstr "Sets from {trainingFrom} to {trainingTo}"
 #: apps/native/app/(drawer)/settings/ai-apps.tsx
 #: apps/native/app/(drawer)/trackers/[trackerId].tsx
 #: apps/web/src/components/header.tsx
+#: apps/web/src/components/lab-report-scan.tsx
 #: apps/web/src/components/nav-links.ts
 #: apps/web/src/components/settings-back-link.tsx
 #: apps/web/src/components/user-menu.tsx
@@ -19503,6 +19674,18 @@ msgstr "Take {name} every day"
 msgid "Take a meal photo"
 msgstr "Take a meal photo"
 
+#: apps/native/app/scan-lab-report.tsx
+msgid "Take a photo of the report"
+msgstr "Take a photo of the report"
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Take a photo of your report and check each result before saving."
+msgstr "Take a photo of your report and check each result before saving."
+
+#: apps/native/app/scan-lab-report.tsx
+msgid "Take another photo"
+msgstr "Take another photo"
+
 #. safety
 #: packages/api/src/presenters/preventive-care.ts
 msgid "Take care: {cautions}"
@@ -19932,6 +20115,11 @@ msgstr "The estimate pauses when more than 3 of the last 7 days have no usable l
 msgid "The evidence-check library is off. Turn it on in the preventive-care settings to see it."
 msgstr "The evidence-check library is off. Turn it on in the preventive-care settings to see it."
 
+#. safety
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "The file is sent once, without its metadata, and nothing is stored until you save. The provider processes it under its own terms."
+msgstr "The file is sent once, without its metadata, and nothing is stored until you save. The provider processes it under its own terms."
+
 #: apps/native/components/complete-export-card.tsx
 msgid "The file was downloaded, but sharing is unavailable on this device."
 msgstr "The file was downloaded, but sharing is unavailable on this device."
@@ -20131,6 +20319,10 @@ msgstr "The progression settings are invalid, so the prescription stays the same
 msgid "The provider could not process this photo. It may not accept images. Nothing was saved."
 msgstr "The provider could not process this photo. It may not accept images. Nothing was saved."
 
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "The provider could not read this file. Try again, or try a photo."
+msgstr "The provider could not read this file. Try again, or try a photo."
+
 #. safety
 #: packages/api/src/presenters/food-draft.ts
 msgid "The provider processes it under its own terms. Nothing is stored here, and no nutrition values come from the reply."
@@ -20141,6 +20333,7 @@ msgid "The provider's reply could not be read, so nothing was guessed. Try again
 msgstr "The provider's reply could not be read, so nothing was guessed. Try again or use the on-server draft."
 
 #: packages/api/src/presenters/food-draft.ts
+#: packages/api/src/presenters/lab-report-draft.ts
 msgid "The provider's reply could not be read, so nothing was guessed. Try again."
 msgstr "The provider's reply could not be read, so nothing was guessed. Try again."
 
@@ -20492,6 +20685,14 @@ msgstr "This export is too large to prepare. Try the exports below."
 msgid "This feed no longer fills this tracker."
 msgstr "This feed no longer fills this tracker."
 
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "This file could not be read or cleaned, so nothing was sent. Try a photo of the page."
+msgstr "This file could not be read or cleaned, so nothing was sent. Try a photo of the page."
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "This file is larger than 10 MB. Choose a smaller one."
+msgstr "This file is larger than 10 MB. Choose a smaller one."
+
 #: packages/api/src/presenters/custom-foods.ts
 msgid "This food changed on another device"
 msgstr "This food changed on another device"
@@ -20680,6 +20881,10 @@ msgstr "This link is for a different OpenValens server than the one this phone u
 msgid "This link is not valid any more. Sign in and open Settings to change your notifications."
 msgstr "This link is not valid any more. Sign in and open Settings to change your notifications."
 
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "This marker is kept in another unit. Nothing is converted."
+msgstr "This marker is kept in another unit. Nothing is converted."
+
 #: packages/api/src/presenters/modules.ts
 msgid "This module is hidden. Turn it on in Settings › Modules."
 msgstr "This module is hidden. Turn it on in Settings › Modules."
@@ -20763,6 +20968,10 @@ msgstr "This server needs an update"
 #: apps/native/components/sign-in.tsx
 msgid "This server offers no sign-in method this app supports. Sign in on the web."
 msgstr "This server offers no sign-in method this app supports. Sign in on the web."
+
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "This server's AI provider reads photos only. Take a photo of the page instead."
+msgstr "This server's AI provider reads photos only. Take a photo of the page instead."
 
 #: apps/native/components/workout-session.tsx
 msgid "This session was deleted elsewhere. Discard the change to clear it."
@@ -21574,9 +21783,11 @@ msgstr "Unfinished sets will not be saved."
 #. safety
 #: apps/native/app/(drawer)/private-measurements.tsx
 #: apps/native/app/(drawer)/supplements.tsx
+#: apps/native/app/scan-lab-report.tsx
 #: apps/native/components/trackers/tracker-editor.tsx
 #: apps/web/src/components/food-draft-panel.tsx
 #: apps/web/src/components/lab-range-fields.tsx
+#: apps/web/src/components/lab-report-scan.tsx
 #: apps/web/src/components/log-food-sheet.tsx
 #: apps/web/src/components/trackers/tracker-editor.tsx
 #: apps/web/src/routes/_auth/-goal-editor.tsx
@@ -21842,6 +22053,10 @@ msgstr "Use a different email"
 msgid "Use a JPEG or PNG photo up to 10 MB."
 msgstr "Use a JPEG or PNG photo up to 10 MB."
 
+#: packages/api/src/presenters/lab-report-draft.ts
+msgid "Use a JPEG or PNG photo, or a PDF where offered, up to 10 MB."
+msgstr "Use a JPEG or PNG photo, or a PDF where offered, up to 10 MB."
+
 #: apps/native/app/server.tsx
 #: apps/native/components/server-choice.tsx
 msgid "Use an address such as https://health.example.org."
@@ -21942,7 +22157,9 @@ msgstr "Usually {amount}"
 
 #: apps/native/app/(drawer)/goals/[goalId].tsx
 #: apps/native/app/log-lab-result.tsx
+#: apps/native/app/scan-lab-report.tsx
 #: apps/native/components/goal-editor.tsx
+#: apps/web/src/components/lab-report-scan.tsx
 #: apps/web/src/routes/_auth/-goal-checkin-dialog.tsx
 #: apps/web/src/routes/_auth/goals.$goalId.tsx
 #: apps/web/src/routes/_auth/records/labs.tsx
@@ -23313,6 +23530,10 @@ msgstr "Your latest check-in for “{goalTitle}” reached the target you set."
 #: packages/email/src/templates/billing.tsx
 msgid "Your latest OpenValens Cloud payment didn’t go through."
 msgstr "Your latest OpenValens Cloud payment didn’t go through."
+
+#: apps/web/src/components/lab-report-scan.tsx
+msgid "Your markers"
+msgstr "Your markers"
 
 #: apps/native/components/onboarding/steps.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx

@@ -12,11 +12,7 @@ import type {
 } from "../contracts/lab-report-drafts";
 import { labMarkerCatalogEntry, labMarkerName } from "./lab-marker-catalog";
 import type { LabRangeDisplay } from "./labs";
-import {
-  labRangeFieldsFrom,
-  parseLabRangeFields,
-  type LabRangeFields,
-} from "./lab-range-input";
+import { labRangeFieldsFrom, parseLabRangeFields, type LabRangeFields } from "./lab-range-input";
 
 /**
  * A scanned lab report's draft (#654) as the member reviews it, shared by the
@@ -274,5 +270,8 @@ export const LAB_REPORT_COPY = Object.freeze({
     duplicate: msg`Already saved.`,
     unit_mismatch: msg`Not saved: the marker is kept in another unit.`,
     invalid: msg`Not saved: check the marker and range.`,
-  } satisfies Record<Exclude<SaveLabReportOutput["results"][number]["status"], "saved">, MessageDescriptor>,
+  } satisfies Record<
+    Exclude<SaveLabReportOutput["results"][number]["status"], "saved">,
+    MessageDescriptor
+  >,
 });

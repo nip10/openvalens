@@ -9,15 +9,15 @@ import {
   FOOD_LOGGER_CAPTURE_COPY as COPY,
   identifyCaptureCandidates,
 } from "@openvalens/api/presenters/food-logger-capture";
-import { isPayloadTooLarge, photoUploadProblem } from "@openvalens/api/photo-upload";
+import { isPayloadTooLarge } from "@openvalens/api/photo-upload";
 import { useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Camera, CameraView, type CameraView as CameraViewType } from "expo-camera";
-import { File } from "expo-file-system";
+import type { File } from "expo-file-system";
 import { Button } from "heroui-native";
 import { useEffect, useRef, useState } from "react";
-import { Linking, Switch, Text, TextInput, View } from "react-native";
+import { Switch, Text, TextInput, View } from "react-native";
 
+import { CameraCapture } from "@/components/camera-capture";
 import { client } from "@/utils/orpc";
 import { useThemeColor } from "@/utils/theme";
 
@@ -35,7 +35,6 @@ export interface FoodLoggerCaptureProps {
   onStatus?: (status: "ready" | "error") => void;
 }
 
-type CameraState = "idle" | "asking" | "ready" | "denied" | "unavailable" | "failed";
 type ParseRun = {
   id: number;
   transcript: string;
@@ -61,11 +60,7 @@ export function FoodLoggerCapture({
   const [textConsent, setTextConsent] = useState<string | null>(null);
   const [photoConsent, setPhotoConsent] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const [cameraActive, setCameraActive] = useState(false);
-  const [cameraReady, setCameraReady] = useState(false);
-  const [cameraState, setCameraState] = useState<CameraState>("idle");
   const [photo, setPhoto] = useState<File | null>(null);
-  const cameraRef = useRef<CameraViewType>(null);
   const sequence = useRef(0);
   const authority = useRef({ mode, available, canMutate });
   authority.current = { mode, available, canMutate };
@@ -158,9 +153,6 @@ export function FoodLoggerCapture({
     setTextConsent(null);
     setPhotoConsent(null);
     setPhoto(null);
-    setCameraActive(false);
-    setCameraReady(false);
-    setCameraState("idle");
   }, [mode, available, canMutate]);
   useEffect(() => {
     setTextConsent(null);
@@ -175,137 +167,24 @@ export function FoodLoggerCapture({
 
   if (!available) return null;
 
-  const openCamera = async () => {
-    if (
-      !authority.current.available ||
-      !authority.current.canMutate ||
-      authority.current.mode !== "photo"
-    )
-      return;
-    const id = ++sequence.current;
-    setCameraState("asking");
-    try {
-      if (!(await CameraView.isAvailableAsync())) {
-        if (isCurrent(id, "photo")) setCameraState("unavailable");
-        return;
-      }
-      if (!isCurrent(id, "photo")) return;
-      const permission = await Camera.requestCameraPermissionsAsync();
-      if (!isCurrent(id, "photo")) return;
-      if (!permission.granted) {
-        setCameraState("denied");
-        return;
-      }
-      setCameraReady(false);
-      setCameraActive(true);
-      setCameraState("ready");
-    } catch {
-      if (isCurrent(id, "photo")) setCameraState("unavailable");
-    }
-  };
-  const takePhoto = async () => {
-    if (
-      !authority.current.available ||
-      !authority.current.canMutate ||
-      authority.current.mode !== "photo" ||
-      !cameraReady ||
-      !cameraRef.current
-    )
-      return;
-    const id = sequence.current;
-    const camera = cameraRef.current;
-    try {
-      const result = await camera.takePictureAsync({ quality: 0.8 });
-      if (!isCurrent(id, "photo")) return;
-      setCameraActive(false);
-      if (!result?.uri) {
-        setCameraState("failed");
-        return;
-      }
-      const file = new File(result.uri);
-      const extension = result.uri
-        .split(/[?#]/, 1)[0]
-        ?.toLowerCase()
-        .match(/\.([a-z0-9]+)$/)?.[1];
-      const inferredType =
-        extension === "png"
-          ? "image/png"
-          : extension === "jpg" || extension === "jpeg"
-            ? "image/jpeg"
-            : "";
-      const type = file.type || inferredType;
-      if (photoUploadProblem({ size: file.size, type })) {
-        report(i18n._(PHOTO_DRAFT_COPY.status.invalid_photo), "error");
-        return;
-      }
-      setPhoto(file);
-      setPhotoConsent(null);
-      setStatus(null);
-    } catch {
-      if (isCurrent(id, "photo")) {
-        setCameraActive(false);
-        setCameraState("failed");
-      }
-    }
-  };
-
   if (mode === "photo")
     return (
       <View className="gap-3 rounded-2xl border border-rule bg-sheet p-4">
         <Text className="font-display text-lg font-medium text-ink">
           {i18n._(PHOTO_DRAFT_COPY.intro)}
         </Text>
-        {cameraActive ? (
-          <View className="gap-3">
-            <CameraView
-              ref={cameraRef}
-              style={{ height: 280, borderRadius: 16, overflow: "hidden" }}
-              facing="back"
-              onCameraReady={() => {
-                if (
-                  authority.current.mode === "photo" &&
-                  authority.current.available &&
-                  authority.current.canMutate
-                )
-                  setCameraReady(true);
-              }}
-              onMountError={() => {
-                if (authority.current.mode === "photo" && authority.current.available) {
-                  setCameraActive(false);
-                  setCameraState("failed");
-                }
-              }}
-            />
-            <Button isDisabled={!cameraReady || !canMutate} onPress={() => void takePhoto()}>
-              <Button.Label>{i18n._(COPY.takePhotoAction)}</Button.Label>
-            </Button>
-          </View>
-        ) : (
-          <Button
-            isDisabled={!canMutate || cameraState === "asking"}
-            onPress={() => void openCamera()}
-          >
-            <Button.Label>
-              {i18n._(cameraState === "asking" ? COPY.cameraOpening : COPY.takePhoto)}
-            </Button.Label>
-          </Button>
-        )}
-        {cameraState === "denied" ? (
-          <View className="gap-2">
-            <Text accessibilityLiveRegion="polite">{i18n._(COPY.cameraDenied)}</Text>
-            <Button
-              isDisabled={!canMutate}
-              onPress={() => {
-                if (authority.current.canMutate) void Linking.openSettings();
-              }}
-            >
-              <Button.Label>{i18n._(COPY.openSettings)}</Button.Label>
-            </Button>
-          </View>
-        ) : null}
-        {cameraState === "unavailable" || cameraState === "failed" ? (
-          <Text accessibilityLiveRegion="polite">{i18n._(COPY.cameraUnavailable)}</Text>
-        ) : null}
+        {/* A new camera for each screen state, so a photo never lands in another. */}
+        <CameraCapture
+          key={`${available}-${canMutate}`}
+          disabled={!canMutate}
+          startLabel={i18n._(COPY.takePhoto)}
+          onPhoto={(file) => {
+            setPhoto(file);
+            setPhotoConsent(null);
+            setStatus(null);
+          }}
+          onInvalid={() => report(i18n._(PHOTO_DRAFT_COPY.status.invalid_photo), "error")}
+        />
         {photo ? (
           <View className="gap-2">
             <Text>{i18n._(COPY.photoReady)}</Text>

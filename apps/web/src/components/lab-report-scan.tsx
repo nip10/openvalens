@@ -200,7 +200,11 @@ export function LabReportScanDialog({
         <div className="grid gap-4">
           <div className="grid gap-1.5">
             <Label htmlFor="lab-report-file" className="text-sm font-medium">
-              {info.pdf ? <Trans>Photo or PDF, up to 10 MB</Trans> : <Trans>Photo, up to 10 MB</Trans>}
+              {info.pdf ? (
+                <Trans>Photo or PDF, up to 10 MB</Trans>
+              ) : (
+                <Trans>Photo, up to 10 MB</Trans>
+              )}
             </Label>
             <Input
               id="lab-report-file"
@@ -329,7 +333,10 @@ export function LabReportReview({
             .join(" · ")}
         </p>
       ) : null}
-      <ul className="grid divide-y divide-rule rounded-2xl border border-rule" aria-label={t`Results`}>
+      <ul
+        className="grid divide-y divide-rule rounded-2xl border border-rule"
+        aria-label={t`Results`}
+      >
         {rows.map((row) => (
           <ReviewRow
             key={row.id}
@@ -434,7 +441,9 @@ function ReviewRow({
       <div className="flex items-center gap-1">
         <span className="num text-right font-display text-lg font-medium whitespace-nowrap">
           {row.value || row.valueText}
-          {row.unit ? <span className="ml-1 text-sm font-normal text-ink-3">{row.unit}</span> : null}
+          {row.unit ? (
+            <span className="ml-1 text-sm font-normal text-ink-3">{row.unit}</span>
+          ) : null}
         </span>
         <Button
           variant="ghost"
@@ -470,7 +479,11 @@ function LabReportRowDialog({
   onApply: (row: LabReportReviewRow) => void;
 }) {
   return (
-    <FormDialog open={row !== null} onOpenChange={(open) => !open && onClose()} title={row?.printedName ?? ""}>
+    <FormDialog
+      open={row !== null}
+      onOpenChange={(open) => !open && onClose()}
+      title={row?.printedName ?? ""}
+    >
       {row ? <RowEditor key={row.id} row={row} markers={markers} onApply={onApply} /> : null}
     </FormDialog>
   );
@@ -487,11 +500,10 @@ function RowEditor({
 }) {
   const { t, i18n } = useLingui();
   const [next, setNext] = useState(row);
-  const newName =
-    (row.marker.kind === "new" ? row.marker.name : row.printedName).slice(
-      0,
-      CUSTOM_LAB_MARKER_LIMITS.name,
-    );
+  const newName = (row.marker.kind === "new" ? row.marker.name : row.printedName).slice(
+    0,
+    CUSTOM_LAB_MARKER_LIMITS.name,
+  );
   const have = new Set(markers.map((marker) => marker.code.replace(/^blood_marker_/, "")));
   const catalogGroups = groupLabMarkersByPanel(
     LAB_MARKER_CATALOG.filter((entry) => !have.has(entry.code)),
@@ -515,6 +527,7 @@ function RowEditor({
     if (marker) setNext({ ...next, marker });
   };
   const markerLabel = labReportMarkerName(i18n, next.marker);
+  const keptUnit = next.marker.kind === "existing" ? next.marker.unit : null;
 
   return (
     <form
@@ -566,9 +579,9 @@ function RowEditor({
             ) : null}
           </SelectContent>
         </Select>
-        {next.marker.kind === "existing" && next.marker.unit ? (
+        {keptUnit ? (
           <span className="text-sm text-ink-3">
-            <Trans>Kept in {next.marker.unit}</Trans>
+            <Trans>Kept in {keptUnit}</Trans>
           </span>
         ) : null}
       </div>

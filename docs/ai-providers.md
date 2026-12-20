@@ -92,12 +92,17 @@ llama.cpp needs `--jinja`. So:
   unparseable result must never be persisted.
 - **Insights** use plain text.
 
+**Documents.** Extraction can send one image or one PDF with the prompt. A PDF
+(a scanned lab report, [lab-report-drafts.md](lab-report-drafts.md)) is sent only to
+`anthropic`; OpenAI-compatible endpoints get photos only, since most local
+servers do not read PDFs.
+
 No code sets `temperature`, `top_p` or `top_k`: Claude 4.7+ rejects non-default
 sampling values.
 
 ## Monthly usage cap
 
-Every AI call (Coach chat, extraction, insights, food drafts) is recorded per
+Every AI call (Coach chat, extraction, insights, food drafts, lab report scans) is recorded per
 person per calendar month (UTC) in `ai_usage_month`: input, output and cached
 input tokens as the provider reports them, the estimated cost and the number
 of provider calls. Only counts are stored and logged, never a prompt, a reply
