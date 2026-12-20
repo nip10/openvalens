@@ -6,9 +6,24 @@ import {
   listLabMarkerLatest,
   setLabReferenceRange,
 } from "@openvalens/labs";
+import { createStructuredLogger } from "@openvalens/observability";
 import { z } from "zod";
 
+import {
+  labReportScanProviderOutput,
+  saveLabReportInput,
+  saveLabReportOutput,
+  scanLabReportInput,
+  scanLabReportOutput,
+} from "../contracts/lab-report-drafts";
 import { permissionedProcedure, raiseApiError, validateInput } from "../index";
+import {
+  createLabReportDraftService,
+  describeLabReportProvider,
+  hasLabReportAiConsent,
+  LabReportDraftError,
+} from "../lab-report-drafts";
+import { requireProfileOwner } from "../wellness-profile";
 import {
   CUSTOM_LAB_MARKER_LIMITS,
   customLabMarkerCode,
@@ -44,6 +59,19 @@ import { LAB_RANGE_TEXT_MAX, labRangeProblem } from "../presenters/lab-range-inp
  *   its first result (#642): one from the shared catalog or one the member
  *   names, in the unit their lab prints (the catalog only suggests units). An
  *   existing marker comes back unchanged (`created: false`).
+ *
+ * - `labs.reportScanProvider` — read; which AI provider and host a scanned
+ *   report would go to, whether it reads PDFs, and whether AI is on (#654).
+ *
+ * - `labs.scanReport` — `records` with `write`, class `ai`. Reads a photo or
+ *   PDF of a lab report into a draft (`lab-report-drafts.ts`). The file is
+ *   cleaned of its metadata, sent once to the provider the member just
+ *   confirmed and dropped; the draft is not stored. The member's own session
+ *   only, never an impersonated one.
+ *
+ * - `labs.saveReport` — write; saves the rows the member kept from a draft,
+ *   each in its marker's own unit with the range from the report. A marker
+ *   they don't have yet is added in the unit printed.
  *
  * Markers with no readings yet are included with `latestValue = null` so
  * the UI can show an empty state per marker. Org/user are taken
@@ -158,6 +186,20 @@ const addMarkerOutput = z.object({
   created: z.boolean(),
 });
 
+const logger = createStructuredLogger({ level: "info" });
+const defaultReportService = createLabReportDraftService();
+const empty = z.strictObject({});
+
+/** The member's own session; an impersonated one sends nothing to a provider. */
+function reportScope(context: {
+  session: Parameters<typeof requireProfileOwner>[0];
+  authz: { activeOrganizationId: string; user: { id: string } };
+}) {
+  if (requireProfileOwner(context.session) !== context.authz.user.id)
+    throw raiseApiError("PERMISSION_DENIED", "You do not have permission to perform this action.");
+  return { organizationId: context.authz.activeOrganizationId, userId: context.authz.user.id };
+}
+
 export const labsRouter = {
   latest: permissionedProcedure({ resource: "records", action: "read" })
     .use(validateInput(latestInput))
@@ -253,5 +295,63 @@ export const labsRouter = {
         });
       }
       return row;
+    }),
+  reportScanProvider: permissionedProcedure({ resource: "records", action: "read" })
+    .use(validateInput(empty))
+    .input(empty)
+    .output(labReportScanProviderOutput)
+    .handler(async ({ context }) => {
+      const provider = describeLabReportProvider(context.aiConfig);
+      return {
+        ...provider,
+        consented: provider.available
+          ? await hasLabReportAiConsent(context.db, {
+              organizationId: context.authz.activeOrganizationId,
+              userId: context.authz.user.id,
+            })
+          : false,
+      };
+    }),
+  scanReport: permissionedProcedure({ resource: "records", action: "write" })
+    .use(validateInput(scanLabReportInput))
+    .input(scanLabReportInput)
+    .output(scanLabReportOutput)
+    .handler(async ({ context, input }) => {
+      const scope = reportScope(context);
+      const service = context.labReportDraftService ?? defaultReportService;
+      try {
+        const { kind, ...result } = await service.scan(context.db, scope, input, {
+          config: context.aiConfig,
+          rateLimiter: context.aiRateLimiter,
+          usage: { meter: context.aiUsage, correlationId: context.correlationId },
+        });
+        // The outcome only: never the file, the names or the values.
+        logger.info("labs.report_scan", {
+          correlationId: context.correlationId,
+          kind,
+          status: result.status,
+          rows: result.rows.length,
+        });
+        return result;
+      } catch (error) {
+        if (error instanceof LabReportDraftError)
+          throw error.code === "AI_DISABLED"
+            ? raiseApiError("AI_DISABLED", "AI processing is disabled by org policy.")
+            : raiseApiError("RATE_LIMITED", "AI usage limit reached. Try again later.");
+        throw error;
+      }
+    }),
+  saveReport: permissionedProcedure({ resource: "records", action: "write" })
+    .use(validateInput(saveLabReportInput))
+    .input(saveLabReportInput)
+    .output(saveLabReportOutput)
+    .handler(async ({ context, input }) => {
+      const service = context.labReportDraftService ?? defaultReportService;
+      return service.save(
+        context.db,
+        { organizationId: context.authz.activeOrganizationId, userId: context.authz.user.id },
+        input,
+        context.correlationId,
+      );
     }),
 };

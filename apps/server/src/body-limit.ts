@@ -61,6 +61,7 @@ export const UPLOAD_MAX_BODY_BYTES = PHOTO_UPLOAD_MAX_BYTES + 1024 * 1024;
 export const UPLOAD_ROUTE_PATHS: readonly string[] = [
   "/rpc/privateBody/uploadPhoto",
   "/rpc/nutritionFoodDrafts/parsePhoto",
+  "/rpc/labs/scanReport",
 ];
 
 /**

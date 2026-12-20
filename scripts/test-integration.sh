@@ -53,6 +53,7 @@ SUITES=(
   "AI_CHAT_TEST_DATABASE_URL|ai_chat_test|packages/api/src/routers/ai.integration.test.ts"
   "LABS_TEST_DATABASE_URL|labs_test|packages/labs/src/queries.integration.test.ts"
   "LABS_ROUTER_TEST_DATABASE_URL|labs_router_test|packages/api/src/routers/labs.integration.test.ts"
+  "LAB_REPORT_TEST_DATABASE_URL|lab_report_test|packages/api/src/routers/lab-report-drafts.integration.test.ts"
   "AI_TOOLS_TEST_DATABASE_URL|ai_tools_test|packages/ai/src/tools/health-tools.integration.test.ts"
   "AI_REMAINING_TOOLS_TEST_DATABASE_URL|ai_remaining_tools_test|packages/ai/src/tools/remaining-tools.integration.test.ts"
   "AI_USAGE_TEST_DATABASE_URL|ai_usage_test|packages/ai/src/usage-store.integration.test.ts"
