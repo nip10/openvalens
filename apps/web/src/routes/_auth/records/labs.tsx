@@ -19,6 +19,11 @@ import {
   type LabRangeDisplay,
 } from "@openvalens/api/presenters/labs";
 import {
+  EMPTY_LAB_RANGE_FIELDS,
+  labRangePayload,
+  parseLabRangeFields,
+} from "@openvalens/api/presenters/lab-range-input";
+import {
   defaultObservedAt,
   makeManualEntryHash,
   parseManualEntryValue,
@@ -47,6 +52,7 @@ import { LabMarkerHistoryDialog } from "@/components/lab-marker-history";
 
 import { DecimalHint } from "@/components/decimal-hint";
 import { FormDialog } from "@/components/form-dialog";
+import { LabRangeInputs } from "@/components/lab-range-fields";
 import { EmptyState, ErrorState, Page, PageHeader, Section, StatusPill } from "@/components/page";
 import { useLogDialog } from "@/components/quick-log/log-launcher";
 import { SyncStatusBadge } from "@/components/sync-status-badge";
@@ -88,6 +94,10 @@ const OTHER_UNIT = "__other";
  * result, #642) is added from the catalog or by name, with the unit printed
  * on the member's report. No unit is preselected when there is a choice:
  * the value is stored in the unit picked, as typed.
+ *
+ * The reference range printed on the report is optional (#640): low, high or
+ * the range as printed, in the marker's unit, stored like an AI app's range
+ * (`refRangeSource: "report"`).
  */
 export function AddReadingForm({
   markers,
@@ -102,6 +112,7 @@ export function AddReadingForm({
   const marker = adding ? undefined : markers.find((option) => option.code === markerCode);
   const [value, setValue] = useState("");
   const [observedAt, setObservedAt] = useState(defaultObservedAt);
+  const [rangeFields, setRangeFields] = useState(EMPTY_LAB_RANGE_FIELDS);
 
   // The marker being added.
   const [catalogCode, setCatalogCode] = useState("");
@@ -134,6 +145,7 @@ export function AddReadingForm({
   const reset = () => {
     setValue("");
     setObservedAt(defaultObservedAt());
+    setRangeFields(EMPTY_LAB_RANGE_FIELDS);
   };
 
   const save = useMutation(
@@ -150,10 +162,11 @@ export function AddReadingForm({
   const field = { min: 0, max: 100_000 } as const;
   const numeric = parseManualEntryValue(field, value, i18n.locale);
   const pending = save.isPending || addMarker.isPending;
-  const ready = numeric !== null && (adding ? newMarkerReady : marker !== undefined);
+  const range = parseLabRangeFields(rangeFields, i18n.locale);
+  const ready = numeric !== null && range.ok && (adding ? newMarkerReady : marker !== undefined);
 
   const submit = async () => {
-    if (numeric === null || !ready) return;
+    if (numeric === null || !ready || !range.ok) return;
     let code = marker?.code;
     if (adding) {
       const added = await addMarker
@@ -172,6 +185,7 @@ export function AddReadingForm({
       observedAt,
       valueNumeric: numeric,
       dedupeHash: makeManualEntryHash(code as never, observedAt, numeric),
+      ...(range.range ? { payload: labRangePayload(range.range) } : {}),
     });
   };
 
@@ -339,6 +353,13 @@ export function AddReadingForm({
           />
         </div>
       </div>
+      <LabRangeInputs
+        id="lab-range"
+        value={rangeFields}
+        onChange={setRangeFields}
+        unit={unit}
+        error={range.ok ? null : range.error}
+      />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={!ready || pending}>
           {pending ? <Trans>Saving…</Trans> : <Trans>Save</Trans>}
@@ -723,7 +744,11 @@ function LabsPage() {
         </>
       )}
 
-      <LabMarkerHistoryDialog marker={openMarker} onClose={() => setOpenMarker(null)} />
+      <LabMarkerHistoryDialog
+        marker={openMarker}
+        onClose={() => setOpenMarker(null)}
+        onChanged={() => void markers.refetch()}
+      />
 
       <LabResultDialog
         markers={list}

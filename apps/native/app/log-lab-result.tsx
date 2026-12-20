@@ -8,6 +8,11 @@ import {
 } from "@openvalens/api/presenters/lab-marker-catalog";
 import { groupLabMarkersByPanel, LAB_PANEL_LABELS } from "@openvalens/api/presenters/labs";
 import {
+  EMPTY_LAB_RANGE_FIELDS,
+  labRangePayload,
+  parseLabRangeFields,
+} from "@openvalens/api/presenters/lab-range-input";
+import {
   defaultObservedAt,
   makeManualEntryHash,
   parseManualEntryValue,
@@ -23,6 +28,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DISPLAY_MAX_FONT_SCALE, Icon, Sheet } from "@/components/bloom";
 import { DecimalHint } from "@/components/decimal-hint";
+import { LabRangeInputs } from "@/components/lab-range-inputs";
 import { SelectField } from "@/components/select-field";
 import { enqueueMetricSample, useCacheFirst } from "@/lib/offline/sync";
 import { orpc } from "@/utils/orpc";
@@ -42,7 +48,8 @@ const INPUT_CLASS =
  * form. There is no default marker, and no unit is preselected when there is
  * a choice: a value saved to the wrong marker or unit reads as a real result.
  * A marker the workspace doesn't have yet is added from the catalog or by
- * name first, with the unit printed on the member's report.
+ * name first, with the unit printed on the member's report. The reference
+ * range printed on the report is optional (#640), stored like an AI app's.
  */
 export default function LogLabResultRoute() {
   const { t, i18n } = useLingui();
@@ -104,6 +111,8 @@ export default function LogLabResultRoute() {
   const [observedAt, setObservedAt] = useState(defaultObservedAt());
   const field = { min: 0, max: 100_000 } as const;
   const numeric = parseManualEntryValue(field, value, i18n.locale);
+  const [rangeFields, setRangeFields] = useState(EMPTY_LAB_RANGE_FIELDS);
+  const range = parseLabRangeFields(rangeFields, i18n.locale);
 
   const done = () => {
     void queryClient.invalidateQueries({ queryKey: orpc.labs.key() });
@@ -118,10 +127,10 @@ export default function LogLabResultRoute() {
   );
   const addMarker = useMutation(orpc.labs.addMarker.mutationOptions());
   const pending = save.isPending || addMarker.isPending;
-  const ready = numeric !== null && (adding ? newMarkerReady : marker !== undefined);
+  const ready = numeric !== null && range.ok && (adding ? newMarkerReady : marker !== undefined);
 
   const submit = async () => {
-    if (numeric === null || !ready) return;
+    if (numeric === null || !ready || !range.ok) return;
     let code = marker?.code;
     if (adding) {
       const added = await addMarker
@@ -140,6 +149,7 @@ export default function LogLabResultRoute() {
       observedAt,
       valueNumeric: numeric,
       dedupeHash: makeManualEntryHash(code as never, observedAt, numeric),
+      ...(range.range ? { payload: labRangePayload(range.range) } : {}),
     });
   };
 
@@ -291,6 +301,12 @@ export default function LogLabResultRoute() {
           />
           <DecimalHint value={value} />
         </View>
+        <LabRangeInputs
+          value={rangeFields}
+          onChange={setRangeFields}
+          unit={unit}
+          error={range.ok ? null : range.error}
+        />
         <View className="gap-2">
           <Text className="font-sans text-sm text-ink-3">{t`Observed at`}</Text>
           <TextInput

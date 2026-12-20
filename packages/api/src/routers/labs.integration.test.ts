@@ -40,6 +40,8 @@ async function migrate(db: Database): Promise<void> {
 const MEMBERS: Record<string, { org: string; role: string }> = {
   "user-a": { org: "org-a", role: "owner" },
   "user-b": { org: "org-b", role: "owner" },
+  // A second member of workspace A (#640: only the member who saved a result edits its range).
+  "user-c": { org: "org-a", role: "member" },
 };
 
 function actorOf(headers: Headers): string {
@@ -157,11 +159,13 @@ describe.skipIf(!url)("labs.latest reference ranges against disposable PostgreSQ
     await migrate(db);
     await db.execute(
       sql.raw(`
-      insert into "user" (id, email) values ('user-a', 'a@example.test'), ('user-b', 'b@example.test');
+      insert into "user" (id, email) values
+        ('user-a', 'a@example.test'), ('user-b', 'b@example.test'), ('user-c', 'c@example.test');
       insert into organization (id, name, slug) values
         ('org-a', 'Record A', 'record-a'), ('org-b', 'Record B', 'record-b');
       insert into member (id, organization_id, user_id, role) values
-        ('m-user-a', 'org-a', 'user-a', 'owner'), ('m-user-b', 'org-b', 'user-b', 'owner');
+        ('m-user-a', 'org-a', 'user-a', 'owner'), ('m-user-b', 'org-b', 'user-b', 'owner'),
+        ('m-user-c', 'org-a', 'user-c', 'member');
       insert into metric_definition (organization_id, code, display_name, category, unit, value_type, aggregation_default) values
         ('org-a', 'blood_marker_vitamin_d', 'Vitamin D', 'labs', 'ng/mL', 'number', 'latest'),
         ('org-a', 'blood_marker_hs_crp', 'hs-CRP', 'labs', 'mg/L', 'number', 'latest'),
@@ -256,7 +260,13 @@ describe.skipIf(!url)("labs.latest reference ranges against disposable PostgreSQ
     code: string;
     displayName: string;
     unit: string | null;
-    readings: { sampledAt: string; value: number; referenceRange: Marker["referenceRange"] }[];
+    readings: {
+      id: number;
+      sampledAt: string;
+      value: number;
+      referenceRange: Marker["referenceRange"];
+      editable: boolean;
+    }[];
     truncated: boolean;
   } | null;
 
@@ -269,14 +279,18 @@ describe.skipIf(!url)("labs.latest reference ranges against disposable PostgreSQ
       unit: "ng/mL",
       readings: [
         {
+          id: expect.any(Number),
           sampledAt: "2026-01-14T08:15:00.000Z",
           value: 19,
           referenceRange: { low: 20, high: 80, text: null, unit: "ng/mL" },
+          editable: true,
         },
         {
+          id: expect.any(Number),
           sampledAt: "2026-10-08T08:15:00.000Z",
           value: 41,
           referenceRange: { low: 30, high: 100, text: "30–100", unit: "ng/mL" },
+          editable: true,
         },
       ],
       truncated: false,
@@ -390,5 +404,186 @@ describe.skipIf(!url)("labs.latest reference ranges against disposable PostgreSQ
       "user-b",
     );
     expect(noUnit.status).toBe(400);
+  });
+
+  // ── #640: the range printed on the report, typed in and edited ──────────
+
+  type RangeSet = { id: number; code: string; referenceRange: Marker["referenceRange"] };
+  const historyOf = async (code: string, user = "user-a") => {
+    const result = await call<History>("labs/history", { code }, user);
+    expect(result.status).toBe(200);
+    return result.body!.readings;
+  };
+  const report = (range: { low: number | null; high: number | null; text: string | null }) => ({
+    refRangeLow: range.low,
+    refRangeHigh: range.high,
+    refRangeText: range.text,
+    refRangeSource: "report",
+  });
+
+  test("a result typed in with its report range keeps it, labelled as the report's", async () => {
+    const logged = await ingest(
+      "blood_marker_glucose",
+      "2026-11-20T08:00:00.000Z",
+      101,
+      report({ low: 70, high: 99, text: null }),
+    );
+    expect(logged.status).toBe(200);
+    const readings = await historyOf("blood_marker_glucose");
+    expect(readings.at(-1)).toMatchObject({
+      value: 101,
+      referenceRange: { low: 70, high: 99, text: null, unit: "mg/dL" },
+      editable: true,
+    });
+    const [row] = (
+      await db.execute(
+        sql`select metadata_json->>'refRangeSource' as source from metric_sample where id = ${readings.at(-1)!.id}`,
+      )
+    ).rows as { source: string }[];
+    expect(row?.source).toBe("report");
+  });
+
+  test("refuses a report range with the low above the high, or one that says nothing", async () => {
+    const order = await ingest(
+      "blood_marker_glucose",
+      "2026-11-21T08:00:00.000Z",
+      90,
+      report({ low: 99, high: 70, text: null }),
+    );
+    expect(order.status).toBe(400);
+    const empty = await ingest(
+      "blood_marker_glucose",
+      "2026-11-21T08:00:00.000Z",
+      90,
+      report({ low: null, high: null, text: null }),
+    );
+    expect(empty.status).toBe(400);
+    const notNumber = await ingest("blood_marker_glucose", "2026-11-21T08:00:00.000Z", 90, {
+      refRangeLow: "70",
+      refRangeSource: "report",
+    });
+    expect(notNumber.status).toBe(400);
+    const otherSource = await ingest("blood_marker_glucose", "2026-11-21T08:00:00.000Z", 90, {
+      refRangeLow: 70,
+      refRangeSource: "guess",
+    });
+    expect(otherSource.status).toBe(400);
+  });
+
+  test("setReferenceRange changes only the range of the member's result, and audits it", async () => {
+    const [reading] = await historyOf("blood_marker_ferritin");
+    const set = await call<RangeSet>("labs/setReferenceRange", {
+      id: reading!.id,
+      range: { low: 30, high: 400, text: " 30 – 400 " },
+    });
+    expect(set.status).toBe(200);
+    expect(set.body).toEqual({
+      id: reading!.id,
+      code: "blood_marker_ferritin",
+      referenceRange: { low: 30, high: 400, text: "30 – 400", unit: "ng/mL" },
+    });
+    const after = await historyOf("blood_marker_ferritin");
+    expect(after[0]).toMatchObject({
+      id: reading!.id,
+      sampledAt: reading!.sampledAt,
+      value: reading!.value,
+      referenceRange: { low: 30, high: 400, text: "30 – 400" },
+    });
+    // The other reading is untouched.
+    expect(after[1]?.referenceRange).toBeNull();
+    const [audit] = (
+      await db.execute(
+        sql`select count(*)::int as n from access_audit_log where target_type = 'metric_sample' and target_id = ${String(reading!.id)} and event_type = 'RECORD_UPDATED'`,
+      )
+    ).rows as { n: number }[];
+    expect(audit?.n).toBe(1);
+  });
+
+  test("setReferenceRange takes a text-only range and replaces the old bounds", async () => {
+    const [reading] = await historyOf("blood_marker_ferritin");
+    const set = await call<RangeSet>("labs/setReferenceRange", {
+      id: reading!.id,
+      range: { low: null, high: null, text: "> 30" },
+    });
+    expect(set.body?.referenceRange).toEqual({
+      low: null,
+      high: null,
+      text: "> 30",
+      unit: "ng/mL",
+    });
+  });
+
+  test("setReferenceRange with null clears the range", async () => {
+    const readings = await historyOf("blood_marker_ferritin");
+    const cleared = await call<RangeSet>("labs/setReferenceRange", {
+      id: readings[0]!.id,
+      range: null,
+    });
+    expect(cleared.status).toBe(200);
+    expect(cleared.body?.referenceRange).toBeNull();
+    expect((await historyOf("blood_marker_ferritin"))[0]?.referenceRange).toBeNull();
+    // Labs shows the latest reading's range, which an older reading's edit leaves alone.
+    expect((await latest()).get("blood_marker_ferritin")?.referenceRange).toBeNull();
+  });
+
+  test("setReferenceRange on the latest result shows on Labs", async () => {
+    const readings = await historyOf("blood_marker_ferritin");
+    await call<RangeSet>("labs/setReferenceRange", {
+      id: readings.at(-1)!.id,
+      range: { low: 15, high: 150, text: null },
+    });
+    expect((await latest()).get("blood_marker_ferritin")?.referenceRange).toEqual({
+      low: 15,
+      high: 150,
+      text: null,
+      unit: "ng/mL",
+    });
+  });
+
+  test("setReferenceRange refuses a low above the high, an empty range and extra keys", async () => {
+    const [reading] = await historyOf("blood_marker_ferritin");
+    const order = await call("labs/setReferenceRange", {
+      id: reading!.id,
+      range: { low: 10, high: 5, text: null },
+    });
+    expect(order.status).toBe(400);
+    const empty = await call("labs/setReferenceRange", {
+      id: reading!.id,
+      range: { low: null, high: null, text: "  " },
+    });
+    expect(empty.status).toBe(400);
+    const extra = await call("labs/setReferenceRange", {
+      id: reading!.id,
+      range: { low: 1, high: 2, text: null },
+      organizationId: "org-b",
+    });
+    expect(extra.status).toBe(400);
+  });
+
+  test("setReferenceRange never reaches another workspace's or another member's result", async () => {
+    const [otherOrg] = await historyOf("blood_marker_vitamin_d", "user-b");
+    const crossTenant = await call("labs/setReferenceRange", {
+      id: otherOrg!.id,
+      range: { low: 1, high: 3, text: null },
+    });
+    expect(crossTenant.status).toBe(404);
+    expect((await historyOf("blood_marker_vitamin_d", "user-b"))[0]?.referenceRange).toMatchObject({
+      low: 1,
+      high: 2,
+    });
+
+    // Same workspace, saved by user-a: user-c sees it, cannot edit it.
+    const seen = await historyOf("blood_marker_hs_crp", "user-c");
+    expect(seen[0]?.editable).toBe(false);
+    const notTheirs = await call(
+      "labs/setReferenceRange",
+      { id: seen[0]!.id, range: null },
+      "user-c",
+    );
+    expect(notTheirs.status).toBe(404);
+    expect((await historyOf("blood_marker_hs_crp"))[0]?.referenceRange?.text).toBe("< 0.30");
+
+    const missing = await call("labs/setReferenceRange", { id: 999_999, range: null });
+    expect(missing.status).toBe(404);
   });
 });

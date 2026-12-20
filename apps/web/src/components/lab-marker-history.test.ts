@@ -51,4 +51,36 @@ describe("labHistoryRows", () => {
     expect(row?.value).toBeCloseTo(5, 1);
     expect(row?.position).toBe("within");
   });
+
+  test("keeps the stored range and who may edit it, whatever the display unit (#640)", () => {
+    const stored = { low: 70, high: 99, text: null, unit: "mg/dL" };
+    const [mine, theirs] = labHistoryRows(
+      marker,
+      [
+        {
+          id: 7,
+          sampledAt: "2026-06-10T08:00:00.000Z",
+          value: 92,
+          referenceRange: stored,
+          editable: true,
+        },
+        {
+          id: 8,
+          sampledAt: "2026-07-10T08:00:00.000Z",
+          value: 95,
+          referenceRange: null,
+          editable: false,
+        },
+      ],
+      "mmol_l",
+    );
+    expect(mine).toMatchObject({ id: 7, editable: true, storedRange: stored, unit: "mmol/L" });
+    expect(theirs).toMatchObject({ id: 8, editable: false, storedRange: null });
+    const [noId] = labHistoryRows(
+      marker,
+      [{ sampledAt: "2026-06-10T08:00:00.000Z", value: 92, referenceRange: null, editable: true }],
+      "as_reported",
+    );
+    expect(noId?.editable).toBe(false);
+  });
 });

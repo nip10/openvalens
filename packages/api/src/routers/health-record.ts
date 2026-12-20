@@ -6,6 +6,7 @@ import {
 } from "@openvalens/health-record";
 import { z } from "zod";
 import { permissionedProcedure, raiseApiError, validateInput } from "../index";
+import { labRangeProblem } from "../presenters/lab-range-input";
 
 /**
  * Health-record oRPC ingest surface (Issue #17 — bounded ingest write
@@ -69,6 +70,50 @@ const metricSampleInputSchema = z
         message: "Sample must include valueNumeric or valueString.",
         path: ["valueNumeric"],
       });
+    }
+    // A lab result's range labelled as the report's (#640) is checked like an
+    // AI app's: numbers or null, text up to the stored length, low <= high.
+    const payload = value.payload;
+    if (payload && payload.refRangeSource !== undefined) {
+      const bound = (key: "refRangeLow" | "refRangeHigh") => {
+        const raw = payload[key];
+        if (raw === undefined || raw === null) return null;
+        if (typeof raw === "number" && Number.isFinite(raw)) return raw;
+        ctx.addIssue({
+          code: "custom",
+          message: `${key} must be a number.`,
+          path: ["payload", key],
+        });
+        return null;
+      };
+      const text = payload.refRangeText;
+      if (text !== undefined && text !== null && typeof text !== "string")
+        ctx.addIssue({
+          code: "custom",
+          message: "refRangeText must be text.",
+          path: ["payload", "refRangeText"],
+        });
+      const problem =
+        payload.refRangeSource === "report"
+          ? labRangeProblem({
+              low: bound("refRangeLow"),
+              high: bound("refRangeHigh"),
+              text: typeof text === "string" ? text : null,
+            })
+          : "source";
+      if (problem)
+        ctx.addIssue({
+          code: "custom",
+          message:
+            problem === "source"
+              ? 'refRangeSource must be "report".'
+              : problem === "order"
+                ? "The reference range's low is above its high."
+                : problem === "text"
+                  ? "The reference range text is too long."
+                  : "Give the reference range's low, high or text.",
+          path: ["payload", "refRangeSource"],
+        });
     }
   });
 

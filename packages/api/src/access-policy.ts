@@ -238,6 +238,7 @@ export const PROCEDURE_ACCESS: Readonly<Record<string, ProcedureAccessClass>> = 
   "labs.latest": R,
   "labs.history": R,
   "labs.addMarker": W,
+  "labs.setReferenceRange": W,
 
   // Phone sync: paused while ended (the app checks `access.status` first).
   "mobile.registerDevice": W,

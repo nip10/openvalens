@@ -15,6 +15,8 @@ export type MetricSamplePayload = {
   valueNumeric?: number;
   valueString?: string;
   dedupeHash?: string;
+  /** Extra fields stored with the reading, e.g. a lab result's reference range (#640). */
+  payload?: Record<string, unknown>;
 };
 
 /**

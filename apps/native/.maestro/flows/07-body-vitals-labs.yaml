@@ -111,6 +111,29 @@ tags: [logging]
     visible:
       id: "lab-reading-blood_marker_cortisol"
     timeout: 15000
+# The range printed on the report (#640), added to the result just logged.
+- tapOn:
+    id: "lab-range-edit-blood_marker_cortisol"
+- extendedWaitUntil:
+    visible:
+      id: "lab-range-high-input"
+    timeout: 15000
+- tapOn:
+    id: "lab-range-low-input"
+- eraseText: 20
+- inputText: "5"
+- tapOn:
+    id: "lab-range-high-input"
+- eraseText: 20
+- inputText: "23"
+- runFlow: ../subflows/hide-keyboard.yaml
+- takeScreenshot: 07-labs-range
+- tapOn:
+    id: "lab-range-save"
+- extendedWaitUntil:
+    visible:
+      id: "lab-reading-blood_marker_cortisol"
+    timeout: 15000
 
 # The log picker (#440): "+" then a kind, two taps, then the values. Labs is
 # a drawer screen without the tab bar: back to the tabs first.
