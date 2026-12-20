@@ -1,14 +1,15 @@
 ---
 /**
  * The `/compare` hub (#589): every comparison page, in the order of fit the
- * issue set, with the date its claims were checked. Linked from the footer.
+ * issue set, with the date its claims were checked, then the `/learn`
+ * alternatives roundups (#626). Linked from the footer.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import LastUpdated from "../../components/LastUpdated.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import { formatReleaseDate } from "../../lib/changelog";
-import { comparisons } from "../../lib/comparisons";
+import { comparisons, ROUNDUPS } from "../../lib/comparisons";
 import { breadcrumbSchema, itemListSchema } from "../../lib/structuredData";
 
 const pages = comparisons();
@@ -61,6 +62,21 @@ const indexed = pages.filter((page) => !page.noindex);
                   {formatReleaseDate(page.research.checked)}
                 </time>
               </p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2 id="roundups">Roundups of alternatives</h2>
+      <p>
+        For apps and devices without a page here, our guides list the options, each with its
+        sources:
+      </p>
+      <ul data-roundups>
+        {
+          ROUNDUPS.map((link) => (
+            <li>
+              <a href={`/learn/${link.path}`}>{link.label}</a>
             </li>
           ))
         }

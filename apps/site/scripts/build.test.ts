@@ -66,7 +66,7 @@ import {
 import { DOC_SECTIONS } from "../src/lib/docs";
 import { latestDate, LASTMOD_MANIFEST } from "../src/lib/lastmod";
 import { readAllResearch } from "../src/lib/comparisonResearch";
-import { comparisons } from "../src/lib/comparisons";
+import { comparisons, ROUNDUPS } from "../src/lib/comparisons";
 import { localeOfRoute, routeInLocale } from "../src/lib/locales";
 import { NAMED_AGENTS, renderRobotsTxt } from "../src/lib/robots";
 import {
@@ -2605,6 +2605,7 @@ describe("/compare pages (#589)", () => {
         "where-they-are-better",
         "where-openvalens-is-different",
         "switching",
+        "more-options",
         "questions",
       ]) {
         expect(markup).toContain(`id="${id}"`);
@@ -2671,6 +2672,11 @@ describe("/compare pages (#589)", () => {
   test("the hub lists every page; every footer links the hub, the home page body does not", async () => {
     const hub = await html("compare.html");
     for (const { slug } of pages) expect(hub).toContain(`href="/compare/${slug}"`);
+    for (const { path } of ROUNDUPS) expect(hub).toContain(`href="/learn/${path}"`);
+    for (const { slug, roundups } of pages) {
+      const markup = await html(`compare/${slug}.html`);
+      for (const { path } of roundups) expect(markup).toContain(`href="/learn/${path}"`);
+    }
     for (const page of (await builtPages(outDir)).filter((built) => built.path !== "/404")) {
       const footer = page.html.slice(page.html.lastIndexOf("<footer"));
       expect({ page: page.file, compare: footer.includes('href="/compare"') }).toEqual({
