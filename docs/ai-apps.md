@@ -128,7 +128,7 @@ the consent screen):
 | `trackers:write`    | `trackers.log`, `trackers.delete`                 | Entries in the member's own custom trackers whose AI switch is on                 |
 | `pain:write`        | `pain.log`, `pain.delete`                         | Pain ratings, one entry per body region (needs the pain log and its AI switch on) |
 | `food:write`        | `food.log`, `food.delete`                         | A meal draft the member reviews and logs in the meal diary (draft)                |
-| `labs:write`        | `labs.log`, `labs.delete`                         | Lab results for the member's own markers, confirmed on the Labs screen (draft)    |
+| `labs:write`        | `labs.log`, `labs.delete`                         | Lab results, confirmed on the Labs screen; a new marker is added on save (draft)  |
 
 A grant without the scope gets `403 insufficient_scope`; on `/api/mcp` the
 challenge names the scope so the app can ask for it (approving again updates
@@ -184,12 +184,21 @@ the connection's scopes without reconnecting). No scope is reserved any more.
     review, where the member matches each item to a food and logs it in the
     meal diary with its own confirmation, then marks the draft done or
     discards it.
-  - **Labs** (`labs.log`): `marker` must be one of the member's lab markers
-    (a `blood_marker_*` definition in the workspace, by code such as
-    `ferritin` or by name) and `unit` one the marker already uses. Spelling is
+  - **Labs** (`labs.log`): `marker` is one of the member's lab markers (a
+    `blood_marker_*` definition in the workspace, by code such as `ferritin`
+    or by name), and `unit` must be one that marker already uses. Spelling is
     forgiven (case, spaces, `u`/`µ`), nothing else: no conversion is ever
     made. Otherwise the call fails with the list, in the message and, on REST,
-    as `accepted_units` (or `known_markers` for an unknown marker). A
+    as `accepted_units`. A marker the member doesn't have yet (#659) is
+    proposed with the result: a name from the shared catalog
+    (`lab-marker-catalog.ts`, by code or by its English or pt-PT name) is that
+    catalog marker, and any other name is a marker of the member's own, named
+    as sent. The draft carries `newMarker: true` and the unit the app sent;
+    "Save to my labs" adds the marker in that unit, then the result. Nothing
+    is added before that, and a draft whose marker was meanwhile added in
+    another unit can't be saved. One call can't propose a marker in two
+    units, and a name with no letter or digit (or over 60 characters) is
+    refused with `known_markers`. A
     `referenceRange` is saved only when the app sends one, kept as the range
     from the report (`refRangeSource: "report"`) and shown "(from the report)"
     on review. The result waits in "Waiting for your review" on the Labs

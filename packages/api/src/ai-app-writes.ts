@@ -10,6 +10,8 @@ import { plainWaterEntry } from "@openvalens/db/schema/nutrition";
 import { supplementIntake, workout } from "@openvalens/db/schema/plans";
 import { customTracker, customTrackerEntry } from "@openvalens/db/schema/trackers";
 import { BLOOD_MARKER_CODE_PREFIX, createHealthRecordRepository } from "@openvalens/health-record";
+import { serverI18n } from "@openvalens/i18n/server";
+import { addLabMarker } from "@openvalens/labs";
 import { ToolInputError } from "@openvalens/mcp/format";
 import type {
   AiDomainWriter,
@@ -70,6 +72,11 @@ import { hasDeviceReadingNear } from "@openvalens/vitals/device-overlap";
 import { and, asc, between, eq, inArray, isNull, like, ne, or, sql } from "drizzle-orm";
 
 import type { AiAppDraftKind } from "./presenters/ai-apps";
+import {
+  catalogLabMarkerFor,
+  CUSTOM_LAB_MARKER_LIMITS,
+  customLabMarkerCode,
+} from "./presenters/lab-marker-catalog";
 import { findLogKind } from "./presenters/log-kinds";
 import { MANUAL_ENTRY_FIELDS, parseBloodPressure } from "./presenters/manual-entry";
 import { checkManualSleepWindow, type ManualSleepError } from "./presenters/manual-sleep";
@@ -898,14 +905,20 @@ export type FoodDraftPayload = {
   items: FoodDraftCandidate[];
 };
 
-/** A lab result waiting for review: one of the member's markers, in a unit it already uses. */
+/**
+ * A lab result waiting for review: one of the member's markers, in a unit it
+ * already uses, or (#659) a marker they don't have yet, in the unit printed
+ * on the report, added when they save the result.
+ */
 export type LabDraftPayload = {
   observedAt: string;
   markerCode: string;
   markerName: string;
   value: number;
-  /** The marker's own unit, as the app has it on file. */
+  /** The marker's own unit, or for a new marker the unit the app sent. */
   unit: string;
+  /** The marker isn't in the member's labs yet; saving the result adds it. */
+  newMarker?: true;
   /** The range printed on the report, only when the app sent one. */
   referenceRange: {
     low: number | null;
@@ -1086,6 +1099,36 @@ function acceptedUnits(marker: { unit: string | null }): string[] {
   return unit && unit.toLowerCase() !== "varies" ? [unit] : [];
 }
 
+/**
+ * The marker a name the member doesn't have would add (#659): the catalog
+ * marker it names, in English or pt-PT ("Glicose" is `glucose`), stored under
+ * its English name like one added on the Labs screen; otherwise a marker of
+ * the member's own, named as printed. `null` when the name can't be one.
+ */
+function newLabMarker(name: string): { code: string; displayName: string } | null {
+  const entry = catalogLabMarkerFor(name, [serverI18n("en"), serverI18n("pt-PT")]);
+  if (entry) return { code: entry.code, displayName: serverI18n("en")._(entry.name) };
+  const displayName = name.trim();
+  const code = customLabMarkerCode(displayName);
+  return code && displayName.length <= CUSTOM_LAB_MARKER_LIMITS.name ? { code, displayName } : null;
+}
+
+/** The range printed on the report, saved only when the app sent one. */
+function reportRange(
+  index: number,
+  range: LabEntryInput["referenceRange"],
+): LabDraftPayload["referenceRange"] {
+  if (!range) return null;
+  if (range.low !== undefined && range.high !== undefined && range.low > range.high)
+    badEntry(index, "the reference range's low is above its high.");
+  return {
+    low: range.low ?? null,
+    high: range.high ?? null,
+    text: range.text?.trim() || null,
+    source: "report",
+  };
+}
+
 /** The Labs screen's own range for a typed-in value. */
 const LAB_VALUE_RANGE = { min: 0, max: 100_000 } as const;
 
@@ -1099,6 +1142,9 @@ function labWriter(db: Database): AiDomainWriter<LabEntryInput> {
         if (!byKey.has(markerKey(marker.displayName)))
           byKey.set(markerKey(marker.displayName), marker);
       }
+      const byCode = new Map(markers.map((marker) => [marker.code, marker]));
+      // A new marker proposed twice in one call must be in one unit.
+      const proposedUnits = new Map<string, string>();
       const known = markers
         .map((marker) => ({
           marker: marker.code.slice(BLOOD_MARKER_CODE_PREFIX.length),
@@ -1108,19 +1154,58 @@ function labWriter(db: Database): AiDomainWriter<LabEntryInput> {
         .sort((a, b) => a.marker.localeCompare(b.marker))
         .slice(0, 50);
       return entries.map((entry, index): LabDraftPayload => {
-        const marker = byKey.get(markerKey(entry.marker));
-        if (!marker)
-          throw new ToolInputError(
-            known.length
-              ? `Entry ${index}: "${entry.marker}" is not one of the member's lab markers. Their markers: ${known
+        const proposal = newLabMarker(entry.marker);
+        const marker =
+          byKey.get(markerKey(entry.marker)) ??
+          (proposal ? byCode.get(`${BLOOD_MARKER_CODE_PREFIX}${proposal.code}`) : undefined);
+        if (!marker) {
+          // A marker the member doesn't have yet (#659): proposed with the
+          // result, in the unit printed on the report, and added only when
+          // the member saves it.
+          if (!proposal)
+            throw new ToolInputError(
+              `Entry ${index}: "${entry.marker}" is not one of the member's lab markers, and a new marker needs a name of at most ${CUSTOM_LAB_MARKER_LIMITS.name} characters with a letter or digit. Their markers: ${
+                known
                   .map(
                     (item) =>
                       `${item.name} (${item.marker}, ${item.accepted_units.join(" or ") || "no unit on file"})`,
                   )
-                  .join(", ")}. Results for other markers are added by the member in the app.`
-              : `Entry ${index}: the member has no lab markers yet. They add markers in the app first.`,
-            { entry: index, known_markers: known },
+                  .join(", ") || "none yet"
+              }.`,
+              { entry: index, known_markers: known },
+            );
+          const unit = entry.unit.trim();
+          if (unit.length === 0 || unit.length > CUSTOM_LAB_MARKER_LIMITS.unit)
+            badEntry(
+              index,
+              `a new marker's unit must be 1 to ${CUSTOM_LAB_MARKER_LIMITS.unit} characters, as printed on the report.`,
+            );
+          const markerCode = `${BLOOD_MARKER_CODE_PREFIX}${proposal.code}`;
+          const earlier = proposedUnits.get(markerCode);
+          if (earlier !== undefined && labUnitKey(earlier) !== labUnitKey(unit))
+            badEntry(
+              index,
+              `${proposal.displayName} is a new marker already sent in ${earlier} in this call. A marker keeps one unit and nothing is converted: send its results in one unit.`,
+            );
+          proposedUnits.set(markerCode, earlier ?? unit);
+          inRange(
+            index,
+            proposal.displayName,
+            entry.value,
+            LAB_VALUE_RANGE.min,
+            LAB_VALUE_RANGE.max,
+            unit,
           );
+          return {
+            observedAt: instantOf(index, entry.at, context.now).toISOString(),
+            markerCode,
+            markerName: proposal.displayName,
+            value: entry.value,
+            unit: earlier ?? unit,
+            newMarker: true,
+            referenceRange: reportRange(index, entry.referenceRange),
+          };
+        }
         const accepted = acceptedUnits(marker);
         const unit = accepted.find((item) => labUnitKey(item) === labUnitKey(entry.unit));
         if (!unit)
@@ -1138,24 +1223,13 @@ function labWriter(db: Database): AiDomainWriter<LabEntryInput> {
           LAB_VALUE_RANGE.max,
           unit,
         );
-        const range = entry.referenceRange;
-        if (range && range.low !== undefined && range.high !== undefined && range.low > range.high)
-          badEntry(index, "the reference range's low is above its high.");
         return {
           observedAt: instantOf(index, entry.at, context.now).toISOString(),
           markerCode: marker.code,
           markerName: marker.displayName,
           value: entry.value,
           unit,
-          // Saved only when the app sent one, as the range printed on the report.
-          referenceRange: range
-            ? {
-                low: range.low ?? null,
-                high: range.high ?? null,
-                text: range.text?.trim() || null,
-                source: "report",
-              }
-            : null,
+          referenceRange: reportRange(index, entry.referenceRange),
         };
       });
     },
@@ -1274,6 +1348,38 @@ export function createAiAppDraftReview(db: Database) {
     });
   }
 
+  /**
+   * Adds the marker a draft proposed (#659), or finds it when the member (or
+   * an earlier draft) added it meanwhile. A marker kept in another unit takes
+   * no result in this one: nothing is converted.
+   */
+  async function addDraftMarker(
+    scope: Scope,
+    grantId: string,
+    lab: LabDraftPayload,
+    correlationId: string | undefined,
+  ) {
+    const marker = await addLabMarker(db, scope.organizationId, {
+      code: lab.markerCode.slice(BLOOD_MARKER_CODE_PREFIX.length),
+      displayName: lab.markerName,
+      unit: lab.unit,
+    });
+    if (!marker.created) {
+      if (labUnitKey(marker.unit ?? "") !== labUnitKey(lab.unit))
+        throw new AiAppDraftReviewError(
+          `${marker.displayName} is kept in ${marker.unit ?? "another unit"}, and this result is in ${lab.unit}. Discard it, or log the result in ${marker.unit ?? "the marker's unit"} yourself.`,
+        );
+      return;
+    }
+    await audit(
+      scope,
+      "RECORD_CREATED",
+      { type: "metric_definition", id: marker.code },
+      grantId,
+      correlationId,
+    );
+  }
+
   async function confirmLab(
     scope: Scope,
     draft: NonNullable<Awaited<ReturnType<typeof find>>>,
@@ -1294,6 +1400,7 @@ export function createAiAppDraftReview(db: Database) {
       .limit(1);
     let savedId = existing?.id ?? null;
     if (savedId === null) {
+      if (lab.newMarker) await addDraftMarker(scope, draft.grantId, lab, correlationId);
       const row = await health.ingestMetricSample({
         organizationId: scope.organizationId,
         userId: scope.userId,

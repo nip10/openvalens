@@ -453,7 +453,7 @@ export const WRITE_TOOLS: readonly McpToolDefinition[] = Object.freeze([
     title: "Suggest lab results",
     scope: "labs:write",
     description:
-      "Adds lab results the member gives, one entry per marker: one of the member's own lab markers (its code, e.g. ferritin, or its name), the value, and the unit exactly as written on the report. The unit must be one the marker already uses; otherwise the call fails and lists the accepted units. Values are saved as given and never converted, so the value must be the one printed with that unit. Give referenceRange only when the report printed one; it is saved labelled as the range from the report, and nothing else is added. Each result waits on the member's Labs screen until they confirm it.",
+      "Adds lab results the member gives, one entry per marker: the marker (its code, e.g. ferritin, or its name as printed), the value, and the unit exactly as written on the report. For one of the member's own markers, the unit must be one the marker already uses; otherwise the call fails and lists the accepted units. A marker the member doesn't have yet is proposed as a new marker, kept in the unit you send, and added only if the member saves the result; common markers are matched to a shared list by code or name (e.g. glucose, ldl, hba1c, vitamin_d, tsh), anything else is named as you send it. Values are saved as given and never converted, so the value must be the one printed with that unit. Give referenceRange only when the report printed one; it is saved labelled as the range from the report, and nothing else is added. Each result waits on the member's Labs screen until they confirm it.",
     savedNote: DRAFT_NOTE,
     overlapNote: "",
     entry: z.strictObject({

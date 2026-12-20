@@ -2391,8 +2391,8 @@ msgid "Add it to Claude Code"
 msgstr "Adicioná-la ao Claude Code"
 
 #: packages/api/src/presenters/ai-apps.ts
-msgid "Add lab results for your own markers, in a unit the marker already uses. Each result waits on the Labs screen until you confirm it. The app can delete only the results it added."
-msgstr "Adicionar resultados de análises dos seus marcadores, numa unidade que o marcador já usa. Cada resultado fica à espera no ecrã Análises até o confirmar. A aplicação só pode eliminar os resultados que adicionou."
+msgid "Add lab results, in the unit each marker already uses. A result for a marker you don't have yet adds that marker only when you save it. Each result waits on the Labs screen until you confirm it. The app can delete only the results it added."
+msgstr "Adicionar resultados de análises, na unidade que cada marcador já usa. Um resultado de um marcador que ainda não tem só adiciona esse marcador quando o guardar. Cada resultado fica à espera no ecrã Análises até o confirmar. A aplicação só pode eliminar os resultados que adicionou."
 
 #: apps/native/app/(drawer)/supplements.tsx
 #: apps/web/src/routes/_auth/supplements.tsx
@@ -12830,6 +12830,11 @@ msgstr "Nova meta"
 #: apps/web/src/routes/_auth/records/labs.tsx
 msgid "New marker"
 msgstr "Novo marcador"
+
+#: apps/native/components/ai-app-drafts.tsx
+#: apps/web/src/components/ai-app-drafts.tsx
+msgid "New marker: saving adds {marker} to your labs, kept in {unit}."
+msgstr "Marcador novo: ao guardar, {marker} é adicionado às suas análises, em {unit}."
 
 #: packages/email/src/templates/ai-app-key-created.tsx
 msgid "New personal API key"

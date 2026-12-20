@@ -22,7 +22,7 @@ sources:
     url: https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/
 faq:
   - q: "O Claude ou o ChatGPT podem criar um marcador novo no OpenValens?"
-    a: "Não. Em dezembro de 2026, uma aplicação de IA ligada só pode adicionar resultados a marcadores que já tem, na unidade que cada marcador usa. Um marcador novo é adicionado por si, em Análises, da primeira vez que regista um resultado dele."
+    a: "Podem propô-lo. Um resultado de um marcador que ainda não tem chega com o marcador, na unidade que a aplicação leu no boletim, e o marcador só é adicionado quando guardar esse resultado. Se o descartar, nada é adicionado."
   - q: "A aplicação de IA converte mmol/L em mg/dL?"
     a: "Não. O OpenValens recusa um resultado numa unidade que o marcador não usa e nunca o converte. Para a glicose, o colesterol, os triglicerídeos e a creatinina pode escolher ver os resultados em mg/dL ou mmol/L nas Definições; o valor guardado não muda."
   - q: "O meu boletim diz <0,5. Posso guardar isso?"
@@ -34,17 +34,15 @@ faq:
 Pode fotografar um boletim de análises, anexá-lo a uma conversa com o Claude
 ou o ChatGPT e pedir à aplicação que envie cada resultado para o OpenValens.
 Nada fica guardado de imediato: cada resultado fica à espera no ecrã
-**Análises** até o comparar com o boletim e o guardar. Há uma limitação. A
-aplicação de IA só pode adicionar resultados a **marcadores que já tem**, na
-unidade que cada um usa, por isso o primeiro boletim com um marcador novo é
-registado por si, e os seguintes podem entrar pela aplicação. Esta página dá
-os passos, o que a aplicação recusa e os erros de leitura a procurar.
-Verificado a 20 de dezembro de 2026.
+**Análises** até o comparar com o boletim e o guardar. Um resultado de um
+marcador que ainda não tem chega com esse marcador, na unidade impressa no
+boletim, e o marcador só é adicionado quando guardar o resultado. Esta página
+dá os passos, o que o OpenValens aceita e recusa e os erros de leitura a
+procurar. Verificado a 20 de dezembro de 2026.
 
 ## O que precisa
 
-- **Uma conta OpenValens.** Adicionar um marcador novo funciona na aplicação
-  web.
+- **Uma conta OpenValens**, na web ou na aplicação para iPhone ou Android.
 - **O Claude ou o ChatGPT, ligados ao OpenValens.** O Claude oferece
   conectores personalizados no plano Free (um conector) e nos planos pagos
   ([Claude Help Center](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp),
@@ -69,52 +67,16 @@ OpenValens, em **O que a aplicação pode adicionar**, marque **Sugerir
 resultados de análises**. Começa desmarcado, como todas as permissões para
 adicionar. Permite à aplicação:
 
-- adicionar resultados dos seus marcadores, numa unidade que o marcador já
-  usa;
+- enviar resultados que esperam que os guarde, na unidade que cada marcador
+  já usa, ou com um marcador novo que ainda não tem;
 - eliminar só os resultados que ela própria adicionou.
 
 Se ligou a aplicação antes sem esta permissão, volte a ligá-la e marque-a
 desta vez.
 
-## Passo 2: o primeiro boletim, adicionar os seus marcadores
+## Passo 2: enviar o boletim
 
-A aplicação não cria marcadores. Se a sua conta não tem o marcador de um
-resultado, o OpenValens recusa-o e diz à aplicação que marcadores tem. Por
-isso, da primeira vez que um marcador aparece num boletim seu, é o utilizador
-que regista esse resultado. A aplicação continua a poupar-lhe a leitura:
-
-1. Anexe o boletim e peça: "Faz uma tabela com todos os resultados deste
-   boletim: o nome tal como está impresso, o valor, a unidade, o intervalo de
-   referência impresso e a data da colheita. Não convertas nada."
-2. No OpenValens, abra **Análises** e selecione **Registar uma análise** (ou
-   **+ → Resultado de análises**).
-3. Em **Marcador**, escolha **Adicionar um marcador…** e depois escolha-o da
-   lista ou selecione **Não está na lista: escreva o nome**.
-4. Escolha a **Unidade no boletim**. Quando um marcador existe em mais de uma
-   unidade, nenhuma vem escolhida, de propósito.
-5. Escreva o valor e a data da colheita e guarde.
-
-A lista tem 44 marcadores comuns, agrupados como na maioria dos boletins:
-lípidos, metabolismo, hemograma e ferro, tiroide, vitaminas, inflamação e
-outros. Estes são os que aparecem mais vezes em duas unidades:
-
-| Marcador           | Unidades na lista   |
-| ------------------ | ------------------- |
-| Glicose            | mg/dL, mmol/L       |
-| Colesterol total   | mg/dL, mmol/L       |
-| HbA1c              | %, mmol/mol         |
-| Creatinina         | mg/dL, µmol/L       |
-| Vitamina D (25-OH) | ng/mL, nmol/L       |
-| Ferritina          | ng/mL, µg/L         |
-| Insulina           | µU/mL, mU/L, pmol/L |
-
-A unidade que escolher fica com o marcador: os resultados seguintes ficam
-guardados nessa unidade, exatamente como os escreve. Escolha a unidade que o
-seu laboratório habitual imprime.
-
-## Passo 3: os boletins seguintes, deixar a aplicação enviá-los
-
-Anexe o boletim seguinte e peça à aplicação que o adicione, por exemplo:
+Anexe o boletim e peça à aplicação que o adicione, por exemplo:
 
 > Adiciona os resultados deste boletim ao OpenValens como resultados de
 > análises, com colheita a 12 de março de 2026. Usa cada unidade exatamente
@@ -124,15 +86,23 @@ Anexe o boletim seguinte e peça à aplicação que o adicione, por exemplo:
 O OpenValens verifica cada resultado antes de ele passar a rascunho e diz à
 aplicação porquê quando o recusa:
 
-| O que a aplicação envia                      | O que acontece                                                                  |
-| -------------------------------------------- | ------------------------------------------------------------------------------- |
-| Um marcador que não tem                      | Recusado; a aplicação recebe a lista dos seus marcadores. Adicione-o (passo 2). |
-| Uma unidade que o marcador não usa           | Recusado, com a unidade aceite. Nada é convertido.                              |
-| `mg/dl` num marcador em `mg/dL`, ou `umol/L` | Aceite: maiúsculas, espaços e o µ escrito como `u` ou `μ` contam como iguais.   |
-| Um valor abaixo de 0 ou acima de 100 000     | Recusado, como no formulário em que escreve.                                    |
-| Uma colheita há mais de dez anos             | Recusado. O histórico mais antigo entra pelos ecrãs da própria aplicação.       |
-| Um intervalo de referência                   | Guardado só se for enviado, identificado como o intervalo do boletim.           |
-| Até 100 resultados de uma vez                | Aceites, cada um como rascunho próprio.                                         |
+| O que a aplicação envia                      | O que acontece                                                                     |
+| -------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Um marcador que tem, na unidade dele         | Um rascunho para verificar.                                                        |
+| Um marcador que tem, noutra unidade          | Recusado, com a unidade aceite. Nada é convertido.                                 |
+| `mg/dl` num marcador em `mg/dL`, ou `umol/L` | Aceite: maiúsculas, espaços e o µ escrito como `u` ou `μ` contam como iguais.      |
+| Um marcador que ainda não tem                | Um rascunho que propõe o marcador, na unidade enviada. Só é adicionado ao guardar. |
+| Um marcador comum com outro nome             | Reconhecido: "Glicose", "glucose" e "Glucose" são todos o marcador da glicose.     |
+| Um marcador novo em duas unidades de uma vez | Recusado. Um marcador tem uma só unidade.                                          |
+| Um valor abaixo de 0 ou acima de 100 000     | Recusado, como no formulário em que escreve.                                       |
+| Uma colheita há mais de dez anos             | Recusado. O histórico mais antigo entra pelos ecrãs da própria aplicação.          |
+| Um intervalo de referência                   | Guardado só se for enviado, identificado como o intervalo do boletim.              |
+| Até 100 resultados de uma vez                | Aceites, cada um como rascunho próprio.                                            |
+
+Os marcadores comuns são reconhecidos na lista de 44 do OpenValens pelo
+código ou pelo nome em português ou em inglês, para que o mesmo marcador não
+apareça duas vezes nas suas análises. Um marcador que não está na lista fica
+com o nome que a aplicação enviou, tal como está impresso no boletim.
 
 Um resultado para o qual a aplicação não envia intervalo fica sem nenhum: o
 OpenValens nunca acrescenta um intervalo seu. O intervalo que o seu
@@ -141,13 +111,12 @@ laboratório define os intervalos para os seus próprios métodos
 ([MedlinePlus](https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/),
 em inglês).
 
-## Passo 4: verificar cada resultado e guardá-lo
+## Passo 3: verificar cada resultado e guardá-lo
 
 Abra **Análises**. Os resultados ficam em **À espera da sua revisão**, cada
 um com o nome da aplicação. Tenha o boletim ao lado e, para cada um, escolha
-**Guardar nas minhas análises** ou **Descartar**. Funciona na aplicação web e
-nas aplicações para iPhone e Android. Nada entra nas suas análises até o
-guardar.
+**Guardar nas minhas análises** ou **Descartar**. Nada entra nas suas
+análises até o guardar.
 
 O que procurar, porque uma fotografia lê-se mal com facilidade:
 
@@ -163,6 +132,27 @@ O que procurar, porque uma fotografia lê-se mal com facilidade:
 Se a aplicação adicionou algo errado, descarte o rascunho. Para eliminar tudo
 o que uma aplicação adicionou, use **Definições → Aplicações de IA ligadas**.
 
+### A unidade de um marcador novo
+
+Um resultado que adiciona um marcador vem indicado como **Marcador novo**,
+com a unidade em que vai ficar guardado. Confirme essa unidade no boletim
+antes de guardar, porque todos os resultados seguintes desse marcador têm de
+a usar; nada é convertido. Estes são os marcadores que aparecem mais vezes
+em duas unidades:
+
+| Marcador           | Unidades nos boletins |
+| ------------------ | --------------------- |
+| Glicose            | mg/dL, mmol/L         |
+| Colesterol total   | mg/dL, mmol/L         |
+| HbA1c              | %, mmol/mol           |
+| Creatinina         | mg/dL, µmol/L         |
+| Vitamina D (25-OH) | ng/mL, nmol/L         |
+| Ferritina          | ng/mL, µg/L           |
+| Insulina           | µU/mL, mU/L, pmol/L   |
+
+Se mudar de laboratório e o novo imprimir outra unidade, o OpenValens recusa
+esses resultados em vez de misturar duas unidades no mesmo marcador.
+
 ## O que a aplicação de IA guarda
 
 A fotografia ou o PDF que anexar vai para a empresa de IA e fica guardado
@@ -176,8 +166,11 @@ definições a rever antes de carregar estão em
 
 ## Sem ligação
 
-Em qualquer plano das duas aplicações, peça a tabela do passo 2 e escreva os
-resultados em **Análises → Registar uma análise**. Demora mais, mas a
-aplicação nunca tem acesso ao seu registo. Em qualquer caso, o que a
+Em qualquer plano das duas aplicações, peça: "Faz uma tabela com todos os
+resultados deste boletim: o nome tal como está impresso, o valor, a unidade,
+o intervalo de referência impresso e a data da colheita. Não convertas nada."
+Depois escreva os resultados em **Análises → Registar uma análise**,
+escolhendo **Adicionar um marcador…** para os que ainda não tem. Demora mais,
+mas a aplicação nunca tem acesso ao seu registo. Em qualquer caso, o que a
 aplicação lhe diz sobre os números é uma resposta dela e pode estar errada;
 leve as perguntas sobre os seus resultados ao seu médico.

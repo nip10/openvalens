@@ -4,7 +4,7 @@ import { listActivitySessions } from "@openvalens/activity";
 import { seedAccount } from "@openvalens/data-rights/testing";
 import { createDb, sql } from "@openvalens/db";
 import { aiAppCall, aiAppDraft, aiAppEntry, aiAppWrite } from "@openvalens/db/schema/ai-apps";
-import { metricSample } from "@openvalens/db/schema/health-record";
+import { metricDefinition, metricSample } from "@openvalens/db/schema/health-record";
 import { plainWaterEntry } from "@openvalens/db/schema/nutrition";
 import { supplementIntake } from "@openvalens/db/schema/plans";
 import { createHealthRecordRepository } from "@openvalens/health-record";
@@ -28,6 +28,7 @@ import {
   AiAppDraftReviewError,
   createAiAppDraftReview,
   createAiAppWriteTargets,
+  type LabDraftPayload,
 } from "./ai-app-writes";
 
 /**
@@ -1663,7 +1664,7 @@ describe.skipIf(!url)("AI app writes against disposable PostgreSQL", () => {
     }
   });
 
-  test("an unknown lab unit or marker is refused with the accepted list; nothing is converted", async () => {
+  test("a lab unit the marker doesn't use, or a name that can't be a marker, is refused; nothing is converted", async () => {
     const setup = await m2cSetup();
     const before = (await draftsOf(setup.grantId)).length;
     const unit = await rest(
@@ -1689,11 +1690,22 @@ describe.skipIf(!url)("AI app writes against disposable PostgreSQL", () => {
     });
     expect(viaMcp.body.result.isError).toBe(true);
     expect(viaMcp.body.result.content[0].text).toContain("Accepted units: mg/dL");
+    // A catalog name in pt-PT is the member's existing marker, not a new one.
+    const portuguese = await rest(
+      "labs.log",
+      {
+        mutationId: "m-lab-unit-pt",
+        entries: [{ at: minutesAgo(600), marker: "Glicose", value: 5.1, unit: "mmol/L" }],
+      },
+      setup.key,
+    );
+    expect(portuguese.status).toBe(400);
+    expect(portuguese.body.marker).toBe("blood_marker_glucose");
     const marker = await rest(
       "labs.log",
       {
         mutationId: "m-lab-marker",
-        entries: [{ at: minutesAgo(600), marker: "vitamin d", value: 30, unit: "ng/mL" }],
+        entries: [{ at: minutesAgo(600), marker: "!!!", value: 30, unit: "ng/mL" }],
       },
       setup.key,
     );
@@ -1952,5 +1964,133 @@ describe.skipIf(!url)("AI app writes against disposable PostgreSQL", () => {
     ).toHaveLength(0);
     expect(await labSamples()).toBe(labs - 1);
     expect(await review.list({ organizationId: ORG, userId: USER })).toHaveLength(1);
+  });
+
+  test("a marker the member doesn't have is proposed with the result and added when they save it (#659)", async () => {
+    const setup = await m2cSetup();
+    const scope = { organizationId: ORG, userId: USER };
+    const definition = async (code: string) =>
+      (
+        await db
+          .select({ unit: metricDefinition.unit, displayName: metricDefinition.displayName })
+          .from(metricDefinition)
+          .where(and(eq(metricDefinition.organizationId, ORG), eq(metricDefinition.code, code)))
+      )[0];
+
+    // One marker sent in two units in one call is refused as a whole.
+    const twoUnits = await rest(
+      "labs.log",
+      {
+        mutationId: "m-lab-new-two-units",
+        entries: [
+          { at: minutesAgo(120), marker: "Cortisol", value: 14, unit: "µg/dL" },
+          { at: minutesAgo(100), marker: "cortisol", value: 390, unit: "nmol/L" },
+        ],
+      },
+      setup.key,
+    );
+    expect(twoUnits.status).toBe(400);
+    expect(twoUnits.body.error_description).toContain("one unit");
+    expect(await draftsOf(setup.grantId)).toHaveLength(0);
+
+    const sent = await rest(
+      "labs.log",
+      {
+        mutationId: "m-lab-new-1",
+        entries: [
+          // A catalog marker, named in pt-PT as printed on a Portuguese report.
+          {
+            at: minutesAgo(90),
+            marker: "Vitamina D (25-OH)",
+            value: 32,
+            unit: "ng/mL",
+            referenceRange: { low: 30, high: 100 },
+          },
+          // Not on the list: named as printed.
+          { at: minutesAgo(90), marker: "Cortisol (morning)", value: 14.2, unit: "µg/dL" },
+          // A marker the member has: no proposal.
+          { at: minutesAgo(90), marker: "ferritin", value: 61, unit: "ng/mL" },
+        ],
+      },
+      setup.key,
+    );
+    expect(sent.status).toBe(200);
+    expect(sent.body.result.entries.map((entry: { status: string }) => entry.status)).toEqual([
+      "pending_review",
+      "pending_review",
+      "pending_review",
+    ]);
+    // Nothing is added before the member saves.
+    expect(await definition("blood_marker_vitamin_d")).toBeUndefined();
+    expect(await definition("blood_marker_cortisol_morning")).toBeUndefined();
+
+    const drafts = (await review.list({ ...scope, kind: "lab" })).filter(
+      (draft) => draft.grantId === setup.grantId,
+    );
+    const payloads = drafts.map((draft) => draft.payload as LabDraftPayload);
+    expect(
+      payloads.map((payload) => [
+        payload.markerCode,
+        payload.markerName,
+        payload.unit,
+        payload.newMarker ?? false,
+      ]),
+    ).toEqual([
+      ["blood_marker_vitamin_d", "Vitamin D (25-OH)", "ng/mL", true],
+      ["blood_marker_cortisol_morning", "Cortisol (morning)", "µg/dL", true],
+      ["blood_marker_ferritin", "Ferritin", "ng/mL", false],
+    ]);
+    const [vitaminD, cortisol, ferritin] = drafts;
+
+    // A later call proposes vitamin D again, in another unit.
+    await rest(
+      "labs.log",
+      {
+        mutationId: "m-lab-new-2",
+        entries: [{ at: minutesAgo(80), marker: "vitamin_d", value: 80, unit: "nmol/L" }],
+      },
+      setup.key,
+    );
+
+    // Saving adds the marker, in the unit from the report, and the result.
+    const labs = await labSamples();
+    const saved = await review.confirm({ ...scope, draftId: vitaminD!.id });
+    expect(saved?.kind).toBe("lab");
+    expect(await definition("blood_marker_vitamin_d")).toEqual({
+      unit: "ng/mL",
+      displayName: "Vitamin D (25-OH)",
+    });
+    expect(await labSamples()).toBe(labs + 1);
+    const markers = await listLabMarkerLatest(db, ORG, 10);
+    expect(markers.find((row) => row.code === "blood_marker_vitamin_d")).toMatchObject({
+      latestValue: 32,
+      referenceRange: { low: 30, high: 100, unit: "ng/mL" },
+    });
+
+    // The draft in nmol/L can't be saved to a marker kept in ng/mL; it is discarded.
+    const [nmol] = (await review.list({ ...scope, kind: "lab" })).filter(
+      (draft) => (draft.payload as LabDraftPayload).unit === "nmol/L",
+    );
+    await expect(review.confirm({ ...scope, draftId: nmol!.id })).rejects.toThrow("kept in ng/mL");
+    expect(await labSamples()).toBe(labs + 1);
+    expect(await review.discard({ ...scope, draftId: nmol!.id })).toBe(true);
+
+    // Discarding a proposal adds nothing; the existing marker's draft saves as before.
+    expect(await review.discard({ ...scope, draftId: cortisol!.id })).toBe(true);
+    expect(await definition("blood_marker_cortisol_morning")).toBeUndefined();
+    await review.confirm({ ...scope, draftId: ferritin!.id });
+    expect(await labSamples()).toBe(labs + 2);
+
+    // Now that vitamin D is the member's, a result in another unit is refused outright.
+    const after = await rest(
+      "labs.log",
+      {
+        mutationId: "m-lab-new-3",
+        entries: [{ at: minutesAgo(70), marker: "Vitamin D", value: 80, unit: "nmol/L" }],
+      },
+      setup.key,
+    );
+    expect(after.status).toBe(400);
+    expect(after.body.accepted_units).toEqual(["ng/mL"]);
   });
 });

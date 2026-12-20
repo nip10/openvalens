@@ -267,3 +267,21 @@ export function customLabMarkerCode(name: string): string | null {
     .replace(/_+$/, "");
   return slug.length > 0 ? slug : null;
 }
+
+/**
+ * The catalog marker a name refers to (#659): its code, or its name in any of
+ * `i18ns`, compared as {@link customLabMarkerCode} slugs, so "Vitamin D",
+ * "Glicose" and "LDL cholesterol" find `vitamin_d`, `glucose` and `ldl`.
+ */
+export function catalogLabMarkerFor(
+  name: string,
+  i18ns: readonly I18n[],
+): LabMarkerCatalogEntry | undefined {
+  const slug = customLabMarkerCode(name);
+  if (!slug) return undefined;
+  const byCode = BY_CODE.get(slug);
+  if (byCode) return byCode;
+  return LAB_MARKER_CATALOG.find((entry) =>
+    i18ns.some((i18n) => customLabMarkerCode(i18n._(entry.name)) === slug),
+  );
+}
