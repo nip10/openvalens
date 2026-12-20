@@ -22,7 +22,7 @@ sources:
     url: https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/
 faq:
   - q: "Can Claude or ChatGPT create a new marker in OpenValens?"
-    a: "No. As of December 2026, a connected AI app can only add results to markers you already have, in the unit each marker uses. You add a new marker yourself, in Labs, the first time you log a result for it."
+    a: "It can propose one. A result for a marker you don't have yet arrives with the marker, in the unit the app read from the report, and the marker is added only when you save that result. If you discard it, nothing is added."
   - q: "Will the AI app convert mmol/L to mg/dL?"
     a: "No. OpenValens refuses a result in a unit the marker doesn't use, and never converts it. For glucose, cholesterol, triglycerides and creatinine you can choose to see results in mg/dL or mmol/L in Settings; the stored value doesn't change."
   - q: "My report says <0.5. Can I save that?"
@@ -34,15 +34,14 @@ faq:
 You can photograph a lab report, attach it to a chat with Claude or ChatGPT,
 and have the app send each result to OpenValens. Nothing is saved straight
 away: each result waits on your **Labs** screen until you compare it with the
-report and save it. There is one catch. The AI app can only add results to
-**markers you already have**, in the unit each one uses, so the first report
-with a new marker is added by you, and the ones after it can come in through
-the app. This page gives the steps, what the app refuses, and the reading
-mistakes to look for. Checked on 20 December 2026.
+report and save it. A result for a marker you don't have yet comes with that
+marker, in the unit printed on the report, and the marker is added only when
+you save the result. This page gives the steps, what OpenValens accepts and
+refuses, and the reading mistakes to look for. Checked on 20 December 2026.
 
 ## What you need
 
-- **An OpenValens account.** Adding a new marker works in the web app.
+- **An OpenValens account**, on the web or the iPhone or Android app.
 - **Claude or ChatGPT, connected to OpenValens.** Claude offers custom
   connectors on its Free plan (one connector) and its paid plans
   ([Claude Help Center](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)).
@@ -64,50 +63,16 @@ Follow the setup for [Claude](/ai-apps/claude) or
 the app may add**, tick **Suggest lab results**. It starts unticked, like
 every permission to add something. It lets the app:
 
-- add results for your own markers, in a unit the marker already uses;
+- send results that wait for you to save them, in the unit each marker
+  already uses, or with a new marker you don't have yet;
 - delete only the results it added.
 
 If you connected the app earlier without it, connect again and tick it this
 time.
 
-## Step 2: the first report, add your markers
+## Step 2: send the report
 
-The app can't create a marker. If your account has no marker for a result,
-OpenValens refuses it and tells the app which markers you do have. So the
-first time a marker appears on one of your reports, you log that result
-yourself. The app can still save you the reading:
-
-1. Attach the report and ask: "Make a table of every result on this report:
-   the name as printed, the value, the unit, the reference range as printed,
-   and the collection date. Don't convert anything."
-2. In OpenValens, open **Labs** and select **Log a lab result** (or **+ →
-   Lab result**).
-3. Under **Marker**, choose **Add a marker…**, then pick it from the list or
-   choose **Not listed: type its name**.
-4. Choose the **Unit on your report**. When a marker comes in more than one
-   unit, nothing is preselected, on purpose.
-5. Type the value and the collection date, and save.
-
-The list has 44 common markers, grouped as on most reports: lipids,
-metabolic, blood count and iron, thyroid, vitamins, inflammation and other.
-These are the ones most often printed in two units:
-
-| Marker            | Units on the list   |
-| ----------------- | ------------------- |
-| Glucose           | mg/dL, mmol/L       |
-| Total cholesterol | mg/dL, mmol/L       |
-| HbA1c             | %, mmol/mol         |
-| Creatinine        | mg/dL, µmol/L       |
-| Vitamin D (25-OH) | ng/mL, nmol/L       |
-| Ferritin          | ng/mL, µg/L         |
-| Insulin           | µU/mL, mU/L, pmol/L |
-
-The unit you choose stays with the marker: later results for it are kept in
-that unit, exactly as typed. Pick the unit your usual lab prints.
-
-## Step 3: later reports, let the app send them
-
-Attach the next report and ask the app to add it, for example:
+Attach the report and ask the app to add it, for example:
 
 > Add the results on this report to OpenValens as lab results, collected on
 > 12 March 2026. Use each unit exactly as printed and don't convert. Include
@@ -117,27 +82,35 @@ Attach the next report and ask the app to add it, for example:
 OpenValens checks every result before it becomes a draft, and tells the app
 why when it refuses one:
 
-| What the app sends                           | What happens                                                              |
-| -------------------------------------------- | ------------------------------------------------------------------------- |
-| A marker you don't have                      | Refused; the app is told your markers. Add it yourself (step 2).          |
-| A unit the marker doesn't use                | Refused, with the accepted unit. Nothing is converted.                    |
-| `mg/dl` for a marker in `mg/dL`, or `umol/L` | Accepted: case, spaces and the µ sign spelled as `u` or `μ` count as one. |
-| A value below 0 or above 100,000             | Refused, as in the form you type in.                                      |
-| A collection date more than ten years ago    | Refused. Older history goes in through the app's own screens.             |
-| A reference range                            | Kept only if sent, labelled as the range from the report.                 |
-| Up to 100 results in one go                  | Accepted, each as its own draft.                                          |
+| What the app sends                           | What happens                                                                  |
+| -------------------------------------------- | ----------------------------------------------------------------------------- |
+| A marker you have, in its unit               | A draft for you to check.                                                     |
+| A marker you have, in another unit           | Refused, with the accepted unit. Nothing is converted.                        |
+| `mg/dl` for a marker in `mg/dL`, or `umol/L` | Accepted: case, spaces and the µ sign spelled as `u` or `μ` count as one.     |
+| A marker you don't have yet                  | A draft that proposes the marker, in the unit sent. Added only when you save. |
+| A common marker by another name              | Matched: "Glicose", "glucose" and "Glucose" are all the glucose marker.       |
+| A new marker in two units in one go          | Refused. A marker keeps one unit.                                             |
+| A value below 0 or above 100,000             | Refused, as in the form you type in.                                          |
+| A collection date more than ten years ago    | Refused. Older history goes in through the app's own screens.                 |
+| A reference range                            | Kept only if sent, labelled as the range from the report.                     |
+| Up to 100 results in one go                  | Accepted, each as its own draft.                                              |
 
-Results the app never sends a range for get none: OpenValens never adds a
-range of its own. The range your lab printed is the one that applies to your
+Common markers are matched to OpenValens's list of 44 by their code or their
+name in English or Portuguese, so the same marker doesn't end up in your labs
+twice. A marker that isn't on the list keeps the name the app sent, as
+printed on your report.
+
+Results the app sends no range for get none: OpenValens never adds a range
+of its own. The range your lab printed is the one that applies to your
 result, because labs set ranges for their own methods
 ([MedlinePlus](https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/)).
 
-## Step 4: check each result and save it
+## Step 3: check each result and save it
 
 Open **Labs**. The results wait under **Waiting for your review**, each
 labelled with the app's name. Hold the report next to them and, for each
-one, choose **Save to my labs** or **Discard**. It works in the web app and
-the iPhone and Android apps. Nothing is in your labs until you save it.
+one, choose **Save to my labs** or **Discard**. Nothing is in your labs until
+you save it.
 
 What to look for, because a photo is easy to misread:
 
@@ -149,6 +122,25 @@ What to look for, because a photo is easy to misread:
 
 If the app added something wrong, discard the draft. To remove everything an
 app added, use **Settings → Connected AI apps**.
+
+### A new marker's unit
+
+A result that adds a marker is marked **New marker**, with the unit it will
+be kept in. Check that unit against the report before you save, because every
+later result for that marker must use it; nothing is converted. These are the markers most often printed in two units:
+
+| Marker            | Units labs print    |
+| ----------------- | ------------------- |
+| Glucose           | mg/dL, mmol/L       |
+| Total cholesterol | mg/dL, mmol/L       |
+| HbA1c             | %, mmol/mol         |
+| Creatinine        | mg/dL, µmol/L       |
+| Vitamin D (25-OH) | ng/mL, nmol/L       |
+| Ferritin          | ng/mL, µg/L         |
+| Insulin           | µU/mL, mU/L, pmol/L |
+
+If you change labs and the new one prints another unit, OpenValens refuses
+those results rather than mix two units in one marker.
 
 ## What the AI app keeps
 
@@ -162,8 +154,11 @@ before you upload are in
 
 ## Without a connection
 
-On any plan of either app, ask for the table from step 2 and type the
-results in yourself under **Labs → Log a lab result**. It takes longer, but
-the app never gets access to your record. Either way, what the app tells you
-about the numbers is its own answer and can be wrong; take questions about
-your results to your doctor.
+On any plan of either app, ask: "Make a table of every result on this
+report: the name as printed, the value, the unit, the reference range as
+printed, and the collection date. Don't convert anything." Then type the
+results in yourself under **Labs → Log a lab result**, choosing **Add a
+marker…** for any you don't have yet. It takes longer, but the app never gets
+access to your record. Either way, what the app tells you about the numbers
+is its own answer and can be wrong; take questions about your results to
+your doctor.

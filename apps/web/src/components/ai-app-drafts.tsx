@@ -1,3 +1,4 @@
+import { labMarkerName } from "@openvalens/api/presenters/lab-marker-catalog";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import {
   AI_APP_LAB_RANGE_FROM_REPORT,
@@ -129,7 +130,11 @@ export function AiAppLabDrafts({ onSaved }: { onSaved?: () => void }) {
       <ul className="grid gap-3">
         {drafts.map((draft) => {
           const range = labRangeLine(i18n, draft);
-          const marker = draft.payload.markerName;
+          const marker = labMarkerName(i18n, {
+            code: draft.payload.markerCode,
+            displayName: draft.payload.markerName,
+          });
+          const unit = draft.payload.unit;
           const app = aiAppName(aiAppDraftIdentity(draft), i18n);
           return (
             <li
@@ -138,7 +143,7 @@ export function AiAppLabDrafts({ onSaved }: { onSaved?: () => void }) {
               aria-label={t`${marker}, from ${app}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-ink">{draft.payload.markerName}</span>
+                <span className="font-semibold text-ink">{marker}</span>
                 <span className="num text-sm font-semibold text-ink">
                   {formatLabValue(draft.payload.value, draft.payload.unit)}
                 </span>
@@ -150,6 +155,13 @@ export function AiAppLabDrafts({ onSaved }: { onSaved?: () => void }) {
                 <ViaApp app={aiAppDraftIdentity(draft)} />
               </div>
               {range ? <span className="num text-sm text-ink-2">{range}</span> : null}
+              {draft.payload.newMarker ? (
+                <p className="text-sm text-ink-2">
+                  <Trans>
+                    New marker: saving adds {marker} to your labs, kept in {unit}.
+                  </Trans>
+                </p>
+              ) : null}
               <div className="flex flex-wrap gap-2">
                 <Button
                   size="sm"

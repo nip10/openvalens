@@ -1,8 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { setupI18n } from "@lingui/core";
 
+import { serverI18n } from "@openvalens/i18n/server";
+
 import {
   LAB_MARKER_CATALOG,
+  catalogLabMarkerFor,
   customLabMarkerCode,
   labMarkerCatalogEntry,
   labMarkerName,
@@ -49,5 +52,19 @@ describe("lab marker catalog (#642)", () => {
     expect(customLabMarkerCode("!!!")).toBeNull();
     expect(customLabMarkerCode("皮质醇")).toBeNull();
     expect(customLabMarkerCode("x".repeat(80))?.length).toBe(60);
+  });
+
+  test("finds the catalog marker a name refers to, by code or by name in either language (#659)", () => {
+    const i18ns = [serverI18n("en"), serverI18n("pt-PT")];
+    const code = (name: string) => catalogLabMarkerFor(name, i18ns)?.code;
+    expect(code("ferritin")).toBe("ferritin");
+    expect(code("blood marker ferritin")).toBeUndefined();
+    expect(code("Vitamin D")).toBe("vitamin_d");
+    expect(code("Vitamin D (25-OH)")).toBe("vitamin_d");
+    expect(code("LDL cholesterol")).toBe("ldl");
+    expect(code("Glicose")).toBe("glucose");
+    expect(code("Ferritina")).toBe("ferritin");
+    expect(code("Cortisol")).toBeUndefined();
+    expect(code("!!!")).toBeUndefined();
   });
 });

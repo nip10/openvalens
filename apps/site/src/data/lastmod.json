@@ -94,7 +94,7 @@
     },
     "apps/site/src/content/learn/en/ai/add-blood-test-results-with-claude-chatgpt.md": {
       "date": "2026-12-20",
-      "sha256": "afc8c9beb4b517972b5304df5fb73ba56fbbd41beb10b84d0fdee98e7efc5bb0"
+      "sha256": "b090599084dde069234d315a9e210c9a5aeaffe798ea9485ca9e96b9f0029003"
     },
     "apps/site/src/content/learn/en/ai/chatgpt-claude-health-data-europe.md": {
       "date": "2026-12-19",
@@ -410,7 +410,7 @@
     },
     "apps/site/src/content/learn/pt/ai/adicionar-analises-com-claude-chatgpt.md": {
       "date": "2026-12-20",
-      "sha256": "9be30126f7b4c5d1aaeb85b94798291e2c16e73a2a66808d62d886ca219f4cb0"
+      "sha256": "3e941dccc31ff047da3a63311fcf01756bb0a3181e5e6916886608487201f206"
     },
     "apps/site/src/content/learn/pt/ai/chatgpt-claude-dados-de-saude-europa.md": {
       "date": "2026-12-19",
@@ -1421,8 +1421,8 @@
       "sha256": "0b3113cc56d3378d2b0979917c760e83722a1e5b8477d4b5029cf628201840a3"
     },
     "docs/reference/mcp-tools.json": {
-      "date": "2026-12-11",
-      "sha256": "35a58d4349ae0a491abe94004f8954725168c578363fa29dd26747042f2c943b"
+      "date": "2026-12-20",
+      "sha256": "3219cfe4b6f6ac294a98faa5132b8ad28187cc96cc0c1d60f70ce87f0b6ad0b1"
     },
     "docs/research/comparisons/bearable.md": {
       "date": "2026-12-11",

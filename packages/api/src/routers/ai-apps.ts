@@ -134,6 +134,8 @@ const draftShape = z.discriminatedUnion("kind", [
       markerName: z.string(),
       value: z.number(),
       unit: z.string(),
+      /** The marker isn't in the member's labs yet; saving the result adds it (#659). */
+      newMarker: z.literal(true).optional(),
       /** Only when the app sent one: the range printed on the report. */
       referenceRange: z
         .object({

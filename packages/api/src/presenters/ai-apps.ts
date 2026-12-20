@@ -121,7 +121,7 @@ const SCOPES: Record<string, { title: MessageDescriptor; detail: MessageDescript
   },
   "labs:write": {
     title: msg`Suggest lab results`,
-    detail: msg`Add lab results for your own markers, in a unit the marker already uses. Each result waits on the Labs screen until you confirm it. The app can delete only the results it added.`,
+    detail: msg`Add lab results, in the unit each marker already uses. A result for a marker you don't have yet adds that marker only when you save it. Each result waits on the Labs screen until you confirm it. The app can delete only the results it added.`,
   },
 };
 

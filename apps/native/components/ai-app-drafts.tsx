@@ -1,3 +1,4 @@
+import { labMarkerName } from "@openvalens/api/presenters/lab-marker-catalog";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import type { MealSlot } from "@openvalens/api/contracts/nutrition-diary";
 import {
@@ -133,7 +134,11 @@ export function AiAppLabDrafts({ onSaved }: { onSaved?: () => void }) {
       <View className="gap-3" testID="ai-app-lab-drafts">
         {drafts.map((draft, index) => {
           const range = labRangeLine(i18n, draft);
-          const marker = draft.payload.markerName;
+          const marker = labMarkerName(i18n, {
+            code: draft.payload.markerCode,
+            displayName: draft.payload.markerName,
+          });
+          const unit = draft.payload.unit;
           const app = aiAppName(aiAppDraftIdentity(draft), i18n);
           return (
             <DraftCard key={draft.id} label={t`${marker}, from ${app}`}>
@@ -150,6 +155,11 @@ export function AiAppLabDrafts({ onSaved }: { onSaved?: () => void }) {
                 <ViaApp app={aiAppDraftIdentity(draft)} />
               </View>
               {range ? <Text className="font-sans text-sm text-ink-2">{range}</Text> : null}
+              {draft.payload.newMarker ? (
+                <Text className="font-sans text-sm text-ink-2">
+                  {t`New marker: saving adds ${marker} to your labs, kept in ${unit}.`}
+                </Text>
+              ) : null}
               <View className="flex-row flex-wrap gap-2">
                 <Button
                   size="sm"

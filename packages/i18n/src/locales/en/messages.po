@@ -2391,8 +2391,8 @@ msgid "Add it to Claude Code"
 msgstr "Add it to Claude Code"
 
 #: packages/api/src/presenters/ai-apps.ts
-msgid "Add lab results for your own markers, in a unit the marker already uses. Each result waits on the Labs screen until you confirm it. The app can delete only the results it added."
-msgstr "Add lab results for your own markers, in a unit the marker already uses. Each result waits on the Labs screen until you confirm it. The app can delete only the results it added."
+msgid "Add lab results, in the unit each marker already uses. A result for a marker you don't have yet adds that marker only when you save it. Each result waits on the Labs screen until you confirm it. The app can delete only the results it added."
+msgstr "Add lab results, in the unit each marker already uses. A result for a marker you don't have yet adds that marker only when you save it. Each result waits on the Labs screen until you confirm it. The app can delete only the results it added."
 
 #: apps/native/app/(drawer)/supplements.tsx
 #: apps/web/src/routes/_auth/supplements.tsx
@@ -12830,6 +12830,11 @@ msgstr "New goal"
 #: apps/web/src/routes/_auth/records/labs.tsx
 msgid "New marker"
 msgstr "New marker"
+
+#: apps/native/components/ai-app-drafts.tsx
+#: apps/web/src/components/ai-app-drafts.tsx
+msgid "New marker: saving adds {marker} to your labs, kept in {unit}."
+msgstr "New marker: saving adds {marker} to your labs, kept in {unit}."
 
 #: packages/email/src/templates/ai-app-key-created.tsx
 msgid "New personal API key"
