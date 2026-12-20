@@ -251,6 +251,8 @@ const VITAL_LABELS: Record<string, { key: string; label: string; unit: string }>
   heart_rate: { key: "heartRate", label: "Heart rate", unit: "bpm" },
   resting_heart_rate: { key: "restingHeartRate", label: "Resting heart rate", unit: "bpm" },
   hrv_rmssd: { key: "hrvRmssd", label: "Heart rate variability (RMSSD)", unit: "ms" },
+  // Apple Health's HRV (#655). A different measure from RMSSD; not comparable.
+  hrv_sdnn: { key: "hrvSdnn", label: "Heart rate variability (SDNN)", unit: "ms" },
   oxygen_saturation: { key: "oxygenSaturation", label: "Blood oxygen (SpO₂)", unit: "%" },
   respiratory_rate: { key: "respiratoryRate", label: "Respiratory rate", unit: "breaths/min" },
 };

@@ -32,6 +32,12 @@ export type HealthConnectRecordLike = {
   stages?: { stage: number; startTime: string; endTime: string }[];
   exerciseType?: number;
   title?: string;
+  /** `HeartRateVariabilityRmssdRecord`. */
+  heartRateVariabilityMillis?: number;
+  /** `RestingHeartRateRecord`. */
+  beatsPerMinute?: number;
+  /** `RespiratoryRateRecord`, breaths per minute. */
+  rate?: number;
 };
 
 export type MapOptions = {
@@ -98,6 +104,9 @@ export function mapHealthConnectRecord(
       : {}),
   };
   const interval = { startTime: utc(record.startTime), endTime: utc(record.endTime) };
+  // Instantaneous records (#655 vitals) have one `time`: a zero-length interval.
+  const time = utc(record.time);
+  const instant = { startTime: time, endTime: time };
 
   let candidate: unknown;
   switch (recordType) {
@@ -158,6 +167,38 @@ export function mapHealthConnectRecord(
           : {}),
       };
       break;
+    case "hrv_rmssd":
+      candidate = {
+        ...base,
+        ...instant,
+        type: "hrv_rmssd",
+        rmssdMs: record.heartRateVariabilityMillis,
+      };
+      break;
+    case "resting_heart_rate":
+      candidate = { ...base, ...instant, type: "resting_heart_rate", bpm: record.beatsPerMinute };
+      break;
+    case "oxygen_saturation":
+      // Health Connect percentages are already 0–100.
+      candidate = {
+        ...base,
+        ...instant,
+        type: "oxygen_saturation",
+        samples: [{ time, percent: record.percentage }],
+      };
+      break;
+    case "respiratory_rate":
+      candidate = {
+        ...base,
+        ...instant,
+        type: "respiratory_rate",
+        samples: [{ time, breathsPerMinute: record.rate }],
+      };
+      break;
+    case "sleep_segment":
+    case "hrv_sdnn":
+      // HealthKit-only shapes; Health Connect never sends them.
+      return null;
     case "workout": {
       const name =
         record.exerciseType === undefined

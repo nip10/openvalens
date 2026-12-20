@@ -11,7 +11,7 @@ import type { MobileRecordType } from "./map-health-connect";
  * runs under `bun test`. HealthKit samples are immutable (an edit is a delete
  * plus a new UUID), so there is no `lastModifiedAt`.
  */
-export type HealthKitRecordType = Exclude<MobileRecordType, "sleep_session">;
+export type HealthKitRecordType = Exclude<MobileRecordType, "sleep_session" | "hrv_rmssd">;
 
 /** Structural subset of `@kingstinct/react-native-healthkit` samples (plain JSON). */
 export type HealthKitSampleLike = {
@@ -61,6 +61,9 @@ export const HEALTHKIT_SLEEP_VALUE_BY_RAW: Record<number, (typeof HEALTHKIT_SLEE
     5: "asleep_rem",
   };
 
+/** HealthKit percent quantities are fractions: 0.182 means 18.2 %. One decimal. */
+const percent = (fraction: number) => Math.round(fraction * 1000) / 10;
+
 const snakeCase = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
 
 export function mapHealthKitSample(
@@ -87,12 +90,11 @@ export function mapHealthKitSample(
       candidate = { ...base, type: "weight", startTime, valueKg: q };
       break;
     case "body_fat":
-      // HealthKit percent quantities are fractions: 0.182 means 18.2 %.
       candidate = {
         ...base,
         type: "body_fat",
         startTime,
-        percent: q === undefined ? undefined : Math.round(q * 1000) / 10,
+        percent: q === undefined ? undefined : percent(q),
       };
       break;
     case "steps":
@@ -110,6 +112,30 @@ export function mapHealthKitSample(
         ...interval,
         type: "heart_rate",
         samples: [{ time: startTime, bpm: q }],
+      };
+      break;
+    case "hrv_sdnn":
+      // HealthKit's HRV is SDNN. Stored as SDNN, never converted to RMSSD.
+      candidate = { ...base, ...interval, type: "hrv_sdnn", sdnnMs: q };
+      break;
+    case "resting_heart_rate":
+      candidate = { ...base, ...interval, type: "resting_heart_rate", bpm: q };
+      break;
+    case "oxygen_saturation":
+      // A 0–1 fraction (0.97 = 97 %), stored in percent like every SpO₂ source.
+      candidate = {
+        ...base,
+        ...interval,
+        type: "oxygen_saturation",
+        samples: [{ time: startTime, percent: q === undefined ? undefined : percent(q) }],
+      };
+      break;
+    case "respiratory_rate":
+      candidate = {
+        ...base,
+        ...interval,
+        type: "respiratory_rate",
+        samples: [{ time: startTime, breathsPerMinute: q }],
       };
       break;
     case "sleep_segment": {

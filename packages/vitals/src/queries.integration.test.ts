@@ -66,6 +66,15 @@ describe.skipIf(!url)("vitals queries against disposable PostgreSQL", () => {
       },
       {
         organizationId: ORG_A,
+        code: "hrv_sdnn",
+        displayName: "Heart Rate Variability (SDNN)",
+        category: "cardiac",
+        unit: "ms",
+        valueType: "number",
+        aggregationDefault: "avg",
+      },
+      {
+        organizationId: ORG_A,
         code: "oxygen_saturation",
         displayName: "Blood Oxygen (SpO₂)",
         category: "vitals",
@@ -195,6 +204,39 @@ describe.skipIf(!url)("vitals queries against disposable PostgreSQL", () => {
     const days = await listDailyVitals(db, ORG_A, 1);
     expect(days[0]?.hrv).toEqual({ avgMs: 45, sampleCount: 2 });
     expect(days[0]?.heartRate.sampleCount).toBe(0);
+  });
+
+  btest("averages Apple Health SDNN on its own, never into RMSSD (#655)", async () => {
+    const rmssd = await defId("hrv_rmssd");
+    const sdnn = await defId("hrv_sdnn");
+    const today = new Date();
+    await db.insert(metricSample).values([
+      {
+        organizationId: ORG_A,
+        metricDefinitionId: rmssd,
+        sampledAt: today,
+        numericValue: 40,
+        dedupeHash: "s-1",
+      },
+      {
+        organizationId: ORG_A,
+        metricDefinitionId: sdnn,
+        sampledAt: today,
+        numericValue: 60,
+        dedupeHash: "s-2",
+      },
+      {
+        organizationId: ORG_A,
+        metricDefinitionId: sdnn,
+        sampledAt: today,
+        numericValue: 70,
+        dedupeHash: "s-3",
+      },
+    ]);
+
+    const days = await listDailyVitals(db, ORG_A, 1);
+    expect(days[0]?.hrv).toEqual({ avgMs: 40, sampleCount: 1 });
+    expect(days[0]?.hrvSdnn).toEqual({ avgMs: 65, sampleCount: 2 });
   });
 
   btest("keeps the day's average and lowest SpO₂, and averages respiration", async () => {

@@ -23,6 +23,15 @@ export type DailyVitalsLike = {
     avgMs: number | null;
     sampleCount: number;
   };
+  /**
+   * HRV as SDNN (Apple Health, #655), ms. A different measure from RMSSD with
+   * different typical values: shown on its own, never mixed or converted.
+   * Optional for the same reason.
+   */
+  hrvSdnn?: {
+    avgMs: number | null;
+    sampleCount: number;
+  };
   /** SpO₂, %. Optional for the same reason. */
   oxygenSaturation?: {
     avgPercent: number | null;
@@ -49,6 +58,8 @@ export type VitalsSummary = {
   latestSample: VitalsSampleLike | null;
   /** Most recent day with an HRV value, or null (phone-only setups usually have none). */
   latestHrv: { date: string; avgMs: number } | null;
+  /** Most recent day with an SDNN HRV value (Apple Health), or null. */
+  latestHrvSdnn: { date: string; avgMs: number } | null;
   /** Most recent day with SpO₂ readings (average and lowest), or null. */
   latestOxygenSaturation: { date: string; avgPercent: number; minPercent: number | null } | null;
   /** Most recent day with respiration readings, or null. */
@@ -75,6 +86,10 @@ export function summarizeVitals(
     sevenDayAverageBpm,
     latestSample: samples[0] ?? null,
     latestHrv: latestHrv(days),
+    latestHrvSdnn: latestDay(days, (day) => {
+      const avgMs = day.hrvSdnn?.avgMs;
+      return avgMs === null || avgMs === undefined ? null : { avgMs };
+    }),
     latestOxygenSaturation: latestDay(days, (day) => {
       const avgPercent = day.oxygenSaturation?.avgPercent;
       return avgPercent === null || avgPercent === undefined
@@ -158,7 +173,13 @@ export function heartRateSeries(days: readonly DailyVitalsLike[]): {
 }
 
 /** The daily vitals a trend chart can plot, one value per day. */
-export type VitalsTrendMetric = "heart_rate" | "resting_heart_rate" | "hrv" | "spo2" | "breathing";
+export type VitalsTrendMetric =
+  | "heart_rate"
+  | "resting_heart_rate"
+  | "hrv"
+  | "hrv_sdnn"
+  | "spo2"
+  | "breathing";
 
 /** One day's value for `metric`, or null when the day has none. */
 export function vitalsDayValue(day: DailyVitalsLike, metric: VitalsTrendMetric): number | null {
@@ -169,6 +190,8 @@ export function vitalsDayValue(day: DailyVitalsLike, metric: VitalsTrendMetric):
       return day.restingHeartRate.avgBpm;
     case "hrv":
       return day.hrv?.avgMs ?? null;
+    case "hrv_sdnn":
+      return day.hrvSdnn?.avgMs ?? null;
     case "spo2":
       return day.oxygenSaturation?.avgPercent ?? null;
     case "breathing":

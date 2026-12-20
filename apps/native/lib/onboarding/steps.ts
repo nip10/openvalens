@@ -129,7 +129,7 @@ export type HealthPlatform = "ios" | "android";
 /**
  * The phone health permissions the connect screen asks for: only the
  * modules' data types (every module until the person chooses, so weight,
- * steps, heart rate, sleep and workouts). Matches what `requestHealthAccess`
+ * steps, heart rate and other vitals, sleep and workouts). Matches what `requestHealthAccess`
  * sends for the same profile; an empty list = nothing to ask.
  */
 export function healthPermissionsForChoice(

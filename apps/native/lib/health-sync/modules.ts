@@ -35,6 +35,11 @@ export const RECORD_TYPE_KINDS: Record<MobileRecordType, HealthSyncKind> = {
   sleep_segment: "sleep",
   weight: "weight",
   body_fat: "body_fat",
+  hrv_rmssd: "hrv",
+  hrv_sdnn: "hrv",
+  resting_heart_rate: "resting_heart_rate",
+  oxygen_saturation: "oxygen_saturation",
+  respiratory_rate: "respiratory_rate",
 };
 
 export function recordTypeModule(type: MobileRecordType): PersonModule {
@@ -65,6 +70,19 @@ export function healthConnectPermissionsForModules(
     accessType: "read",
     recordType: HEALTH_CONNECT_RECORD_TYPES[type],
   }));
+}
+
+/**
+ * The permissions of `wanted` not granted yet (#655). Asking for only these
+ * means a member who connected before a data type was added sees just the new
+ * types on the Health Connect sheet, not everything again.
+ */
+export function ungrantedPermissions<P extends { accessType: string; recordType: string }>(
+  wanted: readonly P[],
+  granted: readonly { accessType: string; recordType: string }[],
+): P[] {
+  const have = new Set(granted.map((p) => `${p.accessType}:${p.recordType}`));
+  return wanted.filter((p) => !have.has(`${p.accessType}:${p.recordType}`));
 }
 
 /** HealthKit read identifiers for the modules that are on. */

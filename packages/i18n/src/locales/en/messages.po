@@ -906,6 +906,10 @@ msgstr "{granted} of {total} data types"
 msgid "{granted} of {total} data types, background access off"
 msgstr "{granted} of {total} data types, background access off"
 
+#: apps/native/components/health-sync-settings.tsx
+msgid "{granted} of {total} data types. Tap to add the rest."
+msgstr "{granted} of {total} data types. Tap to add the rest."
+
 #: apps/web/src/routes/_auth/private-measurements.tsx
 msgid "{hipLabel} value"
 msgstr "{hipLabel} value"
@@ -2084,8 +2088,8 @@ msgid "Access is revoked at the vendor and the stored tokens are deleted. Choose
 msgstr "Access is revoked at the vendor and the stored tokens are deleted. Choose whether the records this connection already brought in are kept or deleted."
 
 #: apps/native/components/health-sync-settings.tsx
-msgid "Access requested for {granted} of {total} data types"
-msgstr "Access requested for {granted} of {total} data types"
+msgid "Access requested for {granted} of {total} data types. Tap to add the rest."
+msgstr "Access requested for {granted} of {total} data types. Tap to add the rest."
 
 #: apps/native/components/health-sync-settings.tsx
 msgid "Access requested for {total} data types"
@@ -9952,6 +9956,16 @@ msgstr "How you feel (check-in)"
 msgid "How you'll add data"
 msgstr "How you'll add data"
 
+#: apps/native/app/(drawer)/records/vitals.tsx
+#: apps/web/src/routes/_auth/records/vitals.tsx
+#: packages/api/src/presenters/timeline.ts
+msgid "HRV (SDNN)"
+msgstr "HRV (SDNN)"
+
+#: apps/web/src/routes/_auth/records/vitals.tsx
+msgid "HRV (SDNN), 30 days"
+msgstr "HRV (SDNN), 30 days"
+
 #: packages/api/src/presenters/lab-marker-catalog.ts
 msgctxt "lab marker"
 msgid "hs-CRP"
@@ -12621,6 +12635,7 @@ msgstr "Moyoung history (heart rate and sleep) syncs automatically while connect
 msgid "MRI, X-ray…"
 msgstr "MRI, X-ray…"
 
+#. Unit symbol; keep as is.
 #. Unit symbol; keep as is.
 #: packages/api/src/presenters/timeline.ts
 msgid "ms"

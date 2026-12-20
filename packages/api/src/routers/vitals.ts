@@ -48,6 +48,11 @@ const dailyOutput = z.array(
       avgMs: z.number().nullable(),
       sampleCount: z.number(),
     }),
+    /** Apple Health's HRV (SDNN, #655): a different measure from `hrv` (RMSSD). */
+    hrvSdnn: z.object({
+      avgMs: z.number().nullable(),
+      sampleCount: z.number(),
+    }),
     oxygenSaturation: z.object({
       avgPercent: z.number().nullable(),
       minPercent: z.number().nullable(),

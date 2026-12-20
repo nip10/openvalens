@@ -97,18 +97,18 @@ Both forms only ask about what we collect. The source is the data map in
 
 ### Data the app sends to Cloud
 
-| Data                                                                                                                                                                                      | Required? | Purpose           | Linked to the person |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------------- | -------------------- |
-| Email address                                                                                                                                                                             | Yes       | Account, sign-in  | Yes                  |
-| Name                                                                                                                                                                                      | No        | Account           | Yes                  |
-| User ID (account id; Google/Apple subject id when signing in with them)                                                                                                                   | Yes       | Account           | Yes                  |
-| Health records: labs, body, vitals, sleep, activity, workouts, nutrition, water, cycle, goals, custom trackers, pain, clinical notes, preventive care with family history                 | No        | App functionality | Yes                  |
-| Apple Health / Health Connect: steps, heart rate, sleep, weight, body fat, active energy, distance, workouts; mindfulness sessions and (iOS) State of Mind for a tracker the person links | No        | App functionality | Yes                  |
-| Progress photos (added on the web, shown in the app)                                                                                                                                      | No        | App functionality | Yes                  |
-| Notes and AI assistant conversations                                                                                                                                                      | No        | App functionality | Yes                  |
-| Push token                                                                                                                                                                                | No        | Notifications     | Yes                  |
-| Crash reports (Sentry, scrubbed of health data, only if `EXPO_PUBLIC_SENTRY_DSN` is set in the store build)                                                                               | Yes       | App functionality | No                   |
-| Product interaction: opt-in usage analytics (Settings › Share optional usage analytics), sent by the server to PostHog EU with a one-time random id                                       | No        | Analytics         | No                   |
+| Data                                                                                                                                                                                                                                                                  | Required? | Purpose           | Linked to the person |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------------- | -------------------- |
+| Email address                                                                                                                                                                                                                                                         | Yes       | Account, sign-in  | Yes                  |
+| Name                                                                                                                                                                                                                                                                  | No        | Account           | Yes                  |
+| User ID (account id; Google/Apple subject id when signing in with them)                                                                                                                                                                                               | Yes       | Account           | Yes                  |
+| Health records: labs, body, vitals, sleep, activity, workouts, nutrition, water, cycle, goals, custom trackers, pain, clinical notes, preventive care with family history                                                                                             | No        | App functionality | Yes                  |
+| Apple Health / Health Connect: steps, heart rate, resting heart rate, heart rate variability, blood oxygen, respiratory rate, sleep, weight, body fat, active energy, distance, workouts; mindfulness sessions and (iOS) State of Mind for a tracker the person links | No        | App functionality | Yes                  |
+| Progress photos (added on the web, shown in the app)                                                                                                                                                                                                                  | No        | App functionality | Yes                  |
+| Notes and AI assistant conversations                                                                                                                                                                                                                                  | No        | App functionality | Yes                  |
+| Push token                                                                                                                                                                                                                                                            | No        | Notifications     | Yes                  |
+| Crash reports (Sentry, scrubbed of health data, only if `EXPO_PUBLIC_SENTRY_DSN` is set in the store build)                                                                                                                                                           | Yes       | App functionality | No                   |
+| Product interaction: opt-in usage analytics (Settings › Share optional usage analytics), sent by the server to PostHog EU with a one-time random id                                                                                                                   | No        | Analytics         | No                   |
 
 Not collected: location, contacts, browsing or search history, advertising
 identifiers, audio, purchases. Camera frames used for barcode scanning are not
@@ -199,6 +199,10 @@ The app only reads, never writes.
 | `READ_DISTANCE`                  | Shows walking and running distance in the person's activity history. If the person connects an AI app themselves and ticks the consent that names it, that app can read it too (#518).                                        |
 | `READ_EXERCISE`                  | Imports workouts recorded by other apps into the person's workout log. If the person connects an AI app themselves and ticks the consent that names it, that app can read it too (#518).                                      |
 | `READ_MINDFULNESS`               | Imports mindfulness sessions into a meditation tracker, only after the person links one (experimental API). If the person connects an AI app themselves and ticks the consent that names it, that app can read it too (#518). |
+| `READ_HEART_RATE_VARIABILITY`    | Shows heart rate variability (RMSSD) in the person's vitals history (#655). If the person connects an AI app themselves and ticks the consent that names it, that app can read it too (#518).                                 |
+| `READ_OXYGEN_SATURATION`         | Shows blood oxygen (SpO₂) readings in the person's vitals history (#655). If the person connects an AI app themselves and ticks the consent that names it, that app can read it too (#518).                                   |
+| `READ_RESTING_HEART_RATE`        | Shows resting heart rate in the person's vitals history (#655). If the person connects an AI app themselves and ticks the consent that names it, that app can read it too (#518).                                             |
+| `READ_RESPIRATORY_RATE`          | Shows breathing rate in the person's vitals history (#655). If the person connects an AI app themselves and ticks the consent that names it, that app can read it too (#518).                                                 |
 | `READ_HEALTH_DATA_IN_BACKGROUND` | Keeps the record up to date when the app is closed. The person turns sync on and can turn it off in Settings.                                                                                                                 |
 | `READ_HEALTH_DATA_HISTORY`       | Imports data from before the app was installed, so the person's history is complete from the start.                                                                                                                           |
 
@@ -239,6 +243,45 @@ before the 1.2.0 Android build goes to review. The Data safety and App
 Privacy answers do not change:
 both already declare health and fitness data, collected, linked to the person,
 for app functionality.
+
+#### Vitals: HRV, blood oxygen, resting heart rate, breathing rate (#655)
+
+The release after 1.3.0 adds four Health Connect read permissions to
+`app.json`: `READ_HEART_RATE_VARIABILITY`, `READ_OXYGEN_SATURATION`,
+`READ_RESTING_HEART_RATE` and `READ_RESPIRATORY_RATE`. Declare all four in
+the same Play Console form before that Android build goes to review; Play
+rejects a build that asks for an undeclared Health Connect permission. The
+answers, the same for each:
+
+| Field                                | Answer                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Permissions                          | Heart rate variability, Oxygen saturation, Resting heart rate, Respiratory rate (all read)                                                                                                                                                                                                                                                                                                         |
+| Why the app needs it                 | OpenValens keeps the person's own health record. These readings, written to Health Connect by the person's watch or ring, appear on the Vitals screen next to heart rate, with a 30-day trend for each.                                                                                                                                                                                            |
+| When the app asks                    | New installs: on the same Health Connect sheet as the other types, when the person taps Continue under Health data (onboarding or Settings). People who connected before: only these four, when they tap the Health Connect row in Settings ("Tap to add the rest"); declining them leaves the other types syncing.                                                                                |
+| Read or write                        | Read only. The app never writes to Health Connect.                                                                                                                                                                                                                                                                                                                                                 |
+| How the person stops it              | Revoke the permission in Health Connect, or turn the Heart module off in Settings › Modules (stops reading its types). Readings already imported stay until the person deletes them.                                                                                                                                                                                                               |
+| Use of the data                      | Shown only to the person (and to members of their workspace their role allows). Not used for advertising, not sold, not used to build profiles. Sent only to the server the person chose (OpenValens Cloud or their own). Not shared with third parties, except an AI app the person connects themselves after a consent screen that names the app and the Health Connect data it can read (#518). |
+| Core functionality                   | Vitals are part of the person's health record, a core feature.                                                                                                                                                                                                                                                                                                                                     |
+| Video (Play asks for one per change) | Record on a device with Health Connect and a watch's readings: Settings › Health data › Health Connect row ("Tap to add the rest") → Health Connect lists the four new types → Allow → Sync now → Vitals shows HRV, Blood oxygen, Resting heart rate and Respiration tiles.                                                                                                                        |
+
+Before submitting, the privacy policy must name the new data types: the
+"Phone health data" paragraph of `apps/site/src/pages/privacy.astro` and
+`docs/legal/privacy.md`, under a new version (`docs/legal/data-map.md`
+already lists them). The Data safety answers do not change: health and fitness data are
+already declared, collected, linked to the person, for app functionality.
+
+### Apple: HealthKit vitals (#655)
+
+The same release reads four more HealthKit quantity types: Heart Rate
+Variability (`HKQuantityTypeIdentifierHeartRateVariabilitySDNN`), Blood Oxygen
+(`HKQuantityTypeIdentifierOxygenSaturation`), Resting Heart Rate
+(`HKQuantityTypeIdentifierRestingHeartRate`) and Respiratory Rate
+(`HKQuantityTypeIdentifierRespiratoryRate`). People who connected before see
+only these four on the HealthKit sheet, when they tap the Apple Health row in
+Settings. `NSHealthShareUsageDescription` ("…to keep your health record up to
+date…") already covers them, and the App Privacy answers (Health and Fitness,
+collected, linked, not tracking) do not change. Apple's HRV is SDNN; the app
+stores and labels it "HRV (SDNN)" and never converts it to RMSSD.
 
 ### Apple: HealthKit types for tracker feeds (1.2.0, #452)
 

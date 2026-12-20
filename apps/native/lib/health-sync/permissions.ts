@@ -6,6 +6,7 @@ import {
   healthConnectPermissionsForModules,
   healthKitReadTypesForModules,
   syncableRecordTypes,
+  ungrantedPermissions,
   type ModuleProfile,
 } from "./modules";
 import { HEALTH_CONNECT_RECORD_TYPES, SYNCED_TYPES } from "./record-types";
@@ -92,7 +93,9 @@ export async function requestHealthAccess(profile?: ModuleProfile): Promise<Heal
   if (Platform.OS === "ios") {
     const hk = await import("@kingstinct/react-native-healthkit");
     const toRead = healthKitReadTypesForModules(HEALTHKIT_SYNCED_TYPES, profile);
-    // Read-only: OpenValens never writes to Apple Health.
+    // Read-only: OpenValens never writes to Apple Health. HealthKit's sheet
+    // only lists types not asked for yet, so a member who connected before
+    // new types were added (#655) sees just those.
     if (toRead.length > 0) await hk.requestAuthorization({ toRead });
     return getHealthKitAccess();
   }
@@ -100,10 +103,14 @@ export async function requestHealthAccess(profile?: ModuleProfile): Promise<Heal
   if (permissions.length === 0) return getHealthAccess();
   const hc = await import("react-native-health-connect");
   await hc.initialize();
-  await hc.requestPermission([
+  // Only what is not granted yet (#655): after an update adds data types, the
+  // sheet lists just the new ones. Declining them leaves the rest syncing.
+  const wanted: Parameters<typeof hc.requestPermission>[0] = [
     ...permissions,
     { accessType: "read", recordType: "BackgroundAccessPermission" },
     { accessType: "read", recordType: "ReadHealthDataHistory" },
-  ]);
+  ];
+  const missing = ungrantedPermissions(wanted, await hc.getGrantedPermissions());
+  if (missing.length > 0) await hc.requestPermission(missing);
   return getHealthAccess();
 }

@@ -44,13 +44,15 @@ export type MobileHealthRecord = MobileRecordBase &
     /** One HealthKit sleep sample; grouped into sessions by `healthkit-sleep.ts`. */
     | ({ type: "sleep_segment"; value: HealthKitSleepValue; timeZone?: string } & Interval)
     | ({ type: "body_temperature"; celsius: number } & Interval)
-    /** Direct devices only: a nightly RMSSD value. */
+    /** RMSSD heart-rate variability (direct devices, Health Connect). */
     | ({ type: "hrv_rmssd"; rmssdMs: number } & Interval)
-    /** Direct devices only: the device's resting heart rate for a day. */
+    /** SDNN heart-rate variability (Apple Health, #655). Never converted to RMSSD. */
+    | ({ type: "hrv_sdnn"; sdnnMs: number } & Interval)
+    /** Resting heart rate (a direct device's daily value, or a phone reading). */
     | ({ type: "resting_heart_rate"; bpm: number } & Interval)
-    /** Direct devices only: SpO₂ readings, percent. */
+    /** SpO₂ readings, percent. */
     | ({ type: "oxygen_saturation"; samples: { time: string; percent: number }[] } & Interval)
-    /** Direct devices only: respiration readings, breaths per minute. */
+    /** Respiration readings, breaths per minute. */
     | ({
         type: "respiratory_rate";
         samples: { time: string; breathsPerMinute: number }[];
@@ -166,6 +168,9 @@ export function adaptMobileHealthRecords(
         break;
       case "hrv_rmssd":
         metric("hrv_rmssd", record.rmssdMs, "ms");
+        break;
+      case "hrv_sdnn":
+        metric("hrv_sdnn", record.sdnnMs, "ms");
         break;
       case "resting_heart_rate":
         metric("resting_heart_rate", record.bpm, "bpm");

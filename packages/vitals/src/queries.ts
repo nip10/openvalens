@@ -11,6 +11,7 @@ const CODES = [
   "heart_rate",
   "resting_heart_rate",
   "hrv_rmssd",
+  "hrv_sdnn",
   "oxygen_saturation",
   "respiratory_rate",
 ] as const;
@@ -72,6 +73,7 @@ export async function listDailyVitals(
       heartRate: { avgBpm: null, minBpm: null, maxBpm: null, sampleCount: 0 },
       restingHeartRate: { avgBpm: null, sampleCount: 0 },
       hrv: { avgMs: null, sampleCount: 0 },
+      hrvSdnn: { avgMs: null, sampleCount: 0 },
       oxygenSaturation: { avgPercent: null, minPercent: null, sampleCount: 0 },
       respiratoryRate: { avgBreathsPerMinute: null, sampleCount: 0 },
     });
@@ -89,6 +91,8 @@ export async function listDailyVitals(
       };
     } else if (row.code === "hrv_rmssd") {
       bucket.hrv = { avgMs: row.avg, sampleCount: Number(row.count) };
+    } else if (row.code === "hrv_sdnn") {
+      bucket.hrvSdnn = { avgMs: row.avg, sampleCount: Number(row.count) };
     } else if (row.code === "oxygen_saturation") {
       bucket.oxygenSaturation = {
         avgPercent: row.avg,

@@ -153,4 +153,56 @@ describe("ingestBatchInput", () => {
       );
     });
   });
+
+  describe("vitals (#655)", () => {
+    const at = {
+      externalRecordId: "v-1",
+      sourceApp: "com.google.android.apps.fitness",
+      startTime: "2026-10-01T06:30:00.000Z",
+      endTime: "2026-10-01T06:30:00.000Z",
+    };
+    const batch = (provider: string, upsert: Record<string, unknown>) => ({
+      ...valid,
+      provider,
+      recordType: upsert.type,
+      upserts: [{ ...at, ...upsert }],
+    });
+    const ok = (provider: string, upsert: Record<string, unknown>) =>
+      ingestBatchInput.safeParse(batch(provider, upsert)).success;
+
+    test("accepts each vital from its platform", () => {
+      expect(ok("health_connect", { type: "hrv_rmssd", rmssdMs: 42 })).toBe(true);
+      expect(ok("apple_health", { type: "hrv_sdnn", sdnnMs: 55.2 })).toBe(true);
+      for (const provider of ["health_connect", "apple_health"]) {
+        expect(ok(provider, { type: "resting_heart_rate", bpm: 54 })).toBe(true);
+        expect(
+          ok(provider, {
+            type: "oxygen_saturation",
+            samples: [{ time: at.startTime, percent: 96.5 }],
+          }),
+        ).toBe(true);
+        expect(
+          ok(provider, {
+            type: "respiratory_rate",
+            samples: [{ time: at.startTime, breathsPerMinute: 14.5 }],
+          }),
+        ).toBe(true);
+      }
+    });
+
+    test("SDNN only comes from Apple Health and RMSSD only from Health Connect", () => {
+      expect(ok("health_connect", { type: "hrv_sdnn", sdnnMs: 55 })).toBe(false);
+      expect(ok("apple_health", { type: "hrv_rmssd", rmssdMs: 42 })).toBe(false);
+    });
+
+    test("blood oxygen is a percentage, not HealthKit's 0–1 fraction scaled twice", () => {
+      expect(
+        ok("apple_health", {
+          type: "oxygen_saturation",
+          samples: [{ time: at.startTime, percent: 9700 }],
+        }),
+      ).toBe(false);
+      expect(ok("apple_health", { type: "resting_heart_rate", bpm: 5 })).toBe(false);
+    });
+  });
 });

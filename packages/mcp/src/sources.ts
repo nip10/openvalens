@@ -79,6 +79,7 @@ const VITAL_CODES = [
   "heart_rate",
   "resting_heart_rate",
   "hrv_rmssd",
+  "hrv_sdnn",
   "oxygen_saturation",
   "respiratory_rate",
 ] as const;

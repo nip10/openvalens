@@ -52,6 +52,55 @@ describe("mapHealthKitSample", () => {
     });
   });
 
+  describe("vitals (#655)", () => {
+    const point = {
+      ...base,
+      startDate: new Date("2026-10-01T06:30:00Z"),
+      endDate: new Date("2026-10-01T06:31:00Z"),
+    };
+
+    test("HRV is stored as SDNN with the value unchanged, never as RMSSD", () => {
+      expect(map("hrv_sdnn", { ...point, quantity: 48.7 })).toEqual({
+        type: "hrv_sdnn",
+        externalRecordId: base.uuid,
+        sourceApp: "com.withings.wiscale2",
+        sourceDevice: { type: "watch", model: "Watch" },
+        startTime: "2026-10-01T06:30:00.000Z",
+        endTime: "2026-10-01T06:31:00.000Z",
+        sdnnMs: 48.7,
+      });
+    });
+
+    test("blood oxygen scales HealthKit's 0–1 fraction to percent", () => {
+      expect(map("oxygen_saturation", { ...point, quantity: 0.97 })).toMatchObject({
+        type: "oxygen_saturation",
+        samples: [{ time: "2026-10-01T06:30:00.000Z", percent: 97 }],
+      });
+      expect(map("oxygen_saturation", { ...point, quantity: 0.955 })).toMatchObject({
+        samples: [{ percent: 95.5 }],
+      });
+    });
+
+    test("resting heart rate and respiratory rate keep their per-minute values", () => {
+      expect(map("resting_heart_rate", { ...point, quantity: 54 })).toMatchObject({
+        type: "resting_heart_rate",
+        bpm: 54,
+        startTime: "2026-10-01T06:30:00.000Z",
+      });
+      expect(map("respiratory_rate", { ...point, quantity: 14.5 })).toMatchObject({
+        type: "respiratory_rate",
+        samples: [{ time: "2026-10-01T06:30:00.000Z", breathsPerMinute: 14.5 }],
+      });
+    });
+
+    test("values the contract would reject are dropped", () => {
+      expect(map("hrv_sdnn", { ...point })).toBeNull();
+      expect(map("resting_heart_rate", { ...point, quantity: 5 })).toBeNull();
+      // Already a percentage (97, not 0.97) would scale to 9700 %.
+      expect(map("oxygen_saturation", { ...point, quantity: 97 })).toBeNull();
+    });
+  });
+
   test("workouts use snake_case activity names", () => {
     expect(map("workout", { ...base, workoutActivityType: 50 })).toMatchObject({
       type: "workout",

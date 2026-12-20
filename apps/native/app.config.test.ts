@@ -101,6 +101,18 @@ describe("app.config.ts", () => {
     expect(typeof healthkit?.[1].NSHealthUpdateUsageDescription).toBe("string");
   });
 
+  test("declares the Health Connect read permission for each phone vital (#655)", () => {
+    for (const permission of [
+      "READ_HEART_RATE_VARIABILITY",
+      "READ_OXYGEN_SATURATION",
+      "READ_RESTING_HEART_RATE",
+      "READ_RESPIRATORY_RATE",
+    ])
+      expect(base.android?.permissions).toContain(`android.permission.health.${permission}`);
+    // Read only: no Health Connect write permission is ever declared.
+    expect(base.android?.permissions?.filter((p) => p.includes(".health.WRITE_"))).toEqual([]);
+  });
+
   test("sets extra.eas.projectId from EXPO_PUBLIC_EAS_PROJECT_ID", () => {
     const config = withBuildEnv(base, { EXPO_PUBLIC_EAS_PROJECT_ID: ` ${PROJECT_ID}\n` });
     expect(config.extra?.eas?.projectId).toBe(PROJECT_ID);

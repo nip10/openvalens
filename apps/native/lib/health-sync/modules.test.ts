@@ -12,13 +12,14 @@ import {
   recordTypeModule,
   sourceForModules,
   syncableRecordTypes,
+  ungrantedPermissions,
 } from "./modules";
 import { HEALTH_CONNECT_RECORD_TYPES, SYNCED_TYPES } from "./record-types";
 
 const HEALTHKIT_TYPES = Object.keys(HEALTHKIT_TYPE_IDENTIFIERS) as HealthKitRecordType[];
 
 describe("record types map to modules", () => {
-  test("steps, distance, active energy and workouts are activity; heart rate is heart; sleep is sleep; weight and body fat are body", () => {
+  test("steps, distance, active energy and workouts are activity; heart rate and the vitals are heart; sleep is sleep; weight and body fat are body", () => {
     const byModule = Object.fromEntries(
       MOBILE_RECORD_TYPES.map((type) => [type, recordTypeModule(type)]),
     );
@@ -32,6 +33,11 @@ describe("record types map to modules", () => {
       sleep_session: "sleep",
       workout: "activity",
       sleep_segment: "sleep",
+      hrv_rmssd: "heart",
+      hrv_sdnn: "heart",
+      oxygen_saturation: "heart",
+      resting_heart_rate: "heart",
+      respiratory_rate: "heart",
     });
   });
 });
@@ -53,12 +59,44 @@ describe("only enabled modules' types sync", () => {
 
   test("Health Connect asks only for enabled modules' record types", () => {
     expect(healthConnectPermissionsForModules(SYNCED_TYPES, { enabledModules: ["heart"] })).toEqual(
-      [{ accessType: "read", recordType: HEALTH_CONNECT_RECORD_TYPES.heart_rate }],
+      [
+        { accessType: "read", recordType: HEALTH_CONNECT_RECORD_TYPES.heart_rate },
+        { accessType: "read", recordType: "HeartRateVariabilityRmssd" },
+        { accessType: "read", recordType: "OxygenSaturation" },
+        { accessType: "read", recordType: "RestingHeartRate" },
+        { accessType: "read", recordType: "RespiratoryRate" },
+      ],
     );
     expect(healthConnectPermissionsForModules(SYNCED_TYPES, null)).toHaveLength(
       SYNCED_TYPES.length,
     );
     expect(healthConnectPermissionsForModules(SYNCED_TYPES, { enabledModules: [] })).toEqual([]);
+  });
+
+  test("a member who connected before the vitals (#655) is asked for just the new types", () => {
+    const before = ["Weight", "BodyFat", "Steps", "HeartRate"].map((recordType) => ({
+      accessType: "read",
+      recordType,
+    }));
+    const granted = [
+      ...before,
+      { accessType: "read", recordType: "BackgroundAccessPermission" },
+      // A write grant is not a read grant.
+      { accessType: "write", recordType: "RestingHeartRate" },
+    ];
+    const wanted = [
+      ...healthConnectPermissionsForModules(SYNCED_TYPES, { enabledModules: ["heart", "body"] }),
+      { accessType: "read" as const, recordType: "BackgroundAccessPermission" },
+      { accessType: "read" as const, recordType: "ReadHealthDataHistory" },
+    ];
+    expect(ungrantedPermissions(wanted, granted).map((p) => p.recordType)).toEqual([
+      "HeartRateVariabilityRmssd",
+      "OxygenSaturation",
+      "RestingHeartRate",
+      "RespiratoryRate",
+      "ReadHealthDataHistory",
+    ]);
+    expect(ungrantedPermissions(wanted, wanted)).toEqual([]);
   });
 
   test("HealthKit asks only for enabled modules' identifiers", () => {
@@ -73,6 +111,13 @@ describe("only enabled modules' types sync", () => {
         "HKWorkoutTypeIdentifier",
       ],
     );
+    expect(healthKitReadTypesForModules(HEALTHKIT_TYPES, { enabledModules: ["heart"] })).toEqual([
+      "HKQuantityTypeIdentifierHeartRate",
+      "HKQuantityTypeIdentifierHeartRateVariabilitySDNN",
+      "HKQuantityTypeIdentifierOxygenSaturation",
+      "HKQuantityTypeIdentifierRestingHeartRate",
+      "HKQuantityTypeIdentifierRespiratoryRate",
+    ]);
     expect(
       healthKitReadTypesForModules(HEALTHKIT_TYPES, { enabledModules: [...PERSON_MODULES] }),
     ).toHaveLength(HEALTHKIT_TYPES.length);

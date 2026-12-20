@@ -36,7 +36,19 @@ describe("metric taxonomy (Issue #17 bounded read-side)", () => {
       "bone_mass",
       "oxygen_saturation",
       "respiratory_rate",
+      "hrv_sdnn",
     ]);
+  });
+
+  test("Apple Health HRV (Issue #655) is SDNN, its own code next to RMSSD", () => {
+    expect(getMetricDefinition("hrv_sdnn")).toMatchObject({
+      displayName: "Heart Rate Variability (SDNN)",
+      unit: "ms",
+      category: "cardiac",
+      aggregationDefault: "avg",
+    });
+    expect(getDefaultSourcePriorityOrder("hrv_sdnn")).toEqual(["watch", "phone"]);
+    expect(canonicalizeMetricCode("hrv_sdnn")).toBe("hrv_sdnn");
   });
 
   test("mobile wearable codes (Issue #45) have units, categories and default priority", () => {

@@ -157,6 +157,22 @@ function VitalsPage() {
           },
         ]
       : []),
+    // Apple Health's HRV is SDNN, a different measure from the RMSSD above
+    // (it reads higher): its own tile and chart, never mixed (#655).
+    ...(summary.latestHrvSdnn
+      ? [
+          {
+            metric: "hrv_sdnn" as const,
+            icon: Waves,
+            label: t`HRV (SDNN)`,
+            chartTitle: t`HRV (SDNN), 30 days`,
+            unit: "ms",
+            value: summary.latestHrvSdnn.avgMs,
+            format: whole,
+            note: usual(avg("hrv_sdnn"), whole, "ms"),
+          },
+        ]
+      : []),
     ...(oxygen
       ? [
           {
@@ -222,9 +238,11 @@ function VitalsPage() {
         <>
           <div
             className={
-              tiles.length > 3
-                ? "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5"
-                : "grid grid-cols-2 gap-3 sm:gap-4"
+              tiles.length > 5
+                ? "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4"
+                : tiles.length > 3
+                  ? "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5"
+                  : "grid grid-cols-2 gap-3 sm:gap-4"
             }
           >
             {tiles.map((tile) => (

@@ -69,6 +69,23 @@ describe("vitals presenter", () => {
     expect(summarizeVitals([day("2026-09-30", 70)], []).latestHrv).toBeNull();
   });
 
+  test("SDNN (Apple Health, #655) is its own series, never mixed into RMSSD", () => {
+    const days = [
+      { ...day("2026-09-29", 70), hrv: { avgMs: 41, sampleCount: 1 } },
+      {
+        ...day("2026-09-30", 70),
+        hrv: { avgMs: null, sampleCount: 0 },
+        hrvSdnn: { avgMs: 58, sampleCount: 3 },
+      },
+    ];
+    const summary = summarizeVitals(days, []);
+    expect(summary.latestHrv).toEqual({ date: "2026-09-29", avgMs: 41 });
+    expect(summary.latestHrvSdnn).toEqual({ date: "2026-09-30", avgMs: 58 });
+    expect(vitalsTrendSeries(days, "hrv").map((point) => point.value)).toEqual([41, null]);
+    expect(vitalsTrendSeries(days, "hrv_sdnn").map((point) => point.value)).toEqual([null, 58]);
+    expect(summarizeVitals([day("2026-09-30", 70)], []).latestHrvSdnn).toBeNull();
+  });
+
   test("latest SpO₂ and respiration: most recent day with readings; null without any", () => {
     const withBreathing = (
       date: string,
