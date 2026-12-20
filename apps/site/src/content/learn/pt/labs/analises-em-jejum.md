@@ -8,6 +8,7 @@ translationKey: fasting-blood-tests
 related:
   - read-lab-report
   - hba1c-units
+  - fasting-insulin
   - reference-ranges
 sources:
   - title: "MedlinePlus: Fasting for a Blood Test (em inglês)"

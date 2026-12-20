@@ -7,6 +7,7 @@ category: labs
 translationKey: hba1c
 related:
   - hba1c-units
+  - fasting-insulin
   - lab-markers
   - iron-panel
   - egfr
