@@ -27,9 +27,9 @@ export const labs: FeatureText = {
   },
   can: [
     "Add a marker from a list of common ones, or by the name your report prints, with the unit your lab uses.",
-    "Log a reading: the value, in the marker’s unit, and the day of the draw.",
+    "Log a reading: the value, in the marker’s unit, the day of the draw and, if you like, the range your lab printed.",
     "See markers grouped in panels: lipids, metabolic, blood count and iron, thyroid, vitamins, inflammation and other.",
-    "When a result arrives with the range your lab printed, keep that range with it and see whether the reading sits above or below it.",
+    "Keep the range your lab printed with each result, change it later, and see whether the reading sits above or below it.",
     "Open a marker for its chart and every earlier reading, each with its own range (web app).",
     "Show glucose, cholesterol, triglycerides and creatinine in mg/dL or mmol/L, or as the lab reported them.",
     "Keep cardiac exams, imaging studies and family history in Clinical, beside your labs.",
@@ -51,7 +51,7 @@ export const labs: FeatureText = {
   privacy: [
     "Lab results are part of your record. A connected AI app reads them only if you give it read access, and Coach only if you turn on AI.",
     "Clinical records (cardiac, imaging and family history) are not available to connected AI apps.",
-    "<strong>Importing lab reports is not available yet.</strong> You type each result from your report, or a connected AI app sends it as a draft you confirm.",
+    "<strong>Importing lab reports is not available yet.</strong> You type each result and its range from your report, or a connected AI app sends it as a draft you confirm.",
     "In the iPhone and Android apps, Labs shows the latest values and ranges, and Clinical is read-only.",
   ],
   faq: [
@@ -61,7 +61,7 @@ export const labs: FeatureText = {
     },
     {
       q: "Which reference range does OpenValens use?",
-      a: "Only the one your lab printed, when a result comes with it, such as from a connected AI app; the form for typing a reading has no range field yet. OpenValens never adds a range of its own.",
+      a: "Only the one your lab printed. You can type it when you log a result and change it later, and a connected AI app can send it with a result. OpenValens never adds a range of its own.",
     },
     {
       q: "Can I see my results in mmol/L instead of mg/dL?",

@@ -147,8 +147,8 @@ they came from:
 - **No ranges of its own.** The shaded band on the chart is the range your lab
   printed with the result. OpenValens shows where a value sits and does not
   judge it.
-- **How results get in.** You can log a result by hand (marker, value and
-  date). If you connect an AI app, you can ask it to read your report and
+- **How results get in.** You can log a result by hand (marker, value, date
+  and the range as printed), and change the range later. If you connect an AI app, you can ask it to read your report and
   suggest the results, with the printed reference ranges; each suggestion
   waits on the Labs screen until you confirm it. As of December 2026, importing
   lab reports directly isn't available yet.

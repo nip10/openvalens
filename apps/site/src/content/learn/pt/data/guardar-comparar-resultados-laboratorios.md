@@ -148,7 +148,8 @@ seja qual for o laboratório de onde vieram:
   o seu laboratório imprimiu com o resultado. O OpenValens mostra onde fica um
   valor e não o avalia.
 - **Como os resultados entram.** Pode registar um resultado à mão (marcador,
-  valor e data). Se ligar uma aplicação de IA, pode pedir-lhe que leia o seu
+  valor, data e o intervalo tal como está impresso) e alterar o intervalo
+  mais tarde. Se ligar uma aplicação de IA, pode pedir-lhe que leia o seu
   boletim e sugira os resultados, com os valores de referência impressos; cada
   sugestão fica à espera no ecrã Análises até a confirmar. Em dezembro de 2026
   ainda não é possível importar boletins de análises diretamente.

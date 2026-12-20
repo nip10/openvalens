@@ -94,7 +94,7 @@
     },
     "apps/site/src/content/learn/en/ai/add-blood-test-results-with-claude-chatgpt.md": {
       "date": "2026-12-20",
-      "sha256": "b090599084dde069234d315a9e210c9a5aeaffe798ea9485ca9e96b9f0029003"
+      "sha256": "7096b5fb9b856933ddc364a911b9cd1a64cabf552f71e95e3c8a80df8fd67425"
     },
     "apps/site/src/content/learn/en/ai/chatgpt-claude-health-data-europe.md": {
       "date": "2026-12-19",
@@ -117,8 +117,8 @@
       "sha256": "30abf2fb1f9c3342a26dcaa34314729e40c4839086cd371cbee6be1012f3b4b4"
     },
     "apps/site/src/content/learn/en/data/compare-results-from-different-labs.md": {
-      "date": "2026-12-19",
-      "sha256": "caf23394ef203209af96f6f17c4686759bc9d620bab31c911ea730a9dc3a7ced"
+      "date": "2026-12-20",
+      "sha256": "8e02e62df180ace94e73009a967518f10bff47784c8858b52f0b96635ddfed4a"
     },
     "apps/site/src/content/learn/en/data/google-fit-retired-what-to-do.md": {
       "date": "2026-12-19",
@@ -414,7 +414,7 @@
     },
     "apps/site/src/content/learn/pt/ai/adicionar-analises-com-claude-chatgpt.md": {
       "date": "2026-12-20",
-      "sha256": "3e941dccc31ff047da3a63311fcf01756bb0a3181e5e6916886608487201f206"
+      "sha256": "51ba6717c9d5f5f78fbca178aada0f7ac8e8bd352eb93a66dde7041b1f8dbaed"
     },
     "apps/site/src/content/learn/pt/ai/chatgpt-claude-dados-de-saude-europa.md": {
       "date": "2026-12-19",
@@ -461,8 +461,8 @@
       "sha256": "a48565c3b97b6cb05b6e94e8fdb9182e73aa0d1a2503e6ae2cc1de2e5d49a652"
     },
     "apps/site/src/content/learn/pt/data/guardar-comparar-resultados-laboratorios.md": {
-      "date": "2026-12-19",
-      "sha256": "fba0e458e0a42766873ea402fa9141668d35b83886726a0b9e1d75dc9a896fee"
+      "date": "2026-12-20",
+      "sha256": "75a1530b28dc65fd01f9c205af0bb696c1e3e00728f26d5e946983d538c5e95f"
     },
     "apps/site/src/content/learn/pt/data/mudar-de-apple-watch-para-garmin.md": {
       "date": "2026-12-19",
@@ -865,8 +865,8 @@
       "sha256": "7ffc90cf0c0949b68e5d6c51420effd815bd9d2e9c7f7c931c5c118cfb3231cf"
     },
     "apps/site/src/i18n/en/feature-pages/labs.ts": {
-      "date": "2026-12-19",
-      "sha256": "d5335855e1022008234f0f7528c16a642e38327849c50b4dd62a09023dae6112"
+      "date": "2026-12-20",
+      "sha256": "a4027b3790c18931bdd48835e1f593d1e646992ce19067e485b868d4d4b2ee7e"
     },
     "apps/site/src/i18n/en/feature-pages/preventive.ts": {
       "date": "2026-12-19",
@@ -961,8 +961,8 @@
       "sha256": "888c21e5cfa8943335fd731de3d5fcec50c3517e37a2c3805cdeadeedbde224a"
     },
     "apps/site/src/i18n/pt-PT/feature-pages/labs.ts": {
-      "date": "2026-12-19",
-      "sha256": "26d2f6e1bb4ec596505a094e0b4d17026b3edb14de76ed3ec69f059c2b713cb8"
+      "date": "2026-12-20",
+      "sha256": "912ec0c9a6084a467d156f0b7e1c5f4ec58a5a1628cec8d37c7f94ec8691e826"
     },
     "apps/site/src/i18n/pt-PT/feature-pages/preventive.ts": {
       "date": "2026-12-19",

@@ -157,8 +157,8 @@ before you upload are in
 On any plan of either app, ask: "Make a table of every result on this
 report: the name as printed, the value, the unit, the reference range as
 printed, and the collection date. Don't convert anything." Then type the
-results in yourself under **Labs → Log a lab result**, choosing **Add a
-marker…** for any you don't have yet. It takes longer, but the app never gets
+results in yourself under **Labs → Log a lab result**, with the range as
+printed, choosing **Add a marker…** for any you don't have yet. It takes longer, but the app never gets
 access to your record. Either way, what the app tells you about the numbers
 is its own answer and can be wrong; take questions about your results to
 your doctor.
