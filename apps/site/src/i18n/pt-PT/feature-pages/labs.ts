@@ -20,9 +20,9 @@ export const labs: FeatureText = {
   },
   can: [
     "Adicionar um marcador de uma lista dos mais comuns, ou pelo nome impresso no boletim, com a unidade que o seu laboratório usa.",
-    "Registar uma leitura: o valor, na unidade do marcador, e o dia da colheita.",
+    "Registar uma leitura: o valor, na unidade do marcador, o dia da colheita e, se quiser, o intervalo que o laboratório imprimiu.",
     "Ver os marcadores agrupados por painel: lípidos, metabolismo, hemograma e ferro, tiroide, vitaminas, inflamação e outros.",
-    "Quando um resultado chega com o intervalo que o laboratório imprimiu, guardar esse intervalo com ele e ver se a leitura fica acima ou abaixo.",
+    "Guardar com cada resultado o intervalo que o laboratório imprimiu, alterá-lo mais tarde e ver se a leitura fica acima ou abaixo.",
     "Abrir um marcador para ver o gráfico e todas as leituras anteriores, cada uma com o seu intervalo (aplicação web).",
     "Ver a glicose, o colesterol, os triglicerídeos e a creatinina em mg/dL ou mmol/L, ou como indicado pelo laboratório.",
     "Guardar exames cardíacos, exames de imagiologia e antecedentes familiares em Clínico, ao lado das análises.",
@@ -44,7 +44,7 @@ export const labs: FeatureText = {
   privacy: [
     "Os resultados das análises fazem parte do seu registo. Uma aplicação de IA ligada só os lê se lhe der acesso de leitura, e o Coach só se ativar a IA.",
     "Os registos clínicos (exames cardíacos, imagiologia e antecedentes familiares) não estão disponíveis para aplicações de IA ligadas.",
-    "<strong>Ainda não é possível importar boletins de análises.</strong> Escreve cada resultado a partir do boletim, ou uma aplicação de IA ligada envia-o como rascunho que confirma.",
+    "<strong>Ainda não é possível importar boletins de análises.</strong> Escreve cada resultado e o seu intervalo a partir do boletim, ou uma aplicação de IA ligada envia-o como rascunho que confirma.",
     "Nas aplicações para iPhone e Android, Análises mostra os valores e intervalos mais recentes, e Clínico é só de consulta.",
   ],
   faq: [
@@ -54,7 +54,7 @@ export const labs: FeatureText = {
     },
     {
       q: "Que valores de referência usa o OpenValens?",
-      a: "Só os que o seu laboratório imprimiu, quando um resultado os traz, por exemplo de uma aplicação de IA ligada; o formulário para escrever uma leitura ainda não tem campo para o intervalo. O OpenValens nunca acrescenta um intervalo seu.",
+      a: "Só os que o seu laboratório imprimiu. Pode escrevê-los ao registar um resultado e alterá-los mais tarde, e uma aplicação de IA ligada pode enviá-los com um resultado. O OpenValens nunca acrescenta um intervalo seu.",
     },
     {
       q: "Posso ver os resultados em mmol/L em vez de mg/dL?",

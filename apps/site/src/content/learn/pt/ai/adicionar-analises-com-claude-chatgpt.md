@@ -169,8 +169,8 @@ definições a rever antes de carregar estão em
 Em qualquer plano das duas aplicações, peça: "Faz uma tabela com todos os
 resultados deste boletim: o nome tal como está impresso, o valor, a unidade,
 o intervalo de referência impresso e a data da colheita. Não convertas nada."
-Depois escreva os resultados em **Análises → Registar uma análise**,
-escolhendo **Adicionar um marcador…** para os que ainda não tem. Demora mais,
+Depois escreva os resultados em **Análises → Registar uma análise**, com o
+intervalo tal como está impresso, escolhendo **Adicionar um marcador…** para os que ainda não tem. Demora mais,
 mas a aplicação nunca tem acesso ao seu registo. Em qualquer caso, o que a
 aplicação lhe diz sobre os números é uma resposta dela e pode estar errada;
 leve as perguntas sobre os seus resultados ao seu médico.
