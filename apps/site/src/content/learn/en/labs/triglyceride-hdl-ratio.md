@@ -9,6 +9,7 @@ related:
   - non-hdl-cholesterol
   - apob-ldl
   - lab-markers
+  - fasting-insulin
 sources:
   - title: "Sumner AE. “Half the Dyslipidemia of Insulin Resistance” Is the Dyslipidemia of Insulin-Resistant Blacks. Ethn Dis. 2009;19(4):462–465"
     url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3482474

@@ -6,6 +6,7 @@ reviewed: OpenValens team
 category: labs
 translationKey: hba1c-units
 related:
+  - fasting-insulin
   - reference-ranges
   - read-lab-report
   - vitamin-d-portugal

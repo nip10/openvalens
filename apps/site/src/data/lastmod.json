@@ -209,28 +209,32 @@
       "sha256": "ded13baaee0bb7376715f032eb14f856e9009af2850df24edee6e3a87486ed19"
     },
     "apps/site/src/content/learn/en/labs/blood-test-markers-explained.md": {
-      "date": "2026-12-19",
-      "sha256": "d9731a473f96199d16c65adee21eb527faf6df4d16d65e52114d657f6481b522"
+      "date": "2026-12-20",
+      "sha256": "c4a32bb3a7144780911f2c2b21a59795b21e22da4bd4b73f4d8dce7603e79a00"
     },
     "apps/site/src/content/learn/en/labs/egfr-kidney-function.md": {
       "date": "2026-12-19",
       "sha256": "87b7d4feb566ef19f81e698698b2230c60b17d47ee40001cc966b5f3f9942542"
     },
     "apps/site/src/content/learn/en/labs/fasting-before-blood-test.md": {
-      "date": "2026-12-19",
-      "sha256": "f9e9a61540c5e553a05dfe91af203e4b96c2da24f032c71231b779ef03217916"
+      "date": "2026-12-20",
+      "sha256": "cb386d5e727692d72ab78eb6af42905de21db002342c5a7b31eb11e826383954"
+    },
+    "apps/site/src/content/learn/en/labs/fasting-insulin-test.md": {
+      "date": "2026-12-20",
+      "sha256": "8608994caedd84253bf6a7f59719b53c8a60a5e1e301403203f0edde00b5061f"
     },
     "apps/site/src/content/learn/en/labs/ferritin-blood-test.md": {
       "date": "2026-12-19",
       "sha256": "9e0b048d533c14e19d6837705e056e4ee0b8ed3a0bac1edb4d6789c839a10a24"
     },
     "apps/site/src/content/learn/en/labs/hba1c-percent-mmol-mol.md": {
-      "date": "2026-12-19",
-      "sha256": "f24878ceaad0ea7e99e7267b2e8472e51c7597e5fa214794ae1e542b61265d89"
+      "date": "2026-12-20",
+      "sha256": "d88814aa831434d084ee5b062577e769f07ead2ebc5be48c2a4e1053ebf646ac"
     },
     "apps/site/src/content/learn/en/labs/hba1c-test.md": {
-      "date": "2026-12-19",
-      "sha256": "6f6006fe47eed0fdc4143f3b76a3f709b62a399fc3577ee377576e3423d91363"
+      "date": "2026-12-20",
+      "sha256": "062c052f2eb13155a198201dd7550380268330996ca1ef71e12592591b8fc5d3"
     },
     "apps/site/src/content/learn/en/labs/how-to-read-blood-test-results.md": {
       "date": "2026-12-19",
@@ -261,8 +265,8 @@
       "sha256": "45a8c02c30e8c1698b023753e6e4f11365359dd0b2183d03e057e576aa3c4905"
     },
     "apps/site/src/content/learn/en/labs/triglyceride-hdl-ratio.md": {
-      "date": "2026-12-19",
-      "sha256": "b3294a89d4f3a80b7c4fa101c12bf00adef71fe74f9250668157ccd92dd64060"
+      "date": "2026-12-20",
+      "sha256": "bca8ad50188e9b118b837cf19ef86b5df957bf63ca61027f608cbedb00d17a96"
     },
     "apps/site/src/content/learn/en/labs/tsh-test.md": {
       "date": "2026-12-19",
@@ -521,8 +525,8 @@
       "sha256": "9bb116737032443c5f69d16924f3cd5795fac742eac53eed0fe94f88e0196c2a"
     },
     "apps/site/src/content/learn/pt/labs/analises-em-jejum.md": {
-      "date": "2026-12-19",
-      "sha256": "fdbbf9fccc679a2da79599d58f6437c64c65a738609f4da2548408bbfd295f18"
+      "date": "2026-12-20",
+      "sha256": "62e803c48931993f8bbf7fa923d1afa7b0433595fafa3bb7d6477842725e1f0c"
     },
     "apps/site/src/content/learn/pt/labs/apob-vs-colesterol-ldl.md": {
       "date": "2026-12-19",
@@ -541,28 +545,32 @@
       "sha256": "68fb15f5c0047084e028b329ed0c7753b6736ca99457df23272214da75733d3b"
     },
     "apps/site/src/content/learn/pt/labs/hemoglobina-glicada-hba1c-ifcc.md": {
-      "date": "2026-12-19",
-      "sha256": "b80492f93e60d8b64804c72bad29af880418d60d35aab45e0c7539ab1a4ab82b"
+      "date": "2026-12-20",
+      "sha256": "995ef45c09a6ad13eec0405f42383b5ec3f0ccb97b2628427c79b8ceb4731ad9"
     },
     "apps/site/src/content/learn/pt/labs/hemoglobina-glicada-hba1c.md": {
-      "date": "2026-12-19",
-      "sha256": "72b45e10f0809f96a4a474f40d5ba768f79bb0f9daa2ec06a60c60c53148ee4f"
+      "date": "2026-12-20",
+      "sha256": "e247b626216a90c4c087195647b4be279bdf4c95095dfe187c9f4bab90d6f1c0"
+    },
+    "apps/site/src/content/learn/pt/labs/insulina-em-jejum.md": {
+      "date": "2026-12-20",
+      "sha256": "6da9e6980d6ec0f6088797b6092ecd11c6c533ce13ee6820d4f6f97a1d222940"
     },
     "apps/site/src/content/learn/pt/labs/lipoproteina-a.md": {
       "date": "2026-12-19",
       "sha256": "b25d45211c816638564cabd452d87eafc91014b8225dbc5656014d1db8f81afd"
     },
     "apps/site/src/content/learn/pt/labs/parametros-analises-ao-sangue.md": {
-      "date": "2026-12-19",
-      "sha256": "047e6cb19230b4b142921e4cb3f01224dc31a55d04b3d0c2ff01bd3f8291e6f8"
+      "date": "2026-12-20",
+      "sha256": "7362d1bcc95b70551d5e247261f43c91aafafdf0d93e08d8a9d24d7e091db397"
     },
     "apps/site/src/content/learn/pt/labs/pcr-alta-sensibilidade.md": {
       "date": "2026-12-19",
       "sha256": "6c1837bc076c1566c980784032da53554b15660255bd21f34fa7b5db42d1190f"
     },
     "apps/site/src/content/learn/pt/labs/razao-trigliceridos-hdl.md": {
-      "date": "2026-12-19",
-      "sha256": "49205bec899c22065e4f762c9f26a4c7ac094d77db12cd6879d3a484e5e21101"
+      "date": "2026-12-20",
+      "sha256": "5adc88520f5a36c12e3ae205810680db297378833059439e854b1c6ac8df064d"
     },
     "apps/site/src/content/learn/pt/labs/saturacao-da-transferrina-estudo-do-ferro.md": {
       "date": "2026-12-19",

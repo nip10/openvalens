@@ -12,6 +12,7 @@ related:
   - ferritin
   - vitamin-d
   - hba1c
+  - fasting-insulin
   - apob-ldl
 sources:
   - title: "MedlinePlus: How to Understand Your Lab Results"
@@ -22,7 +23,7 @@ sources:
     url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2556592/
 faq:
   - q: "Which blood test markers are on this site?"
-    a: "Iron (ferritin and the iron panel), vitamins D and B12, HbA1c, TSH, eGFR, the lipid markers (LDL cholesterol, apoB, lipoprotein(a), non-HDL cholesterol and the triglyceride/HDL ratio), CRP and hs-CRP, and testosterone. Each guide covers what the marker measures, its units, what changes the result and how to follow it over time."
+    a: "Iron (ferritin and the iron panel), vitamins D and B12, HbA1c, fasting insulin, TSH, eGFR, the lipid markers (LDL cholesterol, apoB, lipoprotein(a), non-HDL cholesterol and the triglyceride/HDL ratio), CRP and hs-CRP, and testosterone. Each guide covers what the marker measures, its units, what changes the result and how to follow it over time."
   - q: "Why do these guides not give a normal range?"
     a: "Because the range that applies to your result is the one your lab printed next to it, made for its own method. The guides quote published thresholds only with the name and year of the body that set them."
 ---
@@ -57,9 +58,10 @@ explains why two labs print different limits.
 
 ## Glucose
 
-| Guide                           | What it measures                                                              |
-| ------------------------------- | ----------------------------------------------------------------------------- |
-| [HbA1c](/learn/labs/hba1c-test) | The share of haemoglobin with glucose attached: an average of about 3 months. |
+| Guide                                               | What it measures                                                              |
+| --------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [HbA1c](/learn/labs/hba1c-test)                     | The share of haemoglobin with glucose attached: an average of about 3 months. |
+| [Fasting insulin](/learn/labs/fasting-insulin-test) | The hormone that moves glucose into cells, its units, and what HOMA-IR is.    |
 
 ## Thyroid
 

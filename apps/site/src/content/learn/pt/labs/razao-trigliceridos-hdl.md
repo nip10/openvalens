@@ -9,6 +9,7 @@ related:
   - non-hdl-cholesterol
   - apob-ldl
   - lab-markers
+  - fasting-insulin
 sources:
   - title: "DGS, Norma n.º 066/2011: Prescrição de Exames Laboratoriais para Avaliação de Dislipidemias no Adulto"
     url: https://ordemdosmedicos.pt/files/pdfs/otrs-prescricao-de-exames-laboratoriais-para-avaliacao-de-dislipidemias.pdf

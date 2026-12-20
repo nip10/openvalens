@@ -12,6 +12,7 @@ related:
   - ferritin
   - vitamin-d
   - hba1c
+  - fasting-insulin
   - apob-ldl
 sources:
   - title: "Manual MSD: Valores de referência laboratoriais"
@@ -22,7 +23,7 @@ sources:
     url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2556592/
 faq:
   - q: "Que parâmetros das análises têm guia neste site?"
-    a: "O ferro (ferritina e estudo do ferro), as vitaminas D e B12, a HbA1c, a TSH, a TFG estimada, os lípidos (colesterol LDL, apoB, lipoproteína(a), colesterol não-HDL e a razão triglicéridos/HDL), a PCR e a PCR de alta sensibilidade, e a testosterona. Cada guia explica o que o parâmetro mede, as suas unidades, o que altera o resultado e como o acompanhar ao longo do tempo."
+    a: "O ferro (ferritina e estudo do ferro), as vitaminas D e B12, a HbA1c, a insulina em jejum, a TSH, a TFG estimada, os lípidos (colesterol LDL, apoB, lipoproteína(a), colesterol não-HDL e a razão triglicéridos/HDL), a PCR e a PCR de alta sensibilidade, e a testosterona. Cada guia explica o que o parâmetro mede, as suas unidades, o que altera o resultado e como o acompanhar ao longo do tempo."
   - q: "Porque é que estes guias não indicam valores normais?"
     a: "Porque os valores que contam para o seu resultado são os que o seu laboratório imprimiu ao lado dele, definidos para o seu método. Os guias só citam limiares publicados com o nome e o ano da entidade que os definiu."
 ---
@@ -61,9 +62,10 @@ laboratórios imprimem limites diferentes.
 
 ## Glicose
 
-| Guia                                                                    | O que mede                                                                |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [Hemoglobina glicada (HbA1c)](/pt/learn/labs/hemoglobina-glicada-hba1c) | A parte da hemoglobina com glicose ligada: uma média de cerca de 3 meses. |
+| Guia                                                                    | O que mede                                                                          |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [Hemoglobina glicada (HbA1c)](/pt/learn/labs/hemoglobina-glicada-hba1c) | A parte da hemoglobina com glicose ligada: uma média de cerca de 3 meses.           |
+| [Insulina em jejum](/pt/learn/labs/insulina-em-jejum)                   | A hormona que leva a glicose para as células, as suas unidades e o que é o HOMA-IR. |
 
 ## Tiroide
 
