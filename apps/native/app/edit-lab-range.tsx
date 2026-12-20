@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { labMarkerName } from "@openvalens/api/presenters/lab-marker-catalog";
 import {
+  editLabRangeFields,
   labRangeFieldsFrom,
   parseLabRangeFields,
   type LabRangeFields,
@@ -53,9 +54,8 @@ export default function EditLabRangeRoute() {
   const [pickedId, setPickedId] = useState<number | null>(null);
   const reading = readings.find((option) => option.id === pickedId) ?? readings[0];
   const [edits, setEdits] = useState<Record<number, LabRangeFields>>({});
-  const fields = reading
-    ? (edits[reading.id] ?? labRangeFieldsFrom(reading.referenceRange, i18n.locale))
-    : null;
+  const stored = reading ? labRangeFieldsFrom(reading.referenceRange, i18n.locale) : null;
+  const fields = reading ? (edits[reading.id] ?? stored) : null;
   const parsed = fields ? parseLabRangeFields(fields, i18n.locale) : null;
   const unit = reading?.referenceRange?.unit ?? data?.unit ?? null;
 
@@ -137,7 +137,14 @@ export default function EditLabRangeRoute() {
             <LabRangeInputs
               label={t`Reference range`}
               value={fields}
-              onChange={(next) => setEdits((all) => ({ ...all, [reading.id]: next }))}
+              onChange={(next) =>
+                setEdits((all) => ({
+                  ...all,
+                  [reading.id]: stored
+                    ? editLabRangeFields(all[reading.id] ?? stored, next, stored)
+                    : next,
+                }))
+              }
               unit={unit}
               error={parsed.ok ? null : parsed.error}
             />

@@ -9,6 +9,7 @@ import {
   type LabReferenceRangeLike,
 } from "@openvalens/api/presenters/labs";
 import {
+  editLabRangeFields,
   labRangeFieldsFrom,
   parseLabRangeFields,
 } from "@openvalens/api/presenters/lab-range-input";
@@ -99,7 +100,8 @@ function LabRangeEditor({
   onCancel: () => void;
 }) {
   const { i18n } = useLingui();
-  const [fields, setFields] = useState(() => labRangeFieldsFrom(target.range, i18n.locale));
+  const [stored] = useState(() => labRangeFieldsFrom(target.range, i18n.locale));
+  const [fields, setFields] = useState(stored);
   const parsed = parseLabRangeFields(fields, i18n.locale);
   const save = useMutation(orpc.labs.setReferenceRange.mutationOptions({ onSuccess: onDone }));
   const when = friendlyDate(i18n, target.sampledAt);
@@ -114,7 +116,7 @@ function LabRangeEditor({
       <LabRangeInputs
         id="lab-range-edit"
         value={fields}
-        onChange={setFields}
+        onChange={(next) => setFields((previous) => editLabRangeFields(previous, next, stored))}
         unit={target.unit}
         error={parsed.ok ? null : parsed.error}
         label={<Trans>Reference range · {when}</Trans>}

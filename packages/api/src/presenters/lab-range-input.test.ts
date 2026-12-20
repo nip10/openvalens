@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  editLabRangeFields,
   EMPTY_LAB_RANGE_FIELDS,
   LAB_RANGE_TEXT_MAX,
   labRangeFieldsFrom,
@@ -103,5 +104,33 @@ describe("labRangeProblem", () => {
     expect(labRangeProblem({ text: "y".repeat(LAB_RANGE_TEXT_MAX + 1) })).toBe("text");
     expect(labRangeProblem({ low: 3, high: 9, text: null })).toBeNull();
     expect(labRangeProblem({ text: "< 5.0" })).toBeNull();
+  });
+});
+
+describe("editLabRangeFields", () => {
+  const stored = { low: "15", high: "150", text: "15–150" };
+
+  test("changing a bound clears the stored text", () => {
+    expect(editLabRangeFields(stored, { ...stored, high: "200" }, stored)).toEqual({
+      low: "15",
+      high: "200",
+      text: "",
+    });
+  });
+
+  test("text typed in this edit is kept", () => {
+    const typed = { ...stored, text: "15 a 200" };
+    expect(editLabRangeFields(typed, { ...typed, high: "200" }, stored)).toEqual({
+      low: "15",
+      high: "200",
+      text: "15 a 200",
+    });
+  });
+
+  test("editing only the text leaves the bounds", () => {
+    expect(editLabRangeFields(stored, { ...stored, text: "< 150" }, stored)).toEqual({
+      ...stored,
+      text: "< 150",
+    });
   });
 });

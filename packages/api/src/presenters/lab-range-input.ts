@@ -67,6 +67,24 @@ export function labRangeFieldsFrom(
 }
 
 /**
+ * The editor's next fields when the member changes a stored range. A range
+ * printed as text is what Labs shows, so when the low or the high changes and
+ * the text is still the one stored with the reading, the stale text is
+ * cleared; text the member typed in this edit is kept.
+ */
+export function editLabRangeFields(
+  previous: LabRangeFields,
+  next: LabRangeFields,
+  stored: LabRangeFields,
+): LabRangeFields {
+  const boundsChanged = next.low !== previous.low || next.high !== previous.high;
+  if (boundsChanged && stored.text !== "" && next.text === stored.text) {
+    return { ...next, text: "" };
+  }
+  return next;
+}
+
+/**
  * The `metadataJson` keys for a reading's range, labelled as the range from
  * the report, the way an AI app's range is saved. `{}` for no range.
  */
