@@ -861,8 +861,8 @@
       "sha256": "4ceaa7827b51a3569cacd8d43fbd5e72a420f433c4a3854f1cfb0ce72f9ad166"
     },
     "apps/site/src/i18n/en/feature-pages/import-export.ts": {
-      "date": "2026-12-19",
-      "sha256": "9dbde070c781482193c51e2d68912362bfc37741f705b6eaa8395f7eb3e32cde"
+      "date": "2026-12-20",
+      "sha256": "7ffc90cf0c0949b68e5d6c51420effd815bd9d2e9c7f7c931c5c118cfb3231cf"
     },
     "apps/site/src/i18n/en/feature-pages/labs.ts": {
       "date": "2026-12-19",
@@ -957,8 +957,8 @@
       "sha256": "28d5e27d40bf9ade7db01b7d7564bfb00daf2d64bcddc6e778fdae7caf05b8d1"
     },
     "apps/site/src/i18n/pt-PT/feature-pages/import-export.ts": {
-      "date": "2026-12-19",
-      "sha256": "e47b789e4d101736e63eb989b6d30729473391e3b6132651023ac6e22c69921f"
+      "date": "2026-12-20",
+      "sha256": "888c21e5cfa8943335fd731de3d5fcec50c3517e37a2c3805cdeadeedbde224a"
     },
     "apps/site/src/i18n/pt-PT/feature-pages/labs.ts": {
       "date": "2026-12-19",

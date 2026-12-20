@@ -105,6 +105,9 @@ describe("renderPdfExport (Issue #20 HTML attachment slice)", () => {
             markerName: "AST",
             value: 35,
             unit: "U/L",
+            refRangeLow: null,
+            refRangeHigh: null,
+            refRangeText: null,
             flag: null,
           },
           {
@@ -113,19 +116,22 @@ describe("renderPdfExport (Issue #20 HTML attachment slice)", () => {
             markerName: "ALT",
             value: 41,
             unit: "U/L",
+            refRangeLow: null,
+            refRangeHigh: null,
+            refRangeText: null,
             flag: "H",
           },
         ],
       },
     });
     const { html } = renderPdfExport(payload);
-    // Columns are lexically sorted; expect flag, markerKey, markerName, recordedAt, unit, value.
+    // Columns are lexically sorted.
     const headerStart = html.indexOf("<thead><tr>") + "<thead><tr>".length;
     const headerEnd = html.indexOf("</tr></thead>");
     expect(headerStart).toBeGreaterThan("<thead><tr>".length);
     const headerRow = html.slice(headerStart, headerEnd);
     expect(headerRow).toBe(
-      "<th>flag</th><th>markerKey</th><th>markerName</th><th>recordedAt</th><th>unit</th><th>value</th>",
+      "<th>flag</th><th>markerKey</th><th>markerName</th><th>recordedAt</th><th>refRangeHigh</th><th>refRangeLow</th><th>refRangeText</th><th>unit</th><th>value</th>",
     );
     // Summary reflects two records.
     expect(html).toContain('<p class="section-summary">2 records</p>');
@@ -238,6 +244,9 @@ describe("renderPdfExport (Issue #20 HTML attachment slice)", () => {
             markerName: "AST",
             value: 35,
             unit: "U/L",
+            refRangeLow: null,
+            refRangeHigh: null,
+            refRangeText: null,
             flag: null,
           },
         ],

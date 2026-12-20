@@ -46,3 +46,17 @@ export type LabMarkerHistory = {
   /** True when there were more readings than the limit; the oldest are left out. */
   truncated: boolean;
 };
+
+/**
+ * One lab reading as the Labs screen lists it, for exports (#643): every
+ * non-superseded numeric `blood_marker_*` sample, with the unit it is in and
+ * the lab's own range when one was stored with it.
+ */
+export type LabReading = {
+  code: string;
+  displayName: string;
+  sampledAt: string;
+  value: number;
+  unit: string | null;
+  referenceRange: LabReferenceRange | null;
+};

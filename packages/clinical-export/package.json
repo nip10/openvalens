@@ -15,6 +15,7 @@
     "@openvalens/clinical": "workspace:*",
     "@openvalens/coach": "workspace:*",
     "@openvalens/db": "workspace:*",
+    "@openvalens/labs": "workspace:*",
     "@openvalens/plans": "workspace:*",
     "drizzle-orm": "catalog:",
     "zod": "catalog:"

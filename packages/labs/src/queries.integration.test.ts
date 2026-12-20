@@ -5,7 +5,7 @@ import { organization } from "@openvalens/db/schema/auth";
 import { metricDefinition, metricSample } from "@openvalens/db/schema/health-record";
 import { and, eq } from "drizzle-orm";
 
-import { listLabMarkerHistory, listLabMarkerLatest } from "./queries";
+import { listLabMarkerHistory, listLabMarkerLatest, listLabReadings } from "./queries";
 
 const url = process.env.LABS_TEST_DATABASE_URL;
 if (url) {
@@ -207,4 +207,72 @@ describe.skipIf(!url)("labs queries against disposable PostgreSQL", () => {
     expect(await listLabMarkerHistory(db, ORG_A, "weight")).toBeNull();
     expect(await listLabMarkerHistory(db, ORG_B, "blood_marker_hba1c")).toBeNull();
   });
+
+  btest(
+    "every reading for the exports: newest first, unit and stored range, no limit (#643)",
+    async () => {
+      const glucose = await defId("blood_marker_glucose");
+      const hba1c = await defId("blood_marker_hba1c");
+      const weight = await defId("weight");
+      await db.insert(metricSample).values([
+        {
+          organizationId: ORG_A,
+          metricDefinitionId: glucose,
+          sampledAt: new Date("2026-01-05T08:00:00.000Z"),
+          numericValue: 91,
+          unit: "varies",
+          dedupeHash: "r-1",
+          metadataJson: { refRangeLow: 70, refRangeHigh: 99, refRangeSource: "report" },
+        },
+        {
+          organizationId: ORG_A,
+          metricDefinitionId: hba1c,
+          sampledAt: new Date("2026-02-05T08:00:00.000Z"),
+          numericValue: 5.4,
+          unit: "varies",
+          dedupeHash: "r-2",
+        },
+        {
+          organizationId: ORG_A,
+          metricDefinitionId: glucose,
+          sampledAt: new Date("2026-03-05T08:00:00.000Z"),
+          numericValue: 300,
+          dedupeHash: "r-superseded",
+          supersededAt: new Date("2026-03-06T08:00:00.000Z"),
+        },
+        {
+          organizationId: ORG_A,
+          metricDefinitionId: weight,
+          sampledAt: new Date("2026-03-05T08:00:00.000Z"),
+          numericValue: 80,
+          dedupeHash: "r-weight",
+        },
+        {
+          organizationId: ORG_B,
+          metricDefinitionId: await defId("blood_marker_glucose", ORG_B),
+          sampledAt: new Date("2026-03-05T08:00:00.000Z"),
+          numericValue: 140,
+          dedupeHash: "r-other-org",
+        },
+      ]);
+      expect(await listLabReadings(db, ORG_A)).toEqual([
+        {
+          code: "blood_marker_hba1c",
+          displayName: "HbA1c",
+          sampledAt: "2026-02-05T08:00:00.000Z",
+          value: 5.4,
+          unit: "%",
+          referenceRange: null,
+        },
+        {
+          code: "blood_marker_glucose",
+          displayName: "Glucose",
+          sampledAt: "2026-01-05T08:00:00.000Z",
+          value: 91,
+          unit: "mg/dL",
+          referenceRange: { low: 70, high: 99, text: null, unit: "mg/dL" },
+        },
+      ]);
+    },
+  );
 });

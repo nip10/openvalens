@@ -40,7 +40,7 @@ export const importExport: FeatureText = {
   ],
   privacy: [
     "<strong>O OpenValens ainda não importa ficheiros de exportação:</strong> nem o export.zip do Apple Health, nem ficheiros do Health Connect, FIT ou CSV, nem boletins de análises. Para ver o que tem um ficheiro de exportação, use o visualizador gratuito, que funciona no navegador.",
-    "A exportação para uma consulta inclui medidas corporais, medicamentos, suplementos, treinos, objetivos e registos clínicos. O sono, a atividade, os sinais vitais, o ciclo e as refeições, e as análises adicionadas no ecrã Análises, estão na cópia completa.",
+    "A exportação para uma consulta inclui as análises, com o intervalo do boletim quando foi guardado, medidas corporais, medicamentos, suplementos, treinos, objetivos e registos clínicos. O sono, a atividade, os sinais vitais, o ciclo e as refeições estão na cópia completa.",
     "Os dados do ciclo nunca entram numa exportação para consulta, só na sua cópia completa.",
     "A página para imprimir é uma página HTML que imprime a partir do navegador, não um ficheiro PDF.",
   ],

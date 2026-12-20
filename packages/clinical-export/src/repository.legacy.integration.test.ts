@@ -14,7 +14,14 @@ import {
 } from "@openvalens/db/schema/plans";
 import { weightCheckin } from "@openvalens/db/schema/body";
 import { accessAuditLog } from "@openvalens/db/schema/auth";
-import { buildExportPayload, parseExportRequest, renderCsvExport } from "./index";
+import { metricDefinition, metricSample } from "@openvalens/db/schema/health-record";
+import {
+  applyExportPeriod,
+  buildExportPayload,
+  parseExportRequest,
+  renderCsvExport,
+  renderPdfExport,
+} from "./index";
 
 // Opt-in only; never accept a production URL or existing database. This test
 // applies the ACTUAL repository migrations to an empty disposable database.
@@ -179,6 +186,95 @@ describe.skipIf(!url)("legacy export real PostgreSQL schema", () => {
         !scheduledEventRow
       )
         throw new Error("Missing seed rows.");
+      // Readings logged on the Labs screen (#643): `metric_sample` rows under a
+      // `blood_marker_*` definition. Blood-marker samples carry the taxonomy's
+      // placeholder unit "varies"; the marker's own unit is the reading's.
+      const labDefinitions = await db
+        .insert(metricDefinition)
+        .values([
+          {
+            organizationId: org,
+            code: "blood_marker_glucose",
+            displayName: "Glucose",
+            category: "labs",
+            unit: "mg/dL",
+            valueType: "number" as const,
+            aggregationDefault: "latest",
+          },
+          {
+            organizationId: org,
+            code: "blood_marker_ast",
+            displayName: "AST",
+            category: "labs",
+            unit: "U/L",
+            valueType: "number" as const,
+            aggregationDefault: "latest",
+          },
+          {
+            organizationId: org,
+            code: "weight",
+            displayName: "Weight",
+            category: "body",
+            unit: "kg",
+            valueType: "number" as const,
+            aggregationDefault: "latest",
+          },
+        ])
+        .returning({ id: metricDefinition.id, code: metricDefinition.code });
+      const defId = (code: string) => labDefinitions.find((row) => row.code === code)!.id;
+      await db.insert(metricSample).values([
+        {
+          organizationId: org,
+          metricDefinitionId: defId("blood_marker_glucose"),
+          sampledAt: new Date("2026-02-10T08:00:00.000Z"),
+          numericValue: org === "org-a" ? 91 : 140,
+          unit: "varies",
+          dedupeHash: `${org}-glucose-1`,
+          // Stored the way a connected AI app saves the report's range.
+          metadataJson: {
+            refRangeLow: 70,
+            refRangeHigh: 99,
+            refRangeText: "70-99",
+            refRangeSource: "report",
+          },
+        },
+        {
+          organizationId: org,
+          metricDefinitionId: defId("blood_marker_glucose"),
+          sampledAt: new Date("2026-04-02T08:00:00.000Z"),
+          numericValue: org === "org-a" ? 97 : 150,
+          unit: "varies",
+          dedupeHash: `${org}-glucose-2`,
+          metadataJson: {},
+        },
+        {
+          organizationId: org,
+          metricDefinitionId: defId("blood_marker_glucose"),
+          sampledAt: new Date("2026-03-01T08:00:00.000Z"),
+          numericValue: 400,
+          unit: "varies",
+          dedupeHash: `${org}-glucose-superseded`,
+          supersededAt: new Date("2026-03-02T08:00:00.000Z"),
+        },
+        {
+          // The same AST result the older blood panel holds: listed once.
+          organizationId: org,
+          metricDefinitionId: defId("blood_marker_ast"),
+          sampledAt: new Date(at),
+          numericValue: org === "org-a" ? 35 : 88,
+          unit: "varies",
+          dedupeHash: `${org}-ast-1`,
+          metadataJson: { refRangeLow: 10, refRangeHigh: 40 },
+        },
+        {
+          organizationId: org,
+          metricDefinitionId: defId("weight"),
+          sampledAt: new Date("2026-02-10T08:00:00.000Z"),
+          numericValue: 80,
+          unit: "kg",
+          dedupeHash: `${org}-weight-1`,
+        },
+      ]);
       if (org === "org-b") {
         // Reserved for cross-tenant id pinning if a future test wants to assert
         // specific foreign row ids; current assertions rely on the
@@ -227,6 +323,63 @@ describe.skipIf(!url)("legacy export real PostgreSQL schema", () => {
     // Only "PRIVATE org-a" should appear; foreign tenant rows must never surface.
     expect(csvText).toContain("PRIVATE org-a");
     expect(csvText).not.toContain("PRIVATE org-b");
+  });
+  test("lab readings logged on the Labs screen are in the CSV and printable exports (#643)", async () => {
+    const payload = await buildExportPayload(db, ["blood"], { organizationId: "org-a" });
+    const blood = payload.data.blood ?? [];
+    const labRows = blood.filter((row) => row.markerKey === "glucose");
+    expect(labRows).toEqual([
+      expect.objectContaining({
+        recordedAt: "2026-04-02T08:00:00.000Z",
+        markerName: "Glucose",
+        value: 97,
+        unit: "mg/dL",
+        refRangeLow: null,
+        refRangeHigh: null,
+        refRangeText: null,
+      }),
+      expect.objectContaining({
+        recordedAt: "2026-02-10T08:00:00.000Z",
+        markerName: "Glucose",
+        value: 91,
+        unit: "mg/dL",
+        refRangeLow: 70,
+        refRangeHigh: 99,
+        refRangeText: "70-99",
+      }),
+    ]);
+    // A superseded reading, another workspace's reading and non-lab metrics stay out.
+    expect(blood.map((row) => row.value)).not.toContain(400);
+    expect(blood.map((row) => row.value)).not.toContain(140);
+    expect(blood.map((row) => row.markerKey)).not.toContain("weight");
+
+    const csv = renderCsvExport(payload).find((file) =>
+      file.fileName.startsWith("health-export-blood"),
+    );
+    expect(csv?.content.split("\n")[0]).toBe(
+      '"recordedAt","markerKey","markerName","value","unit","refRangeLow","refRangeHigh","refRangeText","flag"',
+    );
+    expect(csv?.content).toContain(
+      '"2026-02-10T08:00:00.000Z","glucose","Glucose","91","mg/dL","70","99","70-99",""',
+    );
+    const html = renderPdfExport(payload).html;
+    expect(html).toContain("Glucose");
+    expect(html).toContain("<td>91</td>");
+    expect(html).toContain("70-99");
+  });
+  test("a lab result held in both the older blood panel and the Labs screen is listed once", async () => {
+    const payload = await buildExportPayload(db, ["blood"], { organizationId: "org-a" });
+    const ast = (payload.data.blood ?? []).filter((row) => row.markerKey === "ast");
+    expect(ast).toHaveLength(1);
+    expect(ast[0]).toMatchObject({ value: 35, unit: "U/L", refRangeLow: 10, refRangeHigh: 40 });
+  });
+  test("an export period narrows Labs-screen readings too", async () => {
+    const payload = applyExportPeriod(
+      await buildExportPayload(db, ["blood"], { organizationId: "org-a" }),
+      { from: "2026-03-01", to: null },
+    );
+    const glucose = (payload.data.blood ?? []).filter((row) => row.markerKey === "glucose");
+    expect(glucose.map((row) => row.value)).toEqual([97]);
   });
   test("parseExportRequest sanitizes invalid bodies without echoing raw values", () => {
     for (const body of [

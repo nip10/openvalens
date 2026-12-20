@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { referenceRangeFromSample } from "./reference-range";
+import { labReadingUnit, referenceRangeFromSample } from "./reference-range";
 
 describe("referenceRangeFromSample", () => {
   test("reads the clinical-schema keys exactly as recorded", () => {
@@ -34,5 +34,14 @@ describe("referenceRangeFromSample", () => {
     expect(referenceRangeFromSample(meta, "varies", "mg/dL")?.unit).toBe("mg/dL");
     expect(referenceRangeFromSample(meta, null, "mg/dL")?.unit).toBe("mg/dL");
     expect(referenceRangeFromSample(meta, null, null)?.unit).toBeNull();
+  });
+});
+
+describe("labReadingUnit", () => {
+  test("the sample's own unit, unless it is the blood-marker placeholder", () => {
+    expect(labReadingUnit("mmol/L", "mg/dL")).toBe("mmol/L");
+    expect(labReadingUnit("varies", "mg/dL")).toBe("mg/dL");
+    expect(labReadingUnit("  ", "mg/dL")).toBe("mg/dL");
+    expect(labReadingUnit(null, null)).toBeNull();
   });
 });
