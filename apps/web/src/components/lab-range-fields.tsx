@@ -36,8 +36,17 @@ export function LabRangeInputs({
     <fieldset className="grid gap-2" aria-describedby={error ? `${id}-error` : undefined}>
       <legend className="mb-2 text-sm font-medium">
         {label ?? <Trans>Reference range (optional)</Trans>}
+        {unit ? (
+          <span className="num font-normal text-ink-3">
+            {" · "}
+            <span className="sr-only">
+              <Trans>Unit</Trans>:{" "}
+            </span>
+            {unit}
+          </span>
+        ) : null}
       </legend>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2">
+      <div className="grid grid-cols-2 gap-4">
         <div className="grid gap-1">
           <Label htmlFor={`${id}-low`} className="text-xs text-ink-3">
             <Trans context="reference range">Low</Trans>
@@ -62,16 +71,6 @@ export function LabRangeInputs({
             onChange={set("high")}
           />
         </div>
-        <span className="num min-w-0 pb-2 text-sm text-ink-3">
-          {unit ? (
-            <>
-              <span className="sr-only">
-                <Trans>Unit</Trans>:{" "}
-              </span>
-              {unit}
-            </>
-          ) : null}
-        </span>
       </div>
       <Input
         id={`${id}-text`}
