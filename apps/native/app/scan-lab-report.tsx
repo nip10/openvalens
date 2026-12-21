@@ -193,7 +193,8 @@ export default function ScanLabReportRoute() {
           <Button.Label>
             {save.isPending
               ? t`Saving…`
-              : plural(count, { one: "Save # result", other: "Save # results" })}
+              : // Inside `t`: a bare `plural()` uses Lingui's global i18n, which the app never activates.
+                t`${plural(count, { one: "Save # result", other: "Save # results" })}`}
           </Button.Label>
         </Button>
         <Button
