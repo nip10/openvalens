@@ -42,6 +42,7 @@ import { CameraCapture } from "@/components/camera-capture";
 import { LabRangeInputs } from "@/components/lab-range-inputs";
 import { SelectField } from "@/components/select-field";
 import { useCacheFirst } from "@/lib/offline/sync";
+import { uploadBlob } from "@/lib/upload-body";
 import { client, orpc } from "@/utils/orpc";
 import { useThemeColor } from "@/utils/theme";
 
@@ -88,9 +89,9 @@ export default function ScanLabReportRoute() {
   const providerName = info?.host ? `${info.provider} (${info.host})` : (info?.provider ?? "");
 
   const scan = useMutation({
-    mutationFn: (file: File) =>
+    mutationFn: async (file: File) =>
       client.labs.scanReport({
-        file,
+        file: await uploadBlob(file),
         sendToProvider: { provider: info?.provider ?? "", host: info?.host ?? null },
       }),
     onSuccess: (result) => {
@@ -192,7 +193,8 @@ export default function ScanLabReportRoute() {
           <Button.Label>
             {save.isPending
               ? t`Saving…`
-              : plural(count, { one: "Save # result", other: "Save # results" })}
+              : // Inside `t`: a bare `plural()` uses Lingui's global i18n, which the app never activates.
+                t`${plural(count, { one: "Save # result", other: "Save # results" })}`}
           </Button.Label>
         </Button>
         <Button
