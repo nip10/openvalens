@@ -7,6 +7,8 @@ import { Button } from "heroui-native";
 import { useEffect, useRef, useState } from "react";
 import { Linking, Text, View } from "react-native";
 
+import { cameraAvailable } from "@/lib/camera-available";
+
 type CameraState = "idle" | "asking" | "ready" | "denied" | "unavailable" | "failed";
 
 /**
@@ -62,7 +64,7 @@ export function CameraCapture({
     const id = ++sequence.current;
     setState("asking");
     try {
-      if (!(await CameraView.isAvailableAsync())) {
+      if (!(await cameraAvailable(() => CameraView.isAvailableAsync()))) {
         if (isCurrent(id)) setState("unavailable");
         return;
       }

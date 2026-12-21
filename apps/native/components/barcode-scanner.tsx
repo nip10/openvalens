@@ -7,6 +7,7 @@ import { Camera as CameraIcon, Keyboard, ScanBarcode, Settings } from "lucide-re
 import { Linking, Text, View } from "react-native";
 
 import { Icon, Sheet, ToneIcon } from "@/components/bloom";
+import { cameraAvailable } from "@/lib/camera-available";
 
 import {
   SCAN_BARCODE_TYPES,
@@ -37,12 +38,7 @@ export function BarcodeScanner({
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      let available = true;
-      try {
-        available = await CameraView.isAvailableAsync();
-      } catch {
-        // Not implemented on every platform; the camera reports mount errors instead.
-      }
+      const available = await cameraAvailable(() => CameraView.isAvailableAsync());
       let permission = null;
       if (available) {
         try {
