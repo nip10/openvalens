@@ -1130,7 +1130,7 @@
     },
     "apps/site/src/pages/privacy.astro": {
       "date": "2026-12-21",
-      "sha256": "2f2ae1446122c843578d6bd26c4c68f323d36c7c3b5b171be15d40383073b3dc"
+      "sha256": "6479437e8d7d69582eb6b2d6b854522004bf128d1949e660bd0b7a685b620004"
     },
     "apps/site/src/pages/pt/about.astro": {
       "date": "2026-12-11",
