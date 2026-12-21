@@ -8,6 +8,7 @@ import { Platform } from "react-native";
 
 import { authClient } from "@/lib/auth-client";
 import { requireServerUrl } from "@/lib/server/server-url";
+import { requestBody } from "@/lib/upload-body";
 
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: shouldRetryQuery } },
@@ -30,7 +31,8 @@ async function expoFetch(request: Request, init?: RequestInit) {
   const { fetch } = await import("expo/fetch");
 
   return fetch(request.url, {
-    body: await request.blob(),
+    // A photo upload is multipart FormData, which `request.blob()` cannot read.
+    body: await requestBody(request),
     headers: request.headers,
     method: request.method,
     signal: request.signal,

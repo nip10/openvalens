@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import { Switch, Text, TextInput, View } from "react-native";
 
 import { CameraCapture } from "@/components/camera-capture";
+import { uploadBlob } from "@/lib/upload-body";
 import { client } from "@/utils/orpc";
 import { useThemeColor } from "@/utils/theme";
 
@@ -119,9 +120,9 @@ export function FoodLoggerCapture({
     },
   });
   const parsePhoto = useMutation({
-    mutationFn: (run: PhotoRun) =>
+    mutationFn: async (run: PhotoRun) =>
       client.nutritionFoodDrafts.parsePhoto({
-        photo: run.file,
+        photo: await uploadBlob(run.file),
         sendToProvider: { provider: run.provider, host: run.host },
       }),
     onSuccess: (result, run) => {
@@ -135,11 +136,7 @@ export function FoodLoggerCapture({
     onError: (error, run) => {
       if (!isCurrent(run.id, "photo")) return;
       report(
-        i18n._(
-          isPayloadTooLarge(error)
-            ? PHOTO_DRAFT_COPY.status.invalid_photo
-            : PHOTO_DRAFT_COPY.status.provider_error,
-        ),
+        i18n._(isPayloadTooLarge(error) ? PHOTO_DRAFT_COPY.status.invalid_photo : COPY.draftFailed),
         "error",
       );
     },
