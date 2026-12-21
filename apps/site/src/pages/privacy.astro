@@ -161,8 +161,8 @@ import SiteHeader from "../components/SiteHeader.astro";
         <strong>What we do not collect.</strong> No advertising identifiers, no location, no
         contacts, no microphone. The app uses the camera only while you scan a food barcode, take
         a meal photo or take a photo of a lab report. A barcode scan keeps no image. A meal photo
-        or a lab report (on the web, also a photo you pick or, for a lab report, a PDF) is sent
-        once for an AI draft and is not stored (<a href="#features">section 7</a>).
+        or a photo of a lab report (on the web, also a photo you pick) is sent once for an AI
+        draft and is not stored (<a href="#features">section 7</a>).
       </p>
 
       <h2 id="bases">4. Why we use it and on what legal basis</h2>
@@ -292,9 +292,9 @@ import SiteHeader from "../components/SiteHeader.astro";
           own legal obligations.
         </li>
         <li>
-          <strong>Anthropic</strong> (AI assistant, meal-photo drafts and lab report scans, only
-          when you use them): your message and the records needed to answer it, or the meal photo
-          or lab report you send.
+          <strong>OpenAI</strong> (AI assistant, meal-photo drafts and lab report scans, only when
+          you use them): your message and the records needed to answer it, or the meal photo or
+          lab report photo you send.
         </li>
         <li>
           <strong>Expo, Apple (APNs) and Google (Firebase Cloud Messaging)</strong> (push, only if
@@ -368,24 +368,24 @@ import SiteHeader from "../components/SiteHeader.astro";
         <strong>AI assistant.</strong> The assistant is off until the workspace owner allows AI in
         the workspace <strong>and</strong> you turn on AI processing for yourself; you can turn it
         off at any time. When you send a message, we send it, the previous messages of that
-        conversation and the health records needed to answer to <strong>Anthropic</strong>, which
-        generates the reply. Your conversations are private to you, also in a shared workspace.
-        Under our agreement Anthropic does not use this data to train its models and keeps it for
-        up to 30 days. There is a monthly usage allowance; we count usage, never content.
+        conversation and the health records needed to answer to <strong>OpenAI</strong>, which
+        generates the reply in the United States. Your conversations are private to you, also in
+        a shared workspace. Under our agreement OpenAI does not use this data to train its models,
+        and keeps it for up to 30 days to check for abuse. There is a monthly usage allowance; we
+        count usage, never content.
       </p>
       <p>
         <strong>Meal-photo drafts and lab report scans.</strong> You can start a meal draft from a
-        photo of a meal, or a draft of lab results from a photo or PDF of a lab report. Both use AI
-        processing and are off until the workspace owner allows AI in the workspace
-        <strong>and</strong> you turn on AI processing for yourself. Meal-photo drafts also have
-        their own switch in your nutrition settings, off until you turn it on. Before each send,
-        the screen names the provider (in Cloud, <strong>Anthropic</strong>) and you confirm
-        sending that one file. We first remove the file's metadata, such as the location in a
-        photo or the author and other document details in a PDF. We then send it to Anthropic
-        once and drop it: we store neither the file nor the draft. Nothing from a lab
-        report is saved until you review the draft and save the results you keep; those become lab
-        results in your record. Anthropic's terms are the same as for the assistant, and these
-        scans count towards the same monthly usage allowance.
+        photo of a meal, or a draft of lab results from a photo of a lab report. A PDF is not
+        accepted. Both use AI processing and are off until the workspace owner allows AI in the
+        workspace <strong>and</strong> you turn on AI processing for yourself. Meal-photo drafts
+        also have their own switch in your nutrition settings, off until you turn it on. Before
+        each send, the screen names the provider (in Cloud, <strong>OpenAI</strong>) and you
+        confirm sending that one photo. We first remove the photo's metadata, such as the location
+        where it was taken. We then send it to OpenAI once and drop it: we store neither the photo
+        nor the draft. Nothing from a lab report is saved until you review the draft and save the
+        results you keep; those become lab results in your record. OpenAI's terms are the same as
+        for the assistant, and these scans count towards the same monthly usage allowance.
       </p>
       <p>
         <strong>Connected AI apps.</strong> You can connect your own AI app, such as claude.ai or
@@ -521,10 +521,10 @@ import SiteHeader from "../components/SiteHeader.astro";
               <td>90 days.</td>
             </tr>
             <tr>
-              <td>AI requests (Anthropic), including meal photos and lab reports you scan</td>
+              <td>AI requests (OpenAI), including meal photos and lab reports you scan</td>
               <td>
-                Up to 30 days at Anthropic. We do not store the photo or report, or the draft made
-                from it.
+                Up to 30 days at OpenAI, to check for abuse. We do not store the photo, or the
+                draft made from it.
               </td>
             </tr>
             <tr>
@@ -544,7 +544,7 @@ import SiteHeader from "../components/SiteHeader.astro";
       <h2 id="transfers">9. Transfers outside the EU</h2>
       <p>
         Your health records are stored in the EU. Some providers are based in, or use
-        infrastructure in, the United States or elsewhere (Resend, Stripe, Anthropic, Expo, Apple,
+        infrastructure in, the United States or elsewhere (Resend, Stripe, OpenAI, Expo, Apple,
         Google, Sentry and PostHog). When data is transferred outside the European Economic Area,
         we rely on an adequacy decision (including the EU–US Data Privacy Framework for certified
         companies) or on the European Commission's Standard Contractual Clauses, as listed for

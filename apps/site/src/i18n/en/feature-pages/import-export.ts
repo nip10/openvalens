@@ -45,7 +45,7 @@ export const importExport: FeatureText = {
     },
   ],
   privacy: [
-    "<strong>OpenValens doesn’t import export files yet:</strong> no Apple Health export.zip, Health Connect file, FIT or CSV upload, and no lab reports. To look inside an export file, use the free health export viewer, which runs in your browser.",
+    '<strong>OpenValens doesn’t import export files yet:</strong> no Apple Health export.zip, Health Connect file, FIT or CSV upload. In Cloud, a lab report can be scanned from a photo instead (<a href="/features/labs">Labs</a>). To look inside an export file, use the free health export viewer, which runs in your browser.',
     "The appointment export covers lab results, with the range from your report when it was saved, body measurements, medications, supplements, workouts, goals and clinical records. Sleep, activity, vitals, cycle and meals are in the full backup.",
     "Cycle data is never in an appointment export, only in your own full backup.",
     "The printable page is an HTML page you print from your browser, not a PDF file.",

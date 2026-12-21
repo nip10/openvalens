@@ -117,8 +117,8 @@
       "sha256": "30abf2fb1f9c3342a26dcaa34314729e40c4839086cd371cbee6be1012f3b4b4"
     },
     "apps/site/src/content/learn/en/data/compare-results-from-different-labs.md": {
-      "date": "2026-12-20",
-      "sha256": "8e02e62df180ace94e73009a967518f10bff47784c8858b52f0b96635ddfed4a"
+      "date": "2026-12-21",
+      "sha256": "435ecac399b53cf82933415dc54dfbc5a6e8804cd9afce0d3f693783133aab02"
     },
     "apps/site/src/content/learn/en/data/google-fit-retired-what-to-do.md": {
       "date": "2026-12-19",
@@ -461,8 +461,8 @@
       "sha256": "a48565c3b97b6cb05b6e94e8fdb9182e73aa0d1a2503e6ae2cc1de2e5d49a652"
     },
     "apps/site/src/content/learn/pt/data/guardar-comparar-resultados-laboratorios.md": {
-      "date": "2026-12-20",
-      "sha256": "75a1530b28dc65fd01f9c205af0bb696c1e3e00728f26d5e946983d538c5e95f"
+      "date": "2026-12-21",
+      "sha256": "3b51df7ba7f67837d8502624e33ddad7a7b18f1ce33c587c2d4b7c103f353571"
     },
     "apps/site/src/content/learn/pt/data/mudar-de-apple-watch-para-garmin.md": {
       "date": "2026-12-19",
@@ -841,8 +841,8 @@
       "sha256": "15356f57f17df88556b52d3d116be5120ad0a286ab6d263341e5c7bd2102fdfc"
     },
     "apps/site/src/i18n/en/feature-pages/coach.ts": {
-      "date": "2026-12-19",
-      "sha256": "b429556d3547b574308e282eaff9b21e3193082ea04666d504b6bd135676e5b4"
+      "date": "2026-12-21",
+      "sha256": "d6fd1c738b451a3acda0a740c5c3f6780ba931cfb4cb5912a0fe1c31944a2801"
     },
     "apps/site/src/i18n/en/feature-pages/cycle.ts": {
       "date": "2026-12-19",
@@ -861,12 +861,12 @@
       "sha256": "4ceaa7827b51a3569cacd8d43fbd5e72a420f433c4a3854f1cfb0ce72f9ad166"
     },
     "apps/site/src/i18n/en/feature-pages/import-export.ts": {
-      "date": "2026-12-20",
-      "sha256": "7ffc90cf0c0949b68e5d6c51420effd815bd9d2e9c7f7c931c5c118cfb3231cf"
+      "date": "2026-12-21",
+      "sha256": "0a97ca95387c1681aac4a2e16c726763a5ee9d3c1d1be01e3aab0f199790aa40"
     },
     "apps/site/src/i18n/en/feature-pages/labs.ts": {
-      "date": "2026-12-20",
-      "sha256": "a4027b3790c18931bdd48835e1f593d1e646992ce19067e485b868d4d4b2ee7e"
+      "date": "2026-12-21",
+      "sha256": "668b56f1a915b78df1992050b710f553b1eec3282b87afaa3d210f87a835f05f"
     },
     "apps/site/src/i18n/en/feature-pages/preventive.ts": {
       "date": "2026-12-19",
@@ -937,8 +937,8 @@
       "sha256": "bb40218947632e8397dbd2b1aca06613cb7476ec9d603fb70fde8e4519368fc2"
     },
     "apps/site/src/i18n/pt-PT/feature-pages/coach.ts": {
-      "date": "2026-12-19",
-      "sha256": "a779a71028ebd4ae0bbad66014a6697eaa398b4aa82c55c77ab471a8e331576f"
+      "date": "2026-12-21",
+      "sha256": "2ef50e2c16ca29bbf3c627dddcaeacd927516f3dbfad144d28b2369f657d413b"
     },
     "apps/site/src/i18n/pt-PT/feature-pages/cycle.ts": {
       "date": "2026-12-19",
@@ -957,12 +957,12 @@
       "sha256": "28d5e27d40bf9ade7db01b7d7564bfb00daf2d64bcddc6e778fdae7caf05b8d1"
     },
     "apps/site/src/i18n/pt-PT/feature-pages/import-export.ts": {
-      "date": "2026-12-20",
-      "sha256": "888c21e5cfa8943335fd731de3d5fcec50c3517e37a2c3805cdeadeedbde224a"
+      "date": "2026-12-21",
+      "sha256": "891ddf485c169dd3b8f05b2ad3c5f1000b4f35b31a2bf6ce2f7981bc38a5b82b"
     },
     "apps/site/src/i18n/pt-PT/feature-pages/labs.ts": {
-      "date": "2026-12-20",
-      "sha256": "912ec0c9a6084a467d156f0b7e1c5f4ec58a5a1628cec8d37c7f94ec8691e826"
+      "date": "2026-12-21",
+      "sha256": "aaf1008c81ace39f0b3021b410f03a179003a9e6962841fa5446e5528cc50989"
     },
     "apps/site/src/i18n/pt-PT/feature-pages/preventive.ts": {
       "date": "2026-12-19",
@@ -1130,7 +1130,7 @@
     },
     "apps/site/src/pages/privacy.astro": {
       "date": "2026-12-21",
-      "sha256": "6479437e8d7d69582eb6b2d6b854522004bf128d1949e660bd0b7a685b620004"
+      "sha256": "2d1cb339ad53cbe1864e688892d0b414eac91218850788c076aba0e16066dc16"
     },
     "apps/site/src/pages/pt/about.astro": {
       "date": "2026-12-11",
@@ -1234,7 +1234,7 @@
     },
     "apps/site/src/pages/subprocessors.astro": {
       "date": "2026-12-21",
-      "sha256": "d93055780295dbaa182989e2ba43223ec4ca20c29d8eb839cc43f8f00ce66c66"
+      "sha256": "e00adf39a9b405af9203131ee116de8417631cbf15f5315b4e0245197df8e380"
     },
     "apps/site/src/pages/support.astro": {
       "date": "2026-12-11",
@@ -1249,8 +1249,8 @@
       "sha256": "8454a394fbce53a9ec9f336f4d63d4d6f76c4677865a6f4989a4e67c591e1432"
     },
     "apps/site/src/pages/terms.astro": {
-      "date": "2026-12-11",
-      "sha256": "b73e512c8857a9e4d08fc735e62aaf58b1038cef1f93122bd8664047e34c4a9c"
+      "date": "2026-12-21",
+      "sha256": "5e84007049ef8095edc8c3d8b19debf5eaf42478cfb3cdd596277246ab0b2a9d"
     },
     "apps/site/src/pages/tools/[calculator].astro": {
       "date": "2026-12-19",

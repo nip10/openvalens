@@ -35,7 +35,7 @@ export const coach: FeatureText = {
     },
     {
       title: "O modelo que escolher",
-      text: "No seu próprio servidor, o Coach funciona com a Anthropic ou qualquer serviço compatível com OpenAI, incluindo um modelo no seu próprio computador. No Cloud funciona com a Anthropic, com um limite mensal de utilização por pessoa.",
+      text: "No seu próprio servidor, o Coach funciona com a Anthropic ou qualquer serviço compatível com OpenAI, incluindo um modelo no seu próprio computador. No Cloud funciona com a OpenAI, com um limite mensal de utilização por pessoa.",
     },
     {
       title: "Lê, nunca escreve",

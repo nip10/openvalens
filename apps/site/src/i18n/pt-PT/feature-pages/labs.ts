@@ -21,6 +21,7 @@ export const labs: FeatureText = {
   can: [
     "Adicionar um marcador de uma lista dos mais comuns, ou pelo nome impresso no boletim, com a unidade que o seu laboratório usa.",
     "Registar uma leitura: o valor, na unidade do marcador, o dia da colheita e, se quiser, o intervalo que o laboratório imprimiu.",
+    "Digitalizar a fotografia de um boletim de análises para um rascunho que verifica e edita antes de guardar: no Cloud, na aplicação web, e nas aplicações para iPhone e Android a partir da próxima atualização.",
     "Ver os marcadores agrupados por painel: lípidos, metabolismo, hemograma e ferro, tiroide, vitaminas, inflamação e outros.",
     "Guardar com cada resultado o intervalo que o laboratório imprimiu, alterá-lo mais tarde e ver se a leitura fica acima ou abaixo.",
     "Abrir um marcador para ver o gráfico e todas as leituras anteriores, cada uma com o seu intervalo (aplicação web).",
@@ -44,13 +45,13 @@ export const labs: FeatureText = {
   privacy: [
     "Os resultados das análises fazem parte do seu registo. Uma aplicação de IA ligada só os lê se lhe der acesso de leitura, e o Coach só se ativar a IA.",
     "Os registos clínicos (exames cardíacos, imagiologia e antecedentes familiares) não estão disponíveis para aplicações de IA ligadas.",
-    "<strong>Ainda não é possível importar boletins de análises.</strong> Escreve cada resultado e o seu intervalo a partir do boletim, ou uma aplicação de IA ligada envia-o como rascunho que confirma.",
+    "<strong>Digitalizar relatório</strong> lê a fotografia de um boletim de análises para um rascunho, e nada é guardado até o verificar. A fotografia só vai para o fornecedor de IA indicado no ecrã (no Cloud, a OpenAI) depois de ativar a IA e confirmar o envio.",
     "Nas aplicações para iPhone e Android, Análises mostra os valores e intervalos mais recentes, e Clínico é só de consulta.",
   ],
   faq: [
     {
       q: "Posso importar o PDF das minhas análises?",
-      a: "Ainda não. A importação de boletins de análises ainda não está disponível. As leituras são adicionadas marcador a marcador, ou por uma aplicação de IA ligada, como rascunhos que confirma.",
+      a: "No Cloud, um PDF não, mas pode digitalizar uma fotografia do boletim. Digitalizar relatório lê a fotografia para um rascunho que verifica e edita antes de guardar, na aplicação web e, a partir da próxima atualização, nas aplicações para iPhone e Android. Também pode adicionar as leituras marcador a marcador, ou uma aplicação de IA ligada pode enviá-las como rascunhos que confirma.",
     },
     {
       q: "Que valores de referência usa o OpenValens?",
