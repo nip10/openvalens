@@ -15,7 +15,7 @@ import SiteHeader from "../components/SiteHeader.astro";
     <article class="prose">
       <p class="eyebrow">Legal</p>
       <h1>Privacy policy</h1>
-      <p class="meta">Version 2026-11-14 · Applies from 14 November 2026</p>
+      <p class="meta">Version 2026-12-21 · Applies from 21 December 2026</p>
 
       <p>
         This policy explains what personal data OpenValens collects, why, on what legal basis,
@@ -58,9 +58,9 @@ import SiteHeader from "../components/SiteHeader.astro";
           which you give at sign-up and can withdraw.
         </li>
         <li>
-          Optional features that send data elsewhere (the AI assistant, connected AI apps, push
-          notifications, Google or Apple sign-in, phone health data, usage analytics) only do so
-          when you turn them on.
+          Optional features that send data elsewhere (the AI assistant, meal-photo drafts and lab
+          report scans, connected AI apps, push notifications, Google or Apple sign-in, phone
+          health data, usage analytics) only do so when you turn them on.
         </li>
         <li>
           You can export your data and delete your account at any time, also after your
@@ -92,7 +92,10 @@ import SiteHeader from "../components/SiteHeader.astro";
       <p>
         <strong>Phone health data.</strong> If you allow it, the mobile app reads from
         <strong>Apple Health</strong> (iOS) or <strong>Health Connect</strong> (Android): steps,
-        heart rate, sleep, weight, body fat, active energy, distance and workouts. If you link a
+        heart rate, resting heart rate, heart-rate variability, blood oxygen (SpO₂), respiratory
+        rate, sleep, weight, body fat, active energy, distance and workouts. Heart-rate
+        variability is read as Apple Health stores it (SDNN) on iOS and as Health Connect stores
+        it (RMSSD) on Android; the two are kept separate and never converted. If you link a
         custom tracker to Apple Health or Health Connect, it also reads your mindfulness sessions
         (Mindful Minutes in Apple Health, mindfulness sessions in Health Connect) and, on iOS 18
         or later, your daily moods from State of Mind in Apple Health; each one is saved as an
@@ -106,7 +109,7 @@ import SiteHeader from "../components/SiteHeader.astro";
       <p>
         <strong>AI assistant.</strong> If you use the assistant, your messages and its replies,
         and counts of how much you used it each month (tokens, estimated cost, number of calls;
-        never the content).
+        never the content). Meal-photo drafts and lab report scans are counted in the same way.
       </p>
       <p>
         <strong>Connected AI apps.</strong> If you connect an AI app (<a href="#features"
@@ -156,8 +159,10 @@ import SiteHeader from "../components/SiteHeader.astro";
       </p>
       <p>
         <strong>What we do not collect.</strong> No advertising identifiers, no location, no
-        contacts, no microphone. The camera is used only while you scan a food barcode and no
-        image is kept.
+        contacts, no microphone. The app uses the camera only while you scan a food barcode, take
+        a meal photo or take a photo of a lab report. A barcode scan keeps no image. A meal photo
+        or a lab report (on the web, also a photo you pick or, for a lab report, a PDF) is sent
+        once for an AI draft and is not stored (<a href="#features">section 7</a>).
       </p>
 
       <h2 id="bases">4. Why we use it and on what legal basis</h2>
@@ -180,8 +185,11 @@ import SiteHeader from "../components/SiteHeader.astro";
               <td><strong>Explicit consent</strong>, Art. 9(2)(a) and Art. 6(1)(a).</td>
             </tr>
             <tr>
-              <td>AI assistant</td>
-              <td>Your messages and the records the assistant uses to answer</td>
+              <td>AI assistant, meal-photo drafts and lab report scans</td>
+              <td>
+                Your messages and the records the assistant uses to answer; the meal photo or lab
+                report you send
+              </td>
               <td>
                 <strong>Explicit consent</strong>, Art. 9(2)(a), given separately when you turn on
                 AI processing.
@@ -284,8 +292,9 @@ import SiteHeader from "../components/SiteHeader.astro";
           own legal obligations.
         </li>
         <li>
-          <strong>Anthropic</strong> (AI assistant, only when you use it): your message and the
-          records needed to answer it.
+          <strong>Anthropic</strong> (AI assistant, meal-photo drafts and lab report scans, only
+          when you use them): your message and the records needed to answer it, or the meal photo
+          or lab report you send.
         </li>
         <li>
           <strong>Expo, Apple (APNs) and Google (Firebase Cloud Messaging)</strong> (push, only if
@@ -363,6 +372,20 @@ import SiteHeader from "../components/SiteHeader.astro";
         generates the reply. Your conversations are private to you, also in a shared workspace.
         Under our agreement Anthropic does not use this data to train its models and keeps it for
         up to 30 days. There is a monthly usage allowance; we count usage, never content.
+      </p>
+      <p>
+        <strong>Meal-photo drafts and lab report scans.</strong> You can start a meal draft from a
+        photo of a meal, or a draft of lab results from a photo or PDF of a lab report. Both use AI
+        processing and are off until the workspace owner allows AI in the workspace
+        <strong>and</strong> you turn on AI processing for yourself. Meal-photo drafts also have
+        their own switch in your nutrition settings, off until you turn it on. Before each send,
+        the screen names the provider (in Cloud, <strong>Anthropic</strong>) and you confirm
+        sending that one file. We first remove the file's metadata, such as the location in a
+        photo or the author and other document details in a PDF. We then send it to Anthropic
+        once and drop it: we store neither the file nor the draft. Nothing from a lab
+        report is saved until you review the draft and save the results you keep; those become lab
+        results in your record. Anthropic's terms are the same as for the assistant, and these
+        scans count towards the same monthly usage allowance.
       </p>
       <p>
         <strong>Connected AI apps.</strong> You can connect your own AI app, such as claude.ai or
@@ -498,8 +521,11 @@ import SiteHeader from "../components/SiteHeader.astro";
               <td>90 days.</td>
             </tr>
             <tr>
-              <td>AI requests (Anthropic)</td>
-              <td>Up to 30 days at Anthropic.</td>
+              <td>AI requests (Anthropic), including meal photos and lab reports you scan</td>
+              <td>
+                Up to 30 days at Anthropic. We do not store the photo or report, or the draft made
+                from it.
+              </td>
             </tr>
             <tr>
               <td>Emails (Resend)</td>

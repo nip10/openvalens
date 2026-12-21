@@ -1,10 +1,10 @@
 # Legal documents for OpenValens Cloud
 
-> **Status (2026-11-14):** the terms are published on openvalens.com as
-> version `2026-10-29` and the privacy policy as version `2026-11-14` (adds
-> the 1.2.0 changes: tracker phone feeds, member-private records in shared
-> workspaces, connected AI apps); the subprocessors list was last updated on
-> 2 November 2026. The published pages
+> **Status (2026-12-21):** the terms are published on openvalens.com as
+> version `2026-10-29` and the privacy policy as version `2026-12-21` (adds
+> the vitals read from Apple Health and Health Connect, meal-photo drafts and
+> lab report scans); the subprocessors list was last updated on
+> 21 December 2026. The published pages
 > (`apps/site/src/pages/*.astro`) are the source of truth and `privacy.md` and
 > `subprocessors.md` are generated copies. Still open: the company's NIPC
 > and a lawyer's review. The DPA and data
@@ -41,7 +41,7 @@ settings exactly:
 | Document         | Server setting                                    | Draft label        | Published label |
 | ---------------- | ------------------------------------------------- | ------------------ | --------------- |
 | Terms of Service | `LEGAL_TERMS_VERSION` (and `LEGAL_TERMS_URL`)     | `draft-2026-10-29` | `2026-10-29`    |
-| Privacy policy   | `LEGAL_PRIVACY_VERSION` (and `LEGAL_PRIVACY_URL`) | `draft-2026-10-29` | `2026-11-14`    |
+| Privacy policy   | `LEGAL_PRIVACY_VERSION` (and `LEGAL_PRIVACY_URL`) | `draft-2026-10-29` | `2026-12-21`    |
 
 The health-data consent (#322) has no page of its own: its wording lives in
 the app (sign-up form, the re-consent prompt on web and mobile, invitation
@@ -74,7 +74,10 @@ trackers in the health data, workouts, sleep, weigh-ins and body composition
 private to their member in a shared workspace, account deletion refused while
 an owned workspace holds another member's own entries, and connected AI apps:
 what is kept, consent, the app as an independent controller, 90-day usage
-records).
+records); `2026-12-21` (heart-rate variability, blood oxygen, resting heart
+rate and respiratory rate read from Apple Health and Health Connect (#655);
+the camera, meal-photo drafts (#71) and lab report scans (#654): the file is
+cleaned, sent once to Anthropic after a confirmation and not stored).
 
 The subprocessors list and the DPA have their own "Last updated" dates but no
 server setting. A new version is needed whenever a change is material (a new
