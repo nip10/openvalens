@@ -1129,8 +1129,8 @@
       "sha256": "369e6e5154b044a8760e271a9d2c0e5cd3474f61e40e3b43093a316be5048df8"
     },
     "apps/site/src/pages/privacy.astro": {
-      "date": "2026-11-15",
-      "sha256": "79d7732cb037824d920e4423bbb0c20e53a812cc771058acfabd4d502c11a64c"
+      "date": "2026-12-21",
+      "sha256": "2f2ae1446122c843578d6bd26c4c68f323d36c7c3b5b171be15d40383073b3dc"
     },
     "apps/site/src/pages/pt/about.astro": {
       "date": "2026-12-11",
@@ -1233,8 +1233,8 @@
       "sha256": "e3c470ae59d98f130e7513a12537871f084b6aedbc058a1df73ecb8d963c6659"
     },
     "apps/site/src/pages/subprocessors.astro": {
-      "date": "2026-11-02",
-      "sha256": "e29b28a32b2fa3203b304117b0b6778418a282d3b42a39c21ba816a2c2be2b3c"
+      "date": "2026-12-21",
+      "sha256": "d93055780295dbaa182989e2ba43223ec4ca20c29d8eb839cc43f8f00ce66c66"
     },
     "apps/site/src/pages/support.astro": {
       "date": "2026-12-11",
