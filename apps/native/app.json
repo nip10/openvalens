@@ -96,7 +96,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "OpenValens uses the camera only while you scan a food barcode.",
+          "cameraPermission": "OpenValens uses the camera only while you scan a food barcode, take a meal photo or take a photo of a lab report.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
