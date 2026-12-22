@@ -15,6 +15,7 @@ import {
 } from "./tokens";
 import {
   alwaysFullDocument,
+  describeAssertion,
   fetchDocumentAuthMethods,
   requestClientId,
   requestedAuthMethod,
@@ -336,6 +337,12 @@ export function createMcpOAuthPlugins(options: McpOAuthOptions): BetterAuthPlugi
                   : typeof body.client_secret === "string"
                     ? "client_secret"
                     : "none",
+              // Unverified header and claims only (never the signature), so a
+              // refused assertion shows which check it failed.
+              assertion:
+                typeof body.client_assertion === "string"
+                  ? describeAssertion(body.client_assertion)
+                  : undefined,
             });
           }),
         },
