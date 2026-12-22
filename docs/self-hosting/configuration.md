@@ -1,6 +1,6 @@
 # Configuration
 
-**Applies to:** OpenValens 1.3.0 · Last updated: 2026-10-25
+**Applies to:** OpenValens 1.4.0 · Last updated: 2026-12-22
 
 A self-hosted instance is configured in three places:
 
@@ -89,7 +89,7 @@ the value already in `deploy/.env`; add any other key by hand
 | `CLOUD_ENDED_RETENTION_MONTHS`               | no                      | empty                    | Cloud only: months an owner may stay read-only before their account is deleted (warning email 30 days before). Empty never deletes. State the value in the privacy policy.                                                                                                                                                                     |
 | `CLOUD_ENDED_RETENTION_DRY_RUN`              | no                      | `false`                  | Cloud only: `true` counts and logs the retention warnings and deletions that are due without sending or deleting anything.                                                                                                                                                                                                                     |
 | `VITE_SENTRY_DSN`                            | no                      | —                        | Optional browser error reporting, built into the web image; also allowed in the web CSP.                                                                                                                                                                                                                                                       |
-| `API_MAX_BODY_BYTES`                         | no                      | `1048576`                | Largest accepted API request body, in bytes; bigger bodies get `413` before parsing. Photo uploads have their own 11 MiB cap (10 MiB photo plus framing).                                                                                                                                                                                      |
+| `API_MAX_BODY_BYTES`                         | no                      | `1048576`                | Largest accepted API request body, in bytes; bigger bodies get `413` before parsing. Photo and lab report uploads have their own 11 MiB cap (10 MiB file plus framing).                                                                                                                                                                        |
 | `EMAIL_REPLY_TO`                             | no                      | empty                    | Reply-to address of app email; empty means the `EMAIL_FROM` address.                                                                                                                                                                                                                                                                           |
 | `EMAIL_DRY_RUN`                              | no                      | `false`                  | `true` logs email instead of sending it. Without a Resend key email is dry-run regardless.                                                                                                                                                                                                                                                     |
 | `TELEGRAM_CONNECT_TOKEN_TTL_SECONDS`         | no                      | `600`                    | Lifetime of a Telegram connect link, in seconds.                                                                                                                                                                                                                                                                                               |
@@ -300,6 +300,13 @@ address. A misconfigured selection (for example `openai-compatible` without
 `AI_CONFIG_INVALID`; check `docker compose -f deploy/compose.yml logs server`.
 Model choice, tool-calling and structured-output behaviour are in
 [AI providers](../ai-providers.md).
+
+Meal-photo drafts and lab report scans (**Scan a report**, [Lab report
+scans](../lab-report-drafts.md)) use the same settings; there is nothing else
+to set. A photo needs a model that accepts images. A PDF is sent only with
+`AI_PROVIDER=anthropic` (or the legacy `ANTHROPIC_API_KEY` on its own): an
+OpenAI-compatible endpoint gets photos only, and the web app then offers no
+PDF.
 
 ### Telegram
 

@@ -1,6 +1,6 @@
 # Privacy and data rights
 
-**Applies to:** OpenValens 1.3.0 · Last updated: 2026-11-14
+**Applies to:** OpenValens 1.4.0 · Last updated: 2026-12-22
 
 This page is for operators. It describes where a self-hosted instance keeps
 data, what the app lets people do with their own data, and the gaps you need
@@ -28,8 +28,12 @@ Data leaves the host only through providers you enable
 
 - **Resend** receives each email's recipient, subject and body (sign-in links,
   verification codes, invitations, reminders).
-- **Anthropic** receives the content of AI conversations and the health data
-  the AI features use, only after the user consents in the app.
+- **Your AI provider** (Anthropic, or the OpenAI-compatible endpoint you set
+  in `AI_BASE_URL`) receives the content of AI conversations, the health data
+  the AI features use, and a meal photo or lab report a person sends for a
+  draft, only after the user consents in the app. A photo or PDF is sent once,
+  without its metadata, after the person confirms it, and is not stored
+  ([Lab report scans](../lab-report-drafts.md)).
 - **Telegram** receives the reminder messages sent to users who connect it.
 
 Caddy also contacts Let's Encrypt to obtain certificates for your domain, with

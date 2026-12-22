@@ -274,9 +274,10 @@ already do this for any stored object. A new purpose needs an entry in
 `PURPOSE_POLICIES` and a migration widening `stored_object_purpose_check`.
 
 Request bodies larger than `API_MAX_BODY_BYTES` (1 MiB by default) are rejected
-by the global body limit. The photo upload procedures are the only exception:
-`privateBody.uploadPhoto` (#85) and `nutritionFoodDrafts.parsePhoto` (#71), at
-`POST /rpc/privateBody/uploadPhoto` and `POST /rpc/nutritionFoodDrafts/parsePhoto`,
+by the global body limit. The upload procedures are the only exception:
+`privateBody.uploadPhoto` (#85), `nutritionFoodDrafts.parsePhoto` (#71) and
+`labs.scanReport` (#654), at `POST /rpc/privateBody/uploadPhoto`,
+`POST /rpc/nutritionFoodDrafts/parsePhoto` and `POST /rpc/labs/scanReport`,
 accept bodies up to 11 MiB: the 10 MiB photo limit
 (`PHOTO_UPLOAD_MAX_BYTES` in `packages/api/src/photo-upload.ts`) plus room for
 the multipart framing. The procedures still reject a photo over 10 MiB, and the
