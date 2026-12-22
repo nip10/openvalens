@@ -56,7 +56,8 @@
       [
         "@config-plugins/react-native-ble-plx",
         {
-          "bluetoothAlwaysPermission": "OpenValens uses Bluetooth to connect to compatible health devices when you choose to pair them."
+          "bluetoothAlwaysPermission": "OpenValens uses Bluetooth to connect to compatible health devices when you choose to pair them.",
+          "neverForLocation": true
         }
       ],
       [

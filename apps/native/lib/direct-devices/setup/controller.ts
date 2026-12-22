@@ -360,14 +360,12 @@ export function createHelioSetupController(deps: Deps = {}): HelioSetupControlle
         const platform = deps.platform ?? native!.platform;
         if (platform === "android") {
           const android = native ?? runtime();
+          // Android 12+ scans with BLUETOOTH_SCAN marked neverForLocation, and
+          // location is declared only up to Android 11 (maxSdkVersion 30), so
+          // asking for it there would always be denied (#668).
           const required =
             android.version >= 31
-              ? [
-                  "android.permission.BLUETOOTH_SCAN",
-                  "android.permission.BLUETOOTH_CONNECT",
-                  "android.permission.ACCESS_COARSE_LOCATION",
-                  "android.permission.ACCESS_FINE_LOCATION",
-                ]
+              ? ["android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT"]
               : ["android.permission.ACCESS_FINE_LOCATION"];
           const results = await android.requestPermissions(required);
           if (current !== generation || disposed) return;
