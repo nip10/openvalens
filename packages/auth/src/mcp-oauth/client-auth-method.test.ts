@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import {
   alwaysFullDocument,
+  describeAssertion,
   documentAuthMethods,
   fetchDocumentAuthMethods,
   requestClientId,
@@ -97,5 +98,28 @@ describe("CIMD client auth method (#592)", () => {
     ]);
     const failing = async () => new Response("nope", { status: 404 });
     expect((await fetchDocumentAuthMethods(failing, chatgpt.client_id)).size).toBe(0);
+  });
+
+  test("describes an assertion's header and claims, never its signature", () => {
+    const part = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    const jwt = `${part({ alg: "RS256", kid: "k1" })}.${part({
+      iss: chatgpt.client_id,
+      sub: chatgpt.client_id,
+      aud: "https://app.openvalens.com/api/auth",
+      exp: 2,
+      iat: 1,
+      jti: "j",
+    })}.SIGNATURE`;
+    const described = describeAssertion(jwt);
+    expect(described).toMatchObject({
+      alg: "RS256",
+      kid: "k1",
+      iss: chatgpt.client_id,
+      aud: "https://app.openvalens.com/api/auth",
+      exp: 2,
+      hasJti: true,
+    });
+    expect(JSON.stringify(described)).not.toContain("SIGNATURE");
+    expect(describeAssertion("nope")).toBeUndefined();
   });
 });

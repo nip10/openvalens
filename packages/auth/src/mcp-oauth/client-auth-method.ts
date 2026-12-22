@@ -107,3 +107,36 @@ export function alwaysFullDocument(
     return fetchResource(input, { ...init, headers });
   };
 }
+
+/**
+ * The unverified header and claims of a client assertion, for a refusal log:
+ * which key and algorithm it names, who it says it is and whom it is for.
+ * Never the signature.
+ */
+export function describeAssertion(assertion: string): Record<string, unknown> | undefined {
+  const [header, payload] = assertion.split(".");
+  if (!header || !payload) return undefined;
+  const decode = (part: string): Record<string, unknown> => {
+    try {
+      const value = JSON.parse(Buffer.from(part, "base64url").toString("utf8")) as unknown;
+      return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
+    } catch {
+      return {};
+    }
+  };
+  const h = decode(header);
+  const c = decode(payload);
+  const text = (value: unknown) => (typeof value === "string" ? value.slice(0, 200) : undefined);
+  return {
+    alg: text(h.alg),
+    kid: text(h.kid),
+    typ: text(h.typ),
+    iss: text(c.iss),
+    sub: text(c.sub),
+    aud: Array.isArray(c.aud) ? c.aud.slice(0, 5).map(text) : text(c.aud),
+    exp: typeof c.exp === "number" ? c.exp : undefined,
+    iat: typeof c.iat === "number" ? c.iat : undefined,
+    nbf: typeof c.nbf === "number" ? c.nbf : undefined,
+    hasJti: typeof c.jti === "string",
+  };
+}
