@@ -242,7 +242,9 @@ function rank(entry: Indexed, query: string): number | null {
     (compact.length >= 3 && entry.compact.includes(compact));
   if (!matches) return null;
   const inName = entry.name === query ? 0 : entry.compact.startsWith(compact) ? 1 : 2;
-  return (entry.source.kind === "device" ? 10 : 0) + inName;
+  if (entry.source.kind !== "device") return inName;
+  // Models after apps; experimental ones last, unless named exactly.
+  return 10 + inName + (entry.source.experimental && inName > 0 ? 10 : 0);
 }
 
 export const CONNECT_RESULT_LIMIT = 8;

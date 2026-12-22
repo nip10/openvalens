@@ -52,6 +52,14 @@ describe("search", () => {
     expect(names("xiaomi")[0]).toBe("Mi Fitness");
   });
 
+  test("supported models come before experimental ones", () => {
+    const flags = searchConnectSources("garmin", 1000).results.flatMap((row) =>
+      row.kind === "device" ? [row.experimental] : [],
+    );
+    expect(flags).toContain(false);
+    expect(flags.lastIndexOf(false)).toBeLessThan(flags.indexOf(true));
+  });
+
   test("caps the results and says how many there are", () => {
     const { results, total } = searchConnectSources("garmin");
     expect(results).toHaveLength(8);
