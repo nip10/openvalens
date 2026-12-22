@@ -1,9 +1,8 @@
-• Crie conta e inicie sessão na app com um código por email
-• Veja o que é enviado à IA, e a quem, antes de a ligar
-• Análises fora do intervalo do laboratório assinaladas
-• Totais das refeições com o intervalo do objetivo
-• Ideias de objetivos, datas estimadas e objetivos de peso
-• Variabilidade cardíaca e humor contam para a prontidão
-• Antecedentes familiares ligados a análises e Cuidados preventivos
-• Última sincronização em Definições › Dispositivos
-• Experimente a demonstração sem conta
+• Digitalize a fotografia de um boletim para um rascunho a verificar
+• Adicione qualquer marcador, da lista de 44 ou pelo nome
+• Escreva e edite o intervalo impresso pelo laboratório
+• Análises nas exportações CSV e para imprimir
+• VFC, oxigénio no sangue, frequência cardíaca em repouso e respiratória do Apple Health e Health Connect
+• Fotografias de refeições e de boletins abrem a câmara
+• IA no OpenValens Cloud com o Azure OpenAI
+• O Bluetooth no Android 12+ deixa de pedir a localização
