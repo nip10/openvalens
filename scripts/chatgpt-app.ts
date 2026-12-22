@@ -335,7 +335,10 @@ export function checkChatGptApp(root = APP_ROOT): string[] {
       httpsUrl(`${where} auth.${field}`, auth[field], 2048);
     const client = objectAt(auth.client);
     if (client.mode !== "cimd" && client.mode !== "dcr")
-      fail(`${where} auth.client.mode`, "the server takes `cimd` (preferred) or `dcr` clients");
+      fail(
+        `${where} auth.client.mode`,
+        "the server takes `dcr` (what ChatGPT uses, see the README) or `cimd` clients",
+      );
     if (client.mode === "cimd" && Object.keys(client).length !== 1)
       fail(`${where} auth.client`, "a cimd client carries only `mode`");
     for (const field of ["baseScopes", "defaultScopes"]) {

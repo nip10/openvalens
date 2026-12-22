@@ -8,13 +8,19 @@ and the [guidelines](https://developers.openai.com/apps-sdk/app-submission-guide
 The whole checklist, including the domain check and the reviewer account, is in
 [docs/mcp-directories.md](../../docs/mcp-directories.md).
 
-| File          | What                                                                                                                                                                                                                                                 |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugin.json` | The manifest: identity, the listing (`extensions.com.openai.interface`), the review cases (`extensions.com.openai.review`) and the release notes                                                                                                     |
-| `mcp.json`    | The one MCP server, Streamable HTTP, OAuth with a Client ID Metadata Document (`cimd`), the authorization and token endpoints (the upload refuses OAuth without both) and the `records:read` and `offline_access` scopes. No headers, no credentials |
-| `assets/`     | `logo.png` (1024 px) and `composer-icon.png` (256 px), from the app icon (`apps/native/assets/images/icon.png`)                                                                                                                                      |
+| File          | What                                                                                                                                                                                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `plugin.json` | The manifest: identity, the listing (`extensions.com.openai.interface`), the review cases (`extensions.com.openai.review`) and the release notes                                                                                                             |
+| `mcp.json`    | The one MCP server, Streamable HTTP, OAuth with dynamic client registration (`dcr`; see below), the authorization and token endpoints (the upload refuses OAuth without both) and the `records:read` and `offline_access` scopes. No headers, no credentials |
+| `assets/`     | `logo.png` (1024 px) and `composer-icon.png` (256 px), from the app icon (`apps/native/assets/images/icon.png`)                                                                                                                                              |
 
 Only `plugin.json`, `mcp.json` and `assets/` go into the ZIP, at its root.
+
+`dcr`, not `cimd`: ChatGPT's client metadata document declares
+`private_key_jwt`, so the server registers it for that method, but the
+dashboard's code exchange authenticates with PKCE only (`none`) and is refused
+(`client registered for private_key_jwt cannot use none`, #592). With `dcr`,
+ChatGPT registers the method it uses.
 
 `baseScopes` asks for `offline_access` beside `records:read`, so ChatGPT gets a
 refresh token and the connection outlives the one-hour access token. The

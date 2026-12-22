@@ -11,7 +11,7 @@
             "authorizationUrl": "https://app.openvalens.com/api/auth/oauth2/authorize",
             "tokenUrl": "https://app.openvalens.com/api/auth/oauth2/token",
             "client": {
-              "mode": "cimd"
+              "mode": "dcr"
             },
             "baseScopes": ["records:read", "offline_access"]
           }
