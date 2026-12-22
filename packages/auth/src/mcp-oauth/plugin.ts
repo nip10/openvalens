@@ -13,6 +13,7 @@ import {
   MCP_OAUTH_REFRESH_TOKEN_PREFIX,
   MCP_OAUTH_REFRESH_TOKEN_TTL_SECONDS,
 } from "./tokens";
+import { preferPublicClient } from "./public-client";
 import { createPinnedMetadataFetch } from "./transport";
 
 /**
@@ -188,7 +189,9 @@ export function createMcpOAuthPlugins(options: McpOAuthOptions): BetterAuthPlugi
   });
 
   const discovery = cimd({
-    fetchClientMetadataResource: options.fetchClientMetadataResource ?? createPinnedMetadataFetch(),
+    fetchClientMetadataResource: preferPublicClient(
+      options.fetchClientMetadataResource ?? createPinnedMetadataFetch(),
+    ),
     metadataProfile: "mcp-2026-07-28",
   });
 
