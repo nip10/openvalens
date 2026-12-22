@@ -515,17 +515,12 @@ test("capturePebble forwards the sink, and its own link teardown is not reported
   await f.controller.dispose();
 });
 
-test("factory is inert; real injected Android runtime asks both Android 12 permissions", async () => {
+test("factory is inert; Android 12+ asks only the Bluetooth permissions, never location (#668)", async () => {
   const f = fixture({ runtime: { platform: "android", version: 32 } });
   expect(f.counts().radioLoads).toBe(0);
   await f.controller.startScan();
   expect(f.permissionRequests()).toEqual([
-    [
-      "android.permission.BLUETOOTH_SCAN",
-      "android.permission.BLUETOOTH_CONNECT",
-      "android.permission.ACCESS_COARSE_LOCATION",
-      "android.permission.ACCESS_FINE_LOCATION",
-    ],
+    ["android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT"],
   ]);
   expect(f.counts().scanStarts).toBe(1);
   await f.controller.dispose();
@@ -535,12 +530,7 @@ test("Android 12 denial prevents scanning; legacy Android requests location only
   const denied = fixture({ runtime: { platform: "android", version: 34, result: "denied" } });
   await denied.controller.startScan();
   expect(denied.permissionRequests()).toEqual([
-    [
-      "android.permission.BLUETOOTH_SCAN",
-      "android.permission.BLUETOOTH_CONNECT",
-      "android.permission.ACCESS_COARSE_LOCATION",
-      "android.permission.ACCESS_FINE_LOCATION",
-    ],
+    ["android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT"],
   ]);
   expect(denied.controller.getSnapshot()).toMatchObject({
     errorCode: "PERMISSION_DENIED",

@@ -30,6 +30,8 @@ describe("app.config.ts", () => {
       {
         bluetoothAlwaysPermission:
           "OpenValens uses Bluetooth to connect to compatible health devices when you choose to pair them.",
+        // Location only up to Android 11; Android 12+ scans never derive location (#668).
+        neverForLocation: true,
       },
     ]);
     expect(base.ios?.infoPlist?.NSBluetoothAlwaysUsageDescription).toBeUndefined();
