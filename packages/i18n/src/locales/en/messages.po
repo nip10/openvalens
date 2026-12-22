@@ -1157,6 +1157,11 @@ msgstr "{month}, resets on {resets}"
 msgid "{more, plural, one {+# more exercise} other {+# more exercises}}"
 msgstr "{more, plural, one {+# more exercise} other {+# more exercises}}"
 
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "{more} more. Type the model to narrow it down."
+msgstr "{more} more. Type the model to narrow it down."
+
 #. A connected AI app: the name it gives itself, then the web address it connected from, e.g. 'Claude (claude.ai)'. Keep both as they are.
 #: packages/api/src/presenters/ai-apps.ts
 msgid "{name} ({host})"
@@ -1180,6 +1185,14 @@ msgstr "{name} (unverified)"
 #: packages/api/src/presenters/ai-consent.ts
 msgid "{name} generates the replies. The people who run this server chose this AI service; its own terms decide how long it keeps your data."
 msgstr "{name} generates the replies. The people who run this server chose this AI service; its own terms decide how long it keeps your data."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "{name} reaches OpenValens through Apple Health, which is on iPhone only."
+msgstr "{name} reaches OpenValens through Apple Health, which is on iPhone only."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "{name} reaches OpenValens through Health Connect, which is on Android only."
+msgstr "{name} reaches OpenValens through Health Connect, which is on Android only."
 
 #: apps/web/src/routes/_auth/supplements.tsx
 msgid "{name} taken."
@@ -3696,12 +3709,14 @@ msgstr "Blood count and iron"
 
 #: apps/native/app/(drawer)/records/vitals.tsx
 #: apps/web/src/routes/_auth/records/vitals.tsx
+#: packages/api/src/presenters/connect-catalog.ts
 #: packages/api/src/presenters/timeline.ts
 msgid "Blood oxygen"
 msgstr "Blood oxygen"
 
 #: apps/native/components/blood-pressure-section.tsx
 #: apps/web/src/components/blood-pressure-section.tsx
+#: packages/api/src/presenters/connect-catalog.ts
 #: packages/api/src/presenters/log-kinds.ts
 msgid "Blood pressure"
 msgstr "Blood pressure"
@@ -3775,6 +3790,10 @@ msgstr "Body part"
 #: packages/api/src/presenters/clinical-export.ts
 msgid "Body summary"
 msgstr "Body summary"
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Body temperature"
+msgstr "Body temperature"
 
 #: apps/native/components/workout-history.tsx
 #: apps/web/src/components/workout-history.tsx
@@ -4985,6 +5004,7 @@ msgstr "Confirm your email to create your OpenValens account."
 #: apps/native/components/direct-device-settings.tsx
 #: apps/native/components/server-choice.tsx
 #: apps/native/components/sign-in-methods.tsx
+#: apps/web/src/components/connect-search.tsx
 #: apps/web/src/components/oauth-consent-view.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 #: apps/web/src/components/sign-in-methods-section.tsx
@@ -5025,6 +5045,14 @@ msgstr "Connect to the internet to save this food. Your diary entry has not been
 msgid "Connect your {name} account to sign in with it. Email links keep working."
 msgstr "Connect your {name} account to sign in with it. Email links keep working."
 
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Connect your account in the web app: Settings, then Devices."
+msgstr "Connect your account in the web app: Settings, then Devices."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Connect your account to sync it."
+msgstr "Connect your account to sync it."
+
 #: apps/native/components/onboarding/steps.tsx
 #: apps/web/src/components/onboarding/setup-steps.tsx
 #: packages/api/src/presenters/onboarding.ts
@@ -5032,9 +5060,11 @@ msgid "Connect your data"
 msgstr "Connect your data"
 
 #: apps/native/app/(drawer)/settings/telegram.tsx
+#: apps/native/components/connect-search.tsx
 #: apps/native/components/health-sync-settings.tsx
 #: apps/native/components/onboarding/steps.tsx
 #: apps/native/components/sign-in-methods.tsx
+#: apps/web/src/components/connect-search.tsx
 #: apps/web/src/components/sign-in-methods-section.tsx
 #: apps/web/src/components/telegram-channel.tsx
 #: apps/web/src/routes/index.tsx
@@ -5121,6 +5151,14 @@ msgstr "Connections"
 #: apps/web/src/routes/_auth/settings/index.tsx
 msgid "Connections, personal keys and recent activity"
 msgstr "Connections, personal keys and recent activity"
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Connects in the phone app, on Android."
+msgstr "Connects in the phone app, on Android."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Connects in the phone app, on iPhone."
+msgstr "Connects in the phone app, on iPhone."
 
 #: apps/native/components/goal-editor.tsx
 #: apps/web/src/routes/_auth/-goal-editor.tsx
@@ -5212,6 +5250,7 @@ msgstr "Conservative"
 msgid "Consumed"
 msgstr "Consumed"
 
+#: apps/native/components/connect-search.tsx
 #: apps/native/components/health-sync-settings.tsx
 #: apps/native/components/onboarding/flow.tsx
 #: apps/native/components/onboarding/steps.tsx
@@ -5219,6 +5258,10 @@ msgstr "Consumed"
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 msgid "Continue"
 msgstr "Continue"
+
+#: apps/web/src/components/connect-search.tsx
+msgid "Continue on your phone"
+msgstr "Continue on your phone"
 
 #: apps/native/components/onboarding/steps.tsx
 msgid "Continue to my setup"
@@ -8638,6 +8681,8 @@ msgstr "Expand"
 msgid "Expect your invitation"
 msgstr "Expect your invitation"
 
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
 #: packages/api/src/presenters/energy-estimate.ts
 #: packages/api/src/presenters/score.ts
 msgid "Experimental"
@@ -8869,6 +8914,10 @@ msgstr "Find and log this food"
 #: apps/web/src/routes/_auth/-goal-editor.tsx
 msgid "Find and select an exercise"
 msgstr "Find and select an exercise"
+
+#: apps/native/components/connect-search.tsx
+msgid "Find it nearby"
+msgstr "Find it nearby"
 
 #: apps/native/components/direct-device-settings.tsx
 msgid "Find nearby device"
@@ -9297,7 +9346,7 @@ msgstr "Get a quiet notification for new insights?"
 msgid "Get started"
 msgstr "Get started"
 
-#: apps/web/src/components/onboarding/onboarding-steps.tsx
+#: apps/web/src/components/phone-app-card.tsx
 msgid "Get the phone app"
 msgstr "Get the phone app"
 
@@ -9508,6 +9557,17 @@ msgstr "Guidance issued 2020"
 msgid "Guidance pack {packVersion}, as of {asOf}."
 msgstr "Guidance pack {packVersion}, as of {asOf}."
 
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "Guide"
+msgstr "Guide"
+
+#. placeholder {0}: source.name
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "Guide: {0}"
+msgstr "Guide: {0}"
+
 #. safety
 #: packages/api/src/presenters/preventive-care.ts
 msgid "Guideline statement"
@@ -9624,6 +9684,7 @@ msgstr "heart rate"
 #: apps/web/src/routes/_auth/dashboard.tsx
 #: apps/web/src/routes/_auth/records/vitals.tsx
 #: packages/api/src/presenters/cockpit.ts
+#: packages/api/src/presenters/connect-catalog.ts
 #: packages/api/src/presenters/manual-entry.ts
 msgid "Heart rate"
 msgstr "Heart rate"
@@ -9944,6 +10005,10 @@ msgstr "How am I doing?"
 msgid "How did it feel? (optional)"
 msgstr "How did it feel? (optional)"
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "How direct devices work"
+msgstr "How direct devices work"
+
 #: packages/api/src/presenters/score.ts
 msgid "How far you have moved toward the targets you set, weighted by your priorities."
 msgstr "How far you have moved toward the targets you set, weighted by your priorities."
@@ -10032,6 +10097,10 @@ msgstr "How you feel (check-in)"
 #: packages/api/src/presenters/wellness-profile.ts
 msgid "How you'll add data"
 msgstr "How you'll add data"
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "HRV"
+msgstr "HRV"
 
 #: apps/native/app/(drawer)/records/vitals.tsx
 #: apps/web/src/routes/_auth/records/vitals.tsx
@@ -10181,6 +10250,18 @@ msgstr "Ideas from your records"
 #: apps/web/src/components/coach-ideas.tsx
 msgid "Ideas to ask"
 msgstr "Ideas to ask"
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "If {name} shares data with Apple Health or Health Connect, the phone app reads it from there."
+msgstr "If {name} shares data with Apple Health or Health Connect, the phone app reads it from there."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "If {name} shares data with Apple Health, the iPhone app reads it from there."
+msgstr "If {name} shares data with Apple Health, the iPhone app reads it from there."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "If {name} shares data with Health Connect, the Android app reads it from there."
+msgstr "If {name} shares data with Health Connect, the Android app reads it from there."
 
 #: apps/web/src/routes/oauth/login.tsx
 msgid "If nothing happens, this sign-in request has expired. Start connecting again from the app."
@@ -13889,6 +13970,11 @@ msgstr "Not matched to a registered model. No OpenValens support is claimed."
 msgid "Not now"
 msgstr "Not now"
 
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "Not on the list. If its app shares data with Apple Health or Health Connect, the phone app can read it from there."
+msgstr "Not on the list. If its app shares data with Apple Health or Health Connect, the phone app can read it from there."
+
 #: packages/api/src/presenters/score.ts
 msgid "Not part of the score until OpenValens records it."
 msgstr "Not part of the score until OpenValens records it."
@@ -14499,9 +14585,18 @@ msgstr "On"
 msgid "On for this workspace"
 msgstr "On for this workspace"
 
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "on GitHub. Requests are public."
+msgstr "on GitHub. Requests are public."
+
 #: apps/native/components/direct-device-settings.tsx
 msgid "On iPhone, pair the watch with the phone first, for example in the Pebble app. The app can start pairing on Android only."
 msgstr "On iPhone, pair the watch with the phone first, for example in the Pebble app. The app can start pairing on Android only."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "On iPhone, pair the watch with the phone first."
+msgstr "On iPhone, pair the watch with the phone first."
 
 #: apps/native/components/direct-device-settings.tsx
 msgid "On iPhone, some Huawei/Honor watches can't finish pairing, because iPhone hides the Bluetooth address they need. Those watches sync on Android only."
@@ -14510,6 +14605,10 @@ msgstr "On iPhone, some Huawei/Honor watches can't finish pairing, because iPhon
 #: apps/native/components/direct-device-settings.tsx
 msgid "On iPhone, some of their Bluetooth LE watches can't finish pairing, because iPhone hides the Bluetooth address they need."
 msgstr "On iPhone, some of their Bluetooth LE watches can't finish pairing, because iPhone hides the Bluetooth address they need."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "On iPhone, some of these watches can't finish pairing."
+msgstr "On iPhone, some of these watches can't finish pairing."
 
 #: packages/api/src/presenters/goal-ideas.ts
 msgid "On track for {date} (estimate)"
@@ -14696,6 +14795,10 @@ msgstr "Open Settings"
 msgid "Open Settings › Modules"
 msgstr "Open Settings › Modules"
 
+#: apps/web/src/components/connect-search.tsx
+msgid "Open Settings, then Devices in the phone app and search for it there."
+msgstr "Open Settings, then Devices in the phone app and search for it there."
+
 #: apps/native/components/recipe-draft-editor.tsx
 #: apps/web/src/components/recipe-draft-editor.tsx
 msgid "Open source URL"
@@ -14732,6 +14835,7 @@ msgstr "Opening demo…"
 msgid "Opening Stripe…"
 msgstr "Opening Stripe…"
 
+#: apps/web/src/components/connect-search.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 msgid "Opening…"
 msgstr "Opening…"
@@ -14751,6 +14855,14 @@ msgstr "Opens the date picker"
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 msgid "Opens the editor. Swipe left for more actions."
 msgstr "Opens the editor. Swipe left for more actions."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "OpenValens can't connect to this model yet."
+msgstr "OpenValens can't connect to this model yet."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "OpenValens can't import from {name} yet. You can log meals in the meal diary."
+msgstr "OpenValens can't import from {name} yet. You can log meals in the meal diary."
 
 #: apps/native/components/server-choice.tsx
 msgid "OpenValens Cloud"
@@ -15517,6 +15629,10 @@ msgstr "points"
 msgid "poor"
 msgstr "poor"
 
+#: apps/web/src/components/connect-search.tsx
+msgid "Popular choices"
+msgstr "Popular choices"
+
 #. safety
 #: packages/api/src/presenters/micronutrients.ts
 msgid "Population reference intake (PRI)"
@@ -15944,7 +16060,7 @@ msgstr "Push notifications are not available in this build of the app."
 msgid "Push notifications are not set up on this server."
 msgstr "Push notifications are not set up on this server."
 
-#: apps/web/src/components/onboarding/onboarding-steps.tsx
+#: apps/web/src/components/phone-app-card.tsx
 msgid "QR code that opens the phone app on this server"
 msgstr "QR code that opens the phone app on this server"
 
@@ -16728,6 +16844,11 @@ msgstr "Reps PR"
 msgid "reps, pages, cups"
 msgstr "reps, pages, cups"
 
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "Request a device or app"
+msgstr "Request a device or app"
+
 #: apps/web/src/components/oauth-consent-view.tsx
 msgid "Requested by the app"
 msgstr "Requested by the app"
@@ -16749,6 +16870,10 @@ msgstr "Reset"
 #: packages/api/src/presenters/timeline.ts
 msgid "Respiration"
 msgstr "Respiration"
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Respiratory rate"
+msgstr "Respiratory rate"
 
 #: apps/web/src/components/workout-routine-exercise-editor.tsx
 msgid "Rest (seconds)"
@@ -16798,6 +16923,7 @@ msgstr "Restart Cursor."
 
 #: apps/web/src/routes/_auth/dashboard.tsx
 #: apps/web/src/routes/_auth/records/vitals.tsx
+#: packages/api/src/presenters/connect-catalog.ts
 #: packages/api/src/presenters/insights.ts
 #: packages/api/src/presenters/manual-entry.ts
 #: packages/api/src/presenters/reference-comparison.ts
@@ -16847,6 +16973,7 @@ msgstr "Restore tracker"
 msgid "Result"
 msgstr "Result"
 
+#: apps/web/src/components/connect-search.tsx
 #: apps/web/src/components/lab-report-scan.tsx
 msgid "Results"
 msgstr "Results"
@@ -16859,6 +16986,10 @@ msgstr "Results for this marker are kept in this unit, exactly as you type them.
 #: packages/api/src/presenters/modules.ts
 msgid "Results with the lab's ranges"
 msgstr "Results with the lab's ranges"
+
+#: apps/web/src/components/connect-search.tsx
+msgid "Results: {total}"
+msgstr "Results: {total}"
 
 #: apps/native/app/(drawer)/goals/[goalId].tsx
 #: apps/web/src/routes/_auth/goals.$goalId.tsx
@@ -17858,6 +17989,11 @@ msgctxt "add food mode"
 msgid "Search"
 msgstr "Search"
 
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "Search a watch, ring, scale or app"
+msgstr "Search a watch, ring, scale or app"
+
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 msgid "Search and recents"
 msgstr "Search and recents"
@@ -18152,7 +18288,7 @@ msgstr "Server address"
 msgid "Server address for your app"
 msgstr "Server address for your app"
 
-#: apps/web/src/components/onboarding/onboarding-steps.tsx
+#: apps/web/src/components/phone-app-card.tsx
 msgid "Server address: <0>{serverUrl}</0>"
 msgstr "Server address: <0>{serverUrl}</0>"
 
@@ -18839,6 +18975,7 @@ msgstr "sleep"
 #: apps/web/src/routes/_auth/records/timeline.tsx
 #: apps/web/src/utils/coach-ideas.ts
 #: packages/api/src/presenters/cockpit.ts
+#: packages/api/src/presenters/connect-catalog.ts
 #: packages/api/src/presenters/insights.ts
 #: packages/api/src/presenters/log-kinds.ts
 #: packages/api/src/presenters/modules.ts
@@ -19265,6 +19402,7 @@ msgstr "steps"
 #: apps/web/src/components/today-so-far.tsx
 #: apps/web/src/routes/_auth/dashboard.tsx
 #: apps/web/src/routes/_auth/records/activity.tsx
+#: packages/api/src/presenters/connect-catalog.ts
 #: packages/api/src/presenters/insights.ts
 #: packages/api/src/presenters/manual-entry.ts
 msgid "Steps"
@@ -19644,9 +19782,33 @@ msgstr "Syncing…"
 msgid "Syncs over Bluetooth Classic on Android; the first sync may ask you to confirm pairing on the watch. Connection checks only on iPhone. Not hardware-verified."
 msgstr "Syncs over Bluetooth Classic on Android; the first sync may ask you to confirm pairing on the watch. Connection checks only on iPhone. Not hardware-verified."
 
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Syncs over Bluetooth with the Android app only."
+msgstr "Syncs over Bluetooth with the Android app only."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Syncs over Bluetooth with the iPhone app only."
+msgstr "Syncs over Bluetooth with the iPhone app only."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Syncs over Bluetooth with the phone app."
+msgstr "Syncs over Bluetooth with the phone app."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Syncs over Bluetooth with this phone."
+msgstr "Syncs over Bluetooth with this phone."
+
 #: apps/native/components/direct-device-settings.tsx
 msgid "Syncs recorded rides on Android, over Bluetooth Classic when the device lists no files over Bluetooth LE. Connection checks only on iPhone. Not hardware-verified."
 msgstr "Syncs recorded rides on Android, over Bluetooth Classic when the device lists no files over Bluetooth LE. Connection checks only on iPhone. Not hardware-verified."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Syncs with the Android app only."
+msgstr "Syncs with the Android app only."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Syncs with the iPhone app only."
+msgstr "Syncs with the iPhone app only."
 
 #: apps/web/src/components/mode-toggle.tsx
 msgid "System"
@@ -19991,6 +20153,10 @@ msgstr "The AI provider is not set up on this server. Use the on-server draft in
 msgid "The AI service this server uses generates the replies. Ask the people who run this server which one it is."
 msgstr "The AI service this server uses generates the replies. Ask the people who run this server which one it is."
 
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "The app can connect to it, but no records sync from it yet."
+msgstr "The app can connect to it, but no records sync from it yet."
+
 #: apps/web/src/components/oauth-consent-view.tsx
 msgid "The app cannot change your records. Cycle data and progress photos are never shared."
 msgstr "The app cannot change your records. Cycle data and progress photos are never shared."
@@ -20010,6 +20176,10 @@ msgstr "The app could not confirm that this phone has no unsent changes. Nothing
 #: apps/native/components/change-server.tsx
 msgid "The app could not confirm that this phone has no unsent changes. Nothing was removed. Try again later."
 msgstr "The app could not confirm that this phone has no unsent changes. Nothing was removed. Try again later."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "The app reads it directly and never writes to it."
+msgstr "The app reads it directly and never writes to it."
 
 #: apps/web/src/components/oauth-consent-view.tsx
 msgid "The app reads only your own records in this workspace."
@@ -20300,7 +20470,7 @@ msgstr "The pasted recipe exceeds the supported size limit."
 msgid "The pasted recipe input is invalid."
 msgstr "The pasted recipe input is invalid."
 
-#: apps/web/src/components/onboarding/onboarding-steps.tsx
+#: apps/web/src/components/phone-app-card.tsx
 msgid "The phone app brings in weight, steps, heart rate, sleep and workouts from Apple Health or Health Connect, and connects watches and rings. Install it, then scan this code with your phone's camera to open it on this server."
 msgstr "The phone app brings in weight, steps, heart rate, sleep and workouts from Apple Health or Health Connect, and connects watches and rings. Install it, then scan this code with your phone's camera to open it on this server."
 
@@ -21619,6 +21789,14 @@ msgstr "Turn on push from the mobile app to register this phone."
 msgid "Turn on recipe import in your nutrition settings first."
 msgstr "Turn on recipe import in your nutrition settings first."
 
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Turn on sharing with Apple Health in {name}. OpenValens reads it from there."
+msgstr "Turn on sharing with Apple Health in {name}. OpenValens reads it from there."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Turn on sharing with Health Connect in {name}. OpenValens reads it from there."
+msgstr "Turn on sharing with Health Connect in {name}. OpenValens reads it from there."
+
 #: packages/api/src/presenters/pain.ts
 msgid "Turn on the pain log"
 msgstr "Turn on the pain log"
@@ -22104,6 +22282,10 @@ msgstr "Use the button below to continue."
 #: apps/native/app/(drawer)/preventive-care.tsx
 msgid "Use the format YYYY-MM-DD."
 msgstr "Use the format YYYY-MM-DD."
+
+#: apps/web/src/components/connect-search.tsx
+msgid "Use the phone app"
+msgstr "Use the phone app"
 
 #: apps/native/components/direct-device-settings.tsx
 msgid "Use the same saved device on both phones. Choose an existing binding to avoid duplicates, or add another only when you mean to create a separate binding. Nearby connection is a separate step."
@@ -22659,6 +22841,7 @@ msgstr "Weigh-ins · one a day"
 #: apps/web/src/routes/_auth/dashboard.tsx
 #: apps/web/src/routes/_auth/private-measurements.tsx
 #: packages/api/src/presenters/cockpit.ts
+#: packages/api/src/presenters/connect-catalog.ts
 #: packages/api/src/presenters/insights.ts
 #: packages/api/src/presenters/manual-entry.ts
 #: packages/api/src/presenters/onboarding.ts
@@ -22735,6 +22918,11 @@ msgstr "What could I eat tonight to round out today's meals?"
 #: packages/api/src/presenters/food-logger-capture.ts
 msgid "What did you have?"
 msgstr "What did you have?"
+
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "What do you use?"
+msgstr "What do you use?"
 
 #. safety
 #. safety
@@ -22942,6 +23130,7 @@ msgstr "Workout type"
 #: apps/web/src/components/nav-links.ts
 #: apps/web/src/routes/_auth/workouts.tsx
 #: packages/api/src/presenters/clinical-export.ts
+#: packages/api/src/presenters/connect-catalog.ts
 msgid "Workouts"
 msgstr "Workouts"
 
@@ -23349,6 +23538,10 @@ msgstr "Your account and all of its records will be deleted on or after {day}. E
 #: apps/native/components/health-sync-settings.tsx
 msgid "Your account has no organization. Sync is paused."
 msgstr "Your account has no organization. Sync is paused."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Your account is connected."
+msgstr "Your account is connected."
 
 #: apps/web/src/components/admission-form.tsx
 msgid "Your account is ready."

@@ -3652,3 +3652,34 @@ test("history uploads split to the batch count, request size and capture limits"
   const envelopes = Array.from({ length: 5 }, () => ({ blob: "x".repeat(900_000) }));
   expect(packHistoryEnvelopes(envelopes).map((capture) => capture.length)).toEqual([4, 1]);
 });
+
+// The real client is an oRPC proxy: every property is a procedure, `then` too.
+// oRPC guards native awaits by looking for a native resolver, which Hermes'
+// functions do not pass for, so `await client` hung the Devices screen there.
+test("loading saved devices never awaits the client itself", async () => {
+  const { store } = sqlite();
+  let awaited = 0;
+  const proxied = () =>
+    new Proxy(
+      client(() => ({ devices: [binding] })),
+      {
+        get(target, key) {
+          if (key === "then")
+            return () => {
+              awaited += 1;
+            };
+          return Reflect.get(target, key);
+        },
+      },
+    );
+  const { controller } = await Promise.race([
+    readyController({
+      store,
+      setup: setup(async () => ({ pages: 0, minutes: 0, complete: true })),
+      makeClient: proxied,
+    }),
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("still loading")), 1000)),
+  ]);
+  expect(awaited).toBe(0);
+  expect(controller.getSnapshot().phase).toBe("idle");
+});

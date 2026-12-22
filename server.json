@@ -3,7 +3,7 @@
   "name": "com.openvalens/openvalens",
   "title": "OpenValens",
   "description": "Labs, sleep, workouts, food and your watch, in one private health record.",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "websiteUrl": "https://openvalens.com",
   "repository": {
     "url": "https://github.com/nip10/openvalens",

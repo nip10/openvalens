@@ -519,12 +519,16 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
       throw new Error("STALE_DIRECT_DEVICE_AUTHORITY");
     return ticket;
   };
+  // Wrapped in an object on purpose: the client is a proxy whose every property
+  // is a procedure, `then` included. Resolving a promise with it calls
+  // `/rpc/then` and never settles on Hermes, where oRPC's own guard (it looks
+  // for a native resolver) does not recognise the engine's functions.
   const captureClient = async (ticket: AuthorityTicket, signal?: AbortSignal) => {
     if (!isAuthorityTicketCurrent(ticket)) throw new Error("STALE_DIRECT_DEVICE_AUTHORITY");
     const cookie = await deps.captureCookie();
     if (!isAuthorityTicketCurrent(ticket) || signal?.aborted)
       throw new Error("STALE_DIRECT_DEVICE_AUTHORITY");
-    return apiFactory(context.serverUrl, cookie, signal);
+    return { api: apiFactory(context.serverUrl, cookie, signal) };
   };
   const current = (token: number) => !disposed && token === generation;
 
@@ -1328,7 +1332,7 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
       publish({ phase: "loading_bindings", isBusy: true, errorCode: null });
       try {
         const ticket = fresh();
-        const api = await captureClient(ticket);
+        const { api } = await captureClient(ticket);
         if (!current(token) || !isAuthorityTicketCurrent(ticket)) return;
         const result = listDirectDevicesOutput.parse(
           await api.directDevice.listDirectDevices({
@@ -1431,7 +1435,7 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
         }
         const deviceId = draftBindingId;
         deps.store.createBinding(ticket, deviceId, identity);
-        const api = await captureClient(ticket);
+        const { api } = await captureClient(ticket);
         if (!current(token) || !isAuthorityTicketCurrent(ticket)) return;
         const registered = registerDirectDeviceOutput.parse(
           await api.directDevice.registerDirectDevice({
@@ -1476,7 +1480,7 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
       publish({ isBusy: true, phase: "loading_bindings", errorCode: null });
       try {
         const ticket = fresh();
-        const api = await captureClient(ticket, abort.signal);
+        const { api } = await captureClient(ticket, abort.signal);
         if (!current(token) || !isAuthorityTicketCurrent(ticket)) return;
         if (abort.signal.aborted || !confirmationTargetMatches(target))
           throw new Error("CONFIRMATION_STALE");
@@ -1584,7 +1588,7 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
         if (!binding?.providerConnectionId) throw new Error("DIRECT_DEVICE_BINDING_REQUIRED");
         if (binding.family !== syncIdentity.family || binding.modelId !== syncIdentity.modelId)
           throw new Error("IDENTITY_MISMATCH");
-        const api = await captureClient(ticket, abort.signal);
+        const { api } = await captureClient(ticket, abort.signal);
         if (!current(token) || !isAuthorityTicketCurrent(ticket)) return;
         // Protocol historyStart only accepts exact UTC-minute cursors; floor the default.
         const defaultStart =
@@ -1952,7 +1956,7 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
         // Pebble data left in the inbox by an interrupted sync is projected
         // here too, so it can be uploaded without reconnecting the watch.
         projectDurableInbox(ticket);
-        const api = await captureClient(ticket, abort.signal);
+        const { api } = await captureClient(ticket, abort.signal);
         if (!current(token) || !isAuthorityTicketCurrent(ticket)) return;
         const summary = await drainDirectDeviceOutbox(ticket, {
           store: deps.store,

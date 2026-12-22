@@ -6,7 +6,7 @@ OpenValens is an open-source (AGPL) private health record for labs, sleep, worko
 "Open" means open source; it never means your records are public. Every
 workspace is invite-only, and you can export all of it at any time.
 
-> **Status.** The current version is 1.4.0
+> **Status.** The current version is 1.5.0
 > ([Releases](https://github.com/nip10/openvalens/releases)). Self-hosting is
 > one supported install; [OpenValens Cloud](https://app.openvalens.com) is the
 > hosted service, with sign-up on the web. You can

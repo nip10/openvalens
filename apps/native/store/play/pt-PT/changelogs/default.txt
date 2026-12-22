@@ -1,8 +1,6 @@
-• Digitalize a fotografia de um boletim para um rascunho a verificar
-• Adicione qualquer marcador, da lista de 44 ou pelo nome
-• Escreva e edite o intervalo impresso pelo laboratório
-• Análises nas exportações CSV e para imprimir
-• VFC, oxigénio no sangue, frequência cardíaca em repouso e respiratória do Apple Health e Health Connect
-• Fotografias de refeições e de boletins abrem a câmara
-• IA no OpenValens Cloud com o Azure OpenAI
-• O Bluetooth no Android 12+ deixa de pedir a localização
+• "O que utiliza?": pesquise o seu relógio, anel, balança ou aplicação e veja como se liga
+• Abrange o Apple Health, o Health Connect, aplicações de saúde e todos os modelos Bluetooth que a aplicação conhece
+• Veja o que cada modelo sincroniza e se funciona no seu telemóvel
+• Procure um dispositivo Bluetooth a partir da pesquisa
+• Corrigido: o ecrã Dispositivos podia ficar preso a carregar
+• Peça um dispositivo que não está na lista

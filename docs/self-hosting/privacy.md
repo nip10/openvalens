@@ -1,6 +1,6 @@
 # Privacy and data rights
 
-**Applies to:** OpenValens 1.4.0 · Last updated: 2026-12-22
+**Applies to:** OpenValens 1.5.0 · Last updated: 2026-12-22
 
 This page is for operators. It describes where a self-hosted instance keeps
 data, what the app lets people do with their own data, and the gaps you need

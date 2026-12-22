@@ -1,8 +1,6 @@
-• Scan a photo of a lab report into a draft you check before saving
-• Add any lab marker yourself, from a list of 44 or by name
-• Type in and edit the range your lab printed
-• Lab results in your spreadsheet and printable exports
-• HRV, blood oxygen, resting heart rate and respiratory rate from Apple Health and Health Connect
-• Meal and lab report photos open the camera
-• AI on OpenValens Cloud runs on Azure OpenAI
-• Bluetooth on Android 12+ no longer asks for location
+• "What do you use?": search for your watch, ring, scale or app and see how it connects
+• Covers Apple Health, Health Connect, popular health apps and every Bluetooth model the app knows
+• See what syncs from each model, and whether it works on your phone
+• Start looking for a Bluetooth device straight from the search
+• Fixed: the Devices screen could get stuck while loading
+• Request a device that isn't on the list

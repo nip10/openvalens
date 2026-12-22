@@ -1474,55 +1474,55 @@
     },
     "docs/self-hosting/README.md": {
       "date": "2026-12-22",
-      "sha256": "396b6aa77ed029e5bfc82bbb2827cca1bbb5d60a1006045a1e0d60f5bcaaaa0e"
+      "sha256": "94bceee5adf60bb104de874e03ad800ad3694da4c2427689d0df3e56a14e5623"
     },
     "docs/self-hosting/backup.md": {
       "date": "2026-12-22",
-      "sha256": "109f1351199a3766b59a96be0324a7ebae9b99dddf253408d62dbea822936fda"
+      "sha256": "c5d9a61d7b921517d8409280ee293a9c0115acff8c67a50447646fc07d650ee9"
     },
     "docs/self-hosting/configuration.md": {
       "date": "2026-12-22",
-      "sha256": "bef6325ff58a815f267e14ffdb342b725676edf50007d927621b04e18dedcbad"
+      "sha256": "9f7ab0a8c40725102fb2c76f22d6fa10a9591a8737e8b97a93db60ae0cc9e176"
     },
     "docs/self-hosting/email.md": {
       "date": "2026-12-22",
-      "sha256": "60f4060851099b7ad3fe76d35235b88f2641d914e3e70961a8813197dc0770b8"
+      "sha256": "86d46d0137e3383bdf7c969845ecb2e08da02a288bf2563ab6f370cd0e677ef7"
     },
     "docs/self-hosting/food-catalogs.md": {
       "date": "2026-12-22",
-      "sha256": "182684376adf03cd65384564ca8fdc50aa706dd02778194bdd0695189f520fe0"
+      "sha256": "00f452577a4b1b0bb49bdb7bd6f782e668384fe6247a846e01147a031900e9c4"
     },
     "docs/self-hosting/google-apple-sign-in.md": {
       "date": "2026-12-22",
-      "sha256": "69454ab0a1123978246a3db6144d46d9e5b4831696984e5a96907aec92e48c0e"
+      "sha256": "fae07f4f179e4d0e00c59524938ee8c4b7ca6f88d0a27bce4edfed80561f0465"
     },
     "docs/self-hosting/install.md": {
       "date": "2026-12-22",
-      "sha256": "2044101e07e342ef13e51b2f5dd8ef575d4e21099b64c97030453e7e4bc34da4"
+      "sha256": "045fa2d6ea251d896071f0eb528e9af3ffd74018aa902c8835bc8a5f728dd1cb"
     },
     "docs/self-hosting/licensing.md": {
       "date": "2026-12-22",
-      "sha256": "e680778256b1621212bad14f8b1df37b5b687d6c7963c07e87a1c937de32d3a5"
+      "sha256": "f2fdc2f2b855c66cf2a04f63db6ace884914a910f6922a5d77c01d05a2a4b737"
     },
     "docs/self-hosting/mobile-app.md": {
       "date": "2026-12-22",
-      "sha256": "7555f2aaf4643effbbb6342a90c4027e4541bf1cc4a6f98c056818d6523eeb73"
+      "sha256": "acb4fd381880b1adba20bff5025a1b9fc494c8041c4f3ab58556b4d1fdb99804"
     },
     "docs/self-hosting/oidc.md": {
       "date": "2026-12-22",
-      "sha256": "472d3ec602a421cf53765f34d9a5b4cd95394a87f0eddfe4582bf935e0f8b82d"
+      "sha256": "013c4256eac6029b9d8cc1465fa2f8c478272a273d13a6a4f12a9c43c6a9574b"
     },
     "docs/self-hosting/privacy.md": {
       "date": "2026-12-22",
-      "sha256": "fe8e08e0520a1ec3437bda2a44b4f7383b5a816650ed02c808b5fbfcf342ac80"
+      "sha256": "26704e2ccccc80ae5933eb45243b662b375043bea6f039750dfc72e06c2cc3ad"
     },
     "docs/self-hosting/security.md": {
       "date": "2026-12-22",
-      "sha256": "88e1b95d4cfa5351f9bae67553b2317d18988d89a9625a5bbc924263f6ebcb3a"
+      "sha256": "2dc4721872489c37ae25e1335ab0f8755620a0aedf132b4bd8e645e1e7c5a6c1"
     },
     "docs/self-hosting/upgrading.md": {
       "date": "2026-12-22",
-      "sha256": "6d8f67e26ed2b2686fcfdd8bdf5ffe609c4cb9e38a0ae63e1718a7fe16d40dc1"
+      "sha256": "d47685b6602dc623653076f310dca66dfe9290f1d7ea376d67412a43bd6ccc5b"
     },
     "packages/health-record/src/device-capabilities.ts": {
       "date": "2026-12-11",
