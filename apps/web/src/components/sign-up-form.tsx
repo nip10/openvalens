@@ -83,13 +83,16 @@ export default function SignUpForm({
           <h1 className="text-3xl">
             <Trans>Check your email</Trans>
           </h1>
-          <p className="text-ink-2">
+          <p className="text-balance text-ink-2">
             <Trans>
-              We sent a link to <span className="font-medium text-ink wrap-anywhere">{sentTo}</span>
-              . Open it within 1 hour to finish creating your account.
+              We sent a link to
+              <br />
+              <span className="font-medium text-ink wrap-anywhere">{sentTo}</span>.
             </Trans>
+            <br />
+            <Trans>Open it within 1 hour to finish creating your account.</Trans>
           </p>
-          <p className="text-sm text-ink-3">
+          <p className="text-sm text-balance text-ink-3">
             <Trans>If this email already has an account, we sent a sign-in link instead.</Trans>
           </p>
           <Button variant="link" onClick={() => setSentTo(null)}>

@@ -10695,6 +10695,7 @@ msgstr "Pode ler as suas análises, frequência cardíaca, passos, sono, peso e 
 msgid "It comes off your history and any goal it counted for."
 msgstr "Sai do seu histórico e de qualquer objetivo para que contava."
 
+#: apps/web/src/components/magic-link-form.tsx
 #: packages/email/src/templates/admission-verification.tsx
 msgid "It expires in 10 minutes."
 msgstr "Expira dentro de 10 minutos."
@@ -12920,6 +12921,10 @@ msgid "New"
 msgstr "Nova"
 
 #: apps/web/src/components/magic-link-form.tsx
+msgid "New accounts need an invitation."
+msgstr "As novas contas precisam de um convite."
+
+#: apps/web/src/components/magic-link-form.tsx
 msgid "New accounts require an invitation."
 msgstr "As novas contas precisam de um convite."
 
@@ -12996,6 +13001,10 @@ msgstr "Nova fonte de dados para {metric, select, sleep_duration {o sono} restin
 #: apps/web/src/components/magic-link-form.tsx
 msgid "New to OpenValens? <0>Create account</0>"
 msgstr "Novo no OpenValens? <0>Criar conta</0>"
+
+#: apps/web/src/components/magic-link-form.tsx
+msgid "New to OpenValens? <0>Create an account</0>"
+msgstr "Novo no OpenValens? <0>Criar uma conta</0>"
 
 #: apps/native/app/(drawer)/trackers.tsx
 #: apps/web/src/routes/_auth/trackers.index.tsx
@@ -14657,6 +14666,10 @@ msgstr "Abrir no Telegram"
 #: apps/native/components/onboarding/steps.tsx
 msgid "Open instance configuration"
 msgstr "Abrir a configuração da instância"
+
+#: apps/web/src/components/sign-up-form.tsx
+msgid "Open it within 1 hour to finish creating your account."
+msgstr "Abra-a dentro de 1 hora para concluir a criação da sua conta."
 
 #: apps/web/src/components/header.tsx
 msgid "Open navigation menu"
@@ -20210,16 +20223,9 @@ msgid "The link expires in 1 hour and works once."
 msgstr "A ligação expira dentro de 1 hora e só funciona uma vez."
 
 #: apps/native/components/sign-in.tsx
+#: apps/web/src/components/magic-link-form.tsx
 msgid "The link only works for an existing account."
 msgstr "A ligação só funciona para uma conta existente."
-
-#: apps/web/src/components/magic-link-form.tsx
-msgid "The link only works for an existing account. New accounts need an invitation."
-msgstr "A ligação só funciona para uma conta existente. As novas contas precisam de um convite."
-
-#: apps/web/src/components/magic-link-form.tsx
-msgid "The link only works for an existing account. New to OpenValens? <0>Create an account</0>"
-msgstr "A ligação só funciona para uma conta existente. Novo no OpenValens? <0>Criar uma conta</0>"
 
 #: packages/api/src/presenters/workout-progression.ts
 msgid "The load stays the same because it cannot be increased for this exercise."
@@ -22543,16 +22549,16 @@ msgid "We emailed a one-time code to <0>{0}</0>. It expires in 10 minutes."
 msgstr "Enviámos um código de utilização única para <0>{0}</0>. Expira dentro de 10 minutos."
 
 #: apps/web/src/components/sign-up-form.tsx
-msgid "We sent a link to <0>{sentTo}</0>. Open it within 1 hour to finish creating your account."
-msgstr "Enviámos uma ligação para <0>{sentTo}</0>. Abra-a dentro de 1 hora para concluir a criação da sua conta."
+msgid "We sent a link to<0/><1>{sentTo}</1>."
+msgstr "Enviámos uma ligação para<0/><1>{sentTo}</1>."
 
 #: apps/native/components/sign-up.tsx
 msgid "We sent a new email."
 msgstr "Enviámos um novo email."
 
 #: apps/web/src/components/magic-link-form.tsx
-msgid "We sent a sign-in link to <0>{sentTo}</0>. It expires in 10 minutes."
-msgstr "Enviámos uma ligação de início de sessão para <0>{sentTo}</0>. Expira dentro de 10 minutos."
+msgid "We sent a sign-in link to<0/><1>{sentTo}</1>."
+msgstr "Enviámos uma ligação de início de sessão para<0/><1>{sentTo}</1>."
 
 #. placeholder {0}: healthModules.map((module) => i18n._(MODULE_LABELS[module])).join(", ")
 #: apps/native/components/onboarding/steps.tsx

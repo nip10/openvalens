@@ -133,25 +133,27 @@ export default function MagicLinkForm({
           <h1 className="text-3xl">
             <Trans>Check your email</Trans>
           </h1>
-          <p className="text-ink-2">
+          <p className="text-balance text-ink-2">
             <Trans>
-              We sent a sign-in link to{" "}
-              <span className="font-medium text-ink wrap-anywhere">{sentTo}</span>. It expires in 10
-              minutes.
+              We sent a sign-in link to
+              <br />
+              <span className="font-medium text-ink wrap-anywhere">{sentTo}</span>.
             </Trans>
+            <br />
+            <Trans>It expires in 10 minutes.</Trans>
           </p>
-          <p className="text-sm text-ink-3">
+          <p className="text-sm text-balance text-ink-3">
+            <Trans>The link only works for an existing account.</Trans>
+            <br />
             {signUpAvailable ? (
               <Trans>
-                The link only works for an existing account. New to OpenValens?{" "}
+                New to OpenValens?{" "}
                 <a href="/signup" className={LINK_CLASS}>
                   Create an account
                 </a>
               </Trans>
             ) : (
-              <Trans>
-                The link only works for an existing account. New accounts need an invitation.
-              </Trans>
+              <Trans>New accounts need an invitation.</Trans>
             )}
           </p>
           <Button variant="link" onClick={() => setSentTo(null)}>
