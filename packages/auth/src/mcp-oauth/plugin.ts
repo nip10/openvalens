@@ -13,7 +13,13 @@ import {
   MCP_OAUTH_REFRESH_TOKEN_PREFIX,
   MCP_OAUTH_REFRESH_TOKEN_TTL_SECONDS,
 } from "./tokens";
-import { preferPublicClient } from "./public-client";
+import {
+  alwaysFullDocument,
+  fetchDocumentAuthMethods,
+  requestClientId,
+  requestedAuthMethod,
+  switchedAuthMethod,
+} from "./client-auth-method";
 import { createPinnedMetadataFetch } from "./transport";
 
 /**
@@ -106,6 +112,11 @@ type HookContext = {
         model: string;
         where: Array<{ field: string; value: unknown }>;
       }) => Promise<T | null>;
+      update: (input: {
+        model: string;
+        where: Array<{ field: string; value: unknown }>;
+        update: Record<string, unknown>;
+      }) => Promise<unknown>;
     };
   };
 };
@@ -188,10 +199,9 @@ export function createMcpOAuthPlugins(options: McpOAuthOptions): BetterAuthPlugi
     },
   });
 
+  const metadataFetch = options.fetchClientMetadataResource ?? createPinnedMetadataFetch();
   const discovery = cimd({
-    fetchClientMetadataResource: preferPublicClient(
-      options.fetchClientMetadataResource ?? createPinnedMetadataFetch(),
-    ),
+    fetchClientMetadataResource: alwaysFullDocument(metadataFetch),
     metadataProfile: "mcp-2026-07-28",
   });
 
@@ -208,6 +218,48 @@ export function createMcpOAuthPlugins(options: McpOAuthOptions): BetterAuthPlugi
             const widened = widenAuthorizationRequest(source, options);
             if (!widened) return;
             return { context: usesBody ? { body: widened } : { query: widened } };
+          }),
+        },
+        {
+          // A CIMD client may authenticate in more than one way (ChatGPT:
+          // PKCE-only from the plugin dashboard, a signed assertion from its
+          // web connector, #592). The stored method follows the request's,
+          // within what the client's own document allows; see
+          // ./client-auth-method.
+          matcher: (ctx) => ctx.path === "/oauth2/token",
+          handler: createAuthMiddleware(async (raw) => {
+            const ctx = raw as unknown as HookContext;
+            const body = ctx.body ?? {};
+            const requested = requestedAuthMethod(body);
+            const clientId = requestClientId(body);
+            if (!requested || !clientId || !URL.canParse(clientId)) return;
+            const client = await ctx.context.adapter.findOne<{
+              clientDiscoveryId: string | null;
+              tokenEndpointAuthMethod: string | null;
+              jwks: string | null;
+              jwksUri: string | null;
+            }>({ model: "oauthClient", where: [{ field: "clientId", value: clientId }] });
+            if (!client || client.clientDiscoveryId !== "cimd") return;
+            if (client.tokenEndpointAuthMethod === requested) return;
+            const next = switchedAuthMethod({
+              stored: client.tokenEndpointAuthMethod,
+              requested,
+              allowed: await fetchDocumentAuthMethods(metadataFetch, clientId),
+              hasKeys: Boolean(client.jwks || client.jwksUri),
+              hasCodeVerifier: typeof body.code_verifier === "string",
+              grantType: body.grant_type,
+            });
+            if (!next) return;
+            await ctx.context.adapter.update({
+              model: "oauthClient",
+              where: [{ field: "clientId", value: clientId }],
+              update: { tokenEndpointAuthMethod: next },
+            });
+            logger.info("mcp_oauth.client.auth_method_switched", {
+              clientId: clientId.slice(0, 200),
+              from: client.tokenEndpointAuthMethod,
+              to: next,
+            });
           }),
         },
         {
