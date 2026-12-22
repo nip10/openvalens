@@ -57,6 +57,7 @@ import { freeTextGoalInput } from "@/utils/free-text-goal";
 import { withBrowserTimeZone } from "@/utils/insight-time-zone";
 import { client, orpc } from "@/utils/orpc";
 import { useProductSettings } from "@/utils/product-settings";
+import { serverAddress } from "@/utils/server-address";
 import { enqueueMetricSample } from "@/utils/sync-engine";
 import { useUpdateWellnessProfile } from "@/utils/wellness-profile";
 
@@ -247,15 +248,6 @@ export function FirstLogStep({
 }
 
 // ─── Connect ───────────────────────────────────────────────────
-
-/** This server's address as the phone app should store it. */
-export function serverAddress(configured: string, origin: string): string {
-  try {
-    return new URL(configured, origin).toString().replace(/\/+$/, "");
-  } catch {
-    return configured.replace(/\/+$/, "");
-  }
-}
 
 /** The web's "Connect": get the phone app (QR) and the operator's wearable accounts. */
 export function ConnectStep({ progress, onDone, onBack, doneLabel }: SetupStepProps) {

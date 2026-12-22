@@ -1,13 +1,13 @@
 import { Button } from "heroui-native";
 import { Bluetooth, ShieldCheck } from "lucide-react-native";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Alert, AppState, Linking, Platform, Text, TextInput, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 
-import { Icon, Section, Sheet, StatusPill } from "@/components/bloom";
+import { Details, Icon, Section, Sheet, StatusPill } from "@/components/bloom";
 import { ListRow } from "@/components/list-row";
 import { getHuaweiModel } from "@/lib/direct-devices/models/huawei";
 import type { HuaweiModel, HuaweiModelId } from "@/lib/direct-devices/models/huawei";
@@ -152,7 +152,14 @@ function modelLabel(modelId: string | null | undefined, fallback: string): strin
   return lookupModel(modelId)?.model.displayName ?? fallback;
 }
 
-export function DirectDeviceSettings({ context }: { context: HelioSyncContext | null }) {
+export function DirectDeviceSettings({
+  context,
+  scanRequest = 0,
+}: {
+  context: HelioSyncContext | null;
+  /** Each new number starts one search for nearby devices. */
+  scanRequest?: number;
+}) {
   const scopeKey = context
     ? `${context.serverUrl}:${context.sessionId}:${context.userId}:${context.organizationId}`
     : null;
@@ -183,10 +190,16 @@ export function DirectDeviceSettings({ context }: { context: HelioSyncContext | 
     ),
   );
 
-  return <HelioPanel controller={controller} />;
+  return <HelioPanel controller={controller} scanRequest={scanRequest} />;
 }
 
-function HelioPanel({ controller }: { controller: HelioSyncController | null }) {
+function HelioPanel({
+  controller,
+  scanRequest,
+}: {
+  controller: HelioSyncController | null;
+  scanRequest: number;
+}) {
   const snapshot = useSyncExternalStore(
     controller?.subscribe ?? (() => () => {}),
     controller?.getSnapshot ?? (() => initialSnapshot),
@@ -214,6 +227,15 @@ function HelioPanel({ controller }: { controller: HelioSyncController | null }) 
       .catch(() => {})
       .finally(() => setWorking(false));
   };
+  const handledScan = useRef(scanRequest);
+  useEffect(() => {
+    if (handledScan.current === scanRequest) return;
+    handledScan.current = scanRequest;
+    // Already searching, syncing or connected: the panel shows that instead.
+    if (!controller || busy || bluetoothUnavailable || snapshot.connectedDeviceId) return;
+    run(() => controller.startScan());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scanRequest]);
   const handoff = () => {
     if (!controller || !validKey || busy || !snapshot.canSync) return;
     const key = authKey.trim();
@@ -446,12 +468,14 @@ function HelioPanel({ controller }: { controller: HelioSyncController | null }) 
   return (
     <Section title={t`Direct devices`} icon={Bluetooth} tone="signal">
       <Sheet className="gap-3">
-        <Text className="font-sans text-sm leading-relaxed text-ink-2">
-          {t`Experimental direct Bluetooth support for several kinds of devices. Zepp OS devices sync per-minute steps, heart rate and sleep in the foreground (older models' sleep is estimated from activity minutes); Xiaomi devices sync step history. BLE GATT health sensors (heart rate, blood pressure, temperature) record live while connected, and a PineTime running InfiniTime reports live heart rate the same way. Bluetooth smart scales record weight live, and some also report stored measurements on connection. Colmi and Yawell smart rings sync stored step, heart-rate and sleep history on connection. Bangle.js watches sync stored step and heart-rate history on connection and keep reporting live heart rate. Moyoung/Da Fit watches sync stored heart-rate and sleep history on connection; they report steps as daily totals only, so steps are not synced. FitPro bands sync 15-minute step buckets, staged sleep and realtime heart rate on connection. GloryFit watches sync stored step, heart-rate and sleep history on connection. Legacy Huami (Amazfit/Mi Band) watches sync exact-minute steps, heart rate and sleep when you enter their 16-byte key. Huawei/Honor BLE bands and watches sync exact-minute steps, heart rate and sleep automatically. ${huaweiIntroNote} Garmin wearables sync exact-minute steps, heart rate, sleep, nightly HRV, resting heart rate, blood oxygen, respiration and workouts from FIT files. ${garminIntroNote} Pebble Classic 2, Pebble 2 Duo and Pebble Time 2 sync stored steps, sleep and heart rate (the 2 Duo has no heart-rate sensor) when you tap “Sync steps”; on iPhone the watch must already be paired. Older Pebble models talk over Bluetooth Classic, which is not implemented here. Fossil Hybrid HR, Fossil Gen 6 Hybrid and Skagen Jorn Gen 6 sync per-minute steps and heart rate when you enter their 16-byte key; other Fossil hybrids are not supported. No hardware verification has been done. No vendor login is requested.`}
-        </Text>
-        <Text className="font-sans text-sm leading-relaxed text-ink-3">
-          {t`Use the same saved device on both phones. Choose an existing binding to avoid duplicates, or add another only when you mean to create a separate binding. Nearby connection is a separate step.`}
-        </Text>
+        <Details summary={t`How direct devices work`}>
+          <Text className="font-sans text-sm leading-relaxed text-ink-2">
+            {t`Experimental direct Bluetooth support for several kinds of devices. Zepp OS devices sync per-minute steps, heart rate and sleep in the foreground (older models' sleep is estimated from activity minutes); Xiaomi devices sync step history. BLE GATT health sensors (heart rate, blood pressure, temperature) record live while connected, and a PineTime running InfiniTime reports live heart rate the same way. Bluetooth smart scales record weight live, and some also report stored measurements on connection. Colmi and Yawell smart rings sync stored step, heart-rate and sleep history on connection. Bangle.js watches sync stored step and heart-rate history on connection and keep reporting live heart rate. Moyoung/Da Fit watches sync stored heart-rate and sleep history on connection; they report steps as daily totals only, so steps are not synced. FitPro bands sync 15-minute step buckets, staged sleep and realtime heart rate on connection. GloryFit watches sync stored step, heart-rate and sleep history on connection. Legacy Huami (Amazfit/Mi Band) watches sync exact-minute steps, heart rate and sleep when you enter their 16-byte key. Huawei/Honor BLE bands and watches sync exact-minute steps, heart rate and sleep automatically. ${huaweiIntroNote} Garmin wearables sync exact-minute steps, heart rate, sleep, nightly HRV, resting heart rate, blood oxygen, respiration and workouts from FIT files. ${garminIntroNote} Pebble Classic 2, Pebble 2 Duo and Pebble Time 2 sync stored steps, sleep and heart rate (the 2 Duo has no heart-rate sensor) when you tap “Sync steps”; on iPhone the watch must already be paired. Older Pebble models talk over Bluetooth Classic, which is not implemented here. Fossil Hybrid HR, Fossil Gen 6 Hybrid and Skagen Jorn Gen 6 sync per-minute steps and heart rate when you enter their 16-byte key; other Fossil hybrids are not supported. No hardware verification has been done. No vendor login is requested.`}
+          </Text>
+          <Text className="font-sans text-sm leading-relaxed text-ink-3">
+            {t`Use the same saved device on both phones. Choose an existing binding to avoid duplicates, or add another only when you mean to create a separate binding. Nearby connection is a separate step.`}
+          </Text>
+        </Details>
         <StatusPill tone={statusTone}>{phaseLabel[snapshot.phase]}</StatusPill>
         {snapshot.connectedDeviceId && !focus ? (
           <View className="gap-1">

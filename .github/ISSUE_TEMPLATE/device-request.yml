@@ -1,0 +1,27 @@
+name: Device or app request
+description: Ask for a device or app that OpenValens can't connect to yet.
+title: "[Devices] Request: <name>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [supported devices](https://openvalens.com/devices) page lists every model that syncs over Bluetooth.
+
+        **This issue is public.** Do not paste health data, account details, pairing keys or MAC addresses.
+  - type: input
+    id: name
+    attributes:
+      label: Device or app
+      description: The maker and the exact model, for example "Amazfit Balance 2".
+    validations:
+      required: true
+  - type: input
+    id: maker-app
+    attributes:
+      label: The app you use it with
+      placeholder: Zepp
+  - type: textarea
+    id: data
+    attributes:
+      label: What would you like to bring in?
+      description: The kinds of data, such as steps, sleep or weight. No values.

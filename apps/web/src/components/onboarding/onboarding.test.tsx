@@ -33,7 +33,7 @@ const { FinishSetupCardView } = await import("./finish-setup-card");
 const { AgeBody, ConnectBody, ConsentBody, FirstLogCards, ModulesBody, StepFrame } =
   await import("./onboarding-steps");
 const { ServerChecklistView } = await import("./server-checklist");
-const { serverAddress } = await import("./setup-steps");
+const { serverAddress } = await import("@/utils/server-address");
 
 function render(node: ReactNode): string {
   return renderMarkup(<I18nProvider i18n={englishI18n}>{node}</I18nProvider>);
@@ -177,6 +177,7 @@ describe("first run screens", () => {
     expect(html).toContain("play.google.com");
     expect(html).toContain("Oura");
     expect(html.match(/>Connect</g)?.length).toBe(1);
+    expect(html).toContain("What do you use?");
   });
 
   test("connect hides the wearables when the operator set none up", () => {

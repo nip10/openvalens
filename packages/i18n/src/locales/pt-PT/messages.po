@@ -1157,6 +1157,11 @@ msgstr "{month}, renova a {resets}"
 msgid "{more, plural, one {+# more exercise} other {+# more exercises}}"
 msgstr "{more, plural, one {+# exercício} other {+# exercícios}}"
 
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "{more} more. Type the model to narrow it down."
+msgstr "Mais {more}. Escreva o modelo para refinar a pesquisa."
+
 #. A connected AI app: the name it gives itself, then the web address it connected from, e.g. 'Claude (claude.ai)'. Keep both as they are.
 #: packages/api/src/presenters/ai-apps.ts
 msgid "{name} ({host})"
@@ -1180,6 +1185,14 @@ msgstr "{name} (não verificada)"
 #: packages/api/src/presenters/ai-consent.ts
 msgid "{name} generates the replies. The people who run this server chose this AI service; its own terms decide how long it keeps your data."
 msgstr "{name} gera as respostas. Quem gere este servidor escolheu este serviço de IA; são os termos dele que decidem durante quanto tempo guarda os seus dados."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "{name} reaches OpenValens through Apple Health, which is on iPhone only."
+msgstr "{name} chega ao OpenValens através do Apple Health, que só existe no iPhone."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "{name} reaches OpenValens through Health Connect, which is on Android only."
+msgstr "{name} chega ao OpenValens através do Health Connect, que só existe no Android."
 
 #: apps/web/src/routes/_auth/supplements.tsx
 msgid "{name} taken."
@@ -3696,12 +3709,14 @@ msgstr "Hemograma e ferro"
 
 #: apps/native/app/(drawer)/records/vitals.tsx
 #: apps/web/src/routes/_auth/records/vitals.tsx
+#: packages/api/src/presenters/connect-catalog.ts
 #: packages/api/src/presenters/timeline.ts
 msgid "Blood oxygen"
 msgstr "Oxigénio no sangue"
 
 #: apps/native/components/blood-pressure-section.tsx
 #: apps/web/src/components/blood-pressure-section.tsx
+#: packages/api/src/presenters/connect-catalog.ts
 #: packages/api/src/presenters/log-kinds.ts
 msgid "Blood pressure"
 msgstr "Tensão arterial"
@@ -3775,6 +3790,10 @@ msgstr "Parte do corpo"
 #: packages/api/src/presenters/clinical-export.ts
 msgid "Body summary"
 msgstr "Resumo corporal"
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Body temperature"
+msgstr "Temperatura corporal"
 
 #: apps/native/components/workout-history.tsx
 #: apps/web/src/components/workout-history.tsx
@@ -4985,6 +5004,7 @@ msgstr "Confirme o seu email para criar a sua conta OpenValens."
 #: apps/native/components/direct-device-settings.tsx
 #: apps/native/components/server-choice.tsx
 #: apps/native/components/sign-in-methods.tsx
+#: apps/web/src/components/connect-search.tsx
 #: apps/web/src/components/oauth-consent-view.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 #: apps/web/src/components/sign-in-methods-section.tsx
@@ -5025,6 +5045,14 @@ msgstr "Ligue-se à internet para guardar este alimento. O seu registo no diári
 msgid "Connect your {name} account to sign in with it. Email links keep working."
 msgstr "Ligue a sua conta {name} para iniciar sessão com ela. As ligações por email continuam a funcionar."
 
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Connect your account in the web app: Settings, then Devices."
+msgstr "Ligue a sua conta na aplicação web: Definições e, depois, Dispositivos."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Connect your account to sync it."
+msgstr "Ligue a sua conta para a sincronizar."
+
 #: apps/native/components/onboarding/steps.tsx
 #: apps/web/src/components/onboarding/setup-steps.tsx
 #: packages/api/src/presenters/onboarding.ts
@@ -5032,9 +5060,11 @@ msgid "Connect your data"
 msgstr "Ligue os seus dados"
 
 #: apps/native/app/(drawer)/settings/telegram.tsx
+#: apps/native/components/connect-search.tsx
 #: apps/native/components/health-sync-settings.tsx
 #: apps/native/components/onboarding/steps.tsx
 #: apps/native/components/sign-in-methods.tsx
+#: apps/web/src/components/connect-search.tsx
 #: apps/web/src/components/sign-in-methods-section.tsx
 #: apps/web/src/components/telegram-channel.tsx
 #: apps/web/src/routes/index.tsx
@@ -5121,6 +5151,14 @@ msgstr "Ligações"
 #: apps/web/src/routes/_auth/settings/index.tsx
 msgid "Connections, personal keys and recent activity"
 msgstr "Ligações, chaves pessoais e atividade recente"
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Connects in the phone app, on Android."
+msgstr "Liga-se na aplicação móvel, no Android."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Connects in the phone app, on iPhone."
+msgstr "Liga-se na aplicação móvel, no iPhone."
 
 #: apps/native/components/goal-editor.tsx
 #: apps/web/src/routes/_auth/-goal-editor.tsx
@@ -5212,6 +5250,7 @@ msgstr "Conservador"
 msgid "Consumed"
 msgstr "Utilizado"
 
+#: apps/native/components/connect-search.tsx
 #: apps/native/components/health-sync-settings.tsx
 #: apps/native/components/onboarding/flow.tsx
 #: apps/native/components/onboarding/steps.tsx
@@ -5219,6 +5258,10 @@ msgstr "Utilizado"
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 msgid "Continue"
 msgstr "Continuar"
+
+#: apps/web/src/components/connect-search.tsx
+msgid "Continue on your phone"
+msgstr "Continue no telemóvel"
 
 #: apps/native/components/onboarding/steps.tsx
 msgid "Continue to my setup"
@@ -8638,6 +8681,8 @@ msgstr "Expandir"
 msgid "Expect your invitation"
 msgstr "Aguardar o convite"
 
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
 #: packages/api/src/presenters/energy-estimate.ts
 #: packages/api/src/presenters/score.ts
 msgid "Experimental"
@@ -8869,6 +8914,10 @@ msgstr "Procurar e registar este alimento"
 #: apps/web/src/routes/_auth/-goal-editor.tsx
 msgid "Find and select an exercise"
 msgstr "Procurar e selecionar um exercício"
+
+#: apps/native/components/connect-search.tsx
+msgid "Find it nearby"
+msgstr "Procurar por perto"
 
 #: apps/native/components/direct-device-settings.tsx
 msgid "Find nearby device"
@@ -9297,7 +9346,7 @@ msgstr "Receber uma notificação discreta de novas perspetivas?"
 msgid "Get started"
 msgstr "Primeiros passos"
 
-#: apps/web/src/components/onboarding/onboarding-steps.tsx
+#: apps/web/src/components/phone-app-card.tsx
 msgid "Get the phone app"
 msgstr "Obtenha a aplicação para telemóvel"
 
@@ -9508,6 +9557,17 @@ msgstr "Orientação publicada em 2020"
 msgid "Guidance pack {packVersion}, as of {asOf}."
 msgstr "Pacote de orientações {packVersion}, à data de {asOf}."
 
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "Guide"
+msgstr "Guia"
+
+#. placeholder {0}: source.name
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "Guide: {0}"
+msgstr "Guia: {0}"
+
 #. safety
 #: packages/api/src/presenters/preventive-care.ts
 msgid "Guideline statement"
@@ -9624,6 +9684,7 @@ msgstr "frequência cardíaca"
 #: apps/web/src/routes/_auth/dashboard.tsx
 #: apps/web/src/routes/_auth/records/vitals.tsx
 #: packages/api/src/presenters/cockpit.ts
+#: packages/api/src/presenters/connect-catalog.ts
 #: packages/api/src/presenters/manual-entry.ts
 msgid "Heart rate"
 msgstr "Frequência cardíaca"
@@ -9944,6 +10005,10 @@ msgstr "Como estou?"
 msgid "How did it feel? (optional)"
 msgstr "Como se sentiu? (opcional)"
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "How direct devices work"
+msgstr "Como funcionam os dispositivos diretos"
+
 #: packages/api/src/presenters/score.ts
 msgid "How far you have moved toward the targets you set, weighted by your priorities."
 msgstr "O quanto avançou em direção aos alvos que definiu, ponderado pelas suas prioridades."
@@ -10032,6 +10097,10 @@ msgstr "Como se sente (check-in)"
 #: packages/api/src/presenters/wellness-profile.ts
 msgid "How you'll add data"
 msgstr "Como vai adicionar dados"
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "HRV"
+msgstr "VFC"
 
 #: apps/native/app/(drawer)/records/vitals.tsx
 #: apps/web/src/routes/_auth/records/vitals.tsx
@@ -10181,6 +10250,18 @@ msgstr "Ideias a partir dos seus registos"
 #: apps/web/src/components/coach-ideas.tsx
 msgid "Ideas to ask"
 msgstr "Ideias para perguntar"
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "If {name} shares data with Apple Health or Health Connect, the phone app reads it from there."
+msgstr "Se {name} partilhar dados com o Apple Health ou o Health Connect, a aplicação móvel lê-os a partir daí."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "If {name} shares data with Apple Health, the iPhone app reads it from there."
+msgstr "Se {name} partilhar dados com o Apple Health, a aplicação para iPhone lê-os a partir daí."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "If {name} shares data with Health Connect, the Android app reads it from there."
+msgstr "Se {name} partilhar dados com o Health Connect, a aplicação para Android lê-os a partir daí."
 
 #: apps/web/src/routes/oauth/login.tsx
 msgid "If nothing happens, this sign-in request has expired. Start connecting again from the app."
@@ -13889,6 +13970,11 @@ msgstr "Sem correspondência com um modelo registado. Não é reivindicado supor
 msgid "Not now"
 msgstr "Agora não"
 
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "Not on the list. If its app shares data with Apple Health or Health Connect, the phone app can read it from there."
+msgstr "Não está na lista. Se a aplicação do dispositivo partilhar dados com o Apple Health ou o Health Connect, a aplicação móvel pode lê-los a partir daí."
+
 #: packages/api/src/presenters/score.ts
 msgid "Not part of the score until OpenValens records it."
 msgstr "Não faz parte da pontuação até a OpenValens o registar."
@@ -14499,9 +14585,18 @@ msgstr "Ligado"
 msgid "On for this workspace"
 msgstr "Ligada neste espaço de trabalho"
 
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "on GitHub. Requests are public."
+msgstr "no GitHub. Os pedidos são públicos."
+
 #: apps/native/components/direct-device-settings.tsx
 msgid "On iPhone, pair the watch with the phone first, for example in the Pebble app. The app can start pairing on Android only."
 msgstr "No iPhone, emparelhe primeiro o relógio com o telemóvel, por exemplo na app Pebble. A app só consegue iniciar o emparelhamento no Android."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "On iPhone, pair the watch with the phone first."
+msgstr "No iPhone, emparelhe primeiro o relógio com o telemóvel."
 
 #: apps/native/components/direct-device-settings.tsx
 msgid "On iPhone, some Huawei/Honor watches can't finish pairing, because iPhone hides the Bluetooth address they need. Those watches sync on Android only."
@@ -14510,6 +14605,10 @@ msgstr "No iPhone, alguns relógios Huawei/Honor não conseguem concluir o empar
 #: apps/native/components/direct-device-settings.tsx
 msgid "On iPhone, some of their Bluetooth LE watches can't finish pairing, because iPhone hides the Bluetooth address they need."
 msgstr "No iPhone, alguns dos relógios Bluetooth LE não conseguem concluir o emparelhamento, porque o iPhone oculta o endereço Bluetooth de que precisam."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "On iPhone, some of these watches can't finish pairing."
+msgstr "No iPhone, alguns destes relógios não conseguem concluir o emparelhamento."
 
 #: packages/api/src/presenters/goal-ideas.ts
 msgid "On track for {date} (estimate)"
@@ -14696,6 +14795,10 @@ msgstr "Abrir Definições"
 msgid "Open Settings › Modules"
 msgstr "Abrir Definições › Módulos"
 
+#: apps/web/src/components/connect-search.tsx
+msgid "Open Settings, then Devices in the phone app and search for it there."
+msgstr "Na aplicação móvel, abra Definições e, depois, Dispositivos, e pesquise aí."
+
 #: apps/native/components/recipe-draft-editor.tsx
 #: apps/web/src/components/recipe-draft-editor.tsx
 msgid "Open source URL"
@@ -14732,6 +14835,7 @@ msgstr "A abrir a demonstração…"
 msgid "Opening Stripe…"
 msgstr "A abrir o Stripe…"
 
+#: apps/web/src/components/connect-search.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 msgid "Opening…"
 msgstr "A abrir…"
@@ -14751,6 +14855,14 @@ msgstr "Abre o seletor de data"
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 msgid "Opens the editor. Swipe left for more actions."
 msgstr "Abre o editor. Deslize para a esquerda para mais ações."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "OpenValens can't connect to this model yet."
+msgstr "O OpenValens ainda não se consegue ligar a este modelo."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "OpenValens can't import from {name} yet. You can log meals in the meal diary."
+msgstr "O OpenValens ainda não consegue importar de {name}. Pode registar refeições no diário alimentar."
 
 #: apps/native/components/server-choice.tsx
 msgid "OpenValens Cloud"
@@ -15517,6 +15629,10 @@ msgstr "pontos"
 msgid "poor"
 msgstr "fraco"
 
+#: apps/web/src/components/connect-search.tsx
+msgid "Popular choices"
+msgstr "Escolhas populares"
+
 #. safety
 #: packages/api/src/presenters/micronutrients.ts
 msgid "Population reference intake (PRI)"
@@ -15944,7 +16060,7 @@ msgstr "As notificações push não estão disponíveis nesta versão da aplica�
 msgid "Push notifications are not set up on this server."
 msgstr "As notificações push não estão configuradas neste servidor."
 
-#: apps/web/src/components/onboarding/onboarding-steps.tsx
+#: apps/web/src/components/phone-app-card.tsx
 msgid "QR code that opens the phone app on this server"
 msgstr "Código QR que abre a aplicação para telemóvel neste servidor"
 
@@ -16728,6 +16844,11 @@ msgstr "Recorde de repetições"
 msgid "reps, pages, cups"
 msgstr "reps, páginas, chávenas"
 
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "Request a device or app"
+msgstr "Peça um dispositivo ou uma aplicação"
+
 #: apps/web/src/components/oauth-consent-view.tsx
 msgid "Requested by the app"
 msgstr "Pedido pela aplicação"
@@ -16749,6 +16870,10 @@ msgstr "Repor"
 #: packages/api/src/presenters/timeline.ts
 msgid "Respiration"
 msgstr "Respiração"
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Respiratory rate"
+msgstr "Frequência respiratória"
 
 #: apps/web/src/components/workout-routine-exercise-editor.tsx
 msgid "Rest (seconds)"
@@ -16798,6 +16923,7 @@ msgstr "Reinicie o Cursor."
 
 #: apps/web/src/routes/_auth/dashboard.tsx
 #: apps/web/src/routes/_auth/records/vitals.tsx
+#: packages/api/src/presenters/connect-catalog.ts
 #: packages/api/src/presenters/insights.ts
 #: packages/api/src/presenters/manual-entry.ts
 #: packages/api/src/presenters/reference-comparison.ts
@@ -16847,6 +16973,7 @@ msgstr "Restaurar acompanhamento"
 msgid "Result"
 msgstr "Resultado"
 
+#: apps/web/src/components/connect-search.tsx
 #: apps/web/src/components/lab-report-scan.tsx
 msgid "Results"
 msgstr "Resultados"
@@ -16859,6 +16986,10 @@ msgstr "Os resultados deste marcador ficam guardados nesta unidade, exatamente c
 #: packages/api/src/presenters/modules.ts
 msgid "Results with the lab's ranges"
 msgstr "Resultados com os intervalos do laboratório"
+
+#: apps/web/src/components/connect-search.tsx
+msgid "Results: {total}"
+msgstr "Resultados: {total}"
 
 #: apps/native/app/(drawer)/goals/[goalId].tsx
 #: apps/web/src/routes/_auth/goals.$goalId.tsx
@@ -17858,6 +17989,11 @@ msgctxt "add food mode"
 msgid "Search"
 msgstr "Pesquisar"
 
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "Search a watch, ring, scale or app"
+msgstr "Pesquise um relógio, anel, balança ou aplicação"
+
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 msgid "Search and recents"
 msgstr "Pesquisa e recentes"
@@ -18152,7 +18288,7 @@ msgstr "Endereço do servidor"
 msgid "Server address for your app"
 msgstr "Endereço do servidor para a sua aplicação"
 
-#: apps/web/src/components/onboarding/onboarding-steps.tsx
+#: apps/web/src/components/phone-app-card.tsx
 msgid "Server address: <0>{serverUrl}</0>"
 msgstr "Endereço do servidor: <0>{serverUrl}</0>"
 
@@ -18839,6 +18975,7 @@ msgstr "sono"
 #: apps/web/src/routes/_auth/records/timeline.tsx
 #: apps/web/src/utils/coach-ideas.ts
 #: packages/api/src/presenters/cockpit.ts
+#: packages/api/src/presenters/connect-catalog.ts
 #: packages/api/src/presenters/insights.ts
 #: packages/api/src/presenters/log-kinds.ts
 #: packages/api/src/presenters/modules.ts
@@ -19265,6 +19402,7 @@ msgstr "passos"
 #: apps/web/src/components/today-so-far.tsx
 #: apps/web/src/routes/_auth/dashboard.tsx
 #: apps/web/src/routes/_auth/records/activity.tsx
+#: packages/api/src/presenters/connect-catalog.ts
 #: packages/api/src/presenters/insights.ts
 #: packages/api/src/presenters/manual-entry.ts
 msgid "Steps"
@@ -19644,9 +19782,33 @@ msgstr "A sincronizar…"
 msgid "Syncs over Bluetooth Classic on Android; the first sync may ask you to confirm pairing on the watch. Connection checks only on iPhone. Not hardware-verified."
 msgstr "Sincroniza por Bluetooth Clássico no Android; a primeira sincronização pode pedir-lhe que confirme o emparelhamento no relógio. No iPhone, apenas verificações de ligação. Não verificado em hardware."
 
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Syncs over Bluetooth with the Android app only."
+msgstr "Sincroniza por Bluetooth apenas com a aplicação para Android."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Syncs over Bluetooth with the iPhone app only."
+msgstr "Sincroniza por Bluetooth apenas com a aplicação para iPhone."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Syncs over Bluetooth with the phone app."
+msgstr "Sincroniza por Bluetooth com a aplicação móvel."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Syncs over Bluetooth with this phone."
+msgstr "Sincroniza por Bluetooth com este telemóvel."
+
 #: apps/native/components/direct-device-settings.tsx
 msgid "Syncs recorded rides on Android, over Bluetooth Classic when the device lists no files over Bluetooth LE. Connection checks only on iPhone. Not hardware-verified."
 msgstr "Sincroniza as atividades gravadas no Android, por Bluetooth Clássico quando o dispositivo não lista ficheiros por Bluetooth LE. No iPhone apenas verifica a ligação. Não verificado em hardware."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Syncs with the Android app only."
+msgstr "Sincroniza apenas com a aplicação para Android."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Syncs with the iPhone app only."
+msgstr "Sincroniza apenas com a aplicação para iPhone."
 
 #: apps/web/src/components/mode-toggle.tsx
 msgid "System"
@@ -19991,6 +20153,10 @@ msgstr "O fornecedor de IA não está configurado neste servidor. Use o rascunho
 msgid "The AI service this server uses generates the replies. Ask the people who run this server which one it is."
 msgstr "O serviço de IA que este servidor usa gera as respostas. Pergunte a quem gere este servidor qual é."
 
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "The app can connect to it, but no records sync from it yet."
+msgstr "A aplicação consegue ligar-se a ele, mas ainda não sincroniza registos."
+
 #: apps/web/src/components/oauth-consent-view.tsx
 msgid "The app cannot change your records. Cycle data and progress photos are never shared."
 msgstr "A aplicação não pode alterar os seus registos. Os dados do ciclo e as fotografias de progresso nunca são partilhados."
@@ -20010,6 +20176,10 @@ msgstr "A aplicação não conseguiu confirmar que não há alterações por env
 #: apps/native/components/change-server.tsx
 msgid "The app could not confirm that this phone has no unsent changes. Nothing was removed. Try again later."
 msgstr "A aplicação não conseguiu confirmar que não há alterações por enviar neste telemóvel. Nada foi removido. Tente novamente mais tarde."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "The app reads it directly and never writes to it."
+msgstr "A aplicação lê-o diretamente e nunca escreve nele."
 
 #: apps/web/src/components/oauth-consent-view.tsx
 msgid "The app reads only your own records in this workspace."
@@ -20300,7 +20470,7 @@ msgstr "A receita colada excede o tamanho máximo suportado."
 msgid "The pasted recipe input is invalid."
 msgstr "O conteúdo da receita colada não é válido."
 
-#: apps/web/src/components/onboarding/onboarding-steps.tsx
+#: apps/web/src/components/phone-app-card.tsx
 msgid "The phone app brings in weight, steps, heart rate, sleep and workouts from Apple Health or Health Connect, and connects watches and rings. Install it, then scan this code with your phone's camera to open it on this server."
 msgstr "A aplicação para telemóvel traz peso, passos, frequência cardíaca, sono e treinos do Apple Health ou do Health Connect, e liga relógios e anéis. Instale-a e depois leia este código com a câmara do telemóvel para a abrir neste servidor."
 
@@ -21619,6 +21789,14 @@ msgstr "Ative as notificações push na aplicação móvel para registar este te
 msgid "Turn on recipe import in your nutrition settings first."
 msgstr "Ative primeiro a importação de receitas nas definições de nutrição."
 
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Turn on sharing with Apple Health in {name}. OpenValens reads it from there."
+msgstr "Ative a partilha com o Apple Health em {name}. O OpenValens lê os dados a partir daí."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Turn on sharing with Health Connect in {name}. OpenValens reads it from there."
+msgstr "Ative a partilha com o Health Connect em {name}. O OpenValens lê os dados a partir daí."
+
 #: packages/api/src/presenters/pain.ts
 msgid "Turn on the pain log"
 msgstr "Ligar o registo de dor"
@@ -22104,6 +22282,10 @@ msgstr "Use o botão abaixo para continuar."
 #: apps/native/app/(drawer)/preventive-care.tsx
 msgid "Use the format YYYY-MM-DD."
 msgstr "Use o formato AAAA-MM-DD."
+
+#: apps/web/src/components/connect-search.tsx
+msgid "Use the phone app"
+msgstr "Usar a aplicação móvel"
 
 #: apps/native/components/direct-device-settings.tsx
 msgid "Use the same saved device on both phones. Choose an existing binding to avoid duplicates, or add another only when you mean to create a separate binding. Nearby connection is a separate step."
@@ -22659,6 +22841,7 @@ msgstr "Pesagens · uma por dia"
 #: apps/web/src/routes/_auth/dashboard.tsx
 #: apps/web/src/routes/_auth/private-measurements.tsx
 #: packages/api/src/presenters/cockpit.ts
+#: packages/api/src/presenters/connect-catalog.ts
 #: packages/api/src/presenters/insights.ts
 #: packages/api/src/presenters/manual-entry.ts
 #: packages/api/src/presenters/onboarding.ts
@@ -22735,6 +22918,11 @@ msgstr "O que posso comer esta noite para completar as refeições de hoje?"
 #: packages/api/src/presenters/food-logger-capture.ts
 msgid "What did you have?"
 msgstr "O que comeu ou bebeu?"
+
+#: apps/native/components/connect-search.tsx
+#: apps/web/src/components/connect-search.tsx
+msgid "What do you use?"
+msgstr "O que utiliza?"
 
 #. safety
 #. safety
@@ -22942,6 +23130,7 @@ msgstr "Tipo de treino"
 #: apps/web/src/components/nav-links.ts
 #: apps/web/src/routes/_auth/workouts.tsx
 #: packages/api/src/presenters/clinical-export.ts
+#: packages/api/src/presenters/connect-catalog.ts
 msgid "Workouts"
 msgstr "Treinos"
 
@@ -23349,6 +23538,10 @@ msgstr "A sua conta e todos os seus registos serão eliminados a partir de {day}
 #: apps/native/components/health-sync-settings.tsx
 msgid "Your account has no organization. Sync is paused."
 msgstr "A sua conta não tem organização. A sincronização está em pausa."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "Your account is connected."
+msgstr "A sua conta está ligada."
 
 #: apps/web/src/components/admission-form.tsx
 msgid "Your account is ready."

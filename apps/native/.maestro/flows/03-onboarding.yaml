@@ -43,12 +43,21 @@ tags: [onboarding]
 - takeScreenshot: 03-onboarding-3-first-log-weight
 - runFlow: ../subflows/onboarding-continue.yaml
 
-# 3. Connect your data: the phone's health app, then a watch or ring
+# 3. Connect your data: search for a device, then the phone's health app
 - extendedWaitUntil:
     visible:
-      id: "onboarding-connect-device"
+      id: "connect-search"
     timeout: 15000
 - takeScreenshot: 03-onboarding-4-connect
+- tapOn:
+    id: "connect-search"
+- inputText: "Amazfit Balance 2"
+- extendedWaitUntil:
+    visible:
+      id: "connect-result-zepp_os:amazfit_balance_2"
+    timeout: 10000
+- runFlow: ../subflows/hide-keyboard.yaml
+- takeScreenshot: 03-onboarding-4-connect-search
 - runFlow: ../subflows/onboarding-continue.yaml
 
 # Today, with the rest of setup as one card

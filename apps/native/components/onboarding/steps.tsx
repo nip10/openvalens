@@ -60,6 +60,7 @@ import {
   ToneIcon,
   type Tone,
 } from "@/components/bloom";
+import { ConnectSearch } from "@/components/connect-search";
 import { SettingsGroup, SettingsRow } from "@/components/language-section";
 import {
   CheckboxToggle,
@@ -384,6 +385,7 @@ export function ConnectStep({ flow, nav }: StepProps) {
   const { t, i18n } = useLingui();
   const queryClient = useQueryClient();
   const access = useQuery({ queryKey: ["health-sync", "access"], queryFn: getHealthAccess });
+  const wearables = useQuery(orpc.wearables.list.queryOptions({ input: {} }));
   const [outcome, setOutcome] = useState<HealthPermissionOutcome | null>(null);
   const sourceName = Platform.OS === "ios" ? "Apple Health" : "Health Connect";
   const on = [...enabledModuleSet(flow.snapshot)];
@@ -417,6 +419,14 @@ export function ConnectStep({ flow, nav }: StepProps) {
       error={flow.error}
       onBack={nav.onBack}
     >
+      <ConnectSearch
+        providers={wearables.data?.providers ?? null}
+        healthConnected={granted}
+        onHealthAccess={() => {
+          if (!ask.isPending) ask.mutate();
+        }}
+        onScan={() => router.push({ pathname: "/settings/devices", params: { find: "1" } })}
+      />
       <Section icon={Smartphone} tone="water" title={sourceName}>
         <Sheet className="gap-3">
           {asked.length === 0 ? (

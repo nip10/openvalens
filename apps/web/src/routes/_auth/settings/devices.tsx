@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { phoneAppLink } from "@openvalens/api/presenters/onboarding";
 import {
   wearableCallbackNotice,
   type WearableProviderId,
@@ -8,11 +9,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 
+import { ConnectSearch } from "@/components/connect-search";
 import { Page } from "@/components/page";
 import { PhoneSyncStatus } from "@/components/phone-sync-status";
 import { SettingsPageHeader } from "@/components/settings-back-link";
 import { WearableDevicesView, type WearableConfirm } from "@/components/wearable-devices-view";
+import { ENV } from "@/env";
 import { orpc } from "@/utils/orpc";
+import { serverAddress } from "@/utils/server-address";
 import { useIsCloud } from "@/utils/sign-up";
 
 /**
@@ -75,6 +79,7 @@ function DevicesSettingsPage() {
     }),
   );
 
+  const server = serverAddress(ENV.VITE_SERVER_URL, window.location.origin);
   const running = [connect, syncNow, disconnect, resolve].find((mutation) => mutation.isPending);
   const busyProvider = running?.variables?.provider ?? null;
 
@@ -96,6 +101,13 @@ function DevicesSettingsPage() {
             carry, such as overnight HRV and the vendor's own scores.
           </Trans>
         }
+      />
+      <ConnectSearch
+        phoneLink={phoneAppLink(server)}
+        serverUrl={server}
+        providers={list.data?.providers ?? null}
+        busyProvider={busyProvider}
+        onConnect={(provider) => connect.mutate({ provider })}
       />
       <PhoneSyncStatus />
       <WearableDevicesView

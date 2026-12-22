@@ -7,7 +7,9 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "heroui-native";
 import { MonitorSmartphone, Watch } from "lucide-react-native";
-import { RefreshControl, Text, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { useRef, useState } from "react";
+import { RefreshControl, type ScrollView, Text, View } from "react-native";
 
 import {
   EmptyState,
@@ -21,10 +23,12 @@ import {
   ToneIcon,
 } from "@/components/bloom";
 import { Container } from "@/components/container";
+import { ConnectSearch } from "@/components/connect-search";
 import { DirectDeviceSettings } from "@/components/direct-device-settings";
 import { PhoneSyncStatus } from "@/components/phone-sync-status";
 import { authClient } from "@/lib/auth-client";
 import type { HelioSyncContext } from "@/lib/direct-devices/sync/types";
+import { getHealthAccess } from "@/lib/health-sync";
 import { useServer } from "@/lib/server/server-url";
 import { orpc } from "@/utils/orpc";
 import { useThemeColor } from "@/utils/theme";
@@ -56,6 +60,16 @@ const useWearables = () => useQuery(orpc.wearables.list.queryOptions({ input: {}
 export default function DevicesSettingsScreen() {
   const foreground = useThemeColor("foreground");
   const list = useWearables();
+  const health = useQuery({ queryKey: ["health-sync", "access"], queryFn: getHealthAccess });
+  // "Find it nearby": here it scrolls to the Bluetooth panel and starts the
+  // search; from the connect screen (`?find=1`) it opens at the panel.
+  const { find } = useLocalSearchParams<{ find?: string }>();
+  const scroll = useRef<ScrollView>(null);
+  const panelY = useRef<number | null>(null);
+  const [scanRequest, setScanRequest] = useState(0);
+  const toPanel = () => {
+    if (panelY.current !== null) scroll.current?.scrollTo({ y: panelY.current, animated: true });
+  };
   const server = useServer();
   const { data: session } = authClient.useSession();
   const context: HelioSyncContext | null =
@@ -73,6 +87,7 @@ export default function DevicesSettingsScreen() {
 
   return (
     <Container
+      scrollRef={scroll}
       scrollViewProps={{
         refreshControl: (
           <RefreshControl
@@ -94,15 +109,33 @@ export default function DevicesSettingsScreen() {
             </Trans>
           }
         />
-        <PhoneSyncStatus />
-        <DirectDeviceSettings
-          key={
-            context
-              ? `${context.serverUrl}:${context.sessionId}:${context.userId}:${context.organizationId}`
-              : "no-scope"
-          }
-          context={context}
+        <ConnectSearch
+          providers={list.data?.providers ?? null}
+          healthConnected={(health.data?.grantedTypes.length ?? 0) > 0}
+          onHealthAccess={() => router.push("/settings")}
+          onScan={() => {
+            toPanel();
+            setScanRequest((count) => count + 1);
+          }}
         />
+        <PhoneSyncStatus />
+        <View
+          onLayout={(event) => {
+            const first = panelY.current === null;
+            panelY.current = event.nativeEvent.layout.y;
+            if (first && find) toPanel();
+          }}
+        >
+          <DirectDeviceSettings
+            scanRequest={scanRequest}
+            key={
+              context
+                ? `${context.serverUrl}:${context.sessionId}:${context.userId}:${context.organizationId}`
+                : "no-scope"
+            }
+            context={context}
+          />
+        </View>
         <WearableAccounts list={list} />
       </Page>
     </Container>
