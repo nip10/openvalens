@@ -3,7 +3,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { APP_ROOT, checkChatGptApp, contrast } from "./chatgpt-app";
+import { APP_ROOT, PLUGIN_CATEGORIES, checkChatGptApp, contrast } from "./chatgpt-app";
 
 const temps: string[] = [];
 afterEach(() => {
@@ -60,6 +60,26 @@ describe("ChatGPT app package (#591)", () => {
       "plugin.json: .extensions.com.openai.review.test_credentials is rejected by the upload; enter it in the dashboard instead",
     );
     expect(problems.some((problem) => problem.includes("banned term"))).toBe(true);
+  });
+
+  test("takes only a category the upload accepts", () => {
+    const dir = withPlugin((plugin) => {
+      plugin.extensions["com.openai"].interface.category = "Health & Fitness";
+    });
+    expect(checkChatGptApp(dir)).toEqual([
+      `plugin.json interface.category: Health & Fitness is not one of ${PLUGIN_CATEGORIES.join(", ")}`,
+    ]);
+  });
+
+  test("OAuth declares both the authorization and the token endpoint", () => {
+    const dir = withPlugin(() => {});
+    const path = join(dir, "mcp.json");
+    const mcp = JSON.parse(readFileSync(path, "utf8"));
+    delete mcp.mcpServers.openvalens.extensions["com.openai"].auth.tokenUrl;
+    writeFileSync(path, JSON.stringify(mcp));
+    expect(checkChatGptApp(dir)).toEqual([
+      "mcp.json mcpServers.openvalens auth.tokenUrl: must be a non-empty string",
+    ]);
   });
 
   test("brand colours have the contrast OpenAI asks for", () => {

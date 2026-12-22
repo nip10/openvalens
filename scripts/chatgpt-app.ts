@@ -38,6 +38,27 @@ import { MCP_TOOLS } from "../packages/mcp/src/tools";
 
 export const APP_ROOT = join(import.meta.dir, "..", "integrations", "chatgpt-app");
 
+/**
+ * The categories the upload accepts (`plugin_category_unknown`,
+ * developers.openai.com/plugins/deploy/submission-errors). Anything else fails
+ * with "Select a valid category."; an omitted category means `Other`.
+ */
+export const PLUGIN_CATEGORIES = [
+  "Productivity",
+  "Creativity",
+  "Developer Tools",
+  "Business & Operations",
+  "Data & Analytics",
+  "Communication",
+  "Education & Research",
+  "Security",
+  "Finance",
+  "Healthcare",
+  "Travel",
+  "Entertainment",
+  "Other",
+] as const;
+
 /** OAuth scopes the authorization server grants: the grant scopes plus refresh tokens. */
 const KNOWN_SCOPES = new Set<string>([...GRANTABLE_SCOPES, "offline_access"]);
 
@@ -202,7 +223,9 @@ export function checkChatGptApp(root = APP_ROOT): string[] {
   text(at("shortDescription"), ui.shortDescription, 30);
   text(at("longDescription"), ui.longDescription, 4000);
   text(at("developerName"), ui.developerName, 80);
-  text(at("category"), ui.category, 80);
+  const category = text(at("category"), ui.category, 80, false);
+  if (category !== undefined && !(PLUGIN_CATEGORIES as readonly string[]).includes(category))
+    fail(at("category"), `${category} is not one of ${PLUGIN_CATEGORIES.join(", ")}`);
   for (const field of ["websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"])
     httpsUrl(at(field), ui[field], 1024);
 
@@ -306,6 +329,10 @@ export function checkChatGptApp(root = APP_ROOT): string[] {
       fail(`${where}.headers`, "public submission rejects non-empty server headers");
     const auth = objectAt(objectAt(objectAt(server.extensions)["com.openai"]).auth);
     if (auth.type !== "oauth") fail(`${where} auth.type`, "the MCP server needs OAuth (`oauth`)");
+    // The upload refuses OAuth without both endpoints ("Declare both
+    // authorizationUrl and tokenUrl"), even for a cimd client.
+    for (const field of ["authorizationUrl", "tokenUrl"])
+      httpsUrl(`${where} auth.${field}`, auth[field], 2048);
     const client = objectAt(auth.client);
     if (client.mode !== "cimd" && client.mode !== "dcr")
       fail(`${where} auth.client.mode`, "the server takes `cimd` (preferred) or `dcr` clients");
@@ -378,7 +405,32 @@ async function checkUrls(root: string): Promise<string[]> {
     const metadata = await tryFetch(metadataUrl);
     if (metadata instanceof Error) problems.push(`${metadataUrl}: ${metadata.message}`);
     else if (metadata.status !== 200) problems.push(`${metadataUrl}: answered ${metadata.status}`);
-    else console.log(`401 ${url}, OAuth metadata 200 at ${metadataUrl}`);
+    else {
+      console.log(`401 ${url}, OAuth metadata 200 at ${metadataUrl}`);
+      // The declared endpoints must be the ones the authorization server publishes (RFC 8414).
+      const servers = objectAt(await metadata.json()).authorization_servers;
+      const issuer = String((Array.isArray(servers) && servers[0]) || "");
+      const auth = objectAt(objectAt(objectAt(objectAt(value).extensions)["com.openai"]).auth);
+      const issuerUrl = URL.canParse(issuer) ? new URL(issuer) : undefined;
+      const serverMetadataUrl =
+        issuerUrl &&
+        `${issuerUrl.origin}/.well-known/oauth-authorization-server${issuerUrl.pathname.replace(/\/$/, "")}`;
+      const server = serverMetadataUrl ? await tryFetch(serverMetadataUrl) : undefined;
+      if (!serverMetadataUrl || !server || server instanceof Error || server.status !== 200)
+        problems.push(`mcp.json ${serverName}: no authorization server metadata for ${issuer}`);
+      else {
+        const published = objectAt(await server.json());
+        for (const [field, key] of [
+          ["authorizationUrl", "authorization_endpoint"],
+          ["tokenUrl", "token_endpoint"],
+        ] as const)
+          if (auth[field] !== published[key])
+            problems.push(
+              `mcp.json ${serverName} auth.${field}: ${String(auth[field])} is not the published ${key} ${String(published[key])}`,
+            );
+        console.log(`200 ${serverMetadataUrl}, endpoints match`);
+      }
+    }
   }
   return problems;
 }
