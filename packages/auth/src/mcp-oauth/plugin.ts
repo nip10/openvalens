@@ -250,6 +250,41 @@ export function createMcpOAuthPlugins(options: McpOAuthOptions): BetterAuthPlugi
           }),
         },
       ],
+      after: [
+        {
+          // A refused token request answers only the client, so without this
+          // a vendor's failed exchange (ChatGPT's private_key_jwt, #592)
+          // leaves nothing to diagnose. Logs the OAuth error and how the
+          // client authenticated; never the code, verifier or assertion.
+          matcher: (ctx) => ctx.path === "/oauth2/token",
+          handler: createAuthMiddleware(async (ctx) => {
+            // An APIError (duck-typed: core and better-auth may load separate copies).
+            const returned = ctx.context.returned as
+              | { statusCode?: unknown; body?: unknown }
+              | undefined;
+            if (typeof returned?.statusCode !== "number" || returned.statusCode < 400) return;
+            const body = (ctx.body ?? {}) as Record<string, unknown>;
+            const error = (returned.body ?? {}) as Record<string, unknown>;
+            logger.warn("mcp_oauth.token.refused", {
+              status: returned.statusCode,
+              error: typeof error.error === "string" ? error.error : undefined,
+              errorDescription:
+                typeof error.error_description === "string"
+                  ? error.error_description.slice(0, 300)
+                  : undefined,
+              grantType: typeof body.grant_type === "string" ? body.grant_type : undefined,
+              clientId:
+                typeof body.client_id === "string" ? body.client_id.slice(0, 200) : undefined,
+              clientAuth:
+                typeof body.client_assertion_type === "string"
+                  ? "client_assertion"
+                  : typeof body.client_secret === "string"
+                    ? "client_secret"
+                    : "none",
+            });
+          }),
+        },
+      ],
     },
   };
 
