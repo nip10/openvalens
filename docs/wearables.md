@@ -23,6 +23,11 @@ Connecting happens in the **web app**: **Settings → Integrations → Devices**
 (`/settings/devices`). The page lists only the vendors this server's operator
 has configured; with none configured it says so and nothing else changes.
 
+At the top, **What do you use?** searches health apps, vendor accounts and
+every Bluetooth model in the app's allowlist, and says how each one connects.
+The same search is in onboarding's **Connect your data** step and in the
+mobile app (`packages/api/src/presenters/connect-catalog.ts`).
+
 For each vendor it shows the connection state (not connected, connected,
 reconnect needed, access revoked), the last successful sync and, after a
 failure, a short value-free reason. The actions are:
