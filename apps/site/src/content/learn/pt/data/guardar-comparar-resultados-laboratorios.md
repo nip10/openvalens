@@ -1,7 +1,7 @@
 ---
 title: "Guardar e comparar resultados de laboratórios diferentes"
 description: "Onde estão os resultados das suas análises (App SNS 24, área pessoal, laboratórios privados) e como os guardar para comparar sem trocar unidades e intervalos."
-updated: 2026-12-19
+updated: 2026-12-21
 reviewed: OpenValens team
 category: data
 translationKey: compare-lab-results
@@ -151,8 +151,9 @@ seja qual for o laboratório de onde vieram:
   valor, data e o intervalo tal como está impresso) e alterar o intervalo
   mais tarde. Se ligar uma aplicação de IA, pode pedir-lhe que leia o seu
   boletim e sugira os resultados, com os valores de referência impressos; cada
-  sugestão fica à espera no ecrã Análises até a confirmar. Em dezembro de 2026
-  ainda não é possível importar boletins de análises diretamente.
+  sugestão fica à espera no ecrã Análises até a confirmar. No OpenValens Cloud
+  também pode digitalizar a fotografia de um boletim para um rascunho que
+  verifica antes de guardar.
 
 Também pode manter um registo em folha de cálculo com o [modelo de registo de
 análises](/pt/templates/blood-test-tracker), ou ver o que uma

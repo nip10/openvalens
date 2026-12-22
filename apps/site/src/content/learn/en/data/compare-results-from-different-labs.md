@@ -1,7 +1,7 @@
 ---
 title: "Keeping and comparing lab results from different labs (Portugal)"
 description: "Where to find your lab results in Portugal (SNS 24 app, personal area, private labs) and how to keep them so a comparison doesn't mix up units and ranges."
-updated: 2026-12-19
+updated: 2026-12-21
 reviewed: OpenValens team
 category: data
 translationKey: compare-lab-results
@@ -150,8 +150,8 @@ they came from:
 - **How results get in.** You can log a result by hand (marker, value, date
   and the range as printed), and change the range later. If you connect an AI app, you can ask it to read your report and
   suggest the results, with the printed reference ranges; each suggestion
-  waits on the Labs screen until you confirm it. As of December 2026, importing
-  lab reports directly isn't available yet.
+  waits on the Labs screen until you confirm it. In OpenValens Cloud you can
+  also scan a photo of a report into a draft you check before saving.
 
 You can also keep a spreadsheet log with the [blood test tracker
 template](/templates/blood-test-tracker), or see what an AI app can read on

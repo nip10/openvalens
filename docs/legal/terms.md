@@ -149,7 +149,7 @@ subscription within **14 days** without giving any reason.
   for yourself, and only in a workspace whose owner has turned on AI. You can
   turn it off at any time.
 - When you use it, the coach sends your message and the records it needs to
-  answer to our AI provider (currently Anthropic). See the Privacy Policy.
+  answer to our AI provider (currently Microsoft's Azure OpenAI service). See the Privacy Policy.
 - **You are talking to an AI**, not a person and not a healthcare
   professional. Its answers can be wrong or incomplete. Section 2 applies to
   everything it writes.

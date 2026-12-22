@@ -6,7 +6,11 @@
  * population range), `packages/api/src/presenters/labs.ts` (above/below the
  * range, panels), `packages/api/src/presenters/clinical-units.ts` (display-only
  * mg/dL ↔ mmol/L), `apps/web/src/components/lab-marker-history.tsx` (history,
- * web only), `packages/api/src/ai-app-writes.ts` (lab drafts from AI apps) and
+ * web only), `packages/api/src/ai-app-writes.ts` (lab drafts from AI apps),
+ * `packages/api/src/lab-report-drafts.ts` and
+ * `apps/web/src/components/lab-report-scan.tsx` (Scan a report: a photo, a PDF
+ * only with Anthropic, so photos only in Cloud; `apps/native/app/scan-lab-report.tsx`
+ * reaches phones with the next app update) and
  * `apps/web/src/components/clinical-record-dialog.tsx` (cardiac, imaging,
  * family history; read-only in the mobile app).
  */
@@ -28,6 +32,7 @@ export const labs: FeatureText = {
   can: [
     "Add a marker from a list of common ones, or by the name your report prints, with the unit your lab uses.",
     "Log a reading: the value, in the marker’s unit, the day of the draw and, if you like, the range your lab printed.",
+    "Scan a photo of a lab report into a draft you check and edit before saving: in Cloud on the web, and in the iPhone and Android apps from the next app update.",
     "See markers grouped in panels: lipids, metabolic, blood count and iron, thyroid, vitamins, inflammation and other.",
     "Keep the range your lab printed with each result, change it later, and see whether the reading sits above or below it.",
     "Open a marker for its chart and every earlier reading, each with its own range (web app).",
@@ -51,13 +56,13 @@ export const labs: FeatureText = {
   privacy: [
     "Lab results are part of your record. A connected AI app reads them only if you give it read access, and Coach only if you turn on AI.",
     "Clinical records (cardiac, imaging and family history) are not available to connected AI apps.",
-    "<strong>Importing lab reports is not available yet.</strong> You type each result and its range from your report, or a connected AI app sends it as a draft you confirm.",
+    "<strong>Scan a report</strong> reads a photo of a lab report into a draft, and nothing is saved until you check it. The photo goes to the AI provider named on screen (in Cloud, Azure OpenAI) only after you turn on AI and confirm sending it.",
     "In the iPhone and Android apps, Labs shows the latest values and ranges, and Clinical is read-only.",
   ],
   faq: [
     {
       q: "Can I import a PDF of my blood test?",
-      a: "Not yet. Importing lab reports is not available yet. Readings are added one marker at a time, or by a connected AI app as drafts you confirm.",
+      a: "Not in Cloud, but you can scan a photo of it. Scan a report reads the photo into a draft you check and edit before saving, on the web and, from the next app update, in the iPhone and Android apps. You can still add readings one marker at a time, or have a connected AI app send them as drafts you confirm.",
     },
     {
       q: "Which reference range does OpenValens use?",
