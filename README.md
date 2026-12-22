@@ -6,7 +6,7 @@ OpenValens is an open-source (AGPL) private health record for labs, sleep, worko
 "Open" means open source; it never means your records are public. Every
 workspace is invite-only, and you can export all of it at any time.
 
-> **Status.** The current version is 1.3.0
+> **Status.** The current version is 1.4.0
 > ([Releases](https://github.com/nip10/openvalens/releases)). Self-hosting is
 > one supported install; [OpenValens Cloud](https://app.openvalens.com) is the
 > hosted service, with sign-up on the web. You can
@@ -38,8 +38,11 @@ records), never a real person's data (see [Landing site](#landing-site))._
 
 - **Dashboard:** today's sleep, steps, heart rate and weight at a glance, with
   your weight over the last 90 days.
-- **Labs:** enter lab results, keep each marker's readings together, group them
-  into panels, and see which readings fall above or below the lab's range.
+- **Labs:** enter lab results with the range your lab printed, adding a
+  marker from a list of common ones or by name; keep each marker's readings
+  together, group them into panels, and see which readings fall above or
+  below the lab's range. With the AI assistant on, scan a photo of a lab
+  report into a draft you check before saving.
 - **Clinical records:** consultations, cardiac exams, imaging studies and
   family history, with family history linked to preventive care.
 - **Body and vitals:** weight, body and private measurements, a body map, and

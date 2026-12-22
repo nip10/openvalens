@@ -1,6 +1,6 @@
 # Install
 
-**Applies to:** OpenValens 1.3.0 · Last updated: 2026-11-29
+**Applies to:** OpenValens 1.4.0 · Last updated: 2026-11-29
 
 This is the **one supported self-host install** (Issue #63): a pinned Docker
 Compose stack (`deploy/compose.yml`) driven by an interactive setup script

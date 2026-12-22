@@ -1,6 +1,6 @@
 # Connecting the mobile app
 
-**Applies to:** OpenValens 1.3.0 · Last updated: 2026-11-29
+**Applies to:** OpenValens 1.4.0 · Last updated: 2026-12-22
 
 The OpenValens app from the App Store and Google Play connects to any
 OpenValens server, not only to OpenValens Cloud. You do not need to build the
@@ -41,7 +41,7 @@ app says how many before it deletes them.
   domain in the app.
 
 - **A version the app supports.** The server check returns the API version the
-  server speaks. Native app 1.1.0 and later (1.3.0 included) support API v2
+  server speaks. Native app 1.1.0 and later (1.4.0 included) support API v2
   only and cannot connect to an API v1 server. API v1-only native clients are unsupported and require an
   update. New connection checks block unsupported versions, but already-
   authenticated old binaries may still attempt calls and fail until updated.
@@ -53,7 +53,13 @@ app says how many before it deletes them.
   "(unverified)". Update the server to 1.3.0 before using app 1.3.0: only a
   1.3.0 server puts a sign-in code in the email (the link still works
   without it), names its AI service in the consent sheet the app shows
-  before AI is turned on, and sends goal ideas and phone sync status.
+  before AI is turned on, and sends goal ideas and phone sync status. Update
+  the server to 1.4.0 before using app 1.4.0: only a 1.4.0 server adds a lab
+  marker from the app, edits the range of a lab result and reads a lab report
+  photo (**Scan a report**). It is also the first server that accepts the
+  heart rate variability, blood oxygen, resting heart rate and respiratory
+  rate the app now reads from Apple Health and Health Connect; an older server
+  refuses those, and the other data types keep syncing.
 - **Working email**, for magic-link sign-in ([Email](email.md)).
 
 The store app's URL scheme, `openvalens://`, is already a trusted origin on
@@ -71,7 +77,7 @@ The answer looks like this:
 {
   "product": "openvalens",
   "apiVersion": 2,
-  "serverVersion": "1.3.0",
+  "serverVersion": "1.4.0",
   "mode": "self-hosted",
   "signIn": { "magicLink": true, "oidc": false, "google": false, "apple": false, "signUp": false }
 }

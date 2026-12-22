@@ -1,6 +1,6 @@
 # Security model and reporting
 
-**Applies to:** OpenValens 1.3.0 · Last updated: 2026-11-29
+**Applies to:** OpenValens 1.4.0 · Last updated: 2026-12-22
 
 OpenValens stores personal health data. This page describes what the supported
 install ([Install](install.md)) does to protect it, what it leaves to you, and
@@ -59,8 +59,8 @@ instance [up to date](upgrading.md).
   ([Configuration](configuration.md#content-security-policy),
   [docs/security-csp.md](../security-csp.md)).
 - Request bodies over 1 MiB (`API_MAX_BODY_BYTES`) are rejected before parsing.
-  The two photo upload procedures alone accept up to 11 MiB (a 10 MiB photo
-  plus framing).
+  The upload procedures alone (progress photos, meal photos and lab report
+  scans) accept up to 11 MiB (a 10 MiB file plus framing).
 - Logs are structured JSON without health values, email bodies, tokens or
   provider keys; each line carries a correlation id. No error-reporting or
   analytics service is configured, so nothing is sent off the host by default.
