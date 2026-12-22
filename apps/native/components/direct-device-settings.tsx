@@ -229,13 +229,14 @@ function HelioPanel({
   };
   const handledScan = useRef(scanRequest);
   useEffect(() => {
-    if (handledScan.current === scanRequest) return;
+    // Saved devices load when the screen opens: the search waits for them.
+    if (handledScan.current === scanRequest || snapshot.phase === "loading_bindings") return;
     handledScan.current = scanRequest;
     // Already searching, syncing or connected: the panel shows that instead.
     if (!controller || busy || bluetoothUnavailable || snapshot.connectedDeviceId) return;
     run(() => controller.startScan());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scanRequest]);
+  }, [scanRequest, snapshot.phase]);
   const handoff = () => {
     if (!controller || !validKey || busy || !snapshot.canSync) return;
     const key = authKey.trim();

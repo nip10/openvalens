@@ -2,4 +2,5 @@
 • Abrange o Apple Health, o Health Connect, aplicações de saúde e todos os modelos Bluetooth que a aplicação conhece
 • Veja o que cada modelo sincroniza e se funciona no seu telemóvel
 • Procure um dispositivo Bluetooth a partir da pesquisa
+• Corrigido: o ecrã Dispositivos podia ficar preso a carregar
 • Peça um dispositivo que não está na lista

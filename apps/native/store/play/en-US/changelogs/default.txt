@@ -2,4 +2,5 @@
 • Covers Apple Health, Health Connect, popular health apps and every Bluetooth model the app knows
 • See what syncs from each model, and whether it works on your phone
 • Start looking for a Bluetooth device straight from the search
+• Fixed: the Devices screen could get stuck while loading
 • Request a device that isn't on the list

@@ -10,7 +10,7 @@ import {
 import { Button } from "heroui-native";
 import { Bluetooth, HeartPulse, Search, Smartphone, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
-import { Linking, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { Keyboard, Linking, Platform, Pressable, Text, TextInput, View } from "react-native";
 
 import { ListCard, Section, Sheet, type StatusTone } from "@/components/bloom";
 import { phonePlatform } from "@/lib/direct-devices/platform-notes";
@@ -150,7 +150,15 @@ function ConnectResult({
       {answer.action || guideUrl ? (
         <View className="flex-row flex-wrap gap-2">
           {answer.action === "scan" ? (
-            <Button variant="outline" size="sm" className="min-h-11" onPress={onScan}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="min-h-11"
+              onPress={() => {
+                Keyboard.dismiss();
+                onScan();
+              }}
+            >
               <Button.Label>{t`Find it nearby`}</Button.Label>
             </Button>
           ) : answer.action === "health_access" ? (
