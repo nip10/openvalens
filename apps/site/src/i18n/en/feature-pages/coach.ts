@@ -41,7 +41,7 @@ export const coach: FeatureText = {
     },
     {
       title: "Your choice of model",
-      text: "On your own server, Coach runs on Anthropic or any OpenAI-compatible service, including a model on your own machine. On Cloud it runs on OpenAI, with a monthly usage cap per person.",
+      text: "On your own server, Coach runs on Anthropic or any OpenAI-compatible service, including a model on your own machine. On Cloud it runs on Azure OpenAI (Microsoft), with a monthly usage cap per person.",
     },
     {
       title: "Reads, never writes",

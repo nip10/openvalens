@@ -292,7 +292,7 @@ import SiteHeader from "../components/SiteHeader.astro";
           own legal obligations.
         </li>
         <li>
-          <strong>OpenAI</strong> (AI assistant, meal-photo drafts and lab report scans, only when
+          <strong>Microsoft (Azure OpenAI)</strong> (AI assistant, meal-photo drafts and lab report scans, only when
           you use them): your message and the records needed to answer it, or the meal photo or
           lab report photo you send.
         </li>
@@ -368,10 +368,8 @@ import SiteHeader from "../components/SiteHeader.astro";
         <strong>AI assistant.</strong> The assistant is off until the workspace owner allows AI in
         the workspace <strong>and</strong> you turn on AI processing for yourself; you can turn it
         off at any time. When you send a message, we send it, the previous messages of that
-        conversation and the health records needed to answer to <strong>OpenAI</strong>, which
-        generates the reply in the United States. Your conversations are private to you, also in
-        a shared workspace. Under our agreement OpenAI does not use this data to train its models,
-        and keeps it for up to 30 days to check for abuse. There is a monthly usage allowance; we
+        conversation and the health records needed to answer to <strong>Microsoft's Azure OpenAI service</strong>, which generates the reply. Microsoft may process the request in any of its Azure regions worldwide, and keeps the data it stores, such as abuse-monitoring records, in the United States. Your conversations are private to you, also in
+        a shared workspace. Under Microsoft's terms, this data is not used to train AI models and is not shared with OpenAI. Microsoft checks requests automatically for abuse; a request its checks flag may be stored and reviewed by authorised Microsoft staff. There is a monthly usage allowance; we
         count usage, never content.
       </p>
       <p>
@@ -380,12 +378,11 @@ import SiteHeader from "../components/SiteHeader.astro";
         accepted. Both use AI processing and are off until the workspace owner allows AI in the
         workspace <strong>and</strong> you turn on AI processing for yourself. Meal-photo drafts
         also have their own switch in your nutrition settings, off until you turn it on. Before
-        each send, the screen names the provider (in Cloud, <strong>OpenAI</strong>) and you
+        each send, the screen names the provider (in Cloud, <strong>Azure OpenAI</strong>) and you
         confirm sending that one photo. We first remove the photo's metadata, such as the location
-        where it was taken. We then send it to OpenAI once and drop it: we store neither the photo
+        where it was taken. We then send it to Microsoft once and drop it: we store neither the photo
         nor the draft. Nothing from a lab report is saved until you review the draft and save the
-        results you keep; those become lab results in your record. OpenAI's terms are the same as
-        for the assistant, and these scans count towards the same monthly usage allowance.
+        results you keep; those become lab results in your record. Microsoft's terms are the same as for the assistant, and these scans count towards the same monthly usage allowance.
       </p>
       <p>
         <strong>Connected AI apps.</strong> You can connect your own AI app, such as claude.ai or
@@ -521,9 +518,9 @@ import SiteHeader from "../components/SiteHeader.astro";
               <td>90 days.</td>
             </tr>
             <tr>
-              <td>AI requests (OpenAI), including meal photos and lab reports you scan</td>
+              <td>AI requests (Azure OpenAI), including meal photos and lab reports you scan</td>
               <td>
-                Up to 30 days at OpenAI, to check for abuse. We do not store the photo, or the
+                Not kept by Microsoft, except a request its abuse checks flag, which it may keep for review. We do not store the photo, or the
                 draft made from it.
               </td>
             </tr>
@@ -544,7 +541,7 @@ import SiteHeader from "../components/SiteHeader.astro";
       <h2 id="transfers">9. Transfers outside the EU</h2>
       <p>
         Your health records are stored in the EU. Some providers are based in, or use
-        infrastructure in, the United States or elsewhere (Resend, Stripe, OpenAI, Expo, Apple,
+        infrastructure in, the United States or elsewhere (Resend, Stripe, Microsoft, Expo, Apple,
         Google, Sentry and PostHog). When data is transferred outside the European Economic Area,
         we rely on an adequacy decision (including the EU–US Data Privacy Framework for certified
         companies) or on the European Commission's Standard Contractual Clauses, as listed for

@@ -841,8 +841,8 @@
       "sha256": "15356f57f17df88556b52d3d116be5120ad0a286ab6d263341e5c7bd2102fdfc"
     },
     "apps/site/src/i18n/en/feature-pages/coach.ts": {
-      "date": "2026-12-21",
-      "sha256": "d6fd1c738b451a3acda0a740c5c3f6780ba931cfb4cb5912a0fe1c31944a2801"
+      "date": "2026-12-22",
+      "sha256": "5b72b6484336145b1ab1382353c8abbbc67f8757f41268ecea98ec21e55e59f1"
     },
     "apps/site/src/i18n/en/feature-pages/cycle.ts": {
       "date": "2026-12-19",
@@ -865,8 +865,8 @@
       "sha256": "0a97ca95387c1681aac4a2e16c726763a5ee9d3c1d1be01e3aab0f199790aa40"
     },
     "apps/site/src/i18n/en/feature-pages/labs.ts": {
-      "date": "2026-12-21",
-      "sha256": "668b56f1a915b78df1992050b710f553b1eec3282b87afaa3d210f87a835f05f"
+      "date": "2026-12-22",
+      "sha256": "4bbaeaf687e056fc24df084de2f0f429c07ca990df0ead8d5ebd7df2ed64a15b"
     },
     "apps/site/src/i18n/en/feature-pages/preventive.ts": {
       "date": "2026-12-19",
@@ -937,8 +937,8 @@
       "sha256": "bb40218947632e8397dbd2b1aca06613cb7476ec9d603fb70fde8e4519368fc2"
     },
     "apps/site/src/i18n/pt-PT/feature-pages/coach.ts": {
-      "date": "2026-12-21",
-      "sha256": "2ef50e2c16ca29bbf3c627dddcaeacd927516f3dbfad144d28b2369f657d413b"
+      "date": "2026-12-22",
+      "sha256": "652e924490e0c6e8976bfa6ece6496d1490929616bc8ec81d7defe876587402d"
     },
     "apps/site/src/i18n/pt-PT/feature-pages/cycle.ts": {
       "date": "2026-12-19",
@@ -961,8 +961,8 @@
       "sha256": "891ddf485c169dd3b8f05b2ad3c5f1000b4f35b31a2bf6ce2f7981bc38a5b82b"
     },
     "apps/site/src/i18n/pt-PT/feature-pages/labs.ts": {
-      "date": "2026-12-21",
-      "sha256": "aaf1008c81ace39f0b3021b410f03a179003a9e6962841fa5446e5528cc50989"
+      "date": "2026-12-22",
+      "sha256": "caf660069c45ab95f101180c246f4f88a64deb808bb1bee3b7980463cab0516b"
     },
     "apps/site/src/i18n/pt-PT/feature-pages/preventive.ts": {
       "date": "2026-12-19",
@@ -1129,8 +1129,8 @@
       "sha256": "369e6e5154b044a8760e271a9d2c0e5cd3474f61e40e3b43093a316be5048df8"
     },
     "apps/site/src/pages/privacy.astro": {
-      "date": "2026-12-21",
-      "sha256": "2d1cb339ad53cbe1864e688892d0b414eac91218850788c076aba0e16066dc16"
+      "date": "2026-12-22",
+      "sha256": "88f0e72083de592a12fb585110325e35c064b2484b1e90fe89ba154fe499a55b"
     },
     "apps/site/src/pages/pt/about.astro": {
       "date": "2026-12-11",
@@ -1233,8 +1233,8 @@
       "sha256": "e3c470ae59d98f130e7513a12537871f084b6aedbc058a1df73ecb8d963c6659"
     },
     "apps/site/src/pages/subprocessors.astro": {
-      "date": "2026-12-21",
-      "sha256": "e00adf39a9b405af9203131ee116de8417631cbf15f5315b4e0245197df8e380"
+      "date": "2026-12-22",
+      "sha256": "7859ef2c4997022966351f48acab47802340888e5bf6b3e914ce07025d9e12a1"
     },
     "apps/site/src/pages/support.astro": {
       "date": "2026-12-11",
@@ -1249,8 +1249,8 @@
       "sha256": "8454a394fbce53a9ec9f336f4d63d4d6f76c4677865a6f4989a4e67c591e1432"
     },
     "apps/site/src/pages/terms.astro": {
-      "date": "2026-12-21",
-      "sha256": "5e84007049ef8095edc8c3d8b19debf5eaf42478cfb3cdd596277246ab0b2a9d"
+      "date": "2026-12-22",
+      "sha256": "3c8593a75a004914c0e151fc2cc6f5aa88b013dec994b67450ad155579f7dd2e"
     },
     "apps/site/src/pages/tools/[calculator].astro": {
       "date": "2026-12-19",

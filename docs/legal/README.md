@@ -78,7 +78,7 @@ records); `2026-12-21` (heart-rate variability, blood oxygen, resting heart
 rate and respiratory rate read from Apple Health and Health Connect (#655);
 the camera, meal-photo drafts (#71) and lab report scans (#654): the file is
 cleaned, sent once to the AI provider after a confirmation and not stored;
-the same day, Cloud's AI provider changed from Anthropic to OpenAI, so a lab
+the same day, Cloud's AI provider changed from Anthropic to Azure OpenAI (Microsoft), so a lab
 report scan in Cloud takes a photo only, without a new version label).
 
 The subprocessors list and the DPA have their own "Last updated" dates but no
@@ -194,11 +194,13 @@ not apply to an opt-in feature]`.
     Germany (not Hetzner), with Coolify self-hosted on the same server; there is
     no separate support mailbox provider row until one is chosen. Still to
     confirm: the off-site backup provider (#308, netcup or Hetzner S3), the
-    Resend and Sentry regions, and the Expo DPA. The AI provider is OpenAI
-    since 21 December 2026: OpenAI Ireland Ltd. contracts with EEA customers
-    under the OpenAI Services Agreement, OpenAI OpCo, LLC processes in the USA
-    (OpenAI sub-processor list), and abuse-monitoring logs are kept up to 30
-    days (OpenAI API data controls).
+    Resend and Sentry regions, and the Expo DPA. The AI provider is Azure OpenAI
+    since 21 December 2026: Microsoft Ireland Operations Limited contracts
+    with EEA customers under the Microsoft Products and Services DPA; the
+    deployment is Global Standard in East US, so requests may be processed in
+    any Azure region and stored data (abuse-monitoring records) stays in the
+    USA; Microsoft does not train on it or share it with OpenAI (Microsoft
+    Learn, "Data, privacy, and security for Foundry Models sold by Azure").
 
 ## Before publishing
 

@@ -45,7 +45,7 @@ export const labs: FeatureText = {
   privacy: [
     "Os resultados das análises fazem parte do seu registo. Uma aplicação de IA ligada só os lê se lhe der acesso de leitura, e o Coach só se ativar a IA.",
     "Os registos clínicos (exames cardíacos, imagiologia e antecedentes familiares) não estão disponíveis para aplicações de IA ligadas.",
-    "<strong>Digitalizar relatório</strong> lê a fotografia de um boletim de análises para um rascunho, e nada é guardado até o verificar. A fotografia só vai para o fornecedor de IA indicado no ecrã (no Cloud, a OpenAI) depois de ativar a IA e confirmar o envio.",
+    "<strong>Digitalizar relatório</strong> lê a fotografia de um boletim de análises para um rascunho, e nada é guardado até o verificar. A fotografia só vai para o fornecedor de IA indicado no ecrã (no Cloud, o Azure OpenAI) depois de ativar a IA e confirmar o envio.",
     "Nas aplicações para iPhone e Android, Análises mostra os valores e intervalos mais recentes, e Clínico é só de consulta.",
   ],
   faq: [

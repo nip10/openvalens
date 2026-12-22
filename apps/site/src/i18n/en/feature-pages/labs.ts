@@ -56,7 +56,7 @@ export const labs: FeatureText = {
   privacy: [
     "Lab results are part of your record. A connected AI app reads them only if you give it read access, and Coach only if you turn on AI.",
     "Clinical records (cardiac, imaging and family history) are not available to connected AI apps.",
-    "<strong>Scan a report</strong> reads a photo of a lab report into a draft, and nothing is saved until you check it. The photo goes to the AI provider named on screen (in Cloud, OpenAI) only after you turn on AI and confirm sending it.",
+    "<strong>Scan a report</strong> reads a photo of a lab report into a draft, and nothing is saved until you check it. The photo goes to the AI provider named on screen (in Cloud, Azure OpenAI) only after you turn on AI and confirm sending it.",
     "In the iPhone and Android apps, Labs shows the latest values and ranges, and Clinical is read-only.",
   ],
   faq: [
