@@ -1,7 +1,7 @@
 name: Registry images
 
-# Option 3 (docs/deployment.md): CI builds and pushes the server and web
-# images to GHCR so Coolify only pulls — the VPS never builds again. The
+# Option 3 (docs/deployment.md): CI builds and pushes the server, web and
+# landing site images to GHCR so Coolify only pulls — the VPS never builds again. The
 # builds were repeatedly melting the VPS (load 130, ICMP starvation), while
 # the same builds run fine on GitHub runners.
 #
@@ -32,6 +32,7 @@ permissions:
 env:
   SERVER_IMAGE: ghcr.io/nip10/openvalens-server
   WEB_IMAGE: ghcr.io/nip10/openvalens-web
+  SITE_IMAGE: ghcr.io/nip10/openvalens-site
   # The public API origin, baked into the web bundle (docs/deployment.md).
   PROD_SERVER_URL: https://app.openvalens.com
 
@@ -127,3 +128,26 @@ jobs:
             -t "$WEB_IMAGE:sha-${GITHUB_SHA}" .
       - name: Push web image
         run: docker push --all-tags "$WEB_IMAGE"
+
+  site-image:
+    name: Build and push site image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Static nginx image: nothing is baked in at build time. SITE_APP_URL
+      # (the web app's origin for redirects) is read when the container
+      # starts, from the Coolify environment.
+      - name: Build site image
+        run: |
+          docker build \
+            -f apps/site/Dockerfile \
+            -t "$SITE_IMAGE:main" \
+            -t "$SITE_IMAGE:sha-${GITHUB_SHA}" .
+      - name: Push site image
+        run: docker push --all-tags "$SITE_IMAGE"
