@@ -3,7 +3,6 @@ import { beforeAll, describe, expect, test as btest } from "bun:test";
 import { createDb, sql } from "@openvalens/db";
 import { member, organization, user, userAiConsent } from "@openvalens/db/schema/auth";
 import { bodyCompEvent, dailyWeight, dexaScan, weightCheckin } from "@openvalens/db/schema/body";
-import { bloodMarker, bloodPanel, optimalRange } from "@openvalens/db/schema/clinical";
 import { healthEvent, metricDefinition, metricSample } from "@openvalens/db/schema/health-record";
 import {
   goal,
@@ -94,35 +93,56 @@ describe.skipIf(!url)("AI remaining health tools against disposable PostgreSQL",
     };
   }
 
+  const labDefinitions = new Map<string, number>();
+
+  /**
+   * One lab report day, stored the way the Labs screen stores results:
+   * `blood_marker_*` samples with the lab's range in the sample metadata.
+   * A value outside its range is what the tools flag.
+   */
   async function panel(
     organizationId: string,
     date: string,
-    markers: Array<{ testKey: string; value: number; flag?: string }>,
+    markers: Array<{ testKey: string; value: number; low?: number; high?: number }>,
   ): Promise<void> {
-    const [row] = await db
-      .insert(bloodPanel)
-      .values({
+    for (const marker of markers) {
+      const code = `blood_marker_${marker.testKey}`;
+      const key = `${organizationId}|${code}`;
+      let definitionId = labDefinitions.get(key);
+      if (definitionId === undefined) {
+        const [definition] = await db
+          .insert(metricDefinition)
+          .values({
+            organizationId,
+            code,
+            displayName: marker.testKey.toUpperCase(),
+            category: "labs",
+            unit: "mg/dL",
+            valueType: "number",
+            aggregationDefault: "latest",
+          })
+          .returning({ id: metricDefinition.id });
+        if (!definition) throw new Error("lab definition insert failed");
+        definitionId = definition.id;
+        labDefinitions.set(key, definitionId);
+      }
+      await db.insert(metricSample).values({
         organizationId,
-        date,
-        facility: "SYNTHETIC_FACILITY",
-        physician: "SYNTHETIC_PHYSICIAN",
-        notes: "SYNTHETIC_PANEL_NOTE",
-        sourceFile: "SYNTHETIC_SOURCE_FILE.md",
-      })
-      .returning({ id: bloodPanel.id });
-    if (!row) throw new Error("panel insert failed");
-    await db.insert(bloodMarker).values(
-      markers.map((marker) => ({
-        organizationId,
-        panelId: row.id,
-        category: "Biochemistry",
-        testName: marker.testKey.toUpperCase(),
-        testKey: marker.testKey,
-        valueNumeric: marker.value,
-        unit: "mg/dL",
-        flag: marker.flag ?? null,
-      })),
-    );
+        metricDefinitionId: definitionId,
+        sampledAt: new Date(`${date}T09:00:00.000Z`),
+        numericValue: marker.value,
+        unit: "varies",
+        dedupeHash: `${organizationId}-${code}-${date}`,
+        metadataJson: {
+          refRangeLow: marker.low ?? null,
+          refRangeHigh: marker.high ?? null,
+          refRangeText: null,
+          // Never part of a tool result.
+          sourceFile: "SYNTHETIC_SOURCE_FILE.md",
+          facility: "SYNTHETIC_FACILITY",
+        },
+      });
+    }
   }
 
   beforeAll(async () => {
@@ -161,24 +181,17 @@ describe.skipIf(!url)("AI remaining health tools against disposable PostgreSQL",
     ]);
     await db.insert(userAiConsent).values({ userId: USER_A, granted: true, consentVersion: "v1" });
 
-    // Labs: two A panels, a newer B panel with an overlapping key.
+    // Labs: two A panels, a newer B panel with an overlapping key. Flags come
+    // from each lab's own range: tsh and ldl are outside theirs.
     await panel(ORG_A, "2026-01-05", [
-      { testKey: "ferritin", value: 40 },
-      { testKey: "tsh", value: 6.1, flag: "HIGH" },
+      { testKey: "ferritin", value: 40, low: 15, high: 150 },
+      { testKey: "tsh", value: 6.1, low: 0.4, high: 4 },
     ]);
     await panel(ORG_A, "2026-03-01", [
-      { testKey: "ferritin", value: 52 },
-      { testKey: "ldl", value: 141 },
+      { testKey: "ferritin", value: 52, low: 15, high: 150 },
+      { testKey: "ldl", value: 141, high: 130 },
     ]);
-    await panel(ORG_B, "2026-04-01", [{ testKey: "ferritin", value: B_VALUE, flag: "HIGH" }]);
-    // Global reference catalog: an optimal LDL range.
-    await db.insert(optimalRange).values({
-      testKey: "ldl",
-      source: "SYNTHETIC_RANGE_AUTHOR",
-      rangeLow: null,
-      rangeHigh: 100,
-      classification: "optimal",
-    });
+    await panel(ORG_B, "2026-04-01", [{ testKey: "ferritin", value: B_VALUE, high: 150 }]);
 
     // Body composition and weight.
     await db.insert(dexaScan).values([
@@ -360,7 +373,8 @@ describe.skipIf(!url)("AI remaining health tools against disposable PostgreSQL",
     if (result.status !== "ok") throw new Error("expected ok");
     expect(result.markers.find((row) => row.testKey === "ldl")).toMatchObject({
       value: 141,
-      optimalRangeFlag: "HIGH",
+      refRangeHigh: 130,
+      sourceFlag: "HIGH",
     });
     expectRedacted(result);
   });
