@@ -5,11 +5,7 @@ import {
   listAllDexaScans,
   listLegacyCheckins,
 } from "@openvalens/body";
-import {
-  createClinicalRepository,
-  type BloodPanel,
-  type BloodPanelWithContext,
-} from "@openvalens/clinical";
+import type { BloodPanel, BloodPanelWithContext } from "@openvalens/clinical";
 import type { Database } from "@openvalens/db";
 import { wellnessProfile } from "@openvalens/db/schema/profile";
 import {
@@ -17,7 +13,7 @@ import {
   type TimelineFilters,
   type TimelinePage,
 } from "@openvalens/health-record";
-import { listLabMarkerLatest, type LabMarkerLatest } from "@openvalens/labs";
+import { listLabMarkerLatest, listLabReadings, type LabMarkerLatest } from "@openvalens/labs";
 import {
   createNutritionTotals,
   type DailyTotals,
@@ -42,6 +38,7 @@ import {
   type AiTrackerRow,
 } from "@openvalens/trackers/service";
 import { listDailyVitals, type DailyVitalsSummary } from "@openvalens/vitals";
+import { labPanelFromReadings, labPanelsFromReadings } from "./lab-reading-panels";
 import { eq } from "drizzle-orm";
 
 export type BodyCompositionTimeline = Awaited<ReturnType<typeof getBodyCompositionTimeline>>;
@@ -65,9 +62,9 @@ export type AiHealthToolSources = {
   getLatestWeight: (
     organizationId: string,
   ) => Promise<{ date: string; weightKg: number } | null | undefined>;
-  /** Blood panels, newest first (`@openvalens/clinical`). */
+  /** Lab results as one panel per day, newest first (`./lab-reading-panels`). */
   listBloodPanels: (organizationId: string, limit: number) => Promise<BloodPanel[]>;
-  /** One panel with its markers and recomputed range flags, or `null`. */
+  /** One day's panel with its markers, flagged against the lab's own ranges, or `null`. */
   getBloodPanel: (organizationId: string, panelId: number) => Promise<BloodPanelWithContext | null>;
   /** Canonical daily weights and body-composition events, newest first. */
   getBodyCompositionTimeline: (
@@ -148,7 +145,6 @@ export type AiTrackerWithDays = AiTrackerRow & {
  * author, never another member's.
  */
 export function createDomainHealthToolSources(db: Database, userId: string): AiHealthToolSources {
-  const clinical = createClinicalRepository(db);
   const plans = createPlansRepository(db);
   const goals = createGoalRepository(db, userId);
   const healthRecord = createHealthRecordRepository(db);
@@ -160,8 +156,11 @@ export function createDomainHealthToolSources(db: Database, userId: string): AiH
     getSleepSummary: (organizationId, days) => getSleepSummary(db, organizationId, userId, days),
     listDailyActivity: (organizationId, days) => listDailyActivityTotals(db, organizationId, days),
     getLatestWeight: (organizationId) => getLatestWeight(db, organizationId, userId),
-    listBloodPanels: (organizationId, limit) => clinical.listBloodPanels(organizationId, limit),
-    getBloodPanel: (organizationId, panelId) => clinical.getBloodPanel(organizationId, panelId),
+    // Lab results are `blood_marker_*` samples; see ./lab-reading-panels.
+    listBloodPanels: async (organizationId, limit) =>
+      labPanelsFromReadings(organizationId, await listLabReadings(db, organizationId), limit),
+    getBloodPanel: async (organizationId, panelId) =>
+      labPanelFromReadings(organizationId, await listLabReadings(db, organizationId), panelId),
     getBodyCompositionTimeline: (organizationId, limit) =>
       getBodyCompositionTimeline(db, organizationId, userId, limit),
     listDexaScans: (organizationId) => listAllDexaScans(db, organizationId),
@@ -187,12 +186,17 @@ export function createDomainHealthToolSources(db: Database, userId: string): AiH
       return rows[0]?.enabledModules ?? null;
     },
     listTimeline: (organizationId, filters) =>
-      healthRecord.listTimeline(organizationId, filters, [], null, { memberUserId: userId }),
+      healthRecord.listTimeline(organizationId, filters, [], null, {
+        memberUserId: userId,
+      }),
     listNutritionDailyTotals: (scope, range) => nutritionTotals.listDays(scope, range),
     listAiTrackers: async (scope, range) => {
       const trackers = await listAiReadableTrackers(db, scope);
       const days = await listAiTrackerDays(db, scope, trackers, range);
-      return trackers.map((tracker) => ({ ...tracker, days: days.get(tracker.id) ?? [] }));
+      return trackers.map((tracker) => ({
+        ...tracker,
+        days: days.get(tracker.id) ?? [],
+      }));
     },
     listAiPain: (scope, range) => listAiPainEntries(db, scope, range),
   };

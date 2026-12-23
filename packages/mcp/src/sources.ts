@@ -1,6 +1,6 @@
+import { listLabResultRows } from "@openvalens/ai/tools/lab-reading-panels";
 import type { Database } from "@openvalens/db";
 import { privateBodyMeasurement, dailyWeight } from "@openvalens/db/schema/body";
-import { bloodMarker, bloodPanel } from "@openvalens/db/schema/clinical";
 import { healthEvent, metricDefinition, metricSample } from "@openvalens/db/schema/health-record";
 import { insightPreference } from "@openvalens/db/schema/insights";
 import { painEntry, painPreference } from "@openvalens/db/schema/pain";
@@ -8,7 +8,7 @@ import { workout, workoutExercise } from "@openvalens/db/schema/plans";
 import { productSettings } from "@openvalens/db/schema/product-settings";
 import { customTracker, customTrackerEntry } from "@openvalens/db/schema/trackers";
 import { countsInDailyTotals } from "@openvalens/vitals/device-overlap";
-import { and, asc, between, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, between, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 
 import type { Units } from "./format";
 
@@ -33,11 +33,9 @@ export const MCP_SOURCE_TABLES = [
   "health_event", // only `event_type = 'sleep_session'`, the member's own (and legacy unattributed)
   "workout", // only the member's own (and legacy unattributed) sessions
   "workout_exercise", // counted only
-  "metric_sample", // only heart rate, resting heart rate and HRV
+  "metric_sample", // only heart rate, resting heart rate, HRV and `blood_marker_*` lab results
   "metric_definition",
   "daily_weight", // only the member's own
-  "blood_panel",
-  "blood_marker",
   "private_body_measurement", // only with `private_body:read`
   // Custom trackers (#441): only with `trackers:read`, only the member's own,
   // and only trackers whose "Coach and connected AI apps" switch is on.
@@ -53,7 +51,12 @@ export const MCP_SOURCE_TABLES = [
 ] as const;
 
 export type GrantScope = { organizationId: string; userId: string };
-export type DayRange = { from: string; to: string; offset: number; limit: number };
+export type DayRange = {
+  from: string;
+  to: string;
+  offset: number;
+  limit: number;
+};
 
 export type ExerciseSearchResult = {
   id: number;
@@ -120,7 +123,12 @@ export type LabRow = {
   refRangeText: string | null;
   flag: string | null;
 };
-export type PrivateMeasurementRow = { kind: string; value: number; unit: string; measuredAt: Date };
+export type PrivateMeasurementRow = {
+  kind: string;
+  value: number;
+  unit: string;
+  measuredAt: Date;
+};
 export type TrackerRow = {
   id: string;
   name: string;
@@ -334,42 +342,29 @@ export function createMcpDataSources(
     },
 
     async labHistory(scope, range, marker) {
-      const panelDay = sql<string>`substring(${bloodPanel.date} from 1 for 10)`;
-      return db
-        .select({
-          panelId: bloodPanel.id,
-          date: panelDay,
-          context: bloodPanel.context,
-          panelNotes: bloodPanel.notes,
-          category: bloodMarker.category,
-          testKey: bloodMarker.testKey,
-          testName: bloodMarker.testName,
-          valueNumeric: bloodMarker.valueNumeric,
-          valueText: bloodMarker.valueText,
-          unit: bloodMarker.unit,
-          refRangeLow: bloodMarker.refRangeLow,
-          refRangeHigh: bloodMarker.refRangeHigh,
-          refRangeText: bloodMarker.refRangeText,
-          flag: bloodMarker.flag,
-        })
-        .from(bloodMarker)
-        .innerJoin(
-          bloodPanel,
-          and(
-            eq(bloodPanel.organizationId, bloodMarker.organizationId),
-            eq(bloodPanel.id, bloodMarker.panelId),
-          ),
-        )
-        .where(
-          and(
-            eq(bloodMarker.organizationId, scope.organizationId),
-            between(panelDay, range.from, range.to),
-            marker ? ilike(bloodMarker.testKey, marker.replace(/[\\%_]/g, "\\$&")) : undefined,
-          ),
-        )
-        .orderBy(desc(panelDay), desc(bloodPanel.id), asc(bloodMarker.id))
-        .limit(range.limit)
-        .offset(range.offset);
+      // Lab results are `blood_marker_*` samples (`metric_sample`), as on the
+      // Labs screen; one panel per day, flagged against the lab's own range.
+      const rows = await listLabResultRows(db, scope.organizationId, {
+        from: range.from,
+        to: range.to,
+        marker,
+      });
+      return rows.slice(range.offset, range.offset + range.limit).map((row) => ({
+        panelId: row.panelId,
+        date: row.date,
+        context: null,
+        panelNotes: null,
+        category: row.category,
+        testKey: row.testKey,
+        testName: row.testName,
+        valueNumeric: row.valueNumeric,
+        valueText: row.valueText,
+        unit: row.unit,
+        refRangeLow: row.refRangeLow,
+        refRangeHigh: row.refRangeHigh,
+        refRangeText: row.refRangeText,
+        flag: row.flag,
+      }));
     },
 
     async privateMeasurements(scope, range, timeZone) {

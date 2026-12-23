@@ -193,9 +193,14 @@ describe.skipIf(!url)("MCP server and REST tools against disposable PostgreSQL",
           '{"endAt":"2026-10-11T06:30:00Z","sourceDevice":"Secret Watch","sleepStageIntervals":[{"stage":"deep","start":"2026-10-10T23:00:00Z","end":"2026-10-11T00:00:00Z"},{"stage":"awake","start":"2026-10-11T03:00:00Z","end":"2026-10-11T03:10:00Z"}]}');
       insert into workout (organization_id, user_id, date, type, duration, notes, created_at)
         values ('${ORG}', '${USER}', '2026-10-12', 'running', 42, 'workout-note-secret', '2026-10-12');
-      with panel as (insert into blood_panel (organization_id, date, notes, created_at) values ('${ORG}', '2026-10-05', 'panel-note-secret', '2026-10-05') returning organization_id, id)
-        insert into blood_marker (organization_id, panel_id, category, test_name, test_key, value_numeric, unit, ref_range_low, ref_range_high, flag)
-        select organization_id, id, 'Iron', 'Ferritin', 'ferritin', 18, 'ng/mL', 30, 400, 'LOW' from panel;
+      -- Lab results as the Labs screen stores them: blood_marker_* samples with
+      -- the lab's range in the metadata (ferritin is below its range).
+      with definition as (insert into metric_definition (organization_id, code, display_name, category, unit) values ('${ORG}', 'blood_marker_ferritin', 'Ferritin', 'labs', 'ng/mL') returning id)
+        insert into metric_sample (organization_id, metric_definition_id, sampled_at, dedupe_hash, numeric_value, unit, metadata_json)
+        select '${ORG}', id, '2026-10-05T09:00:00Z', 'ferritin-${WHO}', 18, 'varies', '{"refRangeLow":30,"refRangeHigh":400,"reportNote":"panel-note-secret"}' from definition;
+      with definition as (insert into metric_definition (organization_id, code, display_name, category, unit) values ('${ORG}', 'blood_marker_tsh', 'TSH', 'labs', 'mIU/L') returning id)
+        insert into metric_sample (organization_id, metric_definition_id, sampled_at, dedupe_hash, numeric_value, unit, metadata_json)
+        select '${ORG}', id, '2026-10-05T09:00:00Z', 'tsh-${WHO}', 1.8, 'varies', '{"refRangeLow":0.4,"refRangeHigh":4,"refRangeText":"0.4–4"}' from definition;
       with definition as (insert into metric_definition (organization_id, code, display_name, unit) values ('${ORG}', 'resting_heart_rate', 'Resting HR', 'bpm') returning id)
         insert into metric_sample (organization_id, metric_definition_id, sampled_at, dedupe_hash, numeric_value)
         select '${ORG}', id, '2026-10-12T07:00:00Z', 'rhr-${WHO}', 54 from definition;
@@ -293,9 +298,10 @@ describe.skipIf(!url)("MCP server and REST tools against disposable PostgreSQL",
     expect(all).not.toContain('"status":"unavailable"');
     for (const forbidden of [`hc-${WHO}`, "progress_photo", `org/${ORG}/`, "image/jpeg"])
       expect(all).not.toContain(forbidden);
-    // The full key holds the notes scope: notes appear.
+    // The full key holds the notes scope: notes appear. Lab samples carry no
+    // notes, and other sample metadata never reaches a tool.
     expect(all).toContain("workout-note-secret");
-    expect(all).toContain("panel-note-secret");
+    expect(all).not.toContain("panel-note-secret");
     // Never another member's workout, through any tool.
     expect(all).not.toContain("other-workout-secret");
   });
@@ -325,7 +331,11 @@ describe.skipIf(!url)("MCP server and REST tools against disposable PostgreSQL",
     expect(labs.result.results).toEqual([
       expect.objectContaining({
         day: "2026-10-05",
+        panelId: 20261005,
+        panelContext: null,
+        category: "Blood count and iron",
         marker: "ferritin",
+        name: "Ferritin",
         value: 18,
         unit: "ng/mL",
         referenceRange: { low: 30, high: 400, text: null, source: "from the report" },
