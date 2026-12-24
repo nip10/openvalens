@@ -47,8 +47,9 @@ the EU project's IP-capture setting independently before attesting.
 
 This section is about OpenValens Cloud and the website (`openvalens.com`).
 Self-hosted instances have none of it. Every instance, Cloud or self-hosted,
-serves a disallow-all `robots.txt` and `X-Robots-Tag: noindex, nofollow`, so
-it stays out of search results (#578).
+sends `X-Robots-Tag: noindex, nofollow`, so it stays out of search results
+(#578). Its `robots.txt` blocks only `/api/`: a crawler must fetch a page to
+see the `noindex`.
 
 The website loads no analytics script and sends `Referrer-Policy: no-referrer`,
 so the app never sees where a sign-up came from. These measures work within

@@ -53,7 +53,7 @@ the deployment log for `migrations applied successfully`. Then check:
 - with connected AI apps on, `https://app.openvalens.com/.well-known/oauth-protected-resource/api/mcp`
   and `https://app.openvalens.com/.well-known/oauth-authorization-server/api/auth`
   return JSON from the API, not the web app's HTML (see [connected AI apps](ai-apps.md));
-- `https://app.openvalens.com/robots.txt` is `text/plain` (`Disallow: /`), not the
+- `https://app.openvalens.com/robots.txt` is `text/plain` (`Disallow: /api/`), not the
   web app's HTML, and app responses carry `X-Robots-Tag: noindex, nofollow` (#578);
 - the API log shows `Started server` and no errors.
 
