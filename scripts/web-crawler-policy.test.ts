@@ -27,14 +27,14 @@ function robotsRules(text: string): Array<[string, string]> {
 describe("apps/web/public/robots.txt", () => {
   const rules = robotsRules(read("apps/web/public/robots.txt"));
 
-  test("disallows everything for every crawler", () => {
-    expect(rules[0]).toEqual(["user-agent", "*"]);
-    expect(rules).toContainEqual(["disallow", "/"]);
-  });
-
-  test("keeps the OAuth/MCP metadata and the preview image fetchable", () => {
-    expect(rules).toContainEqual(["allow", "/.well-known/"]);
-    expect(rules).toContainEqual(["allow", "/og.png"]);
+  // A blocked page can still be indexed from links to it, because the crawler
+  // never sees its `noindex`. Only the API may be disallowed.
+  test("lets every crawler fetch the pages, so it sees their noindex", () => {
+    expect(rules).toEqual([
+      ["user-agent", "*"],
+      ["allow", "/"],
+      ["disallow", "/api/"],
+    ]);
   });
 
   test("names only fields crawlers understand", () => {
