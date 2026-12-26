@@ -84,7 +84,7 @@ jobs:
             echo "::error::'$TAG' is not a release tag (vMAJOR.MINOR.PATCH)."
             exit 1
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ env.PUSH == 'true' && format('refs/tags/{0}', env.TAG) || '' }}
       - name: Write synthetic build-time env files
@@ -108,8 +108,8 @@ jobs:
           EOF
           chmod 0600 "$env_dir"/*.env
           echo "OPENVALENS_BUILD_ENV=$env_dir" >> "$GITHUB_ENV"
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         if: env.PUSH == 'true'
         with:
           registry: ghcr.io
@@ -119,17 +119,23 @@ jobs:
         env:
           IMAGE_NAME: ${{ matrix.image }}
           ARCH: ${{ matrix.arch }}
+          CAN_WRITE_CACHE: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           image="$REGISTRY/openvalens-$IMAGE_NAME"
           revision="$(git rev-parse HEAD)"
+          cache_scope="publish-${IMAGE_NAME}-${ARCH}"
           args=(
             --platform "linux/$ARCH"
+            --cache-from "type=gha,scope=$cache_scope"
             --label "org.opencontainers.image.revision=$revision"
             --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}"
             --label "org.opencontainers.image.version=$TAG"
             --label "org.opencontainers.image.licenses=AGPL-3.0-or-later"
             --metadata-file "$RUNNER_TEMP/metadata.json"
           )
+          if [ "$CAN_WRITE_CACHE" = "true" ]; then
+            args+=(--cache-to "type=gha,mode=max,scope=$cache_scope")
+          fi
           case "$IMAGE_NAME" in
             server) args+=(-f apps/server/Dockerfile) ; context=. ;;
             web)
@@ -181,7 +187,7 @@ jobs:
           fi
           docker exec web grep -rqF https://health.example.org /usr/share/nginx/html/assets
           docker rm -f web
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: env.PUSH == 'true'
         with:
           name: digests-${{ matrix.image }}-${{ matrix.arch }}
@@ -205,17 +211,17 @@ jobs:
       matrix:
         image: [server, web, backup]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           fetch-tags: true
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: digests-${{ matrix.image }}-*
           merge-multiple: true
           path: ${{ runner.temp }}/digests
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -244,7 +250,7 @@ jobs:
             for name in "${names[@]}"; do echo "- \`$image:$name\`"; done
             echo "- digest \`$digest\`"
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-name: ${{ steps.tag.outputs.name }}
           subject-digest: ${{ steps.tag.outputs.digest }}

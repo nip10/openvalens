@@ -11,15 +11,22 @@ name: Registry images
 # VITE_SERVER_URL which is baked into the web bundle at build time and must
 # be the production API origin (docs/deployment.md §web).
 #
-# Deliberately uses the plain `docker build`/`docker push` CLI rather than
-# build-push-action: the sanitizer job proves that path, while
-# build-push-action runs of the identical Dockerfile + env content failed
-# in varlock's env parsing during bun install (first run of this workflow).
+# Deliberately uses the plain `docker buildx build` CLI rather than
+# build-push-action: plain CLI `--secret id=...,src=...` works cleanly with
+# varlock (matching publish-images.yml), while build-push-action runs failed
+# in varlock's env parsing during bun install.
 
 on:
   push:
     branches: ["main"]
   workflow_dispatch:
+    inputs:
+      images:
+        description: "Which images to build and push"
+        required: true
+        default: all
+        type: choice
+        options: [all, server, web, site]
 
 concurrency:
   group: registry-images-${{ github.ref }}
@@ -37,12 +44,66 @@ env:
   PROD_SERVER_URL: https://app.openvalens.com
 
 jobs:
+  changes:
+    name: Detect changed images
+    if: github.repository == 'nip10/openvalens'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      server: ${{ steps.scope.outputs.server }}
+      web: ${{ steps.scope.outputs.web }}
+      site: ${{ steps.scope.outputs.site }}
+    steps:
+      - uses: actions/checkout@v6
+        if: github.event_name == 'push'
+        with:
+          fetch-depth: 0
+      - name: Determine which images need rebuilding
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_IMAGES: ${{ inputs.images }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            server=$([ "$INPUT_IMAGES" = "all" ] || [ "$INPUT_IMAGES" = "server" ] && echo true || echo false)
+            web=$([ "$INPUT_IMAGES" = "all" ] || [ "$INPUT_IMAGES" = "web" ] && echo true || echo false)
+            site=$([ "$INPUT_IMAGES" = "all" ] || [ "$INPUT_IMAGES" = "site" ] && echo true || echo false)
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            server=true
+            web=true
+            site=true
+          else
+            files=$(git diff --name-only "$BEFORE..$SHA")
+            match() {
+              printf '%s\n' "$files" | grep -Eq "$1" && echo "true" || echo "false"
+            }
+            server=$(match '^(apps/server/|packages/|package\.json$|bun\.lock$|turbo\.json$|\.dockerignore$|\.github/workflows/registry-images\.yml$)')
+            web=$(match '^(apps/web/|packages/|scripts/render-web-security-headers\.ts$|package\.json$|bun\.lock$|turbo\.json$|\.dockerignore$|\.github/workflows/registry-images\.yml$)')
+            site=$(match '^(apps/site/|docs/|packages/health-record/|packages/i18n/src/locales\.ts$|packages/mcp/src/(config|keys)\.ts$|packages/auth/src/mcp-oauth/tokens\.ts$|scripts/release-notes\.ts$|deploy/compose\.yml$|\.github/workflows/(publish-images|registry-images)\.yml$|package\.json$|bun\.lock$|turbo\.json$|\.dockerignore$)')
+          fi
+
+          echo "server=$server" >> "$GITHUB_OUTPUT"
+          echo "web=$web" >> "$GITHUB_OUTPUT"
+          echo "site=$site" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Images scheduled for \`${SHA}\`"
+            echo "- \`openvalens-server\`: $server"
+            echo "- \`openvalens-web\`: $web"
+            echo "- \`openvalens-site\`: $site"
+          } >> "$GITHUB_STEP_SUMMARY"
+
   server-image:
     name: Build and push server image
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v4
       - name: Write synthetic build-time env files
         run: |
           env_dir="$RUNNER_TEMP/openvalens-build-env"
@@ -64,28 +125,49 @@ jobs:
           EOF
           chmod 0600 "$env_dir"/*.env
           echo "OPENVALENS_BUILD_ENV=$env_dir" >> "$GITHUB_ENV"
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build server image
         run: |
-          docker build \
+          docker buildx build \
+            --load \
+            --cache-from type=gha,scope=server-image \
+            --cache-to type=gha,mode=max,scope=server-image \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.licenses=AGPL-3.0-or-later" \
             --secret id=web_env,src="$OPENVALENS_BUILD_ENV/web.env" \
             --secret id=server_env,src="$OPENVALENS_BUILD_ENV/server.env" \
             -f apps/server/Dockerfile \
             -t "$SERVER_IMAGE:main" \
             -t "$SERVER_IMAGE:sha-${GITHUB_SHA}" .
+      - name: Verify Sharp sanitizer in built image before pushing
+        run: |
+          docker run --rm --network none \
+            "$SERVER_IMAGE:sha-${GITHUB_SHA}" \
+            bun dist/image-sanitizer-smoke.mjs
       - name: Push server image
-        run: docker push --all-tags "$SERVER_IMAGE"
+        run: |
+          docker push "$SERVER_IMAGE:main"
+          docker push "$SERVER_IMAGE:sha-${GITHUB_SHA}"
+          {
+            echo "### Pushed \`$SERVER_IMAGE\`"
+            echo "- \`$SERVER_IMAGE:main\`"
+            echo "- \`$SERVER_IMAGE:sha-${GITHUB_SHA}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   web-image:
     name: Build and push web image
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v4
       - name: Write build-time env files
         run: |
           env_dir="$RUNNER_TEMP/openvalens-build-env"
@@ -112,30 +194,45 @@ jobs:
           EOF
           chmod 0600 "$env_dir"/*.env
           echo "OPENVALENS_BUILD_ENV=$env_dir" >> "$GITHUB_ENV"
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build web image
+      - name: Build and push web image
         run: |
-          docker build \
+          docker buildx build \
+            --push \
+            --cache-from type=gha,scope=web-image \
+            --cache-to type=gha,mode=max,scope=web-image \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.licenses=AGPL-3.0-or-later" \
             --build-arg VITE_SERVER_URL="$PROD_SERVER_URL" \
             --secret id=web_env,src="$OPENVALENS_BUILD_ENV/web.env" \
             --secret id=server_env,src="$OPENVALENS_BUILD_ENV/server.env" \
+            --metadata-file "$RUNNER_TEMP/metadata.json" \
             -f apps/web/Dockerfile \
             -t "$WEB_IMAGE:main" \
             -t "$WEB_IMAGE:sha-${GITHUB_SHA}" .
-      - name: Push web image
-        run: docker push --all-tags "$WEB_IMAGE"
+          digest="$(jq -r '."containerimage.digest" // empty' "$RUNNER_TEMP/metadata.json")"
+          {
+            echo "### Pushed \`$WEB_IMAGE\`"
+            echo "- \`$WEB_IMAGE:main\`"
+            echo "- \`$WEB_IMAGE:sha-${GITHUB_SHA}\`"
+            [ -n "$digest" ] && echo "- digest \`$digest\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   site-image:
     name: Build and push site image
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -143,11 +240,23 @@ jobs:
       # Static nginx image: nothing is baked in at build time. SITE_APP_URL
       # (the web app's origin for redirects) is read when the container
       # starts, from the Coolify environment.
-      - name: Build site image
+      - name: Build and push site image
         run: |
-          docker build \
+          docker buildx build \
+            --push \
+            --cache-from type=gha,scope=site-image \
+            --cache-to type=gha,mode=max,scope=site-image \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.licenses=AGPL-3.0-or-later" \
+            --metadata-file "$RUNNER_TEMP/metadata.json" \
             -f apps/site/Dockerfile \
             -t "$SITE_IMAGE:main" \
             -t "$SITE_IMAGE:sha-${GITHUB_SHA}" .
-      - name: Push site image
-        run: docker push --all-tags "$SITE_IMAGE"
+          digest="$(jq -r '."containerimage.digest" // empty' "$RUNNER_TEMP/metadata.json")"
+          {
+            echo "### Pushed \`$SITE_IMAGE\`"
+            echo "- \`$SITE_IMAGE:main\`"
+            echo "- \`$SITE_IMAGE:sha-${GITHUB_SHA}\`"
+            [ -n "$digest" ] && echo "- digest \`$digest\`"
+          } >> "$GITHUB_STEP_SUMMARY"

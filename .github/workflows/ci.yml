@@ -4,10 +4,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -17,26 +18,117 @@ env:
   VITE_SERVER_URL: http://localhost:3000
 
 jobs:
-  check:
-    name: Lint, format, types, unit tests
+  # On main pushes and manual dispatches every suite runs unconditionally.
+  # On pull requests, heavy domain jobs (native bundles, server Docker image,
+  # Postgres integration, off-site backup) only run when their inputs changed,
+  # while static checks, typecheck and unit tests always run.
+  changes:
+    name: Detect changed scopes
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      native: ${{ steps.scope.outputs.native }}
+      server_image: ${{ steps.scope.outputs.server_image }}
+      integration: ${{ steps.scope.outputs.integration }}
+      offsite_backup: ${{ steps.scope.outputs.offsite_backup }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.2
-      - run: bun install --frozen-lockfile
+      - name: Classify changed files
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set_all_true() {
+            echo "native=true" >> "$GITHUB_OUTPUT"
+            echo "server_image=true" >> "$GITHUB_OUTPUT"
+            echo "integration=true" >> "$GITHUB_OUTPUT"
+            echo "offsite_backup=true" >> "$GITHUB_OUTPUT"
+          }
+
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            set_all_true
+            exit 0
+          fi
+
+          if ! files=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename'); then
+            echo "::warning::Could not list PR files; running all suites."
+            set_all_true
+            exit 0
+          fi
+
+          file_count=$(printf '%s\n' "$files" | grep -c . || true)
+          # GitHub's pulls/:id/files endpoint caps at 3000 files; fail open if truncated.
+          if [ "$file_count" -eq 0 ] || [ "$file_count" -ge 3000 ]; then
+            set_all_true
+            exit 0
+          fi
+
+          match() {
+            printf '%s\n' "$files" | grep -Eq "$1" && echo "true" || echo "false"
+          }
+
+          native=$(match '^(apps/native/|packages/|package\.json$|bun\.lock$|turbo\.json$|\.github/workflows/ci\.yml$|\.github/actions/)')
+          server_image=$(match '^(apps/server/|packages/|package\.json$|bun\.lock$|turbo\.json$|\.dockerignore$|\.github/workflows/ci\.yml$|\.github/actions/)')
+          integration=$(match '^(apps/server/|packages/|scripts/|package\.json$|bun\.lock$|turbo\.json$|\.github/workflows/ci\.yml$|\.github/actions/)')
+          offsite_backup=$(match '^(deploy/backup/|deploy/compose\.yml$|scripts/offsite-backup\.integration\.sh$|\.github/workflows/ci\.yml$)')
+
+          echo "native=$native" >> "$GITHUB_OUTPUT"
+          echo "server_image=$server_image" >> "$GITHUB_OUTPUT"
+          echo "integration=$integration" >> "$GITHUB_OUTPUT"
+          echo "offsite_backup=$offsite_backup" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Changed scopes ($file_count files)"
+            echo "- \`native\`: $native"
+            echo "- \`server_image\`: $server_image"
+            echo "- \`integration\`: $integration"
+            echo "- \`offsite_backup\`: $offsite_backup"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  static:
+    name: Static checks (lint, format, i18n, docs, licences)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-bun
       - name: Dependency licence audit
         run: bun run licenses:check
       - name: Check generated environment reference
         run: bun run docs:check
       - name: Translation catalogs are current, valid and complete (#67)
         run: bun run i18n:check
-      - run: bunx oxlint
-      - run: bunx oxfmt --check .
-      - run: bun run check-types
-      - run: bun test
+      - name: Lint (oxlint)
+        run: bunx oxlint
+      - name: Format check (oxfmt)
+        run: bunx oxfmt --check .
+
+  typecheck:
+    name: Typecheck & web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-bun
+        with:
+          turbo-cache: "true"
+          turbo-cache-scope: typecheck
+      - name: Typecheck workspaces
+        run: bun run check-types
+
+  unit-tests:
+    name: Unit & mounted tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-bun
+      - name: Unit tests
+        run: bun test
       - name: Mounted plain-water interaction regressions
         working-directory: apps/web
         run: bun run test:mounted-water
@@ -49,17 +141,19 @@ jobs:
       - name: Mounted native server compatibility gate
         working-directory: apps/web
         run: bun run test:mounted-native-compat
+      - name: Mounted energy estimate privacy gate
+        working-directory: apps/web
+        run: bun run test:mounted-energy-privacy
 
   native-bundle:
     name: Mobile app bundles (iOS, Android)
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.2
-      - run: bun install --frozen-lockfile
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-bun
       # Bundles the JavaScript for both platforms the way a release build
       # does, to catch imports, assets or Metro config that would break a
       # store build. No native build, no credentials, no EAS. Like the store
@@ -70,11 +164,13 @@ jobs:
 
   server-image-sanitizer:
     name: Built server image Sharp sanitizer proof
-    if: always()
+    needs: changes
+    if: needs.changes.outputs.server_image == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v4
       # Synthetic build-time env values only: no real secrets, providers or DB.
       - name: Write synthetic build-time env files
         run: |
@@ -99,13 +195,20 @@ jobs:
           echo "OPENVALENS_BUILD_ENV=$env_dir" >> "$GITHUB_ENV"
       - name: Build production server image
         env:
-          DOCKER_BUILDKIT: "1"
+          CAN_WRITE_CACHE: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
-          docker build \
-            --secret id=web_env,src="$OPENVALENS_BUILD_ENV/web.env" \
-            --secret id=server_env,src="$OPENVALENS_BUILD_ENV/server.env" \
-            -f apps/server/Dockerfile \
-            -t openvalens-server:image-sanitizer-proof .
+          args=(
+            --load
+            --cache-from type=gha,scope=server-image
+            --secret "id=web_env,src=$OPENVALENS_BUILD_ENV/web.env"
+            --secret "id=server_env,src=$OPENVALENS_BUILD_ENV/server.env"
+            -f apps/server/Dockerfile
+            -t openvalens-server:image-sanitizer-proof
+          )
+          if [ "$CAN_WRITE_CACHE" = "true" ]; then
+            args+=(--cache-to type=gha,mode=max,scope=server-image)
+          fi
+          docker buildx build "${args[@]}" .
       - name: Run Sharp sanitizer proof in emitted server distribution
         run: |
           docker run --rm --network none \
@@ -114,6 +217,8 @@ jobs:
 
   integration:
     name: Postgres integration suites
+    needs: changes
+    if: needs.changes.outputs.integration == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -128,24 +233,27 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.2
-      - run: bun install --frozen-lockfile
       # Issue #62 — disposable S3-compatible store for the object storage
       # suites. Synthetic credentials; loopback only; nothing leaves the runner.
-      - name: Start disposable MinIO
-        run: |
-          docker run -d --name ci-minio -p 127.0.0.1:9000:9000 \
-            -e MINIO_ROOT_USER=ci-synthetic -e MINIO_ROOT_PASSWORD=ci-synthetic-secret \
-            bitnamilegacy/minio:2025.5.24-debian-12-r5
-          for i in $(seq 1 60); do curl -sf http://127.0.0.1:9000/minio/health/live && exit 0; sleep 1; done
-          docker logs ci-minio; exit 1
+      minio:
+        image: bitnamilegacy/minio:2025.5.24-debian-12-r5@sha256:451fe6858cb770cc9d0e77ba811ce287420f781c7c1b806a386f6896471a349c
+        env:
+          MINIO_ROOT_USER: ci-synthetic
+          MINIO_ROOT_PASSWORD: ci-synthetic-secret
+        ports:
+          - 9000:9000
+        options: >-
+          --health-cmd "curl -sf http://127.0.0.1:9000/minio/health/live"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-bun
       - name: Run integration suites (disposable service database)
         env:
           PG_ADMIN_URL: postgres://postgres:ci@127.0.0.1:5432
+          INTEGRATION_JOBS: "4"
           STORAGE_S3_TEST_ENDPOINT: http://127.0.0.1:9000
           STORAGE_S3_TEST_ACCESS_KEY_ID: ci-synthetic
           STORAGE_S3_TEST_SECRET_ACCESS_KEY: ci-synthetic-secret
@@ -155,6 +263,8 @@ jobs:
 
   offsite-backup:
     name: Off-site backup copy to MinIO (#64)
+    needs: changes
+    if: needs.changes.outputs.offsite_backup == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -172,13 +282,40 @@ jobs:
           --health-timeout 5s
           --health-retries 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-bun
         with:
-          bun-version: 1.4.2
+          install: "false"
       - name: Encrypted backups land off site, retention applies, a fresh host pulls and restores
         env:
           OFFSITE_TEST_MINIO_CONTAINER: ${{ job.services.minio.id }}
           OFFSITE_TEST_S3_ACCESS_KEY_ID: ci-offsite-synthetic
           OFFSITE_TEST_S3_SECRET_ACCESS_KEY: ci-offsite-synthetic-secret
         run: bun run test:offsite
+
+  # Single aggregate status check for branch protection / rulesets: succeeds
+  # when every required job passed or was intentionally skipped by path scope.
+  ci:
+    name: CI
+    if: always()
+    needs:
+      - changes
+      - static
+      - typecheck
+      - unit-tests
+      - native-bundle
+      - server-image-sanitizer
+      - integration
+      - offsite-backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify all CI jobs succeeded or were skipped
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "Job results: $RESULTS"
+          if echo "$RESULTS" | jq -e 'any(.[]; . != "success" and . != "skipped")' >/dev/null; then
+            echo "::error::One or more CI jobs failed or were cancelled."
+            exit 1
+          fi
