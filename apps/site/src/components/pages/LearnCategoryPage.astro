@@ -1,8 +1,7 @@
 ---
 /**
- * A `/learn/<category>` hub in either language (#617): the category's intro
- * and every article in it, newest first, so no article is an orphan. A pt-PT
- * hub lists the English-only articles too, marked as English.
+ * A `/learn/<category>` hub in either language (#617): full-width editorial
+ * hero and multi-column article grid.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../Breadcrumbs.astro";
@@ -58,16 +57,19 @@ const trail = [
   lastmodDates={shown.map((article) => article.updated)}
 >
   <SiteHeader />
-  <main id="top" class="wrap legal compare-page">
-    <article class="prose">
+  <main id="top" class="wrap sub-hub">
+    <section class="sub-hero" aria-labelledby="cat-title">
       <Breadcrumbs trail={trail} />
       <p class="eyebrow"><a href={learnPath(locale)}>{t.section}</a></p>
-      <h1>{label}</h1>
+      <h1 id="cat-title">{label}</h1>
       <p class="lede">{intro}</p>
       <LastUpdated author />
+    </section>
+
+    <section class="sub-section" aria-labelledby="articles">
       <h2 id="articles">{t.articles}</h2>
       <LearnList articles={shown} locale={locale} />
-    </article>
+    </section>
   </main>
   <SiteFooter />
 </BaseLayout>

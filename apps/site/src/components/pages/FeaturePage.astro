@@ -84,7 +84,10 @@ const further = [...pageLinks, ...articles];
 >
   <SiteHeader />
   <main id="top" class="wrap feature-page">
-    <section class:list={["feature-hero", { "has-shot": meta.shot }]} aria-labelledby="feature-title">
+    <section
+      class:list={["feature-hero", "feature-hero-stage", `stage-${meta.tone}`, { "has-shot": meta.shot }]}
+      aria-labelledby="feature-title"
+    >
       <div class="feature-hero-text">
         <Breadcrumbs trail={trail} />
         <span class={`icon tone-${meta.tone}`} aria-hidden="true">

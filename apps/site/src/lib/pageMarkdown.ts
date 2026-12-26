@@ -57,6 +57,7 @@ function findMain(node: Nodes): Element | undefined {
 const INLINE_TAGS = new Set([
   "span",
   "a",
+  "button",
   "strong",
   "em",
   "b",
