@@ -62,6 +62,7 @@ appId: com.openvalens.app
     direction: DOWN
     # No centerElement: items at the end of the list can never be centred.
     visibilityPercentage: 100
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 1500
 - tapOn:

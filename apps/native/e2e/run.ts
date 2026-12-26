@@ -9,6 +9,7 @@
  *   bun run e2e:ios -- --flows 05,06       # some flows (state from 01-04 needed)
  *   bun run e2e:ios -- --no-screenshots    # suite only
  *   bun run e2e:ios -- --screenshots-only  # tour only (signs in first)
+ *   bun run e2e:android -- --screenshots-only --variants en-light
  *   bun apps/native/e2e/run.ts stack       # just the seeded server, for writing flows
  *   bun run e2e:ios -- --store             # store screenshots (#307) into apps/native/store/
  *
@@ -49,6 +50,7 @@ const { values, positionals } = parseArgs({
     flows: { type: "string" },
     "no-screenshots": { type: "boolean", default: false },
     "screenshots-only": { type: "boolean", default: false },
+    variants: { type: "string" },
     keep: { type: "boolean", default: false },
     store: { type: "boolean", default: false },
   },
@@ -64,9 +66,38 @@ function maestroBin(): string {
 }
 
 function localDate(): string {
+  if (process.env.E2E_DATE) return process.env.E2E_DATE;
   const now = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+type TourVariant = { locale: "en" | "pt-PT"; theme: "light" | "dark"; name: string };
+const ALL_TOUR_VARIANTS: readonly TourVariant[] = [
+  { locale: "en", theme: "light", name: "en-light" },
+  { locale: "en", theme: "dark", name: "en-dark" },
+  { locale: "pt-PT", theme: "light", name: "pt-PT-light" },
+  { locale: "pt-PT", theme: "dark", name: "pt-PT-dark" },
+];
+
+function selectedTourVariants(): readonly TourVariant[] {
+  if (!values.variants) return ALL_TOUR_VARIANTS;
+  const wanted = values.variants
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const byName = new Map(ALL_TOUR_VARIANTS.map((v) => [v.name, v]));
+  const picked: TourVariant[] = [];
+  for (const name of wanted) {
+    const match = byName.get(name);
+    if (!match) {
+      throw new Error(
+        `unknown tour variant "${name}" (expected one of: ${ALL_TOUR_VARIANTS.map((v) => v.name).join(", ")})`,
+      );
+    }
+    picked.push(match);
+  }
+  return picked;
 }
 
 async function maestro(
@@ -286,38 +317,39 @@ async function main() {
 
     // ─── The screenshot tour ─────────────────────────────────────
     if (!values["no-screenshots"] && !values.store) {
-      for (const locale of ["en", "pt-PT"] as const) {
-        await setRegion(locale);
-        for (const theme of ["light", "dark"] as const) {
-          const variant = `${locale}-${theme}`;
-          log(`screenshot tour: ${variant}`);
-          await setAppearance(theme);
-          const out = join(runDir, "tour", variant);
-          const code = await maestro(
-            device,
-            platform,
-            [
-              "--format",
-              "junit",
-              "--output",
-              join(out, "report.xml"),
-              "--test-output-dir",
-              out,
-              join(FLOWS_DIR, "screenshots", "tour.yaml"),
-            ],
-            { LOCALE: locale, THEME: theme, PREFIX: variant, VARIANT: variant },
-          );
-          const tour = junitResults(join(out, "report.xml"));
-          results.push(...tour.map((r) => ({ ...r, name: `Screenshot tour ${variant}` })));
-          if (code !== 0 && tour.length === 0)
-            results.push({
-              name: `Screenshot tour ${variant}`,
-              passed: false,
-              message: `exit ${code}`,
-            });
-          const shots = collectScreenshots(out, join(shotsRoot, platform, variant));
-          log(`${shots} screenshots for ${variant}`);
+      let lastLocale: "en" | "pt-PT" | null = null;
+      for (const { locale, theme, name: variant } of selectedTourVariants()) {
+        if (locale !== lastLocale) {
+          await setRegion(locale);
+          lastLocale = locale;
         }
+        log(`screenshot tour: ${variant}`);
+        await setAppearance(theme);
+        const out = join(runDir, "tour", variant);
+        const code = await maestro(
+          device,
+          platform,
+          [
+            "--format",
+            "junit",
+            "--output",
+            join(out, "report.xml"),
+            "--test-output-dir",
+            out,
+            join(FLOWS_DIR, "screenshots", "tour.yaml"),
+          ],
+          { LOCALE: locale, THEME: theme, PREFIX: variant, VARIANT: variant },
+        );
+        const tour = junitResults(join(out, "report.xml"));
+        results.push(...tour.map((r) => ({ ...r, name: `Screenshot tour ${variant}` })));
+        if (code !== 0 && tour.length === 0)
+          results.push({
+            name: `Screenshot tour ${variant}`,
+            passed: false,
+            message: `exit ${code}`,
+          });
+        const shots = collectScreenshots(out, join(shotsRoot, platform, variant));
+        log(`${shots} screenshots for ${variant}`);
       }
       await setAppearance("light");
       await setRegion("en");

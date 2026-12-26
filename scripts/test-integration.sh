@@ -6,9 +6,36 @@
 # recreates each database, then runs its suite with the matching env var.
 #
 #   PG_ADMIN_URL=postgres://postgres:pw@127.0.0.1:5432 scripts/test-integration.sh
+#   PG_ADMIN_URL=postgres://postgres:pw@127.0.0.1:5432 scripts/test-integration.sh -j 4
 #
 # Never point PG_ADMIN_URL at a shared or production server.
 set -euo pipefail
+
+JOBS="${INTEGRATION_JOBS:-1}"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -j | --jobs)
+      JOBS="${2:?Missing value for $1}"
+      shift 2
+      ;;
+    --jobs=*)
+      JOBS="${1#*=}"
+      shift
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      echo "Usage: scripts/test-integration.sh [-j|--jobs <N>]" >&2
+      exit 2
+      ;;
+  esac
+done
+
+case "$JOBS" in
+  '' | *[!0-9]* | 0)
+    echo "INTEGRATION_JOBS / --jobs must be a positive integer (got '$JOBS')" >&2
+    exit 2
+    ;;
+esac
 
 : "${PG_ADMIN_URL:?Set PG_ADMIN_URL to a disposable loopback Postgres (no database path)}"
 case "$PG_ADMIN_URL" in
@@ -17,7 +44,11 @@ case "$PG_ADMIN_URL" in
 esac
 
 # env var | database | test file
+# Longest suites first so parallel workers minimize total wall-clock time.
 SUITES=(
+  "DEMO_SEED_REVIEW_TEST_DATABASE_URL|review_seed_test|packages/demo-seed/src/review.integration.test.ts"
+  "DEMO_SEED_TEST_DATABASE_URL|openvalens_demo_test|packages/demo-seed/src/demo-seed.integration.test.ts"
+  "PUBLIC_DEMO_TEST_DATABASE_URL|openvalens_demo_public_test|packages/demo-seed/src/public.integration.test.ts"
   "INGESTION_TEST_DATABASE_URL|ingestion_cron|packages/ingestion/src/ingestion.integration.test.ts"
   "MAINTENANCE_TEST_DATABASE_URL|maintenance_issue17|packages/health-record/src/scheduler.integration.test.ts"
   "RECURRENCE_TEST_DATABASE_URL|recurrence_issue17|packages/health-record/src/recurrence.integration.test.ts"
@@ -109,36 +140,144 @@ SUITES=(
   "EXERCISE_CATALOG_API_TEST_DATABASE_URL|exercise_catalog_api_test|packages/api/src/services/exercise-catalog.integration.test.ts"
   "EXERCISE_CATALOG_BOOTSTRAP_TEST_DATABASE_URL|exercise_catalog_bootstrap_test|apps/server/src/services/exercise-catalog-bootstrap.integration.test.ts"
   "FOOD_CATALOG_CLI_TEST_DATABASE_URL|food_catalog_cli_test|scripts/food-catalog-import.integration.test.ts"
-  "DEMO_SEED_TEST_DATABASE_URL|openvalens_demo_test|packages/demo-seed/src/demo-seed.integration.test.ts"
-  "DEMO_SEED_REVIEW_TEST_DATABASE_URL|review_seed_test|packages/demo-seed/src/review.integration.test.ts"
-  "PUBLIC_DEMO_TEST_DATABASE_URL|openvalens_demo_public_test|packages/demo-seed/src/public.integration.test.ts"
 )
 
-reset_db() {
-  bun -e '
-    const sql = new Bun.SQL(process.argv[1] + "/postgres");
-    await sql.unsafe(`drop database if exists "${process.argv[2]}" with (force)`);
-    await sql.unsafe(`create database "${process.argv[2]}"`);
-    await sql.close();
-  ' "$PG_ADMIN_URL" "$1"
-}
-
 failed=0
-for suite in "${SUITES[@]}"; do
-  IFS='|' read -r env_var database file <<<"$suite"
-  if [ ! -f "$file" ]; then echo "missing suite $file" >&2; failed=1; continue; fi
-  reset_db "$database"
-  echo "::group::$file"
-  # Each suite migrates a fresh database in beforeAll; with ~80 migrations that
-  # can pass bun's 5s hook default when Postgres is busy, so allow 30s.
-  if ! env "$env_var=$PG_ADMIN_URL/$database" bun test --timeout 30000 "$file"; then failed=1; fi
-  echo "::endgroup::"
-done
 
-# Guard against suites added without being registered here.
+# Guard against suites added without being registered here (fail fast before running suites).
 registered=$(printf '%s\n' "${SUITES[@]}" | cut -d'|' -f1 | sort -u)
 found=$(grep -rhoE 'process\.env\.[A-Z_]+_TEST_DATABASE_URL' packages apps scripts --include='*.ts' | sed 's/process\.env\.//' | sort -u)
 missing=$(comm -13 <(echo "$registered") <(echo "$found"))
-if [ -n "$missing" ]; then echo "Unregistered integration suites: $missing" >&2; failed=1; fi
+if [ -n "$missing" ]; then
+  echo "Unregistered integration suites: $missing" >&2
+  failed=1
+fi
+
+if ! printf '%s\n' "${SUITES[@]}" | PG_ADMIN_URL="$PG_ADMIN_URL" INTEGRATION_JOBS="$JOBS" bun -e '
+  import { existsSync } from "node:fs";
+
+  const pgAdminUrl = process.env.PG_ADMIN_URL!;
+  const concurrency = Math.max(1, Number(process.env.INTEGRATION_JOBS || "1"));
+  const lines = (await Bun.stdin.text()).split("\n").map((l) => l.trim()).filter(Boolean);
+
+  type Suite = { envVar: string; database: string; file: string };
+  const suites: Suite[] = lines.map((line) => {
+    const [envVar, database, file] = line.split("|");
+    if (!envVar || !database || !file) throw new Error(`Invalid suite entry: ${line}`);
+    return { envVar, database, file };
+  });
+
+  // Group suites that share a database name so they always run sequentially
+  // inside the same worker and never race on DROP/CREATE DATABASE.
+  const groups: Suite[][] = [];
+  const byDb = new Map<string, Suite[]>();
+  for (const suite of suites) {
+    let group = byDb.get(suite.database);
+    if (!group) {
+      group = [];
+      byDb.set(suite.database, group);
+      groups.push(group);
+    }
+    group.push(suite);
+  }
+
+  const sql = new Bun.SQL(`${pgAdminUrl}/postgres`, { max: 1 });
+  // Serialize DROP/CREATE DATABASE so concurrent workers never contend on template1.
+  let dbLock: Promise<void> = Promise.resolve();
+  const resetDb = (database: string): Promise<void> => {
+    const run = dbLock.then(async () => {
+      await sql.unsafe(`drop database if exists "${database}" with (force)`);
+      await sql.unsafe(`create database "${database}"`);
+    });
+    dbLock = run.catch(() => {});
+    return run;
+  };
+
+  type Result = { file: string; ok: boolean; durationMs: number };
+  const results: Result[] = [];
+  let cursor = 0;
+  const startedAll = performance.now();
+
+  const runSuite = async (suite: Suite) => {
+    const t0 = performance.now();
+    if (!existsSync(suite.file)) {
+      console.error(`missing suite ${suite.file}`);
+      results.push({ file: suite.file, ok: false, durationMs: 0 });
+      return;
+    }
+    await resetDb(suite.database);
+    // Each suite migrates a fresh database in beforeAll; with ~80 migrations that
+    // can pass bun'\''s 5s hook default when Postgres is busy, so allow 30s.
+    const env = { ...process.env, [suite.envVar]: `${pgAdminUrl}/${suite.database}` };
+    if (concurrency === 1) {
+      console.log(`::group::${suite.file}`);
+      const proc = Bun.spawn(["bun", "test", "--timeout", "30000", suite.file], {
+        env,
+        stdout: "inherit",
+        stderr: "inherit",
+      });
+      const code = await proc.exited;
+      const durationMs = performance.now() - t0;
+      console.log(`::endgroup::`);
+      results.push({ file: suite.file, ok: code === 0, durationMs });
+      return;
+    }
+
+    const proc = Bun.spawn(["bun", "test", "--timeout", "30000", suite.file], {
+      env,
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    const [stdout, stderr, code] = await Promise.all([
+      new Response(proc.stdout).text(),
+      new Response(proc.stderr).text(),
+      proc.exited,
+    ]);
+    const durationMs = performance.now() - t0;
+    const secs = (durationMs / 1000).toFixed(1);
+    const status = code === 0 ? "PASS" : "FAIL";
+    console.log(`::group::[${status}] ${suite.file} (${secs}s)`);
+    if (stdout) process.stdout.write(stdout.endsWith("\n") ? stdout : `${stdout}\n`);
+    if (stderr) process.stderr.write(stderr.endsWith("\n") ? stderr : `${stderr}\n`);
+    console.log(`::endgroup::`);
+    results.push({ file: suite.file, ok: code === 0, durationMs });
+  };
+
+  const worker = async () => {
+    while (true) {
+      const idx = cursor++;
+      if (idx >= groups.length) return;
+      for (const suite of groups[idx]!) {
+        await runSuite(suite);
+      }
+    }
+  };
+
+  try {
+    const workerCount = Math.min(concurrency, groups.length);
+    console.log(`Running ${suites.length} integration suites across ${groups.length} databases (concurrency=${workerCount})`);
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  } finally {
+    await sql.close();
+  }
+
+  const totalSecs = ((performance.now() - startedAll) / 1000).toFixed(1);
+  const failedSuites = results.filter((r) => !r.ok);
+  const slowest = [...results].sort((a, b) => b.durationMs - a.durationMs).slice(0, 5);
+  console.log(`\nIntegration summary: ${results.length - failedSuites.length}/${results.length} suites passed in ${totalSecs}s`);
+  console.log("Slowest suites:");
+  for (const item of slowest) {
+    console.log(`  ${(item.durationMs / 1000).toFixed(1)}s  ${item.file}`);
+  }
+  if (failedSuites.length > 0) {
+    console.error("\nFailed suites:");
+    for (const item of failedSuites) {
+      console.error(`  - ${item.file}`);
+    }
+    process.exit(1);
+  }
+'; then
+  failed=1
+fi
 
 exit $failed

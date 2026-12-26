@@ -226,23 +226,25 @@ Things that trip flows up:
 
 ## CI
 
-`.github/workflows/mobile-e2e.yml` runs the Android suite on an `ubuntu-latest`
-runner with KVM and an x86_64 emulator (`reactivecircus/android-emulator-runner`,
-API 35, Google Play image, AVD `ov-e2e`). It builds the release test APK for
-x86_64 before the emulator starts, then runs `run.ts android`, which brings up
-the same local stack as on a Mac (Postgres in Docker, seed, server, helper).
+`.github/workflows/mobile-e2e.yml` builds the release test APK for x86_64 once,
+then runs the Android suite on `ubuntu-latest` runners with KVM and an x86_64
+emulator (`reactivecircus/android-emulator-runner`, API 35, Google Play image,
+AVD `ov-e2e`). The flows job and (when requested) the four screenshot tour
+variants (`en-light`, `en-dark`, `pt-PT-light`, `pt-PT-dark`) run in parallel
+against the shared APK, each bringing up the same local stack as on a Mac
+(Postgres in Docker, seed, server, helper), and a final job combines the
+screenshots and generates `index.html`.
 
 | Trigger                                                        | What runs                                                     |
 | -------------------------------------------------------------- | ------------------------------------------------------------- |
-| Nightly (02:30 UTC)                                            | All flows and the screenshot tour                             |
+| Nightly (02:30 UTC)                                            | All flows and all four screenshot tour variants in parallel   |
 | Manual (`workflow_dispatch`)                                   | All flows or the `flows` prefixes given; the tour is optional |
 | Pushes to `main` that touch `apps/native/**`                   | The flows only                                                |
-| Pull requests with the `e2e` label that touch `apps/native/**` | The flows only (about 30 minutes, so opt-in)                  |
+| Pull requests with the `e2e` label that touch `apps/native/**` | The flows only (opt-in)                                       |
 
-It takes 40 minutes or more, so it is not a required check. Each run uploads
-two artifacts, kept for 14 days: `mobile-e2e-android-screenshots` (the
-screenshot folder with its `index.html`) and `mobile-e2e-android-maestro`
-(JUnit report, Maestro output and the stack's logs).
+Because it builds Android and boots an emulator, it is not a required check.
+Each run uploads `mobile-e2e-android-screenshots` (the combined screenshot
+folder with its `index.html`) and Maestro/stack logs, kept for 14 days.
 
 There is no iOS job: it needs a macOS runner and an Xcode simulator build,
 which cost more and take longer. Run `bun run e2e:ios` on a Mac.

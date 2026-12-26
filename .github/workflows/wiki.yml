@@ -27,11 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.2
-      - run: bun install --frozen-lockfile
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-bun
       - name: Build the wiki pages
         run: bun scripts/build-wiki.ts "$RUNNER_TEMP/wiki-build"
       - name: Clone the wiki
