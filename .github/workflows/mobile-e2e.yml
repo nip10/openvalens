@@ -4,12 +4,13 @@ name: Mobile e2e (Android)
 # test build of apps/native against the local seeded stack that
 # `bun run e2e:android` starts itself (a Postgres container, the demo seed, the
 # server in Cloud mode with throwaway secrets, the helper). Not a required
-# check. Screenshots, Maestro output and the stack's
-# logs are uploaded as artifacts; the data is the synthetic demo account only.
+# check. Screenshots, Maestro output and the stack's logs are uploaded as
+# artifacts; the data is the synthetic demo account only.
 #
-# About 30 minutes, so pull requests don't wait for it: it runs on a pull
-# request only when it has the `e2e` label, after every merge to main that
-# touches the app, nightly, and by hand.
+# The release APK is built once, then the Maestro flows and (on nightly /
+# manual runs with screenshots enabled) the four screenshot tour variants run
+# in parallel on separate emulators so nightly runs finish well inside the job
+# timeout. Pull requests only run it when they carry the `e2e` label.
 
 on:
   workflow_dispatch:
@@ -38,8 +39,8 @@ on:
       - ".github/workflows/mobile-e2e.yml"
 
 concurrency:
-  group: mobile-e2e-${{ github.ref }}
-  cancel-in-progress: true
+  group: mobile-e2e-${{ github.event_name == 'schedule' && 'nightly' || github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -55,16 +56,21 @@ env:
   E2E_OUT_DIR: ${{ github.workspace }}/e2e-artifacts
 
 jobs:
-  android:
-    name: Maestro suite on the Android emulator
+  build:
+    name: Build Android e2e APK
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'e2e')
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 45
+    outputs:
+      e2e_date: ${{ steps.meta.outputs.e2e_date }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      # The release build, the Gradle cache and the system image do not fit
-      # next to the preinstalled toolchains.
+      - name: Record shared run date
+        id: meta
+        run: echo "e2e_date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+      # The release build and Gradle cache need room next to preinstalled toolchains.
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup \
@@ -72,29 +78,13 @@ jobs:
           docker image prune --all --force
           df -h /
 
-      - name: Enable KVM for the emulator
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
-            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.2
+      - uses: ./.github/actions/setup-bun
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
-      - run: bun install --frozen-lockfile
 
-      - name: Install Maestro
-        run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-          "$HOME/.maestro/bin/maestro" --version
-
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: |
             ~/.gradle/caches
@@ -102,8 +92,7 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('bun.lock', 'apps/native/app.json', 'apps/native/package.json') }}
           restore-keys: gradle-${{ runner.os }}-
 
-      # Built before the emulator starts, so the emulator only runs the suite.
-      # run.ts finds the APK and installs it instead of building.
+      # Built once before emulators start; downstream jobs download and install it.
       - name: Build the Android e2e app (release APK, x86_64)
         working-directory: apps/native
         env:
@@ -120,13 +109,59 @@ jobs:
             "-Dkotlin.daemon.jvmargs=-Xmx3g"
           ls -lh app/build/outputs/apk/release/
 
-      - name: Run the suite
+      - name: Upload Android e2e APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: mobile-e2e-android-apk
+          path: apps/native/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  flows:
+    name: Maestro flows (Android)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup \
+            /usr/share/swift /usr/local/share/powershell /usr/local/share/chromium /opt/hostedtoolcache/CodeQL
+          docker image prune --all --force
+          df -h /
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: ./.github/actions/setup-bun
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Download prebuilt APK
+        uses: actions/download-artifact@v7
+        with:
+          name: mobile-e2e-android-apk
+          path: apps/native/android/app/build/outputs/apk/release
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/.maestro/bin/maestro" --version
+
+      - name: Run the Maestro flows
         uses: reactivecircus/android-emulator-runner@v2
         env:
+          E2E_DATE: ${{ needs.build.outputs.e2e_date }}
           FLOWS: ${{ inputs.flows }}
-          # A pull request runs the flows only (each flow still takes its own
-          # screenshots); nightly and manual runs add the four-way tour.
-          TOUR: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && 'false' || (github.event_name == 'schedule' && 'true') || inputs.screenshots }}
         with:
           api-level: ${{ env.ANDROID_API_LEVEL }}
           arch: ${{ env.ANDROID_ARCH }}
@@ -145,24 +180,144 @@ jobs:
           # separate command.
           script: |
             adb shell settings put global hide_error_dialogs 1
-            bun --no-env-file apps/native/e2e/run.ts android $( [ -n "$FLOWS" ] && echo "--flows $FLOWS" ) $( [ "$TOUR" = "true" ] || echo "--no-screenshots" )
+            bun --no-env-file apps/native/e2e/run.ts android --no-screenshots $( [ -n "$FLOWS" ] && echo "--flows $FLOWS" )
 
-      - name: Upload screenshots
+      - name: Upload flow screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
-          name: mobile-e2e-android-screenshots
+          name: mobile-e2e-android-part-flows
           path: ${{ env.E2E_OUT_DIR }}/screenshots/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 1
 
       - name: Upload Maestro output and logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: mobile-e2e-android-maestro
           # The JUnit report, Maestro's per-flow output (commands, screenshots
           # of each step, hierarchy at a failure, logcat) and the stack's logs.
           path: ${{ env.E2E_OUT_DIR }}/runs/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  tour:
+    name: Screenshot tour (${{ matrix.variant }})
+    needs: build
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.screenshots)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [en-light, en-dark, pt-PT-light, pt-PT-dark]
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup \
+            /usr/share/swift /usr/local/share/powershell /usr/local/share/chromium /opt/hostedtoolcache/CodeQL
+          docker image prune --all --force
+          df -h /
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: ./.github/actions/setup-bun
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Download prebuilt APK
+        uses: actions/download-artifact@v7
+        with:
+          name: mobile-e2e-android-apk
+          path: apps/native/android/app/build/outputs/apk/release
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/.maestro/bin/maestro" --version
+
+      - name: Run the screenshot tour variant
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          E2E_DATE: ${{ needs.build.outputs.e2e_date }}
+          VARIANT: ${{ matrix.variant }}
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          arch: ${{ env.ANDROID_ARCH }}
+          target: google_apis_playstore
+          profile: pixel_7
+          avd-name: ov-e2e
+          ram-size: 4096M
+          disk-size: 8G
+          force-avd-creation: false
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot-save
+          disable-animations: true
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            bun --no-env-file apps/native/e2e/run.ts android --screenshots-only --variants "$VARIANT"
+
+      - name: Upload variant screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: mobile-e2e-android-part-${{ matrix.variant }}
+          path: ${{ env.E2E_OUT_DIR }}/screenshots/
+          if-no-files-found: ignore
+          retention-days: 1
+
+      - name: Upload tour logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: mobile-e2e-android-maestro-tour-${{ matrix.variant }}
+          path: ${{ env.E2E_OUT_DIR }}/runs/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  screenshots:
+    name: Assemble screenshot index
+    needs: [build, flows, tour]
+    if: always() && (needs.flows.result == 'success' || needs.flows.result == 'failure' || needs.tour.result == 'success' || needs.tour.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-bun
+        with:
+          install: "false"
+
+      - name: Download all screenshot parts
+        uses: actions/download-artifact@v7
+        with:
+          pattern: mobile-e2e-android-part-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/screenshots
+
+      - name: Generate unified screenshot index
+        env:
+          E2E_DATE: ${{ needs.build.outputs.e2e_date }}
+        run: |
+          dated="$RUNNER_TEMP/screenshots/$E2E_DATE"
+          if [ -d "$dated" ]; then
+            bun apps/native/e2e/screenshot-index.ts "$dated"
+          fi
+
+      - name: Upload combined screenshots
+        uses: actions/upload-artifact@v6
+        with:
+          name: mobile-e2e-android-screenshots
+          path: ${{ runner.temp }}/screenshots/
           if-no-files-found: ignore
           retention-days: 14

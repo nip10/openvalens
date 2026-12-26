@@ -72,8 +72,10 @@ tags: [settings]
     visible: "Your results"
     timeout: 20000
 # Each marker card has a range bar (#392), so glucose sits below the fold.
+# Match by marker testID (the catalog displays "Glucose", not "Glucose (fasting)").
 - scrollUntilVisible:
-    element: "Glucose \\(fasting\\)"
+    element:
+      id: "lab-reading-blood_marker_glucose"
     centerElement: true
     timeout: 20000
 - assertVisible: ".*mmol/L.*"
