@@ -70,6 +70,11 @@ export const LICENSE_EXCEPTIONS: Record<string, { license: string | null; reason
     reason:
       "Build-time Expo config plugin run by prebuild only; never bundled or redistributed. Owner-approved exception (2026-11-09).",
   },
+  gsap: {
+    license: "Standard 'no charge' license: https://gsap.com/standard-license.",
+    reason:
+      "Scroll animation runtime used on the public marketing site (apps/site) only; never bundled into the server, web or mobile apps. Owner-approved exception (2026-12-26).",
+  },
 };
 
 export type InstalledPackage = { name: string; version: string; license: string | null };
@@ -155,16 +160,21 @@ export function auditPackages(packages: InstalledPackage[]): LicenseViolation[] 
         violations.push({ ...pkg, problem: "no declared licence" });
       continue;
     }
+    const exception = exceptionFor(pkg.name);
+    if (exception?.license === pkg.license) continue;
     let allowed: boolean;
     try {
       allowed = isAllowedExpression(pkg.license);
     } catch (error) {
-      violations.push({ ...pkg, problem: (error as Error).message });
+      violations.push({
+        ...pkg,
+        problem: exception
+          ? `licence changed from documented exception ${exception.license}`
+          : (error as Error).message,
+      });
       continue;
     }
     if (allowed) continue;
-    const exception = exceptionFor(pkg.name);
-    if (exception?.license === pkg.license) continue;
     violations.push({
       ...pkg,
       problem: exception

@@ -1,7 +1,7 @@
 ---
 /**
- * `/learn` and `/pt/learn` (#617): the topics that have articles, each with
- * its intro and count, then the latest articles. Dated by its newest article.
+ * `/learn` and `/pt/learn` (#617): full-width sunlit editorial hub with
+ * structured Topics grid and Latest Articles grid.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../Breadcrumbs.astro";
@@ -26,7 +26,6 @@ interface Props {
   all: readonly LearnEntry[];
 }
 
-/** How many of the newest articles the hub lists. */
 const LATEST = 6;
 
 const { locale, all } = Astro.props;
@@ -56,14 +55,17 @@ const trail = [{ name: t.section, path: learnPath(locale) }];
   lastmodDates={shown.map((article) => article.updated)}
 >
   <SiteHeader />
-  <main id="top" class="wrap legal compare-page learn-hub">
-    <article class="prose">
+  <main id="top" class="wrap sub-hub learn-hub">
+    <section class="sub-hero" aria-labelledby="learn-title">
       <Breadcrumbs trail={trail} />
-      <h1>{t.hubHeading}</h1>
+      <h1 id="learn-title">{t.hubHeading}</h1>
       <p class="lede">{t.hubLede}</p>
       <LastUpdated author />
+    </section>
+
+    <section class="sub-section" aria-labelledby="topics">
       <h2 id="topics">{t.categories}</h2>
-      <ul class="compare-list">
+      <ul class="compare-list topic-grid">
         {
           topics.map((topic) => (
             <li>
@@ -76,16 +78,12 @@ const trail = [{ name: t.section, path: learnPath(locale) }];
           ))
         }
       </ul>
+    </section>
+
+    <section class="sub-section" aria-labelledby="latest">
       <h2 id="latest">{t.latest}</h2>
       <LearnList articles={shown.slice(0, LATEST)} locale={locale} showCategory />
-    </article>
+    </section>
   </main>
   <SiteFooter />
 </BaseLayout>
-
-<style>
-  .learn-hub .compare-list h3 {
-    margin: 0 0 0.5rem;
-    font-size: 1.2rem;
-  }
-</style>

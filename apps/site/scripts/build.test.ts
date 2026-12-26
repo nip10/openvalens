@@ -417,35 +417,22 @@ describe("site copy", () => {
 
   test("states the name, the hero and the intended purpose", async () => {
     const text = await pageText();
-    expect(text).toContain("Your whole health record, on your terms.");
-    expect(text).toContain("OpenValens is an open-source (AGPL) private health record");
+    expect(text).toContain("All your health, in one place.");
     expect(text).toContain("€7.99 / month");
     expect(text).toContain("€69 / year");
     expect(text).toContain("VAT included");
-    expect(text).toContain("30-day free trial, no card required");
-    expect(text).toContain("AI coach with a monthly usage cap");
-    expect(text).toContain("The workspace owner pays; invited members are covered");
-    expect(text).toContain("software is free");
-    // Self-hosting is one short note near the end of the page (#616).
-    expect(text).toContain("OpenValens is free to self-host with Docker.");
-    expect(text).not.toContain("One plan. No surprises.");
-    expect(text).toContain("It never means your records are public");
+    expect(text).toContain("30 days free");
+    expect(text).toContain("Family included");
     expect(text).toContain("OpenValens is not a medical device.");
   });
 
-  test("states the honest limits of the release", async () => {
+  test("states no pre-launch or misleading claims on the home page", async () => {
     const text = await pageText();
-    expect(text).toContain("Off-site backups are opt-in.");
-    expect(text).toContain("Encrypted daily backups stay on the host");
     expect(text).not.toContain("waiting for App Store review");
     expect(text).not.toContain("Mobile apps are not published in the stores yet.");
     expect(text).not.toContain("No hosted service.");
-    expect(text).toContain("Some Bluetooth integrations are experimental.");
-    // No separate "tested on a device" status (owner, 2026-11-15).
     expect(text).not.toMatch(/tested on (a real device|real hardware)/i);
-    // Matches the privacy policy: Cloud analytics is opt-in, never health data.
     expect(text).not.toContain("no analytics and no telemetry");
-    expect(text).toContain("usage analytics on Cloud is optional, off until you turn it on");
   });
 
   test("claims only what ships (#445 claims audit)", async () => {
@@ -458,8 +445,7 @@ describe("site copy", () => {
     expect(text).not.toContain("Keep and compare your lab results");
     // Preventive-care packs exist for three regions only.
     expect(text).not.toContain("in your region");
-    expect(text).toContain("for the US, England and Portugal");
-    // Both stores ship 1.3.0, which has direct Bluetooth: no "requires app 1.2.1" left (#580).
+    // Both stores ship direct wearable sync: no "requires app 1.2.1" left (#580).
     for (const page of ["index.html", "devices.html"]) {
       const copy = await pageText(outDir, page);
       expect({ page, stale: /(requires|arrives with) app \d/i.test(copy) }).toEqual({
@@ -467,8 +453,6 @@ describe("site copy", () => {
         stale: false,
       });
     }
-    // A self-host install downloads the exercise catalog on first start (#400).
-    expect(text).toContain("downloads the public exercise catalog and its images");
   });
 
   test("the install command matches the supported Compose install guide", async () => {
@@ -549,7 +533,7 @@ describe("Cloud sign-up (#309)", () => {
     expect(markup).toContain(
       `<a class="button primary" href="${CLOUD_SIGNUP_URL}?src=site-hero">Start free trial</a>`,
     );
-    expect(text).toContain("30-day free trial, no card required");
+    expect(text).toContain("30 days free");
     for (const prelaunch of [
       "Cloud · coming soon",
       "Cloud is not live yet.",
@@ -581,7 +565,7 @@ describe("Cloud sign-up (#309)", () => {
         sources.push(src!);
       }
     }
-    for (const section of ["header", "hero", "pricing", "faq"] as const) {
+    for (const section of ["header", "hero", "pricing"] as const) {
       expect(sources).toContain(`site-${section}`);
       expect(signupUrl(section)).toBe(`${CLOUD_SIGNUP_URL}?src=site-${section}`);
     }
@@ -830,9 +814,7 @@ describe("structured data (#581)", () => {
     });
 
     test("a price the page does not show", async () => {
-      const problems = await check((markup) =>
-        markup.replace("<strong>€7.99</strong>", "<strong>€8</strong>"),
-      );
+      const problems = await check((markup) => markup.replaceAll("€7.99 / month", "€8 / month"));
       expect(problems.join("\n")).toContain('the page does not show "€7.99 / month"');
     });
 
@@ -1083,7 +1065,7 @@ describe("hreflang", () => {
   test("dates on pt-PT pages are written as Portugal writes them", async () => {
     const text = await pageText(outDir, "pt/about.html");
     expect(text).toMatch(/Última atualização \d{1,2} de [a-zç]+ de \d{4}/);
-    expect(await pageText(outDir, "pt.html")).toMatch(/saiu a \d{1,2} de [a-zç]+ de \d{4}/);
+    expect(await pageText(outDir, "pt.html")).toMatch(/\d{1,2} de [a-zç]+/);
   });
 
   test("the header's language switch links the page's counterpart, never a redirect", async () => {
@@ -1348,109 +1330,23 @@ describe("the site image", () => {
 });
 
 describe("positioning (#445)", () => {
-  test("the page follows the settled order: hero, features, screens, devices, pricing, the self-hosting note, FAQ", async () => {
+  test("the home page follows the 3-beat order: hero, features stage, pricing strip, intended purpose", async () => {
     const markup = await html();
-    const order = [
-      'id="hero-title"',
-      'class="hero-facts"',
-      'id="features"',
-      'id="screens-title"',
-      'id="devices"',
-      'id="pricing"',
-      'id="self-host"',
-      'id="faq"',
-      'id="purpose"',
-    ].map((marker) => markup.indexOf(marker));
+    const order = ['id="hero-title"', 'id="features"', 'id="pricing"', 'id="purpose"'].map(
+      (marker) => markup.indexOf(marker),
+    );
     expect(order.every((index) => index > -1)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  test("the four pillars and the FAQ questions, phrased as people ask them (#583)", async () => {
-    const markup = await html();
-    const pillars = [...markup.matchAll(/<li class="pillar[^"]*">[\s\S]*?<h3>([^<]+)<\/h3>/g)].map(
-      (m) => m[1],
-    );
-    expect(pillars).toEqual([
-      "Open source and yours",
-      "Your devices, without their cloud",
-      "The depth of your record",
-      "Your own AI",
-    ]);
-    const faq = markup.slice(markup.indexOf('id="faq"'), markup.indexOf('id="purpose"'));
-    expect([...faq.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1])).toEqual([
-      "Is OpenValens free?",
-      "Is it really open source?",
-      "Does it work on iPhone?",
-      "Can I use my Garmin without Garmin Connect?",
-      "Can ChatGPT or Claude read my health data?",
-      "Where is my data stored?",
-      "Can you read my data?",
-      "Can I self-host it?",
-      "Is it medical advice?",
-      "What happens if you shut down?",
-    ]);
-    // Answer first: each answer's first sentence answers the question on its own.
-    const answers = [...faq.matchAll(/<h3>[^<]+<\/h3>\s*<p>\s*([^.<]+)/g)].map((m) => m[1]!);
-    expect(answers.map((answer) => answer.trim().split(/\s+/)[0])).toEqual([
-      "The",
-      "Yes",
-      "Yes",
-      "Yes,",
-      "Only",
-      "On",
-      "On",
-      "Yes",
-      "No",
-      "If",
-    ]);
-  });
-
-  test("the FAQ's device answers state iPhone and Android figures from the code", async () => {
+  test("the home page features stage covers sleep, labs, meals, workouts and wearables", async () => {
     const text = await pageText();
-    const all = platformDeviceCounts();
-    const garmin = platformDeviceCounts("garmin");
-    expect(text).toContain(
-      `On iPhone, ${all.ios.sync} of the ${all.models} Supported devices sync over Bluetooth.`,
-    );
-    expect(text).toContain(`Yes, for ${garmin.android.sync} Supported Garmin models.`);
-    expect(text).toContain(`${garmin.ios.sync} of them sync with the iPhone app too.`);
-    expect(text).toContain("ported from Gadgetbridge");
-  });
-
-  test("labs copy keeps results and compares them through Coach; AI copy names a local model", async () => {
-    const text = await pageText();
-    expect(text).toContain(
-      "Keep your lab results marker by marker, and ask Coach how they changed.",
-    );
-    expect(text).toContain("what changed in them");
-    expect(text).toContain("including a model on your own machine");
-  });
-
-  test("connected AI apps (#439, shipped in v1.2.0) are claimed as reading and adding to your records", async () => {
-    const markup = await html();
-    const pillar = /<h3>Your own AI<\/h3>([\s\S]*?)<\/li>/.exec(markup)?.[1] ?? "";
-    const text = pillar
-      .replace(/<[^>]+>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-    // The clients the help pages cover, and MCP for the rest.
-    for (const client of ["claude.ai", "ChatGPT", "Claude Code", "MCP client"]) {
-      expect(text).toContain(client);
+    for (const label of ["Sleep", "Labs", "Meals", "Workouts", "Wearables"]) {
+      expect(text).toContain(label);
     }
-    // Reads by default; adds only with a write scope, and food goes in as a draft.
-    expect(text).toContain(
-      "It reads your records and, if you allow it, adds entries, such as meal drafts you confirm.",
-    );
-    // Opt-in, scoped, revocable; cycle data and progress photos are never readable.
-    expect(text).toContain(
-      "Each connection is opt-in: you choose what it may read and add, and you can revoke it at any time.",
-    );
-    expect(text).toContain("Cycle data and progress photos are never shared.");
-    expect(text).toContain("Once an AI app has your data, its own terms apply.");
-    // The link goes to /ai-apps, the site page of the help the app links to (AI_APPS_HELP_BASE_URL).
-    expect(pillar).toContain('href="/ai-apps"');
-    // Reading and adding to records, never a health claim about what the app does.
-    expect(text).not.toMatch(/analy[sz]e your health|insights? into your health|health advice/i);
+    const platforms = platformDeviceCounts();
+    expect(text).toContain(supportedDeviceCountLabel(platforms.android.sync));
+    expect(text).toContain(supportedDeviceCountLabel(platforms.ios.sync));
   });
 
   test("the AI apps help link matches the app's AI_APPS_HELP_BASE_URL", async () => {
@@ -1467,16 +1363,14 @@ describe("positioning (#445)", () => {
     expect(await pageText(outDir, "ai-apps.html")).toContain("Connect");
   });
 
-  test("the devices headline counts Supported models, rounded down, and every brand is in the allowlist", async () => {
+  test("the wearables counts are derived from Supported models and every headline brand is in the allowlist", async () => {
     const markup = await html();
-    const headline = /<h2 id="devices-title">\s*([\s\S]*?)\s*<\/h2>/.exec(markup)?.[1];
-    // Android and iPhone figures, never the Android one alone (#580, #601).
+    const text = await pageText();
     const platforms = platformDeviceCounts();
     expect(platforms.android.sync).toBe(supportedDeviceCount());
     expect(platforms.ios.sync).toBeLessThan(platforms.android.sync);
-    expect(headline?.replace(/\s+/g, " ")).toBe(
-      `Works with ${supportedDeviceCountLabel(platforms.android.sync)} devices on Android and ${supportedDeviceCountLabel(platforms.ios.sync)} on iPhone, from Garmin, Huawei, Amazfit and more, without their apps.`,
-    );
+    expect(text).toContain(`${supportedDeviceCountLabel(platforms.android.sync)} wearables`);
+    expect(text).toContain(`${supportedDeviceCountLabel(platforms.ios.sync)} on iPhone`);
     expect(supportedDeviceCountLabel(284)).toBe("280+");
     expect(supportedDeviceCountLabel(7)).toBe("7");
     expect(Number.parseInt(supportedDeviceCountLabel(), 10)).toBeLessThanOrEqual(
@@ -1484,8 +1378,6 @@ describe("positioning (#445)", () => {
     );
     const brands = registeredBrands();
     for (const brand of ["Garmin", "Huawei", "Amazfit"]) expect(brands).toContain(brand);
-    // Every Pebble model is Experimental, so Pebble is not a headline brand (owner, 2026-11-14).
-    expect(headline).not.toContain("Pebble");
     expect(markup).toContain('href="/devices"');
   });
 
@@ -1499,12 +1391,12 @@ describe("positioning (#445)", () => {
     expect(markup).toContain(`<meta name="description" content="${description}">`);
     expect(markup).toContain(`<meta property="og:description" content="${description}">`);
     expect(markup).toContain(`<meta name="twitter:description" content="${description}">`);
-    expect(markup).toContain("OpenValens: Your whole health record, on your terms.");
+    expect(markup).toContain("OpenValens: All your health, in one place.");
   });
 
   test("the OG card source carries the new headline", async () => {
     const card = await readFile(join(SITE_DIR, "og", "site.html"), "utf8");
-    expect(card).toContain("Your whole health record, on your terms.");
+    expect(card).toContain("All your health, in one place.");
   });
 });
 
@@ -1560,13 +1452,9 @@ describe("supported devices page (#445)", () => {
     );
   });
 
-  test("is linked from the home page's devices section", async () => {
+  test("is linked from the home page", async () => {
     const markup = await html();
-    const devices = markup.slice(
-      markup.indexOf('id="devices"'),
-      markup.indexOf('id="ways-to-use"'),
-    );
-    expect(devices).toContain('href="/devices"');
+    expect(markup).toContain('href="/devices"');
   });
 
   test("links every family section to its hub and states the iPhone and Android counts (#586)", async () => {
@@ -1850,82 +1738,30 @@ describe("competitors are named only under /compare and the pages about them (#4
   });
 });
 
-describe("answer-first home page (#583)", () => {
-  /** The visible text of the paragraph right after the features section's h2 (#616). */
-  async function answerParagraph(): Promise<string> {
-    const markup = await html();
-    const heading = '<h2 id="features-title">';
-    const afterH2 = markup.slice(markup.indexOf("</h2>", markup.indexOf(heading)) + "</h2>".length);
-    const paragraph =
-      /^\s*<p class="section-lede home-answer" id="what-is-openvalens">([\s\S]*?)<\/p>/.exec(
-        afterH2,
-      )?.[1];
-    expect(paragraph).toBeDefined();
-    return paragraph!
-      .replace(/<[^>]+>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  test("the hero is short: an eyebrow, the h1, a subtitle of about 20 words and two actions (#616)", async () => {
+describe("focused home page", () => {
+  test("the hero is concise: h1, short subtitle and two actions", async () => {
     const markup = await html();
     const hero = markup.slice(
-      markup.indexOf('<section class="wrap hero"'),
-      markup.indexOf('<section id="features"'),
+      markup.indexOf('class="wrap home-hero"'),
+      markup.indexOf('id="features"'),
     );
-    const subtitle = /<\/h1>\s*<p class="lede hero-subtitle">([^<]+)<\/p>/.exec(hero)?.[1] ?? "";
-    expect(subtitle.split(/\s+/).length).toBeLessThanOrEqual(25);
-    expect(hero).not.toContain("home-answer");
-    const actions = /<div class="actions">([\s\S]*?)<\/div>/.exec(hero)?.[1] ?? "";
+    const subtitle =
+      /<\/h1>\s*<p class="home-hero-line home-reveal">([^<]+)<\/p>/.exec(hero)?.[1] ?? "";
+    expect(subtitle.split(/\s+/).length).toBeLessThanOrEqual(16);
+    const actions =
+      /<div class="actions home-hero-ctas home-reveal">([\s\S]*?)<\/div>/.exec(hero)?.[1] ?? "";
     expect([...actions.matchAll(/<a /g)].length).toBe(2);
     expect(hero).toContain(
-      '<source srcset="/screenshots/dashboard-dark.webp" media="(prefers-color-scheme: dark)"',
+      `${supportedDeviceCountLabel(platformDeviceCounts().android.sync)} wearables`,
     );
-    // The facts row's device count is counted, never typed.
-    const facts = /<ul class="hero-facts"[\s\S]*?<\/ul>/.exec(hero)?.[0] ?? "";
-    expect(facts).toContain(
-      `<strong>${supportedDeviceCountLabel(platformDeviceCounts().android.sync)} devices</strong>`,
-    );
-    expect([...facts.matchAll(/<li>/g)].length).toBe(4);
   });
 
-  test("a 40-80 word 'What is OpenValens' paragraph opens the features section in the static HTML", async () => {
-    const answer = await answerParagraph();
-    const words = answer.split(" ").length;
-    expect(words).toBeGreaterThanOrEqual(40);
-    expect(words).toBeLessThanOrEqual(80);
-    expect(answer.startsWith("OpenValens is an open-source (AGPL) private health record")).toBe(
-      true,
-    );
-    // What it is, who it's for, Cloud vs self-host, EU, the phone apps and devices, AI apps.
-    for (const part of [
-      "for people who want their health data in one place they control",
-      "OpenValens Cloud, hosted in the EU",
-      "self-host it with Docker",
-      "iPhone and Android apps",
-      "over Bluetooth",
-      "only if you connect them",
-    ]) {
-      expect(answer).toContain(part);
-    }
-  });
-
-  test("the In figures strip follows the features, every fact with a linked source", async () => {
+  test("the home page links every feature page and never mentions Bluetooth", async () => {
+    const text = await pageText();
+    expect(text).not.toMatch(/\bbluetooth\b/i);
     const markup = await html();
-    const start = markup.indexOf('class="wrap home-facts"');
-    expect(start).toBeGreaterThan(markup.indexOf('id="features"'));
-    expect(start).toBeLessThan(markup.indexOf('id="screens-title"'));
-    const strip = markup.slice(start, markup.indexOf("</section>", start));
-    const items = [...strip.matchAll(/<li data-fact="([a-z]+)">([\s\S]*?)<\/li>/g)];
-    const facts = homeFacts(readReleases());
-    expect(items.map((item) => item[1])).toEqual(facts.map((fact) => fact.key));
-    expect(items.length).toBeGreaterThanOrEqual(4);
-    for (const [, key, body] of items) {
-      const source = /<p class="fact-source">([\s\S]*?)<\/p>/.exec(body!)?.[1] ?? "";
-      expect({ key, link: /<a href="[^"]+">[^<]+<\/a>/.test(source) }).toEqual({
-        key,
-        link: true,
-      });
+    for (const slug of FEATURE_SLUGS) {
+      expect(markup).toContain(`href="${featurePath("en", slug)}"`);
     }
   });
 
@@ -1967,21 +1803,6 @@ describe("answer-first home page (#583)", () => {
     expect(built.map((fact) => fact.figure)).toEqual(["320+", "2", "3", "AGPL", "1"]);
     expect(built[0]!.text).toContain("290+ with the iPhone app");
     expect(built[4]!.text).toBe("languages in the app: English.");
-  });
-
-  test("section headings ask the questions their sections answer", async () => {
-    const markup = await html();
-    const headings = [...markup.matchAll(/<h2 id="([a-z-]+)-title">([^<]+)<\/h2>/g)].map(
-      (match) => [match[1], match[2]!.replace(/\s+/g, " ").trim()],
-    );
-    expect(Object.fromEntries(headings)).toMatchObject({
-      features: "What makes OpenValens different from a closed health app?",
-      screens: "What can you keep in OpenValens?",
-      pricing: "How much does OpenValens cost?",
-      "self-host": "Prefer your own server?",
-      limits: "What can’t OpenValens do yet?",
-      faq: "Frequently asked questions",
-    });
   });
 });
 
@@ -3544,7 +3365,7 @@ describe("site navigation", () => {
 
   test("the home page links the self-hosting and AI-app pages, not GitHub's copies (#587, #588)", async () => {
     const home = await html();
-    for (const href of ["/self-hosting", "/self-hosting/install", "/ai-apps"]) {
+    for (const href of ["/self-hosting", "/ai-apps"]) {
       expect(home).toContain(`href="${href}"`);
     }
     expect(home).not.toContain('href="#install"');

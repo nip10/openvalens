@@ -1,11 +1,8 @@
 ---
 /**
- * A `/learn` article in either language (#617), from
- * `src/content/learn/<locale>/<category>/<slug>.md`: breadcrumbs, the H1 and
- * the description as its lede, who checked it and when, the Markdown body,
- * the questions (with FAQPage JSON-LD), the numbered sources, related
- * articles, the general-information note on YMYL categories, and a call to
- * action. Its `hreflang` pair is the article with the same `translationKey`.
+ * A `/learn` article in either language (#617): editorial hero card, 2-column
+ * reading layout with a sticky Table of Contents rail (zero dead side void),
+ * card-framed FAQ, numbered sources, and terracotta bottom CTA band.
  */
 import { render } from "astro:content";
 
@@ -37,7 +34,6 @@ import { localHref } from "../../i18n";
 
 interface Props {
   current: LearnEntry;
-  /** Every article, for the language pair and the related links. */
   all: readonly LearnEntry[];
 }
 
@@ -59,7 +55,14 @@ const modified = latestDate(
   [pageSourceFile(Astro.routePattern), `apps/site/${article.file}`],
   [article.updated],
 );
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const tocItems = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, text: h.text })),
+  ...(article.faq.length > 0 ? [{ id: "faq", text: t.faq }] : []),
+  { id: "sources", text: t.sources },
+];
+const tocLabel = locale === "pt" ? "Nesta página" : "On this page";
+
 const jsonLd = [
   learnPageSchema({
     path,
@@ -86,114 +89,110 @@ const jsonLd = [
   alternates={articleAlternates(article, articles)}
 >
   <SiteHeader />
-  <main id="top" class="wrap legal learn-page">
-    <article class="prose">
+  <main id="top" class="wrap learn-page">
+    <header class="learn-hero">
       <Breadcrumbs trail={trail} />
       <p class="eyebrow"><a href={learnPath(locale, category)}>{label}</a></p>
       <h1>{article.title}</h1>
       <p class="lede">{article.description}</p>
       <LearnChecked date={article.updated} reviewed={article.reviewed} />
-      <Content />
+    </header>
+
+    <div class="learn-shell">
+      <article class="prose learn-article-body">
+        <Content />
+
+        {
+          article.faq.length > 0 && (
+            <section class="learn-section" aria-labelledby="faq">
+              <h2 id="faq">{t.faq}</h2>
+              <div class="learn-faq-grid">
+                {article.faq.map(({ q, a }) => (
+                  <div class="learn-faq-card">
+                    <h3>{q}</h3>
+                    <p>{a}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        {
+          medical && (
+            <aside class="note learn-note" aria-label={t.noteHeading}>
+              {t.note.map((sentence) => (
+                <>{sentence} </>
+              ))}
+            </aside>
+          )
+        }
+
+        <section class="learn-section" aria-labelledby="sources">
+          <h2 id="sources">{t.sources}</h2>
+          <ol class="learn-sources">
+            {
+              article.sources.map((source) => (
+                <li>
+                  <a href={source.url}>
+                    <cite class="source-title">{source.title}</cite>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="meta">
+            {t.policy} <a href={localHref(EDITORIAL_POLICY_PATH, locale)}>{t.policyLink}</a>.
+          </p>
+        </section>
+
+        <section class="learn-section" aria-labelledby="related">
+          <h2 id="related">{t.related}</h2>
+          <ul class="learn-related-list">
+            {
+              related.map((link) => (
+                <li>
+                  <a href={link.href} hreflang={link.englishOnly ? "en" : undefined}>
+                    {link.label}
+                  </a>
+                  {link.englishOnly && <> ({t.englishOnly})</>}
+                </li>
+              ))
+            }
+            <li><a href={learnPath(locale, category)}>{t.moreIn(label)}</a></li>
+            <li><a href={learnPath(locale)}>{t.allTopics}</a></li>
+          </ul>
+        </section>
+
+        <section class="learn-cta" aria-labelledby="keep-it">
+          <h2 id="keep-it">{t.ctaHeading}</h2>
+          <p>{t.ctaText}</p>
+          <div class="actions">
+            <a class="button primary" href={signupUrl("learn")}>{t.trial}</a>
+            <a class="button secondary" href={demoUrl("learn")}>{t.demo}</a>
+          </div>
+        </section>
+      </article>
+
       {
-        article.faq.length > 0 && (
-          <section aria-labelledby="faq">
-            <h2 id="faq">{t.faq}</h2>
-            {article.faq.map(({ q, a }) => (
-              <>
-                <h3>{q}</h3>
-                <p>{a}</p>
-              </>
-            ))}
-          </section>
-        )
-      }
-      {
-        medical && (
-          <aside class="note learn-note" aria-label={t.noteHeading}>
-            {t.note.map((sentence) => (
-              <>{sentence} </>
-            ))}
+        tocItems.length > 1 && (
+          <aside class="article-toc-rail" aria-label={tocLabel}>
+            <div class="article-toc">
+              <p class="article-toc-title">{tocLabel}</p>
+              <ol class="article-toc-list">
+                {tocItems.map((item) => (
+                  <li>
+                    <a href={`#${item.id}`} data-toc-link={item.id}>
+                      {item.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </aside>
         )
       }
-      <section aria-labelledby="sources">
-        <h2 id="sources">{t.sources}</h2>
-        <ol class="learn-sources">
-          {
-            article.sources.map((source) => (
-              <li>
-                <a href={source.url}>
-                  <cite class="source-title">{source.title}</cite>
-                </a>
-              </li>
-            ))
-          }
-        </ol>
-        <p class="meta">
-          {t.policy} <a href={localHref(EDITORIAL_POLICY_PATH, locale)}>{t.policyLink}</a>.
-        </p>
-      </section>
-      <section aria-labelledby="related">
-        <h2 id="related">{t.related}</h2>
-        <ul>
-          {
-            related.map((link) => (
-              <li>
-                <a href={link.href} hreflang={link.englishOnly ? "en" : undefined}>
-                  {link.label}
-                </a>
-                {link.englishOnly && <> ({t.englishOnly})</>}
-              </li>
-            ))
-          }
-          <li><a href={learnPath(locale, category)}>{t.moreIn(label)}</a></li>
-          <li><a href={learnPath(locale)}>{t.allTopics}</a></li>
-        </ul>
-      </section>
-      <section class="note learn-cta" aria-labelledby="keep-it">
-        <h2 id="keep-it">{t.ctaHeading}</h2>
-        <p>{t.ctaText}</p>
-        <p class="learn-cta-actions">
-          <a class="button primary" href={signupUrl("learn")}>{t.trial}</a>
-          <a class="button" href={demoUrl("learn")}>{t.demo}</a>
-        </p>
-      </section>
-    </article>
+    </div>
   </main>
   <SiteFooter />
 </BaseLayout>
-
-<style>
-  .learn-page .eyebrow a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .learn-page .learn-note {
-    margin: 2.5rem 0 0;
-    font-size: 0.95rem;
-  }
-
-  .learn-sources li {
-    overflow-wrap: anywhere;
-  }
-
-  .learn-sources cite {
-    font-style: normal;
-  }
-
-  .learn-cta {
-    margin-top: 3rem;
-  }
-
-  .learn-cta h2 {
-    margin-top: 0.25rem;
-  }
-
-  .learn-cta-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-bottom: 0;
-  }
-</style>

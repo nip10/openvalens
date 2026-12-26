@@ -1,62 +1,248 @@
 ---
 /**
- * The footer's page links (`lib/nav.ts`) and the copyright line, shared by
- * `SiteFooter` and the home page's footer. On a pt-PT page the links to
- * English-only pages (the legal pages, the export guides, the changelog) come
- * after "Disponível em inglês:" and carry `hreflang="en"` (#595).
+ * Clean multi-column site footer links (`lib/nav.ts`), shared by `SiteFooter`
+ * and `HomePage`. Groups links into calm, scannable vertical columns instead of
+ * an unstructured link wall; on pt-PT pages, English-only links stay clearly
+ * marked under "Disponível em inglês" with `hreflang="en"`.
  */
 import { UI } from "../i18n";
+import { feature, FEATURE_SLUGS, featurePath } from "../lib/features";
 import { footerLinks, type NavLink } from "../lib/nav";
-import type { Locale } from "../lib/site";
+import { routeInLocale } from "../lib/locales";
+import { APP_STORE_URL, PLAY_STORE_URL, type Locale } from "../lib/site";
 
 interface Props {
   locale: Locale;
-  /** Links the home page adds after the site's own (contributing, security, trademark). */
+  /** Extra project links on the home page (contributing, security, trademark). */
   extra?: readonly NavLink[];
+  /** Show official mobile store badges under the brand column (home page). */
+  showBadges?: boolean;
+  /** Include all 13 feature links cleanly in the Product columns (home page). */
+  showFeatures?: boolean;
+  badgeLabels?: { label: string; appStore: string; googlePlay: string };
 }
 
-const { locale, extra = [] } = Astro.props;
+const {
+  locale,
+  extra = [],
+  showBadges = false,
+  showFeatures = false,
+  badgeLabels,
+} = Astro.props;
+
 const links = footerLinks(locale);
-const local = links.filter((link) => !link.englishOnly);
-const english = links.filter((link) => link.englishOnly);
 const ui = UI[locale];
-/** A link to an English-only page, marked as English. */
-const inEnglish = (link: NavLink) => ({ href: link.href, hreflang: "en" });
+const byHref = new Map(links.map((link) => [link.href, link]));
+
+const pick = (hrefs: readonly string[]): NavLink[] => {
+  const out: NavLink[] = [];
+  for (const href of hrefs) {
+    const found =
+      byHref.get(href) ??
+      byHref.get(locale === "pt" ? `/pt${href}` : href) ??
+      links.find((l) => l.href.endsWith(href));
+    if (found && !out.includes(found)) out.push(found);
+  }
+  return out;
+};
+
+const picked = new Set<string>();
+const claim = (hrefs: readonly string[]) => {
+  const list = pick(hrefs).filter((l) => !picked.has(l.href));
+  for (const l of list) picked.add(l.href);
+  return list;
+};
+
+const productLinks = claim([
+  "/devices",
+  "/ai-apps",
+  "/ai-apps/mcp",
+  "/preventive-care",
+  "/preventive-care/portugal",
+  "/export",
+  "/compare",
+]);
+
+const resourcesLinks = claim([
+  "/learn",
+  "/tools",
+  "/tools/lab-units",
+  "/templates",
+  "/self-hosting",
+  "/changelog",
+  "/support",
+]);
+
+const companyLinks = [
+  ...links.filter((l) => !picked.has(l.href)),
+  ...extra,
+];
+
+const featureLinks: NavLink[] = showFeatures
+  ? FEATURE_SLUGS.map((slug) => ({
+      href: featurePath(locale, slug),
+      label: feature(slug).text[locale].name,
+    }))
+  : [];
+
+const localFeatureFirst = featureLinks.slice(0, 7);
+const localFeatureSecond = featureLinks.slice(7);
+
+const localProduct = productLinks.filter((l) => !l.englishOnly);
+const localResources = resourcesLinks.filter((l) => !l.englishOnly);
+const localCompany = companyLinks.filter((l) => !l.englishOnly);
+const englishOnly = links.filter((l) => l.englishOnly);
+
+const headings =
+  locale === "pt"
+    ? {
+        tagline: "Toda a sua saúde, num só lugar.",
+        features: "Funcionalidades",
+        more: "Mais registos",
+        product: "Produto",
+        resources: "Recursos",
+        company: "Projeto e legal",
+      }
+    : {
+        tagline: "All your health, in one place.",
+        features: "Features",
+        more: "More tracking",
+        product: "Product",
+        resources: "Resources",
+        company: "Project & legal",
+      };
 ---
 
-<ul class="footer-links">
+<div class:list={["footer-grid", { "footer-grid-home": showFeatures }]}>
+  <div class="footer-brand-col">
+    <a class="footer-brand" href={routeInLocale("/", locale)}>
+      <img src="/favicon.svg" alt="" width="26" height="26" />
+      <span>OpenValens</span>
+    </a>
+    <p class="footer-tagline">{headings.tagline}</p>
+    {
+      showBadges && badgeLabels && (
+        <ul class="store-badges" aria-label={badgeLabels.label}>
+          <li>
+            <a class="store-badge-link app-store" href={APP_STORE_URL}>
+              <img
+                src="/badges/app-store.svg"
+                alt={badgeLabels.appStore}
+                width="120"
+                height="40"
+              />
+            </a>
+          </li>
+          <li>
+            <a class="store-badge-link" href={PLAY_STORE_URL}>
+              <img
+                src="/badges/google-play.png"
+                alt={badgeLabels.googlePlay}
+                width="168"
+                height="65"
+              />
+            </a>
+          </li>
+        </ul>
+      )
+    }
+  </div>
+
   {
-    local.map((link) => (
-      <li>
-        <a href={link.href}>{link.label}</a>
-      </li>
-    ))
+    showFeatures && (
+      <div class="footer-col">
+        <p class="footer-col-title">{headings.features}</p>
+        <ul class="footer-col-list">
+          {localFeatureFirst.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
   }
+
   {
-    english.length === 0 &&
-      extra.map((link) => (
-        <li>
-          <a href={link.href}>{link.label}</a>
-        </li>
-      ))
+    showFeatures && (
+      <div class="footer-col">
+        <p class="footer-col-title">{headings.more}</p>
+        <ul class="footer-col-list">
+          {localFeatureSecond.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
   }
-  {english.length === 0 && <li>{ui.copyright}</li>}
-</ul>
-{
-  english.length > 0 && (
-    <ul class="footer-links footer-english" aria-label={ui.englishOnly}>
-      <li class="footer-english-label">{ui.englishOnly}:</li>
-      {english.map((link) => (
-        <li>
-          <a {...inEnglish(link)}>{link.label}</a>
-        </li>
-      ))}
-      {extra.map((link) => (
-        <li>
-          <a {...inEnglish(link)}>{link.label}</a>
-        </li>
-      ))}
-      <li>{ui.copyright}</li>
+
+  <div class="footer-col">
+    <p class="footer-col-title">{headings.product}</p>
+    <ul class="footer-col-list">
+      {
+        localProduct.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))
+      }
     </ul>
+  </div>
+
+  <div class="footer-col">
+    <p class="footer-col-title">{headings.resources}</p>
+    <ul class="footer-col-list">
+      {
+        localResources.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="footer-col">
+    <p class="footer-col-title">{headings.company}</p>
+    <ul class="footer-col-list">
+      {
+        localCompany.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+{
+  englishOnly.length > 0 && (
+    <div class="footer-en-row" aria-label={ui.englishOnly}>
+      <span class="footer-en-label">{ui.englishOnly}:</span>
+      <ul class="footer-en-list">
+        {englishOnly.map((link) => (
+          <li>
+            <a href={link.href} hreflang="en">
+              {link.label}
+            </a>
+          </li>
+        ))}
+        {extra.map((link) => (
+          <li>
+            <a href={link.href} hreflang="en">
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
+
+<div class="footer-bottom">
+  <span>{ui.copyright}</span>
+  <slot />
+</div>

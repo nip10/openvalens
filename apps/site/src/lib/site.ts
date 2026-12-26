@@ -67,7 +67,7 @@ export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com
 export const OG_IMAGE_PATH = "/og.png";
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 export const OG_IMAGE_ALT =
-  "OpenValens: Your whole health record, on your terms. Beside it, the dashboard of a synthetic demo account.";
+  "OpenValens: All your health, in one place. Beside it, the dashboard of a synthetic demo account.";
 
 /**
  * OpenValens Cloud prices, in euros with VAT included, as the home page states

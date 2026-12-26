@@ -20,6 +20,14 @@
       "date": "2026-12-19",
       "sha256": "8c2cef76aac8191ef91cd5fdf9eb41c33bb3b1d82881775a88242172d7f95f8b"
     },
+    "apps/site/src/components/home/FocusedMocks.tsx": {
+      "date": "2026-12-26",
+      "sha256": "4f720daab975d875485585340ba36f3a85c73c526e7053350ed1817eb2830edb"
+    },
+    "apps/site/src/components/home/HomeShowcase.tsx": {
+      "date": "2026-12-26",
+      "sha256": "7a7faba5f12881ad946577ef53418c7a753e380052c6c80a5661d875f1394e49"
+    },
     "apps/site/src/components/pages/ArticlePage.astro": {
       "date": "2026-12-11",
       "sha256": "31ae6717bddc4a89b8e00e865913056fbe269f12272d255cfc10b0f7f4f2e5f9"
@@ -41,16 +49,16 @@
       "sha256": "9d733a0fc5c8931ae3c5250fce4f7f5d33aa5483374d9fea289fc97388256335"
     },
     "apps/site/src/components/pages/FeaturePage.astro": {
-      "date": "2026-12-19",
-      "sha256": "e41280bfdc56266b7b96cee65968983dd9098075562ca18b259b47e6912bb352"
+      "date": "2026-12-26",
+      "sha256": "36d093f796d762c7288d9d27bba100a5d2791bda5cc4a254e698b3a267a6c89f"
     },
     "apps/site/src/components/pages/FeaturesHubPage.astro": {
-      "date": "2026-12-19",
-      "sha256": "bdc2b2ad7e91d382725d4467d0d50a01d695fd01bf8a79e0dc15e84912b82264"
+      "date": "2026-12-26",
+      "sha256": "e9ec1422d547a380c1033b82116655f5d70457d690e1e1c2c28abad590d2515b"
     },
     "apps/site/src/components/pages/HomePage.astro": {
-      "date": "2026-12-19",
-      "sha256": "c90a65dd541f91a9c1b0954d4bd924ffbbed0a5d26155e317b090bd689c607b0"
+      "date": "2026-12-26",
+      "sha256": "b548baa83a30e88c8f4ede9b34574bbd6776fb7473a289bab6e3e03a63bde511"
     },
     "apps/site/src/components/pages/LabUnitPage.astro": {
       "date": "2026-12-19",
@@ -61,16 +69,16 @@
       "sha256": "bd42071eca442beecbc093eb835b07226f41c23820d1a646080efc4fcb439f67"
     },
     "apps/site/src/components/pages/LearnArticlePage.astro": {
-      "date": "2026-12-19",
-      "sha256": "d4d98a3b706bc3b0d3dcdefcceac5f1309eef0ca741637c2b0ae9051d0401e93"
+      "date": "2026-12-26",
+      "sha256": "75c38d2e658ce28b322120d7f656f76d5bebfc0bacfd3502d0c4cb84e70a0854"
     },
     "apps/site/src/components/pages/LearnCategoryPage.astro": {
-      "date": "2026-12-19",
-      "sha256": "fb51498ceeb16fd9711544b1291c531db567648132be4cbf3073167f7849103a"
+      "date": "2026-12-26",
+      "sha256": "4d0a8dd402b96ec514c528f10a647184200c19c0e4c78c6ea232ccc72342f69d"
     },
     "apps/site/src/components/pages/LearnHubPage.astro": {
-      "date": "2026-12-19",
-      "sha256": "cb365d10a0c352f313a7d57b89ed7588dd2625b551f4ab0291b9e3d060dee19f"
+      "date": "2026-12-26",
+      "sha256": "b3b25b321bab3a8e09fe54f3318c7065f345e8881639d834fafa50b930e3d150"
     },
     "apps/site/src/components/pages/SelfHostingPage.astro": {
       "date": "2026-12-11",
