@@ -103,6 +103,87 @@ type ResponseSpec = Readonly<{
   delayMs?: number;
 }>;
 
+type TestTimers = Readonly<{
+  setTimeout: (callback: () => void, ms: number) => unknown;
+  clearTimeout: (handle: unknown) => void;
+}>;
+
+/** Deterministic virtual clock for HiChain timing tests (no wall-clock races on slow CI). */
+function createVirtualClock() {
+  let now = 0;
+  let nextId = 1;
+  const tasks = new Map<number, { at: number; callback: () => void }>();
+
+  const timers: TestTimers = {
+    setTimeout: (callback, ms) => {
+      const id = nextId++;
+      tasks.set(id, { at: now + Math.max(0, ms), callback });
+      return id;
+    },
+    clearTimeout: (handle) => {
+      tasks.delete(handle as number);
+    },
+  };
+
+  const drainMicrotasks = async () => {
+    for (let i = 0; i < 4; i += 1) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    }
+  };
+
+  const nextTask = () => {
+    let best: { id: number; at: number; callback: () => void } | null = null;
+    for (const [id, entry] of tasks) {
+      if (!best || entry.at < best.at || (entry.at === best.at && id < best.id)) {
+        best = { id, ...entry };
+      }
+    }
+    return best;
+  };
+
+  const advanceBy = async (ms: number) => {
+    const target = now + Math.max(0, ms);
+    await drainMicrotasks();
+    while (true) {
+      const next = nextTask();
+      if (!next || next.at > target) break;
+      tasks.delete(next.id);
+      now = next.at;
+      next.callback();
+      await drainMicrotasks();
+    }
+    now = target;
+  };
+
+  const runUntilSettled = async <T>(promise: Promise<T>): Promise<T> => {
+    let settled = false;
+    const tracked = promise.then(
+      (value) => {
+        settled = true;
+        return { ok: true as const, value };
+      },
+      (error: unknown) => {
+        settled = true;
+        return { ok: false as const, error };
+      },
+    );
+    await drainMicrotasks();
+    while (!settled) {
+      const next = nextTask();
+      if (!next) break;
+      tasks.delete(next.id);
+      now = next.at;
+      next.callback();
+      await drainMicrotasks();
+    }
+    const result = await tracked;
+    if (!result.ok) throw result.error;
+    return result.value;
+  };
+
+  return { timers, advanceBy, runUntilSettled };
+}
+
 type FakeOptions = Readonly<{
   crypto: HuaweiCryptoProvider;
   aes: HuaweiAesProvider;
@@ -110,6 +191,8 @@ type FakeOptions = Readonly<{
   linkParams?: HuaweiTlv;
   /** The transaction key; HiChain switches it to the packet key mid-session. */
   key?: () => Uint8Array;
+  /** Optional timers used to schedule delayed watch replies. */
+  timers?: TestTimers;
   respond: (packet: HuaweiParsedPacket, encrypted: boolean) => ResponseSpec | null;
 }>;
 
@@ -187,8 +270,12 @@ function fakeDevice(options: FakeOptions) {
       if (response) {
         const send = () =>
           emit(response.serviceId, response.commandId, response.tlv, response.encrypt ?? true);
-        if (response.delayMs) setTimeout(send, response.delayMs);
-        else send();
+        if (response.delayMs) {
+          const schedule = options.timers?.setTimeout ?? setTimeout;
+          schedule(send, response.delayMs);
+        } else {
+          send();
+        }
       }
       return {} as Characteristic;
     },
@@ -419,6 +506,8 @@ function hichainWatch(
     authDelayMs?: (attempt: number) => number | undefined;
     /** Delays every step-2 reply. */
     stepTwoDelayMs?: number;
+    /** Optional timers shared with the session for deterministic delayed replies. */
+    timers?: TestTimers;
   } = {},
 ) {
   let authRequests = 0;
@@ -566,6 +655,7 @@ function hichainWatch(
     aes,
     linkParams: HICHAIN_LINK_PARAMS,
     key: () => packetKey ?? KEY,
+    timers: options.timers,
     respond,
   });
   return {
@@ -578,13 +668,6 @@ function hichainWatch(
   };
 }
 
-/** Scales the 10 s (and 20 s) authenticate and 30 s confirm windows down 500x for tests. */
-const fastHiChainTimers = {
-  setTimeout: (callback: () => void, ms: number) =>
-    setTimeout(callback, ms >= 10_000 ? ms / 500 : ms),
-  clearTimeout: (handle: unknown) => clearTimeout(handle as ReturnType<typeof setTimeout>),
-};
-
 function storeWithToken(token: Uint8Array) {
   const store = createMemoryHuaweiHiChainStore();
   store.setAndroidId("device-1", "000102030405060708090A0B0C0D0E0F");
@@ -593,20 +676,21 @@ function storeWithToken(token: Uint8Array) {
 }
 
 test("a watch that misses one authenticate is retried, with no prompt and no re-bind", async () => {
-  const watch = hichainWatch({ silentAuthAttempts: 1 });
+  const clock = createVirtualClock();
+  const watch = hichainWatch({ silentAuthAttempts: 1, timers: clock.timers });
   const store = storeWithToken(watch.issuedToken);
   const asked: string[] = [];
   const records: Array<{ type: string }> = [];
   const session = createHuaweiSession(
     sessionOptions(watch.fake.device, {
       hichainStore: store,
-      timers: fastHiChainTimers,
+      timers: clock.timers,
       onAuthPrompt: (prompt) => asked.push(prompt),
       onRecord: (record) => records.push(record),
     }),
   );
   session.start();
-  await session.whenDone();
+  await clock.runUntilSettled(session.whenDone());
   expect(watch.authRequests()).toBe(2);
   expect(asked).toEqual([]);
   expect(watch.commands).not.toContain(0x2c);
@@ -616,23 +700,25 @@ test("a watch that misses one authenticate is retried, with no prompt and no re-
 });
 
 test("a late answer to the abandoned authenticate is skipped, even mid-retry", async () => {
-  // Attempt 1's step 1 arrives after its watchdog, while attempt 2 waits for step 2.
+  const clock = createVirtualClock();
+  // Attempt 1's step 1 arrives at 10.25 s (after its 10 s watchdog), while attempt 2 waits for step 2 (at 10.5 s, inside watchdogMs 1 s).
   const watch = hichainWatch({
-    authDelayMs: (attempt) => (attempt === 1 ? 30 : undefined),
-    stepTwoDelayMs: 60,
+    authDelayMs: (attempt) => (attempt === 1 ? 10_250 : undefined),
+    stepTwoDelayMs: 500,
+    timers: clock.timers,
   });
   const store = storeWithToken(watch.issuedToken);
   const records: Array<{ type: string }> = [];
   const session = createHuaweiSession(
     sessionOptions(watch.fake.device, {
       hichainStore: store,
-      timers: fastHiChainTimers,
+      timers: clock.timers,
       onAuthPrompt: () => undefined,
       onRecord: (record) => records.push(record),
     }),
   );
   session.start();
-  await session.whenDone();
+  await clock.runUntilSettled(session.whenDone());
   expect(watch.authRequests()).toBe(2);
   expect(watch.commands).not.toContain(0x2c);
   expect(records.map((record) => record.type)).toEqual(["steps", "heart_rate", "sleep_session"]);
@@ -640,20 +726,21 @@ test("a late answer to the abandoned authenticate is skipped, even mid-retry", a
 });
 
 test("a reset watch that ignores the stored token is re-bound in the same sync", async () => {
-  const watch = hichainWatch({ forgotten: true });
+  const clock = createVirtualClock();
+  const watch = hichainWatch({ forgotten: true, timers: clock.timers });
   const store = storeWithToken(new Uint8Array(32).fill(7));
   const asked: string[] = [];
   const records: Array<{ type: string }> = [];
   const session = createHuaweiSession(
     sessionOptions(watch.fake.device, {
       hichainStore: store,
-      timers: fastHiChainTimers,
+      timers: clock.timers,
       onAuthPrompt: (prompt) => asked.push(prompt),
       onRecord: (record) => records.push(record),
     }),
   );
   session.start();
-  await session.whenDone();
+  await clock.runUntilSettled(session.whenDone());
   // Two silent authenticates, then PIN + bind (one prompt) + authenticate.
   expect(watch.authRequests()).toBe(3);
   expect(asked).toEqual(["confirm_on_watch"]);
@@ -665,20 +752,24 @@ test("a reset watch that ignores the stored token is re-bound in the same sync",
 });
 
 test("a late answer that lands while the retry waits for its own step 1 is skipped", async () => {
-  // Watchdogs (scaled): attempt 1 20 ms, attempt 2 40 ms. Reply 1 at 30 ms, reply 2 at 35 ms.
-  const watch = hichainWatch({ authDelayMs: (attempt) => (attempt === 1 ? 30 : 15) });
+  const clock = createVirtualClock();
+  // Watchdogs: attempt 1 at 10 s, attempt 2 at 30 s. Reply 1 at 15 s, reply 2 at 17.5 s (10 s + 7.5 s).
+  const watch = hichainWatch({
+    authDelayMs: (attempt) => (attempt === 1 ? 15_000 : 7_500),
+    timers: clock.timers,
+  });
   const store = storeWithToken(watch.issuedToken);
   const records: Array<{ type: string }> = [];
   const session = createHuaweiSession(
     sessionOptions(watch.fake.device, {
       hichainStore: store,
-      timers: fastHiChainTimers,
+      timers: clock.timers,
       onAuthPrompt: () => undefined,
       onRecord: (record) => records.push(record),
     }),
   );
   session.start();
-  await session.whenDone();
+  await clock.runUntilSettled(session.whenDone());
   expect(watch.authRequests()).toBe(2);
   expect(watch.commands).not.toContain(0x2c);
   expect(records.map((record) => record.type)).toEqual(["steps", "heart_rate", "sleep_session"]);
@@ -686,85 +777,99 @@ test("a late answer that lands while the retry waits for its own step 1 is skipp
 });
 
 test("a slow watch whose late answer proves the token is not re-bound", async () => {
-  // Reply 1 lands during attempt 2; reply 2 comes after attempt 2's watchdog.
-  const watch = hichainWatch({ authDelayMs: (attempt) => (attempt === 1 ? 25 : 200) });
+  const clock = createVirtualClock();
+  // Reply 1 lands at 12.5 s (during attempt 2); reply 2 comes at 110 s (after attempt 2's 20 s watchdog).
+  const watch = hichainWatch({
+    authDelayMs: (attempt) => (attempt === 1 ? 12_500 : 100_000),
+    timers: clock.timers,
+  });
   const store = storeWithToken(watch.issuedToken);
   const asked: string[] = [];
   const session = createHuaweiSession(
     sessionOptions(watch.fake.device, {
       hichainStore: store,
-      timers: fastHiChainTimers,
+      timers: clock.timers,
       onAuthPrompt: (prompt) => asked.push(prompt),
     }),
   );
   session.start();
-  await expect(session.whenDone()).rejects.toThrow("HUAWEI_HICHAIN_AUTH_TIMEOUT");
+  await expect(clock.runUntilSettled(session.whenDone())).rejects.toThrow(
+    "HUAWEI_HICHAIN_AUTH_TIMEOUT",
+  );
   expect(asked).toEqual([]);
   expect(watch.commands).not.toContain(0x2c);
   expect(huaweiHexUpper(store.getAuthToken("device-1")!)).toBe(huaweiHexUpper(watch.issuedToken));
 });
 
 test("a reset watch whose re-bind is not confirmed keeps the old token", async () => {
-  const watch = hichainWatch({ forgotten: true, silentConfirm: true });
+  const clock = createVirtualClock();
+  const watch = hichainWatch({ forgotten: true, silentConfirm: true, timers: clock.timers });
   const token = new Uint8Array(32).fill(7);
   const store = storeWithToken(token);
   const asked: string[] = [];
   const session = createHuaweiSession(
     sessionOptions(watch.fake.device, {
       hichainStore: store,
-      timers: fastHiChainTimers,
+      timers: clock.timers,
       onAuthPrompt: (prompt) => asked.push(prompt),
     }),
   );
   session.start();
-  await expect(session.whenDone()).rejects.toThrow("HUAWEI_HICHAIN_CONFIRM_TIMEOUT");
+  await expect(clock.runUntilSettled(session.whenDone())).rejects.toThrow(
+    "HUAWEI_HICHAIN_CONFIRM_TIMEOUT",
+  );
   expect(asked).toEqual(["confirm_on_watch"]);
   expect(store.getAuthToken("device-1")).toEqual(token);
 });
 
 test("closing the session during the authenticate retries stops all writes", async () => {
-  const watch = hichainWatch({ forgotten: true });
+  const clock = createVirtualClock();
+  const watch = hichainWatch({ forgotten: true, timers: clock.timers });
   const session = createHuaweiSession(
     sessionOptions(watch.fake.device, {
       hichainStore: storeWithToken(new Uint8Array(32).fill(7)),
-      timers: fastHiChainTimers,
+      timers: clock.timers,
       onAuthPrompt: () => undefined,
     }),
   );
   session.start();
-  await new Promise((resolve) => setTimeout(resolve, 30));
+  await clock.advanceBy(15_000);
   expect(watch.authRequests()).toBe(2);
   await session.close();
   const written = watch.fake.writes.length;
-  await new Promise((resolve) => setTimeout(resolve, 120));
+  await clock.advanceBy(60_000);
   expect(watch.fake.writes.length).toBe(written);
   expect(watch.commands).not.toContain(0x2c);
   await session.whenDone();
 });
 
 test("without a prompt handler a silent watch fails typed and keeps its token", async () => {
-  const watch = hichainWatch({ forgotten: true });
+  const clock = createVirtualClock();
+  const watch = hichainWatch({ forgotten: true, timers: clock.timers });
   const token = new Uint8Array(32).fill(7);
   const store = storeWithToken(token);
   const session = createHuaweiSession(
-    sessionOptions(watch.fake.device, { hichainStore: store, timers: fastHiChainTimers }),
+    sessionOptions(watch.fake.device, { hichainStore: store, timers: clock.timers }),
   );
   session.start();
-  await expect(session.whenDone()).rejects.toThrow("HUAWEI_HICHAIN_AUTH_TIMEOUT");
+  await expect(clock.runUntilSettled(session.whenDone())).rejects.toThrow(
+    "HUAWEI_HICHAIN_AUTH_TIMEOUT",
+  );
   expect(watch.authRequests()).toBe(2);
   expect(watch.commands).not.toContain(0x2c);
   expect(store.getAuthToken("device-1")).toEqual(token);
 });
 
 test("a silent watch that also ignores the PIN request keeps its token", async () => {
-  const watch = hichainWatch({ forgotten: true });
+  const clock = createVirtualClock();
+  const watch = hichainWatch({ forgotten: true, timers: clock.timers });
   const token = new Uint8Array(32).fill(7);
   const store = storeWithToken(token);
   const session = createHuaweiSession(
     sessionOptions(watch.fake.device, {
       hichainStore: store,
-      timers: fastHiChainTimers,
-      watchdogMs: 30,
+      timers: clock.timers,
+      watchdogMs: 5_000,
       onAuthPrompt: () => undefined,
       // Drop the PIN reply: the watch is out of reach, not reset.
       device: {
@@ -783,7 +888,7 @@ test("a silent watch that also ignores the PIN request keeps its token", async (
     }),
   );
   session.start();
-  await expect(session.whenDone()).rejects.toThrow("HUAWEI_REQUEST_TIMEOUT");
+  await expect(clock.runUntilSettled(session.whenDone())).rejects.toThrow("HUAWEI_REQUEST_TIMEOUT");
   expect(store.getAuthToken("device-1")).toEqual(token);
 });
 
@@ -847,19 +952,18 @@ test("a stale HiChain token asks for a re-pair and is forgotten", async () => {
 });
 
 test("a bind the user never confirms times out with a typed error", async () => {
-  const watch = hichainWatch({ silentConfirm: true });
+  const clock = createVirtualClock();
+  const watch = hichainWatch({ silentConfirm: true, timers: clock.timers });
   const session = createHuaweiSession(
     sessionOptions(watch.fake.device, {
       hichainStore: createMemoryHuaweiHiChainStore(),
-      // The 30 s confirm window, shortened for the test.
-      timers: {
-        setTimeout: (callback, ms) => setTimeout(callback, ms >= 30_000 ? 20 : ms),
-        clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
-      },
+      timers: clock.timers,
     }),
   );
   session.start();
-  await expect(session.whenDone()).rejects.toThrow("HUAWEI_HICHAIN_CONFIRM_TIMEOUT");
+  await expect(clock.runUntilSettled(session.whenDone())).rejects.toThrow(
+    "HUAWEI_HICHAIN_CONFIRM_TIMEOUT",
+  );
 });
 
 /**
