@@ -58,7 +58,13 @@ const fetchMock: typeof fetch = Object.assign(
 );
 let analytics = createAnalyticsService(
   db,
-  { enabled: true, projectToken: "test-project", ipCaptureDisabled: true },
+  {
+    enabled: true,
+    projectToken: "test-project",
+    ipCaptureDisabled: true,
+    defaultEnabled: false,
+    idKey: "test-id-key",
+  },
   fetchMock,
 );
 
@@ -130,7 +136,13 @@ describe.skipIf(!url)("analytics consent over RPC and PostgreSQL", () => {
     fetchHandler = async () => new Response('{"status":"ok"}');
     analytics = createAnalyticsService(
       db,
-      { enabled: true, projectToken: "test-project", ipCaptureDisabled: true },
+      {
+        enabled: true,
+        projectToken: "test-project",
+        ipCaptureDisabled: true,
+        defaultEnabled: false,
+        idKey: "test-id-key",
+      },
       fetchMock,
     );
   });

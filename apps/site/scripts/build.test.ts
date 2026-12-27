@@ -2514,21 +2514,27 @@ describe("/compare pages (#589)", () => {
 describe("health export viewer (#596)", () => {
   const page = "tools/health-export-viewer.html";
 
-  test("only the viewer's page allows WebAssembly; no page allows connections", async () => {
+  test("only the viewer's page allows WebAssembly and refuses every connection", async () => {
     for (const built of await builtPages(outDir)) {
       const csp = /<meta http-equiv="content-security-policy" content="([^"]+)"/.exec(
         built.html,
       )![1]!;
-      expect(csp).toContain("connect-src 'none'");
+      expect({ file: built.file, connect: /connect-src [^;]+/.exec(csp)?.[0] }).toEqual({
+        file: built.file,
+        connect: built.file === page ? "connect-src 'none'" : "connect-src 'self'",
+      });
+      expect({ file: built.file, analytics: built.html.includes("/_astro/Analytics") }).toEqual({
+        file: built.file,
+        analytics: built.file !== page,
+      });
       expect({ file: built.file, wasm: csp.includes("'wasm-unsafe-eval'") }).toEqual({
         file: built.file,
         wasm: built.file === page,
       });
     }
-    // A worker follows the header policy, not the page's <meta>: no connections there either.
+    // The header is the union of the pages; nginx narrows it for the worker (tested below).
     const headers = await readFile(join(outDir, "_headers"), "utf8");
-    expect(headers).toContain("connect-src 'none'");
-    expect(headers).not.toMatch(/connect-src[^;]*'self'/);
+    expect(headers).toContain("connect-src 'self';");
   });
 
   test("the page states what the tool does, honestly, as text and JSON-LD", async () => {
@@ -3568,6 +3574,8 @@ describe.skipIf(!hasDocker)("nginx serves the agent files (#592, #594)", () => {
       "127.0.0.1::80",
       "-e",
       "SITE_APP_URL=https://app.openvalens.com",
+      "-e",
+      "NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1",
       "-v",
       `${outDir}:/usr/share/nginx/html:ro`,
       "-v",
@@ -3606,6 +3614,30 @@ describe.skipIf(!hasDocker)("nginx serves the agent files (#592, #594)", () => {
       headers: { Host: "openvalens.test", ...(accept ? { Accept: accept } : {}) },
     });
   const built = (file: string) => readFile(join(outDir, file), "utf8");
+
+  test("the viewer's worker may not connect anywhere; other bundles keep the site's policy", async () => {
+    const bundles = await readdir(join(outDir, "_astro"));
+    const worker = bundles.find((name) => name.startsWith("worker-"));
+    const other = bundles.find((name) => name.startsWith("Analytics"));
+    expect({ worker: Boolean(worker), other: Boolean(other) }).toEqual({
+      worker: true,
+      other: true,
+    });
+    const strict = await get(`/_astro/${worker}`);
+    expect(strict.status).toBe(200);
+    expect(strict.headers.get("content-security-policy")).toEndWith("connect-src 'none'");
+    expect(strict.headers.get("cache-control")).toContain("immutable");
+    const usual = await get(`/_astro/${other}`);
+    expect(usual.headers.get("content-security-policy")).not.toContain("connect-src 'none'");
+  });
+
+  test("/relay passes on event delivery only", async () => {
+    // GET is refused before anything is sent upstream.
+    expect((await get("/relay/e/")).status).toBe(403);
+    for (const path of ["/relay/array/x/config", "/relay/api/projects", "/relay/static/array.js"]) {
+      expect({ path, status: (await get(path)).status }).toEqual({ path, status: 404 });
+    }
+  });
 
   test("/llms.txt and /llms-full.txt are plain text", async () => {
     for (const file of ["llms.txt", "llms-full.txt"]) {

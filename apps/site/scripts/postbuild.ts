@@ -130,8 +130,9 @@ export function renderSitemap(entries: readonly SitemapEntry[]): string {
 
 /**
  * The CSP header: the `<meta>` policy every page shares, with the union of the
- * pages' script and style sources, plus `frame-ancestors`, which only works as
- * a header.
+ * pages' script, style and connection sources, plus `frame-ancestors`, which
+ * only works as a header. Each page's own `<meta>` still applies, so the health
+ * export viewer keeps its `connect-src 'none'`.
  */
 export function headerCsp(pages: readonly BuiltPage[]): string {
   const merged = new Map<string, string[]>();
@@ -142,6 +143,15 @@ export function headerCsp(pages: readonly BuiltPage[]): string {
       const existing = merged.get(name) ?? [];
       for (const source of sources) if (!existing.includes(source)) existing.push(source);
       merged.set(name, existing);
+    }
+  }
+  // `'none'` means nothing beside another source: a page that may connect wins here.
+  for (const [name, sources] of merged) {
+    if (sources.length > 1) {
+      merged.set(
+        name,
+        sources.filter((source) => source !== "'none'"),
+      );
     }
   }
   merged.set("frame-ancestors", ["'none'"]);

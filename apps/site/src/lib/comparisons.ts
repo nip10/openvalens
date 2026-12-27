@@ -516,7 +516,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
       "Custom trackers (a number, a 1–5 scale, yes/no or a duration) sit next to labs, clinical records, food, sleep and workouts.",
       "A web app as well as iPhone and Android apps.",
       OPEN_SOURCE,
-      "No tracking or advertising SDKs in the apps; Cloud analytics stay off until you turn them on.",
+      "No tracking or advertising SDKs in the apps; Cloud counts a few general usage events, never health data, and you can turn that off.",
       "Supported wearables sync straight over Bluetooth, without the maker's app or account.",
     ],
     switching: {

@@ -9,6 +9,19 @@ export const approvedAnalyticsEventSchema = z.enum(["preferences_opened"]);
 
 export type ApprovedAnalyticsEvent = z.infer<typeof approvedAnalyticsEventSchema>;
 
+/**
+ * Events the server records itself. General milestones only: never a health
+ * feature's name, which would say something about the person's health.
+ */
+export type ServerAnalyticsEvent =
+  | "signed_up"
+  | "onboarding_completed"
+  | "user_active"
+  | "subscription_started";
+
+/** The kind of client a request came from; nothing finer (no version, model or OS release). */
+export type AnalyticsPlatform = "web" | "ios" | "android";
+
 export const analyticsPreferenceSchema = z.strictObject({
   enabled: z.boolean(),
   available: z.boolean(),
@@ -23,5 +36,9 @@ export type AnalyticsService = {
     userId: string,
     enabled: boolean,
   ): Promise<{ enabled: boolean; available: boolean }>;
-  capture(userId: string, event: ApprovedAnalyticsEvent): Promise<boolean>;
+  capture(
+    userId: string,
+    event: ApprovedAnalyticsEvent | ServerAnalyticsEvent,
+    details?: { platform?: AnalyticsPlatform; at?: Date },
+  ): Promise<boolean>;
 };

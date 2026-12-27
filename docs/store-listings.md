@@ -108,16 +108,16 @@ Both forms only ask about what we collect. The source is the data map in
 | Notes and AI assistant conversations                                                                                                                                                                                                                                  | No        | App functionality | Yes                  |
 | Push token                                                                                                                                                                                                                                                            | No        | Notifications     | Yes                  |
 | Crash reports (Sentry, scrubbed of health data, only if `EXPO_PUBLIC_SENTRY_DSN` is set in the store build)                                                                                                                                                           | Yes       | App functionality | No                   |
-| Product interaction: opt-in usage analytics (Settings › Share optional usage analytics), sent by the server to PostHog EU with a one-time random id                                                                                                                   | No        | Analytics         | No                   |
+| Product interaction: usage analytics, on unless turned off (Settings › Share usage analytics), sent by the server to PostHog EU with a stable pseudonymous id                                                                                                         | Yes       | Analytics         | No                   |
 
 Not collected: location, contacts, browsing or search history, advertising
 identifiers, audio, purchases. Camera frames used for barcode scanning are not
 kept.
 
-Usage analytics is opt-in and off by default, but both stores count optional
-collection, so it is declared on both forms: Apple **Usage Data › Product
-Interaction** (Analytics, not linked, no tracking) and Google **App activity ›
-App interactions** (optional, Analytics; already declared in Play Console).
+Usage analytics is on in Cloud unless the person turns it off, and carries a
+stable id our server can trace back to the account, so it is declared on both
+forms: Apple **Usage Data › Product Interaction** (Analytics, **linked**, no
+tracking) and Google **App activity › App interactions** (optional, Analytics).
 
 ### Apple: App Store Connect › App Privacy
 
@@ -134,7 +134,7 @@ App interactions** (optional, Analytics; already declared in Play Console).
 | User Content     | Other User Content  | App Functionality | Yes            | No       |
 | Identifiers      | User ID             | App Functionality | Yes            | No       |
 | Diagnostics      | Crash Data          | App Functionality | No             | No       |
-| Usage Data       | Product Interaction | Analytics         | No             | No       |
+| Usage Data       | Product Interaction | Analytics         | Yes            | No       |
 
 `[CONFIRM]` **Sensitive Info:** nutrition declarations include "pregnant or
 breastfeeding", and preventive care keeps family history. Apple lists

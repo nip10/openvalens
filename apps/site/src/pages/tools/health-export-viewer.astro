@@ -4,8 +4,8 @@
  * Health Connect's ZIP, read in a Web Worker on the visitor's device. The
  * page text is static for crawlers; the viewer is a React island.
  *
- * CSP: like every page, no connections at all (`connect-src 'none'`, site.ts).
- * This page alone adds `'wasm-unsafe-eval'` to `script-src`, for the SQLite
+ * CSP: no connections at all (`offline`, `connect-src 'none'`), so no analytics
+ * on this page. This page alone adds `'wasm-unsafe-eval'` to `script-src`, for the SQLite
  * reader that opens Health Connect's database (sql.js, WebAssembly).
  */
 import HealthExportViewer from "../../components/HealthExportViewer";
@@ -27,6 +27,7 @@ const guide = (slug: "apple-health" | "health-connect") => `/export/${slug}`;
 ---
 
 <BaseLayout
+  offline
   title="Apple Health and Health Connect export viewer · OpenValens"
   description={DESCRIPTION}
   ogTitle="Free Apple Health and Health Connect export viewer"

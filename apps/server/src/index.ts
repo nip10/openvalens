@@ -41,6 +41,7 @@ import { registerBillingWebhookRoute } from "./billing-webhook-route";
 import { sampleFrameDir } from "@openvalens/exercise-catalog/sample";
 import { registerExerciseCatalogAssetRoute } from "./exercise-catalog-asset-route";
 import { scheduleExerciseCatalogBootstrap } from "./services/exercise-catalog-bootstrap";
+import { createActivityAnalytics } from "./services/activity-analytics";
 import { createContext } from "./context";
 import { isDemoUser, DEMO_READ_ONLY_MESSAGE } from "@openvalens/auth/demo";
 import { reportError } from "./error-reporting";
@@ -56,6 +57,7 @@ import { openAuthorizedExportArchive } from "./data-export-download";
 import {
   aiAppsHttp,
   aiAppsService,
+  analyticsService,
   auth,
   db,
   deploymentConfig,
@@ -94,6 +96,7 @@ if (deploymentConfig.mode === "cloud") {
 // `(correlationId, origin)`. Browsers retry aggressively; the first 60/min per
 // key are still recorded. TODO(#127-rate-limit): swap for Redis when the sink
 // is multi-replica.
+const recordActivity = createActivityAnalytics(analyticsService);
 const cspReportRateLimiter = new InMemoryRateLimiter({ limitPerMinute: 60 });
 
 /**
@@ -528,6 +531,14 @@ export const rpcHandler = new RPCHandler(appRouter, {
 
 app.use("/*", async (c, next) => {
   const context = await createContext({ context: c });
+  if (context.session?.user) {
+    recordActivity({
+      userId: context.session.user.id,
+      accountCreatedAt: new Date(context.session.user.createdAt),
+      excluded: Boolean(context.isDemo || context.session.session.impersonatedBy),
+      userAgent: c.req.header("user-agent"),
+    });
+  }
 
   const rpcResult = await rpcHandler.handle(c.req.raw, {
     prefix: "/rpc",

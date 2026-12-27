@@ -20,7 +20,7 @@ readiness probe (Issue #57).
 | `oidc`       | One generic OIDC provider (local accounts stay)                           | `off` — local accounts only     | `OIDC_*` env (Issue #65)                                        | Implemented |
 | `wearables`  | Phone-first ingestion; Oura, Whoop, Polar, Withings, Google Health        | Phone-first, no vendor          | Per-vendor env (Issue #60)                                      | Implemented |
 | Errors       | Sentry (server, web, JS-only mobile), PHI-scrubbed (#54)                  | `off` — nothing is sent         | `SENTRY_DSN` (+ `VITE_SENTRY_DSN`, `EXPO_PUBLIC_SENTRY_DSN`)    | Implemented |
-| Analytics    | PostHog, consent-gated (#53)                                              | `off`                           | `ANALYTICS_ENABLED` + token                                     | Implemented |
+| Analytics    | PostHog, opt-out in Cloud, opt-in self-hosted (#53)                       | `off`                           | `ANALYTICS_ENABLED` + token                                     | Implemented |
 | Billing      | Stripe (Checkout, Customer Portal, webhooks; [billing](billing.md), #297) | Not loaded (self-host)          | `DEPLOYMENT_MODE=cloud` + `STRIPE_*`                            | Implemented |
 
 See [AI providers](ai-providers.md) for AI provider selection and the

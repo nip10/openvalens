@@ -2795,8 +2795,8 @@ msgid "AI usage"
 msgstr "AI usage"
 
 #: packages/api/src/presenters/onboarding.ts
-msgid "AI, reminders and usage analytics. All off until you turn them on."
-msgstr "AI, reminders and usage analytics. All off until you turn them on."
+msgid "AI, reminders and usage analytics. You choose what is on."
+msgstr "AI, reminders and usage analytics. You choose what is on."
 
 #: packages/api/src/presenters/lab-marker-catalog.ts
 msgctxt "lab marker"
@@ -2860,11 +2860,6 @@ msgstr "All nights"
 #: packages/api/src/presenters/nutrition-diary.ts
 msgid "All nutrients"
 msgstr "All nutrients"
-
-#: apps/native/components/onboarding/steps.tsx
-#: apps/web/src/components/onboarding/setup-steps.tsx
-msgid "All off unless you turn them on. Your records stay on your server either way."
-msgstr "All off unless you turn them on. Your records stay on your server either way."
 
 #: apps/native/app/(drawer)/profile.tsx
 #: apps/web/src/routes/_auth/profile.tsx
@@ -4201,6 +4196,11 @@ msgstr "Change the amount or the time, then save."
 #: apps/web/src/components/recipe-draft-editor.tsx
 msgid "Change the paste, then explicitly create a replacement draft."
 msgstr "Change the paste, then explicitly create a replacement draft."
+
+#: apps/native/components/onboarding/steps.tsx
+#: apps/web/src/components/onboarding/setup-steps.tsx
+msgid "Change these now or later in Settings. Your records stay on your server either way."
+msgstr "Change these now or later in Settings. Your records stay on your server either way."
 
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 msgid "Change to {amount}"
@@ -14912,13 +14912,6 @@ msgstr "Optional answers only you can see."
 msgid "Optional descriptions of how your recorded meals line up in time with recorded sleep and workouts. This reads across those logs only when you turn it on. It does not establish a cause or provide health advice. You can turn it off here without changing either log."
 msgstr "Optional descriptions of how your recorded meals line up in time with recorded sleep and workouts. This reads across those logs only when you turn it on. It does not establish a cause or provide health advice. You can turn it off here without changing either log."
 
-#. safety
-#. safety
-#: apps/native/components/analytics-consent-section.tsx
-#: apps/web/src/components/analytics-consent-section.tsx
-msgid "Optional usage analytics via PostHog EU. Sends approved settings-action names and a new random event ID for each event; events are not linked to your account, device, session, or workspace. No health records or free text are sent. PostHog retains events and their IDs and sees our server’s network IP, not your forwarded IP. Turning this off stops new sends; already-sent events cannot be recalled."
-msgstr "Optional usage analytics via PostHog EU. Sends approved settings-action names and a new random event ID for each event; events are not linked to your account, device, session, or workspace. No health records or free text are sent. PostHog retains events and their IDs and sees our server’s network IP, not your forwarded IP. Turning this off stops new sends; already-sent events cannot be recalled."
-
 #: apps/native/components/get-started-card.tsx
 msgid "Optional. Shown beside your daily totals."
 msgstr "Optional. Shown beside your daily totals."
@@ -18267,6 +18260,13 @@ msgstr "Sending saved minutes…"
 msgid "Sending…"
 msgstr "Sending…"
 
+#. safety
+#. safety
+#: apps/native/components/analytics-consent-section.tsx
+#: apps/web/src/components/analytics-consent-section.tsx
+msgid "Sends a few general events to PostHog in the EU: that you signed up, finished setting up, used OpenValens that day, opened this setting or started a subscription, and whether it was on the web, iPhone or Android. They carry a scrambled ID made from your account, which PostHog cannot trace back to you. No health records, feature names or free text are sent. On OpenValens Cloud this is on unless you turn it off; on a self-hosted server it is off unless you turn it on. Turning it off stops new events; already-sent events stay with PostHog until they expire."
+msgstr "Sends a few general events to PostHog in the EU: that you signed up, finished setting up, used OpenValens that day, opened this setting or started a subscription, and whether it was on the web, iPhone or Android. They carry a scrambled ID made from your account, which PostHog cannot trace back to you. No health records, feature names or free text are sent. On OpenValens Cloud this is on unless you turn it off; on a self-hosted server it is off unless you turn it on. Turning it off stops new events; already-sent events stay with PostHog until they expire."
+
 #: apps/native/app/(drawer)/admin/settings.tsx
 #: apps/web/src/components/admin-settings-view.tsx
 msgid "Sensitive"
@@ -18505,17 +18505,17 @@ msgstr "Sex for reference tables is not available: {reason, select, not_provided
 msgid "Sex: {decline}"
 msgstr "Sex: {decline}"
 
+#: apps/web/src/routes/_auth/sharing.tsx
+msgid "Share this health record with family or a coach."
+msgstr "Share this health record with family or a coach."
+
 #. safety
 #. safety
 #. safety
 #: apps/native/components/analytics-consent-section.tsx
 #: apps/web/src/components/analytics-consent-section.tsx
-msgid "Share optional usage analytics"
-msgstr "Share optional usage analytics"
-
-#: apps/web/src/routes/_auth/sharing.tsx
-msgid "Share this health record with family or a coach."
-msgstr "Share this health record with family or a coach."
+msgid "Share usage analytics"
+msgstr "Share usage analytics"
 
 #: apps/native/components/trackers/tracker-editor.tsx
 #: apps/web/src/components/trackers/tracker-editor.tsx
@@ -18566,8 +18566,8 @@ msgstr "Sharing"
 #. safety
 #: apps/native/components/analytics-consent-section.tsx
 #: apps/web/src/components/analytics-consent-section.tsx
-msgid "Sharing is off unless you explicitly opt in."
-msgstr "Sharing is off unless you explicitly opt in."
+msgid "Sharing is off."
+msgstr "Sharing is off."
 
 #. safety
 #. safety

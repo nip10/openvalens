@@ -15,7 +15,7 @@ import SiteHeader from "../components/SiteHeader.astro";
     <article class="prose">
       <p class="eyebrow">Legal</p>
       <h1>Subprocessors</h1>
-      <p class="meta">Last updated 21 December 2026</p>
+      <p class="meta">Last updated 27 December 2026</p>
       <p>
         These are the service providers that process personal data for OpenValens Cloud on our
         behalf, as described in the <a href="/privacy">privacy policy</a>. Each one works under a
@@ -139,11 +139,15 @@ import SiteHeader from "../components/SiteHeader.astro";
             <tr>
               <td>PostHog, Inc. (USA)</td>
               <td>
-                Usage analytics, only after you turn on Settings › Share optional usage analytics
+                Usage analytics, unless you turn off Settings › Share usage analytics, and visits to
+                openvalens.com
               </td>
               <td>
-                The name of an approved action and a new random id for each event, not linked to
-                you; no health data. Our server's IP address is seen in transit and discarded
+                Cloud: general events (such as signing up or using the app on a given day), web, iPhone
+                or Android, and a scrambled id made from the account; our server's IP address is seen
+                in transit and discarded. Website: page views and link clicks, the referring site and
+                basic browser details; the visitor's IP address is used to count visitors, then
+                discarded. No health data
               </td>
               <td>EU cloud in Frankfurt, Germany; PostHog is a US company</td>
               <td>Standard Contractual Clauses for any access from outside the EU</td>

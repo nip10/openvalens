@@ -15,9 +15,9 @@ export const SIGN_IN_URL = `${APP_URL}/login`;
 
 /**
  * Where a call to action sits on the site, sent to the app as `?src=site-<section>`
- * (#584). The landing site sends `Referrer-Policy: no-referrer` and runs no
- * analytics, so this static parameter is how the app's consent-gated analytics
- * can tell which link a sign-up came from. It names a place on the page only:
+ * (#584). The landing site sends `Referrer-Policy: no-referrer`, so this static
+ * parameter is how the access-log counts and `cta_clicked` (docs/analytics.md)
+ * tell which link a sign-up came from. It names a place on the page only:
  * never a person, a health detail or free text.
  */
 export type CtaSection =
@@ -86,6 +86,15 @@ export const PRICE_CURRENCY = "EUR";
 export const INDEXNOW_KEY = "7fdd063fd999ac84e52b7e5d101ebf00";
 
 /**
+ * The website's own analytics (docs/analytics.md). The project token is public:
+ * it can only add events, and every visitor's browser gets it. It is written here
+ * rather than read from a build variable, so an image cannot be built without it.
+ */
+export const ANALYTICS_PROJECT_TOKEN = "phc_rh35fmRGsRiCAc6W32mWvbEBVq7sHmc9BMr834c6ef7M";
+export const ANALYTICS_HOST = "openvalens.com";
+export const ANALYTICS_RELAY_PATH = "/relay";
+
+/**
  * Locales the site is built in; English is unprefixed, pt-PT lives under `/pt/`
  * (#595). `hreflang` is also the `<html lang>`, `intl` the `Intl` locale for
  * dates and numbers and `og` the Open Graph `og:locale`.
@@ -108,16 +117,16 @@ export function siteUrl(path: string): string {
  * (`astro.config.ts`). `frame-ancestors` only works as a header, so
  * `scripts/postbuild.ts` adds it to `_headers`.
  *
- * `connect-src 'none'`: no page fetches anything, and the health export
- * viewer (#596) promises that the file never leaves the device. A Web
- * Worker's CSP comes from the response header of its script, not from the
- * page's `<meta>`, so only a site-wide `'none'` also binds the viewer's worker.
+ * `connect-src` is added per page by `BaseLayout.astro`: `'self'` for the
+ * site's analytics, or `'none'` on the health export viewer (#596), which
+ * promises that the file never leaves the device. A Web Worker's CSP comes from
+ * the response header of its script, not from the page's `<meta>`, so nginx
+ * serves the viewer's worker with `connect-src 'none'` too.
  */
 export const CSP_DIRECTIVES = [
   "default-src 'none'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
 ] as const;

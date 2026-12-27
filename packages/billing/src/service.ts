@@ -199,6 +199,8 @@ export type BillingServiceDeps = {
   pastDueGraceDays?: number;
   /** #298 — `CLOUD_ENDED_RETENTION_MONTHS` / `_DRY_RUN`; off by default. */
   retention?: RetentionConfig;
+  /** Told once a person's first paid plan is saved; must not throw. */
+  onSubscriptionStarted?: (userId: string) => void;
 };
 
 /** Stripe events this service acts on; anything else is acknowledged and ignored. */
@@ -648,6 +650,7 @@ export function createBillingService(deps: BillingServiceDeps): BillingService {
     type Applied = {
       outcome: "applied" | "duplicate" | "unknown_customer";
       userId?: string;
+      started?: boolean;
       emails: BillingEmailKind[];
     };
     const applied: Applied = await db.transaction(async (tx): Promise<Applied> => {
@@ -693,11 +696,14 @@ export function createBillingService(deps: BillingServiceDeps): BillingService {
         emails.push("payment_failed");
       }
       if (next.status === "canceled" && before !== "canceled") emails.push("subscription_canceled");
-      return { outcome: "applied", userId: row.user_id, emails };
+      // Trials that carry on in Stripe count when the plan is chosen, not when it first bills.
+      const started = row.stripe_subscription_id === null && next.stripeSubscriptionId !== null;
+      return { outcome: "applied", userId: row.user_id, started, emails };
     });
 
     logger.info("billing.webhook.processed", { eventType: event.type, outcome: applied.outcome });
     if (applied.userId) {
+      if (applied.started) deps.onSubscriptionStarted?.(applied.userId);
       for (const kind of applied.emails) await sendBillingEmail(applied.userId, kind);
     }
     return { status: 200, outcome: applied.outcome };

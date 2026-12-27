@@ -488,7 +488,7 @@ export function GoalStep({
   );
 }
 
-/** AI, daily reminders and usage analytics: the existing switches, all off by default. */
+/** AI, daily reminders and usage analytics: the existing switches. Analytics starts on in Cloud. */
 export function PrivacyStep({ onDone, onBack, doneLabel }: SetupStepProps) {
   const { i18n } = useLingui();
   const titleId = useId();
@@ -497,7 +497,9 @@ export function PrivacyStep({ onDone, onBack, doneLabel }: SetupStepProps) {
       titleId={titleId}
       title={<Trans>Your privacy choices</Trans>}
       description={
-        <Trans>All off unless you turn them on. Your records stay on your server either way.</Trans>
+        <Trans>
+          Change these now or later in Settings. Your records stay on your server either way.
+        </Trans>
       }
       continueLabel={doneLabel ? i18n._(doneLabel) : <Trans>Done</Trans>}
       onContinue={onDone}

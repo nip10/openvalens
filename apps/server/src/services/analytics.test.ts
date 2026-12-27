@@ -63,7 +63,16 @@ function stubFetch(
   return Object.assign(handler, { preconnect: () => {} });
 }
 
-const config = { enabled: true, projectToken: "test-project-token", ipCaptureDisabled: true };
+/** A self-hosted server: off until the person turns it on. */
+const config = {
+  enabled: true,
+  projectToken: "test-project-token",
+  ipCaptureDisabled: true,
+  defaultEnabled: false,
+  idKey: "test-id-key",
+};
+/** Cloud: on until the person turns it off. */
+const cloudConfig = { ...config, defaultEnabled: true };
 
 describe("analytics service consent persistence", () => {
   test("defaults consent to false and reports a failed preference read", async () => {
@@ -81,6 +90,23 @@ describe("analytics service consent persistence", () => {
     await expect(
       createAnalyticsService(failed.db, config).getPreference("actor-a"),
     ).rejects.toThrow();
+  });
+
+  test("Cloud is on until the person turns it off, and only while analytics runs", async () => {
+    const untouched = createAnalyticsService(fakeDatabase().db, cloudConfig);
+    expect(await untouched.getPreference("actor-a")).toEqual({ enabled: true, available: true });
+
+    const turnedOff = createAnalyticsService(fakeDatabase({ enabled: false }).db, cloudConfig);
+    expect(await turnedOff.getPreference("actor-a")).toEqual({ enabled: false, available: true });
+
+    const unavailable = createAnalyticsService(fakeDatabase().db, {
+      ...cloudConfig,
+      enabled: false,
+    });
+    expect(await unavailable.getPreference("actor-a")).toEqual({
+      enabled: false,
+      available: false,
+    });
   });
 
   test("does not acknowledge failed writes or failed authoritative readback", async () => {
@@ -118,7 +144,11 @@ describe("analytics service consent persistence", () => {
 
   test("unavailable enablement fails without writing while revocation is allowed", async () => {
     const fake = fakeDatabase({ enabled: true });
-    const service = createAnalyticsService(fake.db, { enabled: false, ipCaptureDisabled: false });
+    const service = createAnalyticsService(fake.db, {
+      ...cloudConfig,
+      enabled: false,
+      ipCaptureDisabled: false,
+    });
     await expect(service.setPreference("actor-a", true)).rejects.toThrow(
       "Analytics is unavailable.",
     );
@@ -171,38 +201,62 @@ describe("analytics service provider boundary", () => {
     expect(calls).toBe(0);
   });
 
-  test("sends only the approved fixed payload, creates a fresh ID, and never retries", async () => {
-    const fake = fakeDatabase({ enabled: true });
-    const requests: Array<{ url: string; init: RequestInit }> = [];
+  test("a saved off always wins over the Cloud default", async () => {
+    let calls = 0;
+    const fetch = stubFetch(async () => {
+      calls += 1;
+      return new Response('{"status":"ok"}');
+    });
+    const off = createAnalyticsService(fakeDatabase({ enabled: false }).db, cloudConfig, fetch);
+    expect(await off.capture("actor-a", "user_active")).toBe(false);
+    expect(calls).toBe(0);
+
+    const untouched = createAnalyticsService(fakeDatabase().db, cloudConfig, fetch);
+    expect(await untouched.capture("actor-a", "user_active")).toBe(true);
+    expect(calls).toBe(1);
+  });
+
+  test("sends only the approved payload, under an id that is stable but not the account's", async () => {
+    const payloads: Array<Record<string, unknown>> = [];
+    const urls: string[] = [];
     const fetch = stubFetch(async (input, init) => {
-      requests.push({ url: String(input), init: init! });
+      urls.push(String(input));
+      expect(init!.headers).toEqual({ "content-type": "application/json" });
+      payloads.push(JSON.parse(String(init!.body)));
       return new Response('{"status":"ok"}', { status: 200 });
     });
-    const service = createAnalyticsService(fake.db, config, fetch);
-    expect(await service.capture("sensitive-user-id", "preferences_opened")).toBe(true);
-    expect(await service.capture("sensitive-user-id", "preferences_opened")).toBe(true);
-    expect(requests).toHaveLength(2);
-    expect(requests.map(({ url }) => url)).toEqual(
-      Array(2).fill("https://eu.i.posthog.com/i/v0/e/"),
+    const service = createAnalyticsService(fakeDatabase().db, cloudConfig, fetch);
+    const monday = new Date("2026-12-28T09:00:00.000Z");
+    const tuesday = new Date("2026-12-29T09:00:00.000Z");
+    await service.capture("sensitive-user-id", "user_active", { platform: "ios", at: monday });
+    await service.capture("sensitive-user-id", "user_active", { platform: "ios", at: monday });
+    await service.capture("sensitive-user-id", "user_active", { at: tuesday });
+    await service.capture("another-user-id", "user_active", { at: monday });
+
+    expect(urls).toEqual(Array(4).fill("https://eu.i.posthog.com/i/v0/e/"));
+    expect(payloads[0]).toEqual({
+      api_key: "test-project-token",
+      event: "user_active",
+      uuid: expect.stringMatching(/^[0-9a-f-]{36}$/),
+      distinct_id: expect.stringMatching(/^[0-9a-f-]{36}$/),
+      timestamp: "2026-12-28T09:00:00.000Z",
+      properties: { $process_person_profile: false, $geoip_disable: true, platform: "ios" },
+    });
+    expect(JSON.stringify(payloads)).not.toContain("user-id");
+    const [first, repeat, nextDay, other] = payloads;
+    // Same person: one id. Same day: the same event id, so PostHog keeps one.
+    expect(repeat).toEqual(first!);
+    expect(nextDay!.distinct_id).toBe(first!.distinct_id);
+    expect(nextDay!.uuid).not.toBe(first!.uuid);
+    expect(other!.distinct_id).not.toBe(first!.distinct_id);
+
+    const otherServer = createAnalyticsService(
+      fakeDatabase().db,
+      { ...cloudConfig, idKey: "another-key" },
+      fetch,
     );
-    const payloads = requests.map(({ init }) => JSON.parse(String(init.body)));
-    for (const payload of payloads) {
-      expect(Object.keys(payload).sort()).toEqual([
-        "api_key",
-        "distinct_id",
-        "event",
-        "properties",
-      ]);
-      expect(payload).toEqual({
-        api_key: "test-project-token",
-        event: expect.any(String),
-        distinct_id: expect.any(String),
-        properties: { $process_person_profile: false },
-      });
-      expect(payload.distinct_id).not.toContain("sensitive-user-id");
-      expect(requests[0]!.init.headers).toEqual({ "content-type": "application/json" });
-    }
-    expect(new Set(payloads.map((payload) => payload.distinct_id)).size).toBe(2);
+    await otherServer.capture("sensitive-user-id", "user_active", { at: monday });
+    expect(payloads[4]!.distinct_id).not.toBe(first!.distinct_id);
   });
 
   test("rejects non-200, oversized and malformed acknowledgements without retry", async () => {
