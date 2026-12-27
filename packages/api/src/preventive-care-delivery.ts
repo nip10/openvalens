@@ -206,7 +206,7 @@ export async function runPreventiveReminderDelivery(
             const summary = describePushDeliveryError(error);
             await completeDelivery(db, claim, { status: "failed", errorCode: summary.errorCode });
             result.failed += 1;
-            logger.warn("preventive.reminders.failed", { ...log, channel: "push", ...summary });
+            logger.error("preventive.reminders.failed", { ...log, channel: "push", ...summary });
           }
         }
       }
@@ -291,7 +291,7 @@ export async function runPreventiveReminderDelivery(
             const summary = describeEmailDeliveryError(error);
             await completeDelivery(db, claim, { status: "failed", errorCode: summary.errorCode });
             result.failed += 1;
-            logger.warn("preventive.reminders.failed", { ...log, channel: "email", ...summary });
+            logger.error("preventive.reminders.failed", { ...log, channel: "email", ...summary });
           }
         }
       }

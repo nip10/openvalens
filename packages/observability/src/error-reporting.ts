@@ -5,9 +5,10 @@
  * sent unless an operator configures a DSN. Every event passes through
  * {@link scrubErrorEvent}, which keeps only what is needed to find the code
  * that failed — the exception type, mechanism and code frames, plus release
- * and environment, and the source-map debug ids — and drops everything that could carry health data or
+ * and environment, the log event name and error code of a logged failure, and
+ * the source-map debug ids — and drops everything that could carry health data or
  * identity: error messages, request data, cookies, headers, URLs and query
- * strings, user, extras, tags, breadcrumbs, host names and source lines.
+ * strings, user, extras, other tags, breadcrumbs, host names and source lines.
  * Events without an exception (plain messages) are dropped entirely.
  *
  * This module is dependency-free and safe for app bundles; each app passes
@@ -60,6 +61,15 @@ export type ErrorReportingConfig = {
 /** Error names are identifiers; anything else (a message in disguise) is replaced. */
 const ERROR_TYPE = /^[A-Za-z_$][\w$.]{0,99}$/;
 const MAX_FRAMES = 100;
+/**
+ * The only tags kept. Both hold fixed code literals: the log event name and an
+ * error code such as a PostgreSQL SQLSTATE. Anything else is dropped.
+ */
+const SAFE_TAGS = {
+  log_event: /^[a-z][a-z0-9_-]*(?:\.[a-z0-9_-]+){0,6}$/,
+  error_code:
+    /^(?:[A-Z][A-Z0-9_]{1,59}|[0-9A-Z]{5}|code_\d{1,5}|[A-Z][A-Za-z]{0,50}(?:Error|Exception))$/,
+} as const;
 const DEBUG_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Drops the query string and fragment, which can carry ids or tokens. */
@@ -111,6 +121,16 @@ function scrubContexts(contexts: ErrorEvent["contexts"]): ErrorEvent["contexts"]
   return Object.keys(safe).length ? safe : undefined;
 }
 
+function scrubTags(tags: unknown): Record<string, string> | undefined {
+  if (!tags || typeof tags !== "object") return undefined;
+  const safe: Record<string, string> = {};
+  for (const [key, pattern] of Object.entries(SAFE_TAGS)) {
+    const value = (tags as Record<string, unknown>)[key];
+    if (typeof value === "string" && value.length <= 100 && pattern.test(value)) safe[key] = value;
+  }
+  return Object.keys(safe).length ? safe : undefined;
+}
+
 /** Keeps source-map debug ids and their file paths (no query), nothing else. */
 function scrubDebugMeta(meta: ErrorEvent["debug_meta"]): ErrorEvent["debug_meta"] | undefined {
   if (!Array.isArray(meta?.images)) return undefined;
@@ -140,6 +160,12 @@ export function scrubErrorEvent<T extends object>(input: T): T | null {
   if (event.sdk) safe.sdk = { name: event.sdk.name, version: event.sdk.version };
   const contexts = scrubContexts(event.contexts);
   if (contexts) safe.contexts = contexts;
+  const tags = scrubTags(event.tags);
+  if (tags) {
+    safe.tags = tags;
+    // One issue per failing operation, split further by the default stack grouping.
+    if (tags.log_event) safe.fingerprint = ["{{ default }}", ...Object.values(tags)];
+  }
   const debugMeta = scrubDebugMeta(event.debug_meta);
   if (debugMeta) safe.debug_meta = debugMeta;
   return safe as T;

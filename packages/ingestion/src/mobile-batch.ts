@@ -801,20 +801,12 @@ export async function runMobileIngestBatchJob(
       inserted.push(...persisted.inserted);
     }
 
-    if (inserted.length)
-      await tx
-        .insert(provenanceLink)
-        .values(
-          inserted.map((row) => ({
-            organizationId,
-            targetTable: row.table,
-            targetId: row.id,
-            sourceTable: "ingestion_raw_artifact",
-            sourceId: artifact.id,
-            relation: "derived_from_raw_artifact",
-          })),
-        )
-        .onConflictDoNothing();
+    await linkToRawArtifact(tx, {
+      organizationId,
+      rawArtifactId: artifact.id,
+      relation: "derived_from_raw_artifact",
+      targets: inserted,
+    });
 
     // Body bridge: phone weights feed the per-user daily weight, as the old
     // Health Connect import did. Needs the device owner.
@@ -872,20 +864,12 @@ export async function runMobileIngestBatchJob(
         metricSampleIds: superseded,
         supersededAt: scope.now,
       });
-    if (superseded.length)
-      await tx
-        .insert(provenanceLink)
-        .values(
-          superseded.map((id) => ({
-            organizationId,
-            targetTable: target.table,
-            targetId: id,
-            sourceTable: "ingestion_raw_artifact",
-            sourceId: artifact.id,
-            relation: "superseded_by_raw_artifact",
-          })),
-        )
-        .onConflictDoNothing();
+    await linkToRawArtifact(tx, {
+      organizationId,
+      rawArtifactId: artifact.id,
+      relation: "superseded_by_raw_artifact",
+      targets: superseded.map((id) => ({ table: target.table, id })),
+    });
 
     // Phone-first (#60): this batch may hide (or, after a deletion, restore)
     // cloud wearable rows for the same days. Skipped when no cloud source exists.
@@ -929,6 +913,35 @@ export async function runMobileIngestBatchJob(
       errorCode: null,
     };
   });
+}
+
+/** Rows per insert: PostgreSQL accepts at most 65,535 parameters in one statement. */
+const LINK_CHUNK_ROWS = 5_000;
+
+/** One phone batch can hold over 16,000 heart-rate readings, so links go in chunks. */
+async function linkToRawArtifact(
+  tx: Pick<Database, "insert">,
+  input: {
+    organizationId: string;
+    rawArtifactId: number;
+    relation: "derived_from_raw_artifact" | "superseded_by_raw_artifact";
+    targets: readonly { table: "metric_sample" | "health_event"; id: number }[];
+  },
+): Promise<void> {
+  for (let start = 0; start < input.targets.length; start += LINK_CHUNK_ROWS)
+    await tx
+      .insert(provenanceLink)
+      .values(
+        input.targets.slice(start, start + LINK_CHUNK_ROWS).map((target) => ({
+          organizationId: input.organizationId,
+          targetTable: target.table,
+          targetId: target.id,
+          sourceTable: "ingestion_raw_artifact",
+          sourceId: input.rawArtifactId,
+          relation: input.relation,
+        })),
+      )
+      .onConflictDoNothing();
 }
 
 /**
@@ -1131,6 +1144,8 @@ export async function ingestMobileBatch(
     expectedOwnerId?: string;
     /** Test seam: replaces the inline apply step. */
     apply?: typeof runMobileIngestBatchJob;
+    /** Told why an accepted batch was left for the cron runner, so it is not lost silently. */
+    onApplyDeferred?: (failure: { jobId: number; error: unknown }) => void;
   },
 ): Promise<IngestMobileBatchResult> {
   const accepted = await acceptMobileBatch(db, input);
@@ -1208,6 +1223,7 @@ export async function ingestMobileBatch(
       });
       throw error;
     }
+    input.onApplyDeferred?.({ jobId: accepted.jobId, error });
     return queued;
   }
   if (result.status !== "succeeded" || !result.counts) {

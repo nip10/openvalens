@@ -463,7 +463,7 @@ export function createAiAppsService(options: AiAppsServiceOptions) {
           expiresAt,
         });
       } catch (error) {
-        logger.warn("ai_apps.key_created_email.failed", {
+        logger.error("ai_apps.key_created_email.failed", {
           correlationId: input.correlationId,
           organizationId: input.organizationId,
           grantId: row.id,
@@ -749,7 +749,7 @@ export function createAiAppsService(options: AiAppsServiceOptions) {
         createdAt: now(),
       });
     } catch (error) {
-      logger.warn("ai_apps.call_record.failed", {
+      logger.error("ai_apps.call_record.failed", {
         grantId: input.principal.grantId,
         tool: input.tool,
         error,
@@ -987,7 +987,7 @@ export function createAiAppsService(options: AiAppsServiceOptions) {
             createdAt: at,
           });
         } catch (error) {
-          logger.warn("ai_apps.connection_email.failed", {
+          logger.error("ai_apps.connection_email.failed", {
             correlationId: input.correlationId,
             organizationId: input.organizationId,
             grantId: row.id,

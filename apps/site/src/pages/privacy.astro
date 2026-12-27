@@ -423,7 +423,8 @@ import SiteHeader from "../components/SiteHeader.astro";
       <p>
         <strong>Error reporting.</strong> Before any crash report leaves the server or your device
         it is reduced to an allowlist: exception type, code frames, release, environment, runtime
-        and OS name and version. Messages, URLs and query strings, request data, cookies, headers,
+        and OS name and version, and for a failure on the server the fixed name of the operation
+        that failed and its error code. Messages, URLs and query strings, request data, cookies, headers,
         user and device details and breadcrumbs are removed, and reports without an exception are
         dropped. Sentry can see the IP address of the connection that sends a report.
       </p>

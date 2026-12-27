@@ -1,6 +1,6 @@
-import { describe, expect, spyOn, test } from "bun:test";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
 
-import { createStructuredLogger, type LogLevel } from "./logger";
+import { createStructuredLogger, setErrorLogListener, type LogLevel } from "./logger";
 
 function createCapturingLogger(level: LogLevel = "debug") {
   const lines: Array<{ level: LogLevel; line: string }> = [];
@@ -263,5 +263,27 @@ describe("createStructuredLogger", () => {
 
     const record = parseLine(lines[0]?.line ?? "");
     expect(record.circular).toEqual({ name: "root", self: "[Circular]" });
+  });
+});
+
+describe("setErrorLogListener", () => {
+  afterEach(() => setErrorLogListener(null));
+
+  test("hears error lines from every logger, with the original error, and nothing below", () => {
+    const heard: [string, Record<string, unknown>][] = [];
+    setErrorLogListener((event, metadata) => heard.push([event, metadata]));
+    const error = new Error("boom");
+    const logger = createStructuredLogger({ sink: () => {} });
+    logger.warn("job.slow", { error });
+    logger.child({ correlationId: "c1" }).error("job.failed", { error });
+    expect(heard).toEqual([["job.failed", { correlationId: "c1", error }]]);
+    expect(heard[0]?.[1].error).toBe(error);
+  });
+
+  test("a listener that throws never breaks the caller", () => {
+    setErrorLogListener(() => {
+      throw new Error("reporting is down");
+    });
+    expect(() => createStructuredLogger({ sink: () => {} }).error("job.failed")).not.toThrow();
   });
 });

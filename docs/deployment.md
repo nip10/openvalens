@@ -280,7 +280,7 @@ Authenticated cron endpoints are exposed as oRPC procedures:
 | Endpoint                      | Schedule       | Job                 |
 | ----------------------------- | -------------- | ------------------- |
 | `/rpc/cron/remindersDailyRun` | `5 * * * *`    | `reminders.daily`   |
-| `/rpc/cron/ingestionRun`      | `15 9 * * *`   | `ingestion.daily`   |
+| `/rpc/cron/ingestionRun`      | `*/15 * * * *` | `ingestion.daily`   |
 | `/rpc/cron/insightsRun`       | `20 * * * *`   | `insights.delivery` |
 | `/rpc/cron/wearablesSync`     | `*/15 * * * *` | `wearables.sync`    |
 | `/rpc/cron/photoCleanupRun`   | `40 * * * *`   | `photo.cleanup`     |

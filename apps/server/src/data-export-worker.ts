@@ -12,6 +12,7 @@ import {
   exportSubjectPhotoFiles,
   rowFilter,
 } from "@openvalens/data-rights";
+import type { StructuredLogger } from "@openvalens/observability";
 import type { StorageService } from "@openvalens/storage";
 import { ZipFile } from "yazl";
 
@@ -50,18 +51,27 @@ export function createDataExportWorker(input: {
   db: Database;
   storage: StorageService | null;
   directory?: string;
+  logger?: Pick<StructuredLogger, "error">;
 }): DataExportWorker {
   const ROOT = resolve(input.directory ?? DEFAULT_DATA_EXPORT_DIR);
   let stopped = false;
   let active: Promise<void> | null = null;
   let activeAbort: AbortController | null = null;
   let timer: ReturnType<typeof setInterval> | undefined;
+  let tickFailed = false;
 
   async function tick(): Promise<void> {
     if (stopped || active) return;
+    let failedNow = false;
     active = runOne()
-      .catch(() => undefined)
+      .catch((error: unknown) => {
+        // The poll runs every second: report an outage once, not once a second.
+        if (!tickFailed) input.logger?.error("data_export.tick.failed", { error });
+        tickFailed = true;
+        failedNow = true;
+      })
       .finally(() => {
+        if (!failedNow) tickFailed = false;
         active = null;
       });
     await active;
@@ -370,6 +380,9 @@ export function createDataExportWorker(input: {
                   ["ENOSPC", "EACCES", "EROFS"].includes(String(error.code))
                 ? "STORAGE_UNAVAILABLE"
                 : "INTERNAL";
+      // A restart interrupts a build and a size limit refuses one; the rest are faults.
+      if (code !== "INTERRUPTED" && code !== "LIMIT_EXCEEDED")
+        input.logger?.error("data_export.build.failed", { errorCode: code, error });
       await finish(
         job,
         "failed",

@@ -40,6 +40,7 @@ type AssetIngest = {
 type Logger = {
   info(event: string, metadata?: Record<string, unknown>): void;
   warn(event: string, metadata?: Record<string, unknown>): void;
+  error(event: string, metadata?: Record<string, unknown>): void;
 };
 
 export type CatalogBootstrapDeps = {
@@ -265,7 +266,7 @@ export async function runExerciseCatalogBootstrap(
     return { status: "done" };
   } catch (error) {
     const code = errorCode(error);
-    deps.logger.warn("exercise_catalog.bootstrap.failed", { error: code });
+    deps.logger.error("exercise_catalog.bootstrap.failed", { error: code });
     await updateBootstrapState(deps.db, { lastError: code }).catch(() => undefined);
     return { status: "pending", reason: code };
   } finally {

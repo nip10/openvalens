@@ -10,6 +10,7 @@ import {
   MobileDeviceRevokedError,
   registerDirectDevice,
 } from "@openvalens/ingestion";
+import { createStructuredLogger } from "@openvalens/observability";
 
 import {
   ingestDirectDeviceBatchInput,
@@ -26,6 +27,8 @@ import {
   findDirectDeviceModel,
   type DirectDeviceFamily,
 } from "@openvalens/health-record/direct-device-models";
+
+const logger = createStructuredLogger({ level: "info" });
 
 function toApiError(error: unknown, fallback: string) {
   if (error instanceof DirectDeviceMinuteConflictError)
@@ -174,6 +177,12 @@ export const directDeviceRouter = {
             organizationId: context.authz.activeOrganizationId,
           },
           traceId: context.correlationId,
+          onApplyDeferred: ({ jobId, error }) =>
+            logger.error("ingestion.batch.apply_deferred", {
+              correlationId: context.correlationId,
+              jobId,
+              error,
+            }),
         });
         return {
           status: result.status,

@@ -74,7 +74,7 @@ export async function writeAuditLog(input: WriteAuditLogInput): Promise<number |
 
     return rows[0]?.id ?? null;
   } catch (error) {
-    logger.warn("audit_write_failed", {
+    logger.error("audit_write_failed", {
       correlationId: input.correlationId,
       organizationId: input.organizationId,
       eventType: input.eventType,

@@ -44,7 +44,6 @@ import { scheduleExerciseCatalogBootstrap } from "./services/exercise-catalog-bo
 import { createActivityAnalytics } from "./services/activity-analytics";
 import { createContext } from "./context";
 import { isDemoUser, DEMO_READ_ONLY_MESSAGE } from "@openvalens/auth/demo";
-import { reportError } from "./error-reporting";
 import { ENV } from "./env.server";
 import { SCALAR_CONFIG, SCALAR_SCRIPT_URL } from "./api-reference";
 import { aiAppsAllowedOriginHosts, registerAiAppsRoutes } from "./ai-apps-routes";
@@ -118,8 +117,11 @@ const dataExportWorker = createDataExportWorker({
   db,
   storage: storageService,
   directory: ENV.DATA_EXPORT_DIR,
+  logger,
 });
-void cleanupExportArtifacts(ENV.DATA_EXPORT_DIR, db).catch(() => undefined);
+void cleanupExportArtifacts(ENV.DATA_EXPORT_DIR, db).catch((error: unknown) => {
+  logger.error("data_export.cleanup.failed", { error });
+});
 dataExportWorker.start();
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
@@ -134,7 +136,7 @@ if (aiAppsService) {
   const service = aiAppsService;
   const purgeAiAppCalls = () =>
     void service.purgeExpiredCalls().catch((error: unknown) => {
-      logger.warn("ai_apps.call_purge.failed", { error });
+      logger.error("ai_apps.call_purge.failed", { error });
     });
   purgeAiAppCalls();
   setInterval(purgeAiAppCalls, 6 * 60 * 60 * 1000).unref();
@@ -142,7 +144,7 @@ if (aiAppsService) {
   // completed a grant are deleted once 24 hours old; checked hourly.
   const purgeOAuthClients = () =>
     void service.purgeAbandonedOAuthClients().catch((error: unknown) => {
-      logger.warn("ai_apps.oauth_client_purge.failed", { error });
+      logger.error("ai_apps.oauth_client_purge.failed", { error });
     });
   purgeOAuthClients();
   setInterval(purgeOAuthClients, 60 * 60 * 1000).unref();
@@ -512,7 +514,6 @@ export const apiHandler = new OpenAPIHandler(appRouter, {
         correlationId: correlationIdFrom(options.context),
         error,
       });
-      reportError(error);
     }),
   ],
 });
@@ -524,7 +525,6 @@ export const rpcHandler = new RPCHandler(appRouter, {
         correlationId: correlationIdFrom(options.context),
         error,
       });
-      reportError(error);
     }),
   ],
 });
@@ -565,4 +565,10 @@ app.get("/", (c) => {
   return c.text("OK");
 });
 
-export default app;
+/**
+ * Bun closes a request that is quiet for 10 seconds by default. A large health
+ * import, a cron run or a slow AI reply can take longer than that.
+ */
+const IDLE_TIMEOUT_SECONDS = 120;
+
+export default Object.assign(app, { idleTimeout: IDLE_TIMEOUT_SECONDS });

@@ -398,7 +398,7 @@ export async function runInsightDelivery(
               const summary = describePushDeliveryError(error);
               await completeDelivery(db, claim, { status: "failed", errorCode: summary.errorCode });
               result.failed += 1;
-              logger.warn("insights.delivery.failed", { ...log, channel: "push", ...summary });
+              logger.error("insights.delivery.failed", { ...log, channel: "push", ...summary });
             }
           }
         }
@@ -498,7 +498,7 @@ export async function runInsightDelivery(
               const summary = describeEmailDeliveryError(error);
               await completeDelivery(db, claim, { status: "failed", errorCode: summary.errorCode });
               result.failed += 1;
-              logger.warn("insights.delivery.failed", { ...log, channel: "email", ...summary });
+              logger.error("insights.delivery.failed", { ...log, channel: "email", ...summary });
             }
           }
         }

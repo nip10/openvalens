@@ -122,6 +122,29 @@ describe("scrubErrorEvent", () => {
     });
   });
 
+  test("keeps the log event name and error code tags, and groups by them", () => {
+    const event = realisticEvent();
+    event.tags = { log_event: "cron.ingestion.job.failure", error_code: "54000", subject: EMAIL };
+    const scrubbed = scrubErrorEvent(event) as ErrorEvent;
+    expect(scrubbed.tags).toEqual({
+      log_event: "cron.ingestion.job.failure",
+      error_code: "54000",
+    });
+    expect(scrubbed.fingerprint).toEqual(["{{ default }}", "cron.ingestion.job.failure", "54000"]);
+    for (const code of ["ECONNREFUSED", "NO_DEVICE", "code_429", "TypeError"])
+      expect(scrubErrorEvent({ ...event, tags: { error_code: code } })).toMatchObject({
+        tags: { error_code: code },
+      });
+  });
+
+  test("drops tag values that are not plain code literals", () => {
+    const event = realisticEvent();
+    event.tags = { log_event: `failed for ${EMAIL}`, error_code: METRIC };
+    const scrubbed = scrubErrorEvent(event) as ErrorEvent;
+    expect(scrubbed.tags).toBeUndefined();
+    expect(scrubbed.fingerprint).toBeUndefined();
+  });
+
   test("replaces an exception type that is not an identifier", () => {
     const event = realisticEvent();
     event.exception!.values![0]!.type = `Invalid reading for ${EMAIL}`;

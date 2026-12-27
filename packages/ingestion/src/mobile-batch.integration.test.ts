@@ -1615,6 +1615,36 @@ describe.skipIf(!url)("mobile ingest batch on disposable PostgreSQL", () => {
     expect(await active()).toHaveLength(3);
   });
 
+  test("applies a batch with more readings than one insert can carry", async () => {
+    await register();
+    // 120 records of 100 readings: one provenance insert would need 72,000
+    // parameters, over PostgreSQL's 65,535.
+    const start = Date.parse("2026-10-01T00:00:00.000Z");
+    const upserts = Array.from({ length: 120 }, (_, record) => {
+      const from = start + record * 100_000;
+      return {
+        type: "heart_rate" as const,
+        externalRecordId: `hr-${record}`,
+        sourceApp: "com.example.watch",
+        startTime: new Date(from).toISOString(),
+        endTime: new Date(from + 99_000).toISOString(),
+        samples: Array.from({ length: 100 }, (_, sample) => ({
+          time: new Date(from + sample * 1000).toISOString(),
+          bpm: 60 + (sample % 40),
+        })),
+      };
+    });
+    const res = await ingestMobileBatch(db, {
+      organizationId: "org-a",
+      batch: batch({ recordType: "heart_rate", upserts, deletions: [] }),
+      traceId: "many-readings",
+      now,
+    });
+    expect(res).toMatchObject({ status: "applied", accepted: 12_000 });
+    const [links] = (await db.execute(sql`select count(*)::int as n from provenance_link`)).rows;
+    expect(links).toEqual({ n: 12_000 });
+  }, 60_000);
+
   test("an accepted batch whose apply failed stays queued and the cron tick applies it", async () => {
     await register();
     const res = await ingestMobileBatch(db, {
