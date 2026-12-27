@@ -1,6 +1,4 @@
-• "O que utiliza?": pesquise o seu relógio, anel, balança ou aplicação e veja como se liga
-• Abrange o Apple Health, o Health Connect, aplicações de saúde e todos os modelos Bluetooth que a aplicação conhece
-• Veja o que cada modelo sincroniza e se funciona no seu telemóvel
-• Procure um dispositivo Bluetooth a partir da pesquisa
-• Corrigido: o ecrã Dispositivos podia ficar preso a carregar
-• Peça um dispositivo que não está na lista
+• O OpenValens Cloud passa a contar a utilização geral, como criar conta ou usar a aplicação num dia, a menos que o desligue. Nunca inclui registos de saúde
+• Desligue em Definições › Estatísticas de utilização
+• Num servidor próprio continua desligado, a menos que o ligue
+• O Coach e as aplicações de IA ligadas leem agora os resultados que vê em Análises
