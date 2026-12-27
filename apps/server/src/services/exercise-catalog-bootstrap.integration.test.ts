@@ -52,7 +52,7 @@ async function migrate(db: Database) {
   }
 }
 
-const quietLogger = { info() {}, warn() {} };
+const quietLogger = { info() {}, warn() {}, error() {} };
 const CC_BY_SA_4 = 1;
 
 function rawExercise(id: number, name: string, images: Array<{ id: number; image: string }>) {
