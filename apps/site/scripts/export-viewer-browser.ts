@@ -54,7 +54,12 @@ export async function serveSite(dir: string) {
       for (const candidate of [safe, `${safe}.html`, join(safe, "index.html")]) {
         const file = Bun.file(join(dir, candidate));
         if ((await file.exists()) && !candidate.endsWith("/")) {
-          return new Response(file, { headers });
+          const response = new Response(file, { headers });
+          // As nginx does: the viewer's worker may not connect anywhere.
+          if (/^\/?_astro\/worker-/.test(candidate)) {
+            response.headers.append("Content-Security-Policy", "connect-src 'none'");
+          }
+          return response;
         }
       }
       return new Response("not found", { status: 404, headers });

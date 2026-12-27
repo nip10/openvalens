@@ -39,7 +39,7 @@ export const home = {
     facts: (figures: HomeFigures) => [
       `<strong>${figures.androidCount} devices</strong> sync over Bluetooth`,
       "<strong>Open source</strong>, AGPL",
-      "<strong>Hosted in the EU</strong>, no tracking",
+      "<strong>Hosted in the EU</strong>, no ads",
       "<strong>iPhone, Android</strong> and web",
     ],
   },
@@ -233,7 +233,7 @@ export const home = {
         question: "Can you read my data?",
         paragraphs: [
           "On Cloud, your records are encrypted in transit but not end to end. Only authorised staff can reach the production systems, only to run and secure the service, and we look at your account only at your request or to investigate abuse or a security incident.",
-          'Your records are never sold or used for advertising. There is no tracking; usage analytics on Cloud is optional, off until you turn it on, and never includes health data. The <a href="/privacy">privacy policy</a> has the details.',
+          'Your records are never sold or used for advertising. Cloud counts a few general events, such as signing up, to show how many people use it. They never include health data, and you can turn them off in Settings. The <a href="/privacy">privacy policy</a> has the details.',
         ],
       },
       {

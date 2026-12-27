@@ -23,6 +23,7 @@
     "hast-util-to-mdast": "10.1.2",
     "mdast-util-gfm": "3.1.0",
     "mdast-util-to-markdown": "2.1.2",
+    "posthog-js": "1.467.13",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sql.js": "1.17.0"

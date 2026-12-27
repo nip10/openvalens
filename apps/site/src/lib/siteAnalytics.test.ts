@@ -1,0 +1,55 @@
+import { describe, expect, test } from "bun:test";
+
+import { APP_STORE_URL, APP_URL, PLAY_STORE_URL } from "./site";
+import { ctaOf, withoutQuery } from "./siteAnalytics";
+
+describe("ctaOf", () => {
+  test("names the calls to action and keeps the link's own label", () => {
+    expect(ctaOf(`${APP_URL}/signup?src=site-hero`)).toEqual({
+      target: "signup",
+      section: "site-hero",
+    });
+    expect(ctaOf(`${APP_URL}/login`)).toEqual({ target: "sign_in" });
+    expect(ctaOf(`${APP_URL}/login?demo=true`)).toEqual({ target: "demo" });
+    expect(ctaOf(APP_STORE_URL)).toEqual({ target: "app_store" });
+    expect(ctaOf(PLAY_STORE_URL)).toEqual({ target: "play_store" });
+  });
+
+  test("ignores every other link", () => {
+    for (const href of [
+      `${APP_URL}/settings`,
+      "https://openvalens.com/signup",
+      "mailto:a@b.test",
+      "#top",
+    ]) {
+      expect(ctaOf(href)).toBeNull();
+    }
+  });
+});
+
+describe("withoutQuery", () => {
+  test("drops queries, fragments, the referring page and ad-click ids; keeps campaign tags", () => {
+    const { properties } = withoutQuery<{ properties: Record<string, unknown> }>({
+      properties: {
+        $current_url: "https://openvalens.com/tools?q=private#x",
+        $session_entry_url: "https://openvalens.com/?token=1",
+        $referrer: "https://news.example/thread/42?user=7",
+        gclid: "abc",
+        $session_entry_fbclid: "def",
+        utm_source: "newsletter",
+      },
+    });
+    expect(properties).toEqual({
+      $current_url: "https://openvalens.com/tools",
+      $session_entry_url: "https://openvalens.com/",
+      $referrer: "https://news.example/",
+      utm_source: "newsletter",
+    });
+  });
+
+  test("leaves a direct visit alone", () => {
+    expect(withoutQuery({ properties: { $referrer: "$direct" } }).properties).toEqual({
+      $referrer: "$direct",
+    });
+  });
+});

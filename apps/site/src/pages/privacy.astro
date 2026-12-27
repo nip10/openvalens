@@ -15,7 +15,7 @@ import SiteHeader from "../components/SiteHeader.astro";
     <article class="prose">
       <p class="eyebrow">Legal</p>
       <h1>Privacy policy</h1>
-      <p class="meta">Version 2026-12-21 · Applies from 21 December 2026</p>
+      <p class="meta">Version 2026-12-27 · Applies from 27 December 2026</p>
 
       <p>
         This policy explains what personal data OpenValens collects, why, on what legal basis,
@@ -49,9 +49,10 @@ import SiteHeader from "../components/SiteHeader.astro";
           advertising and not shared with anyone you have not chosen to share them with.
         </li>
         <li>
-          No tracking, no advertising SDKs, and no cookies beyond the ones that keep you signed
-          in. Usage analytics in Cloud is optional, off until you turn it on, and never includes
-          health data. This website makes no third-party requests at all.
+          No advertising, no advertising SDKs, and no cookies beyond the ones that keep you signed
+          in. Cloud counts a few general events, such as signing up or using the app on a given
+          day; it is on unless you turn it off in Settings, and never includes health data. This
+          website counts page views without cookies.
         </li>
         <li>
           We process your health data on the basis of your <strong>explicit consent</strong>,
@@ -60,7 +61,8 @@ import SiteHeader from "../components/SiteHeader.astro";
         <li>
           Optional features that send data elsewhere (the AI assistant, meal-photo drafts and lab
           report scans, connected AI apps, push notifications, Google or Apple sign-in, phone
-          health data, usage analytics) only do so when you turn them on.
+          health data) only do so when you turn them on. Usage analytics is the exception: it is on
+          until you turn it off.
         </li>
         <li>
           You can export your data and delete your account at any time, also after your
@@ -152,10 +154,18 @@ import SiteHeader from "../components/SiteHeader.astro";
       </p>
       <p><strong>Support.</strong> What you write to us and our replies.</p>
       <p>
-        <strong>Usage analytics.</strong> Only if you turn on
-        <strong>Settings › Share optional usage analytics</strong>: your choice, and for each
-        approved action you take, an event with the action's name and a new random id that is not
-        linked to you (<a href="#features">section 7</a>).
+        <strong>Usage analytics.</strong> Unless you turn off
+        <strong>Settings › Share usage analytics</strong>: that you signed up, finished setting
+        up, used OpenValens on a given day, opened the analytics setting or started a
+        subscription, when, whether it was on the web, iPhone or Android, and a scrambled id made
+        from your account. If you change the setting, your choice
+        (<a href="#features">section 7</a>).
+      </p>
+      <p>
+        <strong>Visits to this website.</strong> The pages viewed and the sign-up, demo and app
+        store links clicked, the site you came from, campaign tags in the link, and your browser,
+        operating system, device type, language and time zone
+        (<a href="#features">section 7</a>).
       </p>
       <p>
         <strong>What we do not collect.</strong> No advertising identifiers, no location, no
@@ -210,13 +220,14 @@ import SiteHeader from "../components/SiteHeader.astro";
             </tr>
             <tr>
               <td>
-                Optional usage analytics, to learn which parts of the product are used and improve
-                it
+                Usage analytics in Cloud and on this website, to learn how many people find, use and
+                keep using OpenValens, and improve it
               </td>
-              <td>The name of an approved action and a random event id</td>
+              <td>The usage events and website visits described in section 3. Never health data</td>
               <td>
-                Consent, Art. 6(1)(a), given by turning the setting on. You can withdraw it at any
-                time by turning it off in Settings.
+                Legitimate interest, Art. 6(1)(f). You can object at any time: in Cloud by turning
+                it off in Settings, on this website by turning on Do Not Track or Global Privacy
+                Control in your browser.
               </td>
             </tr>
             <tr>
@@ -306,8 +317,9 @@ import SiteHeader from "../components/SiteHeader.astro";
           3.
         </li>
         <li>
-          <strong>PostHog</strong> (usage analytics, only if you turn it on; stored in the EU, in
-          Frankfurt, Germany): the events described in section 7. Never health data.
+          <strong>PostHog</strong> (usage analytics, unless you turn it off, and visits to this
+          website; stored in the EU, in Frankfurt, Germany): the events described in section 7.
+          Never health data.
         </li>
       </ul>
       <p>
@@ -416,37 +428,46 @@ import SiteHeader from "../components/SiteHeader.astro";
         dropped. Sentry can see the IP address of the connection that sends a report.
       </p>
       <p>
-        <strong>Usage analytics.</strong> Cloud offers optional product analytics through
+        <strong>Usage analytics.</strong> Cloud counts a few general events through
         <strong>PostHog</strong>, which stores the data in its EU cloud in Frankfurt, Germany. It
-        is off until you turn on <strong>Settings › Share optional usage analytics</strong>, and
-        you can turn it off there at any time. We use it only to learn which parts of the product
-        are used, so we can improve it.
+        is on unless you turn off <strong>Settings › Share usage analytics</strong>, which you can
+        do at any time. Before 27 December 2026 it was off unless you turned it on. We use it only
+        to learn how many people use OpenValens and keep using it, so we can improve it.
       </p>
       <p>
-        When it is on, our server (not your browser or phone, which contain no analytics code)
-        sends PostHog one event per approved action. Today there is one: that you opened this
-        setting. Each event contains only the action's name, a new random id created for that
-        single event, and an instruction not to build a profile. The id is never stored or reused
-        and is not linked to your account, device, session or workspace. No health data, records,
-        free text, page addresses, cookies, device details or your IP address are sent. Because
-        the request comes from our server, PostHog sees our server's IP address, not yours; our
-        PostHog project is set to discard IP addresses. Even so, we do not call this anonymous.
+        Our server sends the events, not the app in your browser or phone, which contains no
+        analytics code. There are five: you signed up, you finished setting up, you used
+        OpenValens that day, you opened this setting, and you started a subscription. Each event
+        contains its name, the time, whether you used the web, iPhone or Android, a random-looking
+        id, and an instruction not to build a profile. The id is made from your account with a
+        secret key that only our server has. It is the same each time, so we can count people
+        rather than events, and PostHog cannot trace it back to you. We could, so we do not call
+        this anonymous. No health data, records, names of the features you use, free text, page
+        addresses, cookies, device details or your IP address are sent. PostHog sees our server's
+        IP address, not yours, and our PostHog project is set to discard IP addresses.
       </p>
       <p>
-        Turning analytics off stops new events at once. Events already sent cannot be linked back
-        to you, so we cannot find them to recall them or to answer an access or erasure request
-        for them; they are deleted when their retention period ends (<a href="#retention"
-          >section 8</a
-        >).
+        Turning analytics off stops new events at once. You can ask us for the events already sent
+        under your id, or to delete them, while your account exists. Once your account is deleted
+        we can no longer work out which id was yours; the events left are deleted when their
+        retention period ends (<a href="#retention">section 8</a>).
       </p>
       <p>
         <strong>Cookies.</strong> Cloud uses only strictly necessary cookies to keep you signed in
         and protect sign-in. No tracking or advertising cookies, so there is no cookie banner.
       </p>
       <p>
-        <strong>This website.</strong> <code>openvalens.com</code> is a static site. It sets no
-        cookies, runs no scripts, loads nothing from third parties (its security policy forbids
-        it) and uses no analytics. The web server keeps standard access logs (IP address, time,
+        <strong>This website.</strong> <code>openvalens.com</code> sets no cookies, stores nothing
+        in your browser and loads nothing from third parties (its security policy forbids it). It
+        counts page views and clicks on sign-up, demo and app store links with
+        <strong>PostHog</strong>, through our own server. Search terms and other details after the
+        “?” in an address are removed, except campaign tags, and of the site you came from only
+        its name is kept. To tell visitors apart, PostHog turns your IP address and browser type
+        into a code with a key that it changes and deletes daily, then discards the IP address, so
+        you cannot be recognised on another day. Visits are not linked to an OpenValens account.
+        Nothing is counted if your browser sends Do Not Track or Global Privacy Control, nor on
+        the <a href="/tools/health-export-viewer">health export viewer</a>, whose security policy
+        blocks every connection. The web server keeps standard access logs (IP address, time,
         page, browser type) for 14 days for security.
       </p>
 
@@ -572,11 +593,11 @@ import SiteHeader from "../components/SiteHeader.astro";
         </li>
         <li>
           <strong>restriction</strong> and <strong>objection</strong> (to processing based on
-          legitimate interest);
+          legitimate interest, such as usage analytics, which you can turn off yourself);
         </li>
         <li>
           <strong>withdraw consent</strong> at any time (health data, AI assistant, connected AI
-          apps, insight emails, push, usage analytics), without affecting earlier processing.
+          apps, insight emails, push), without affecting earlier processing.
         </li>
       </ul>
       <p>

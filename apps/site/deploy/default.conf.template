@@ -1,4 +1,5 @@
-# Rendered by the nginx image's envsubst step (only ${SITE_APP_URL} is set).
+# Rendered by the nginx image's envsubst step: ${SITE_APP_URL}, and the container's
+# DNS servers (NGINX_ENTRYPOINT_LOCAL_RESOLVERS in the Dockerfile sets them).
 #
 # Serves the built site (apps/site, Astro, `build.format: "file"`): /devices is
 # devices.html. Any path the site does not have gets the 404 page with status
@@ -94,8 +95,37 @@ server {
         add_header Cache-Control "no-store" always;
     }
 
+    # The site's analytics (docs/analytics.md): passed to PostHog's EU cloud so
+    # the browser contacts no third party. Only event delivery is open. The
+    # address is needed to tell visitors apart and is discarded by the project.
+    location ~ ^/relay/(e|i/v0/e)/?$ {
+        limit_except POST { deny all; }
+        client_max_body_size 256k;
+        access_log off;
+        # A variable, so nginx starts (and serves the site) when DNS is down.
+        resolver ${NGINX_LOCAL_RESOLVERS} valid=300s;
+        set $analytics_host eu.i.posthog.com;
+        proxy_pass https://$analytics_host/$1/$is_args$args;
+        proxy_ssl_server_name on;
+        proxy_set_header Host $analytics_host;
+        proxy_set_header X-Forwarded-For $http_x_forwarded_for;
+        proxy_set_header Cookie "";
+        proxy_hide_header Set-Cookie;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 5s;
+    }
+
     # Hashed Astro bundles: the name changes with the content.
     location ^~ /_astro/ {
+        # The health export viewer's worker (#596) follows its own response's CSP,
+        # not the page's. A second policy narrows the first: no connections at all.
+        location ~ ^/_astro/worker-[^/]+\.js$ {
+            include /etc/nginx/site-security-headers.conf;
+            add_header Content-Security-Policy "connect-src 'none'" always;
+            add_header Cache-Control "public, max-age=31536000, immutable";
+            try_files $uri =404;
+        }
+
         include /etc/nginx/site-security-headers.conf;
         add_header Cache-Control "public, max-age=31536000, immutable";
         try_files $uri =404;

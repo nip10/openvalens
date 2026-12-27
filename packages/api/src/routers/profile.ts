@@ -60,6 +60,13 @@ export const profileRouter = {
             revision: outcome.snapshot.revision,
           });
         }
+        if (
+          outcome.changedFields.includes("setupStatus") &&
+          outcome.snapshot.setupStatus === "completed" &&
+          !context.isDemo
+        ) {
+          void context.analytics?.capture(userId, "onboarding_completed").catch(() => undefined);
+        }
         return outcome.snapshot;
       } catch (error) {
         mapWellnessProfileError(error);

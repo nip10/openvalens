@@ -23,7 +23,8 @@ RUN cd apps/site && bun scripts/build.ts dist \
   && rm dist/_headers
 
 FROM nginx:1.29-alpine AS runner
-ENV SITE_APP_URL=""
+ENV SITE_APP_URL="" \
+    NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 COPY --from=builder /app/apps/site/dist /usr/share/nginx/html
 COPY --from=builder /app/security-headers.conf /etc/nginx/site-security-headers.conf
 COPY apps/site/deploy/default.conf.template /etc/nginx/templates/default.conf.template

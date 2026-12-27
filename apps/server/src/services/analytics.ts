@@ -1,5 +1,9 @@
-import { randomUUID } from "node:crypto";
-import type { AnalyticsService, ApprovedAnalyticsEvent } from "@openvalens/api/contracts/analytics";
+import { createHmac } from "node:crypto";
+import type {
+  AnalyticsService,
+  ApprovedAnalyticsEvent,
+  ServerAnalyticsEvent,
+} from "@openvalens/api/contracts/analytics";
 import type { Database } from "@openvalens/db";
 import { analyticsConsent } from "@openvalens/db/schema/analytics";
 import { eq } from "drizzle-orm";
@@ -8,15 +12,49 @@ const POSTHOG_CAPTURE_URL = "https://eu.i.posthog.com/i/v0/e/";
 const CAPTURE_TIMEOUT_MS = 3_000;
 const MAX_ACK_BYTES = 128;
 
-const EVENT_NAMES: Record<ApprovedAnalyticsEvent, string> = {
-  preferences_opened: "preferences_opened",
+type AnalyticsEvent = ApprovedAnalyticsEvent | ServerAnalyticsEvent;
+
+/** `once`: a person has at most one of these ever; `daily`: at most one per UTC day. */
+const EVENTS: Record<AnalyticsEvent, { repeats: "once" | "daily" }> = {
+  preferences_opened: { repeats: "daily" },
+  signed_up: { repeats: "once" },
+  onboarding_completed: { repeats: "once" },
+  user_active: { repeats: "daily" },
+  subscription_started: { repeats: "daily" },
 };
 
 export type AnalyticsConfig = {
   enabled: boolean;
   projectToken?: string;
   ipCaptureDisabled: boolean;
+  /**
+   * What applies to a person who never touched the setting: on in Cloud, off
+   * on a self-hosted server. A saved choice always wins.
+   */
+  defaultEnabled: boolean;
+  /** Keys the pseudonymous ids. Never sent. */
+  idKey: string;
 };
+
+/** The key for the ids below, separate from every other use of the server secret. */
+export function deriveAnalyticsIdKey(serverSecret: string): string {
+  return createHmac("sha256", serverSecret).update("openvalens:analytics-id:v1").digest("hex");
+}
+
+/** A stable UUID that cannot be traced back to its input without the key. */
+function keyedUuid(key: string, input: string): string {
+  const bytes = createHmac("sha256", key).update(input).digest().subarray(0, 16);
+  bytes[6] = (bytes[6]! & 0x0f) | 0x80;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = bytes.toString("hex");
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join("-");
+}
 
 export class AnalyticsUnavailableError extends Error {
   constructor() {
@@ -39,7 +77,7 @@ export function createAnalyticsService(
       .from(analyticsConsent)
       .where(eq(analyticsConsent.userId, userId))
       .limit(1);
-    return { enabled: row?.enabled ?? false, available };
+    return { enabled: row?.enabled ?? (available && config.defaultEnabled), available };
   }
 
   return {
@@ -57,8 +95,12 @@ export function createAnalyticsService(
       return await readPreference(userId);
     },
 
-    async capture(userId, event) {
-      if (!available || !Object.hasOwn(EVENT_NAMES, event)) return false;
+    async capture(userId, event, details = {}) {
+      if (!available || !Object.hasOwn(EVENTS, event)) return false;
+      const at = details.at ?? new Date();
+      // The same event for the same person (and day) always gets the same id, so
+      // PostHog keeps one copy when a restart or a second client sends it again.
+      const occurrence = EVENTS[event].repeats === "once" ? "" : at.toISOString().slice(0, 10);
 
       try {
         return await db.transaction(async (tx) => {
@@ -69,7 +111,7 @@ export function createAnalyticsService(
             .for("share")
             .limit(1);
 
-          if (!consent?.enabled) return false;
+          if (!(consent?.enabled ?? config.defaultEnabled)) return false;
 
           const controller = new AbortController();
           const timeout = setTimeout(() => controller.abort(), CAPTURE_TIMEOUT_MS);
@@ -81,9 +123,15 @@ export function createAnalyticsService(
               headers: { "content-type": "application/json" },
               body: JSON.stringify({
                 api_key: projectToken,
-                event: EVENT_NAMES[event],
-                distinct_id: randomUUID(),
-                properties: { $process_person_profile: false },
+                event,
+                uuid: keyedUuid(config.idKey, `event:${userId}:${event}:${occurrence}`),
+                distinct_id: keyedUuid(config.idKey, `person:${userId}`),
+                timestamp: at.toISOString(),
+                properties: {
+                  $process_person_profile: false,
+                  $geoip_disable: true,
+                  ...(details.platform ? { platform: details.platform } : {}),
+                },
               }),
             });
             if (response.status !== 200 || !response.body) {

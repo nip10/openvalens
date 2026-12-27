@@ -1,7 +1,8 @@
 # Legal documents for OpenValens Cloud
 
 > **Status (2026-12-21):** the terms are published on openvalens.com as
-> version `2026-10-29` and the privacy policy as version `2026-12-21` (adds
+> version `2026-10-29` and the privacy policy as version `2026-12-27` (usage
+> analytics on by default in Cloud, website page views; `2026-12-21` added
 > the vitals read from Apple Health and Health Connect, meal-photo drafts and
 > lab report scans); the subprocessors list was last updated on
 > 21 December 2026. The published pages
@@ -41,7 +42,7 @@ settings exactly:
 | Document         | Server setting                                    | Draft label        | Published label |
 | ---------------- | ------------------------------------------------- | ------------------ | --------------- |
 | Terms of Service | `LEGAL_TERMS_VERSION` (and `LEGAL_TERMS_URL`)     | `draft-2026-10-29` | `2026-10-29`    |
-| Privacy policy   | `LEGAL_PRIVACY_VERSION` (and `LEGAL_PRIVACY_URL`) | `draft-2026-10-29` | `2026-12-21`    |
+| Privacy policy   | `LEGAL_PRIVACY_VERSION` (and `LEGAL_PRIVACY_URL`) | `draft-2026-10-29` | `2026-12-27`    |
 
 The health-data consent (#322) has no page of its own: its wording lives in
 the app (sign-up form, the re-consent prompt on web and mobile, invitation
@@ -58,7 +59,7 @@ label `2026-11-02`:
 
 It is the only consent for the wellness profile: birth year and sex no
 longer have a consent of their own, and clearing an answer deletes it. The AI
-assistant, analytics and cycle logging keep their separate opt-ins.
+assistant and cycle logging keep their separate opt-ins.
 
 `LEGAL_PRIVACY_VERSION` is only recorded at sign-up: changing it does not
 prompt existing users again (only `LEGAL_HEALTH_CONSENT_VERSION` does). Set
@@ -79,7 +80,11 @@ rate and respiratory rate read from Apple Health and Health Connect (#655);
 the camera, meal-photo drafts (#71) and lab report scans (#654): the file is
 cleaned, sent once to the AI provider after a confirmation and not stored;
 the same day, Cloud's AI provider changed from Anthropic to Azure OpenAI (Microsoft), so a lab
-report scan in Cloud takes a photo only, without a new version label).
+report scan in Cloud takes a photo only, without a new version label); `2026-12-27`
+(usage analytics in Cloud on unless turned off, on legitimate interest instead of
+consent, with a stable keyed id and five general events; page views and sign-up
+clicks on the website, without cookies. The owner decided to apply it to existing
+accounts the same day, without a separate notice).
 
 The subprocessors list and the DPA have their own "Last updated" dates but no
 server setting. A new version is needed whenever a change is material (a new

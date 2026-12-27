@@ -80,7 +80,7 @@ import { createAdmissionEmailDelivery, createSignUpEmailDelivery } from "./admis
 import { createAiAppConnectedEmail, createAiAppKeyCreatedEmail } from "./ai-app-email";
 import { ENV } from "./env.server";
 import { initErrorReporting } from "./error-reporting";
-import { createAnalyticsService } from "./services/analytics";
+import { createAnalyticsService, deriveAnalyticsIdKey } from "./services/analytics";
 
 export const db = createDb(ENV);
 
@@ -99,6 +99,8 @@ export const analyticsService = createAnalyticsService(
     enabled: ENV.ANALYTICS_ENABLED,
     projectToken: ENV.POSTHOG_PROJECT_TOKEN,
     ipCaptureDisabled: ENV.POSTHOG_IP_CAPTURE_DISABLED,
+    defaultEnabled: ENV.DEPLOYMENT_MODE === "cloud",
+    idKey: deriveAnalyticsIdKey(ENV.BETTER_AUTH_SECRET),
   },
   globalThis.fetch,
 );
@@ -255,6 +257,8 @@ export function getBillingService(): Promise<BillingService | null> {
       email,
       localeForUser: (userId) => locales.forUser(userId),
       logger: createStructuredLogger({ level: "info" }).child({ component: "billing" }),
+      onSubscriptionStarted: (userId) =>
+        void analyticsService.capture(userId, "subscription_started"),
       // #298 — past-due grace period and retention of ended accounts.
       pastDueGraceDays: billing.parseGraceDays(ENV.BILLING_PAST_DUE_GRACE_DAYS),
       retention: billing.parseRetentionConfig({

@@ -26,7 +26,7 @@ export const home: HomeText = {
     facts: (figures: HomeFigures) => [
       `<strong>${figures.androidCount} dispositivos</strong> sincronizam por Bluetooth`,
       "<strong>Código aberto</strong>, AGPL",
-      "<strong>Alojado na UE</strong>, sem rastreadores",
+      "<strong>Alojado na UE</strong>, sem publicidade",
       "<strong>iPhone, Android</strong> e web",
     ],
   },
@@ -215,7 +215,7 @@ export const home: HomeText = {
         question: "Conseguem ler os meus dados?",
         paragraphs: [
           "No Cloud, os seus registos são encriptados em trânsito, mas não ponto a ponto. Só pessoal autorizado tem acesso aos sistemas de produção, apenas para gerir e proteger o serviço, e só olhamos para a sua conta a seu pedido ou para investigar um abuso ou um incidente de segurança.",
-          'Os seus registos nunca são vendidos nem usados para publicidade. Não há rastreadores; a análise de utilização no Cloud é opcional, está desligada até a ativar e nunca inclui dados de saúde. A <a href="/privacy" hreflang="en">política de privacidade</a> (em inglês) tem os pormenores.',
+          'Os seus registos nunca são vendidos nem usados para publicidade. O Cloud conta alguns eventos gerais, como a criação da conta, para sabermos quantas pessoas o utilizam. Nunca incluem dados de saúde e pode desligá-los nas Definições. A <a href="/privacy" hreflang="en">política de privacidade</a> (em inglês) tem os pormenores.',
         ],
       },
       {

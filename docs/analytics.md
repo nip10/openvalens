@@ -1,43 +1,51 @@
-# Optional product analytics
+# Product analytics
 
-Product analytics is off by default. The server sends nothing to PostHog unless
-`ANALYTICS_ENABLED=true`, `POSTHOG_PROJECT_TOKEN` is set, the operator has
-disabled IP capture in the actual PostHog EU project, and the user has opted in
-through their own account preference. `POSTHOG_IP_CAPTURE_DISABLED=true` is an
-operator attestation only: it does not change PostHog project settings. Do not
-set it until IP capture has actually been disabled in that project. The endpoint
-is fixed to `https://eu.i.posthog.com/i/v0/e/`; no host override is supported.
-Use a project token, not a PostHog personal/admin API secret.
+The server sends nothing to PostHog unless `ANALYTICS_ENABLED=true`,
+`POSTHOG_PROJECT_TOKEN` is set and the operator has disabled IP capture in the
+actual PostHog EU project. `POSTHOG_IP_CAPTURE_DISABLED=true` is an operator
+attestation only: it does not change PostHog project settings. The endpoint is
+fixed to `https://eu.i.posthog.com/i/v0/e/`; no host override is supported. Use a
+project token, not a PostHog personal/admin API secret.
 
-The only accepted event name is `preferences_opened`, sent once when a
-consenting user opens the analytics preference. Payloads contain only
-the event name, a fresh random distinct ID generated for that single event, and
-`$process_person_profile: false`. That ID is never stored, reused, or linked to
-an account, device, organization, or session. There are no health values,
-preferences, routes, free text, headers, or request identifiers in event data.
-Users have explicitly approved PostHog retaining each event and its ephemeral
-ID. No client SDK, autocapture, replay, identify, alias, group, retry, queue, or
-local event history is used.
+With those set, `DEPLOYMENT_MODE` decides the default for an account that has
+never touched the setting:
 
-The server does not forward the user's IP address, user agent, cookies, or
-correlation IDs as event properties. PostHog can still observe the network IP of
-the server making the request; this is not anonymous collection and must not be
-described as such. Provider delivery is a single bounded request with no retry.
+- `cloud`: on, until the person turns off **Settings › Share usage analytics**;
+- `self-hosted`: off, until the person turns it on.
 
-Consent is stored per user, defaulting to false. Each capture checks and locks
-the user's current consent row immediately before dispatch. A capture already
-ordered before a revocation commits can finish; the revocation waits for that
-bounded in-flight dispatch, and no capture ordered after the committed
-revocation is sent. A missing consent row, database error, unavailable
-configuration, or provider failure prevents successful capture. Disabling
-analytics is always allowed even while the provider is unavailable. Deleting a
-user cascades their consent row; export includes the consent preference only.
+A saved choice always wins over the default.
+
+## Events
+
+| Event                  | When                                                                                |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| `signed_up`            | First activity of an account under 48 hours old, dated when the account was created |
+| `onboarding_completed` | Setup is finished                                                                   |
+| `user_active`          | The first request of an account on a UTC day                                        |
+| `subscription_started` | An account's first paid or trial Stripe subscription is recorded                    |
+| `preferences_opened`   | The analytics setting is opened; the only event a client may ask for                |
+
+Demo accounts and impersonated sessions send no activity events. A payload holds
+the event name, its time, `platform` (`web`, `ios` or `android`) where known, an
+event UUID that lets PostHog drop duplicates, `$process_person_profile: false`,
+`$geoip_disable: true` and a `distinct_id`. The id is an HMAC of the account id
+under a key derived from `BETTER_AUTH_SECRET`: stable for an account, and only
+this server can compute it. Rotating that secret changes every id. This is
+pseudonymous, not anonymous, and must not be described as anonymous.
+
+There are no health values, feature names, preferences, routes, free text, IP
+addresses, user agents, cookies or request identifiers in event data. PostHog
+sees the server's network IP. No client SDK, autocapture, replay, identify,
+alias, group, retry or queue is used in the apps.
+
+The choice is stored per user. Each capture checks and locks the user's current
+row immediately before dispatch, so no capture ordered after a committed opt-out
+is sent; one already in flight can finish. A database error, unavailable
+configuration or provider failure prevents capture. Disabling analytics is always
+allowed, even while the provider is unavailable; enabling it then fails without
+writing a preference. Deleting a user cascades their row, and export includes it.
 Preference reads and writes report database failures as safe API errors rather
-than substituting `false`; a write is acknowledged only after the database write
-and authoritative readback succeed. If the optional analytics service is absent,
-preference reads report unavailable/false, but preference writes fail rather
-than claiming a durable change. Enabling while analytics is unavailable also
-fails without writing an enabled preference.
+than substituting a value.
 
 Availability or a successful HTTP acknowledgement is not evidence that the
 PostHog project has the promised privacy configuration. Operators must verify
@@ -51,9 +59,18 @@ sends `X-Robots-Tag: noindex, nofollow`, so it stays out of search results
 (#578). Its `robots.txt` blocks only `/api/`: a crawler must fetch a page to
 see the `noindex`.
 
-The website loads no analytics script and sends `Referrer-Policy: no-referrer`,
-so the app never sees where a sign-up came from. These measures work within
-those rules (#584):
+The website counts page views and `cta_clicked` (sign-up, sign-in, demo and store
+links, with the link's `src` label as `section`) in PostHog, without cookies or
+browser storage (`apps/site/src/scripts/analytics.ts`). Events go to `/relay` on
+the website, which nginx passes to PostHog's EU cloud. PostHog tells visitors
+apart with a hash whose salt it deletes daily, so one person on two days counts
+as two visitors. Only `openvalens.com` sends events; browsers with Do Not Track or
+Global Privacy Control send none, and neither does the health export viewer,
+whose CSP refuses every connection. The project must keep **cookieless server hash
+mode** on, or PostHog drops these events.
+
+The website sends `Referrer-Policy: no-referrer`, so the app never sees where a
+sign-up came from. These measures add to the page views (#584):
 
 | What                                    | Where                                                                                               |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -118,6 +135,6 @@ How to read it:
 ### Sign-ups by website link
 
 `src` counts the people who reached `/signup` from each website link. Whether
-they finished signing up is not linked to `src`: a new account has not turned
-on analytics yet, so the consent-gated events above cannot carry it. The
-onboarding totals in **Admin › Settings** count all sign-ups.
+they finished signing up is not linked to `src`: website visits and accounts have
+separate ids on purpose. `signed_up` and the onboarding totals in **Admin ›
+Settings** count sign-ups.

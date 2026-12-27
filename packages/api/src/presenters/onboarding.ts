@@ -219,7 +219,7 @@ export const SETUP_ITEM_COPY: Record<
   },
   privacy: {
     title: msg`Privacy choices`,
-    description: msg`AI, reminders and usage analytics. All off until you turn them on.`,
+    description: msg`AI, reminders and usage analytics. You choose what is on.`,
   },
 };
 

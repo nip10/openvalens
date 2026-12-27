@@ -10,6 +10,7 @@
  * opts in to a visible "Last updated" date by placing `<LastUpdated />`, which
  * shows the date this layout puts in `dcterms.modified` and the sitemap.
  */
+import Analytics from "../components/Analytics.astro";
 import { PageMotion } from "../components/PageMotion";
 import SEO from "../components/SEO.astro";
 import { latestDate } from "../lib/lastmod";
@@ -26,6 +27,8 @@ interface Props {
   ogTitle?: string;
   ogDescription?: string;
   ogImageAlt?: string;
+  /** No connections at all from this page, so no analytics either (the health export viewer). */
+  offline?: boolean;
   /** Kept out of search results and the sitemap (the 404 page). */
   noindex?: boolean;
   jsonLd?: readonly JsonLd[];
@@ -50,12 +53,15 @@ const {
   ogTitle,
   ogDescription,
   ogImageAlt,
+  offline = false,
   noindex = false,
   jsonLd,
   lastmodFiles = [],
   lastmodDates = [],
   alternates: alternatesProp,
 } = Astro.props;
+
+Astro.csp?.insertDirective(offline ? "connect-src 'none'" : "connect-src 'self'");
 
 const path =
   Astro.url.pathname
@@ -137,5 +143,6 @@ Astro.locals.pageLastmod =
     )}
     <slot />
     {path !== "/" && path !== "/pt" && <PageMotion client:load />}
+    {!offline && <Analytics />}
   </body>
 </html>

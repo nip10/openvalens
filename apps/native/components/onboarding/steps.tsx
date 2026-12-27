@@ -882,7 +882,7 @@ function ReminderChoices() {
   );
 }
 
-/** AI, reminders and usage analytics: the existing switches, all off by default. */
+/** AI, reminders and usage analytics: the existing switches. Analytics starts on in Cloud. */
 export function PrivacyStep({ nav }: Pick<StepProps, "nav">) {
   const { t } = useLingui();
   return (
@@ -890,7 +890,9 @@ export function PrivacyStep({ nav }: Pick<StepProps, "nav">) {
       step={nav.step}
       title={<Trans>Your privacy choices</Trans>}
       description={
-        <Trans>All off unless you turn them on. Your records stay on your server either way.</Trans>
+        <Trans>
+          Change these now or later in Settings. Your records stay on your server either way.
+        </Trans>
       }
       continueLabel={nav.doneLabel ?? t`Done`}
       onContinue={nav.onDone}
