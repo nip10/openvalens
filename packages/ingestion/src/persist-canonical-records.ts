@@ -39,6 +39,9 @@ import {
  */
 type Tx = Pick<Database, "select" | "insert">;
 
+/** Rows per insert, well under PostgreSQL's 65,535 parameters per statement. */
+const SAMPLE_CHUNK_ROWS = 1_000;
+
 export type PersistCanonicalRecordsResult = {
   metricSampleCount: number;
   healthEventCount: number;
@@ -205,6 +208,44 @@ export async function persistCanonicalIntents(
     inserted: [],
   };
 
+  let samples: {
+    intent: CanonicalMetricWriteIntent;
+    value: number;
+    row: typeof metricSample.$inferInsert & { dedupeHash: string };
+  }[] = [];
+  const flushSamples = async () => {
+    if (!samples.length) return;
+    const pending = samples;
+    samples = [];
+    const stored = await tx
+      .insert(metricSample)
+      .values(pending.map((sample) => sample.row))
+      .onConflictDoNothing({ target: [metricSample.organizationId, metricSample.dedupeHash] })
+      .returning({ id: metricSample.id, dedupeHash: metricSample.dedupeHash });
+    const ids = new Map(stored.map((row) => [row.dedupeHash, row.id]));
+    for (const { intent, value, row } of pending) {
+      const id = ids.get(row.dedupeHash);
+      if (id === undefined) {
+        result.duplicateCount += 1;
+        continue;
+      }
+      // A repeat of the same reading inside this chunk is a duplicate.
+      ids.delete(row.dedupeHash);
+      result.metricSampleCount += 1;
+      result.inserted.push({
+        table: "metric_sample",
+        id,
+        metric: {
+          code: intent.canonicalType,
+          sampledAt: intent.sampledAt,
+          value,
+          externalId: intent.externalId,
+          sourceApp: intent.sourceApp,
+        },
+      });
+    }
+  };
+
   for (const intent of intents) {
     if (intent.kind === "metric_sample") {
       const normalized = normalizeMetricSample({
@@ -221,9 +262,10 @@ export async function persistCanonicalIntents(
         result.rejectedCount += 1;
         continue;
       }
-      const inserted = await tx
-        .insert(metricSample)
-        .values({
+      samples.push({
+        intent,
+        value: normalized.value,
+        row: {
           organizationId: input.organizationId,
           // Weigh-ins, body composition and sleep belong to the device owner (#509).
           userId: isMemberPrivateMetric(intent.canonicalType) ? (input.ownerUserId ?? null) : null,
@@ -263,23 +305,9 @@ export async function persistCanonicalIntents(
             rawRecord: intent.rawRecord,
             ...(flags.length ? { normalizationFlags: flags } : {}),
           },
-        })
-        .onConflictDoNothing({ target: [metricSample.organizationId, metricSample.dedupeHash] })
-        .returning({ id: metricSample.id });
-      if (inserted[0]) {
-        result.metricSampleCount += 1;
-        result.inserted.push({
-          table: "metric_sample",
-          id: inserted[0].id,
-          metric: {
-            code: intent.canonicalType,
-            sampledAt: intent.sampledAt,
-            value: normalized.value,
-            externalId: intent.externalId,
-            sourceApp: intent.sourceApp,
-          },
-        });
-      } else result.duplicateCount += 1;
+        },
+      });
+      if (samples.length >= SAMPLE_CHUNK_ROWS) await flushSamples();
       continue;
     }
 
@@ -333,5 +361,6 @@ export async function persistCanonicalIntents(
       result.inserted.push({ table: "health_event", id: inserted[0].id });
     } else result.duplicateCount += 1;
   }
+  await flushSamples();
   return result;
 }

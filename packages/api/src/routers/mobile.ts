@@ -6,6 +6,7 @@ import {
   registerMobileDevice,
   type MobileIngestBatch,
 } from "@openvalens/ingestion";
+import { createStructuredLogger } from "@openvalens/observability";
 import { z } from "zod";
 
 import {
@@ -26,6 +27,8 @@ import {
 // The wire contract must stay assignable to the domain input.
 const _contractMatchesDomain = (input: IngestBatchInput): MobileIngestBatch => input;
 void _contractMatchesDomain;
+
+const logger = createStructuredLogger({ level: "info" });
 
 function toApiError(error: unknown, fallback: string) {
   if (error instanceof MobileDeviceNotRegisteredError)
@@ -84,6 +87,12 @@ export const mobileRouter = {
           organizationId: context.authz.activeOrganizationId,
           batch: input,
           traceId: context.correlationId,
+          onApplyDeferred: ({ jobId, error }) =>
+            logger.error("ingestion.batch.apply_deferred", {
+              correlationId: context.correlationId,
+              jobId,
+              error,
+            }),
         });
         return {
           status: result.status,

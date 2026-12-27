@@ -291,6 +291,7 @@ export async function ingestDirectDeviceBatch(
     batch: DirectDeviceBatch;
     traceId: string;
     now?: Date;
+    onApplyDeferred?: (failure: { jobId: number; error: unknown }) => void;
   },
 ) {
   assertExpectedContext(input.expectedContext, input.authenticatedContext);
@@ -351,6 +352,7 @@ export async function ingestDirectDeviceBatch(
     traceId: input.traceId,
     now: input.now,
     expectedOwnerId: input.authenticatedContext.userId,
+    onApplyDeferred: input.onApplyDeferred,
   });
 }
 

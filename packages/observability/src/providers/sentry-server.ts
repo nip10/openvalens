@@ -6,7 +6,7 @@ import { dropBreadcrumb, scrubErrorEvent, type ErrorReportingConfig } from "../e
  * Sentry adapter for the Bun server (Issue #54). Default integrations are off:
  * they would add HTTP, console and module breadcrumbs and request data. Only
  * uncaught exceptions, unhandled rejections and errors the server passes to
- * {@link captureServerError} are sent, each reduced by `scrubErrorEvent`.
+ * {@link captureServerError} (every `error` log line) are sent, each reduced by `scrubErrorEvent`.
  * No tracing.
  */
 export function initServerErrorReporting(config: ErrorReportingConfig): void {
@@ -35,6 +35,6 @@ export function initServerErrorReporting(config: ErrorReportingConfig): void {
   });
 }
 
-export function captureServerError(error: unknown): void {
-  Sentry.captureException(error);
+export function captureServerError(error: unknown, tags?: Record<string, string>): void {
+  Sentry.captureException(error, tags ? { tags } : undefined);
 }

@@ -78,6 +78,27 @@ const LEVEL_PRIORITY: Record<LogLevel, number> = {
   error: 40,
 };
 
+/**
+ * Told about every `error` line, with its metadata before serialization, so a
+ * process can forward failures to error reporting. Process-wide: loggers are
+ * created per module, and none of them should be missed.
+ */
+export type ErrorLogListener = (event: string, metadata: LogMetadata) => void;
+
+let errorLogListener: ErrorLogListener | null = null;
+
+export function setErrorLogListener(listener: ErrorLogListener | null): void {
+  errorLogListener = listener;
+}
+
+function notifyErrorLog(event: string, metadata: LogMetadata): void {
+  try {
+    errorLogListener?.(event, metadata);
+  } catch {
+    // Reporting must never break the code that logged.
+  }
+}
+
 function writeToProcess(level: LogLevel, line: string): void {
   const output = level === "warn" || level === "error" ? process.stderr : process.stdout;
   output.write(`${line}\n`);
@@ -152,6 +173,7 @@ export function createStructuredLogger(
 
     const merged = safeValue({ ...context, ...metadata }) as LogMetadata;
     sink(level, JSON.stringify({ level, event, ...merged }));
+    if (level === "error") notifyErrorLog(event, { ...context, ...metadata });
   };
 
   return {

@@ -151,7 +151,7 @@ function retentionEraser(context: Context): RetentionEraser {
       try {
         await revocation.revoke(pending);
       } catch {
-        logger.warn("cron.billing.retention.revocation_failed", {});
+        logger.error("cron.billing.retention.revocation_failed", {});
       }
     }
     logger.info("cron.billing.retention.erased", {
@@ -276,7 +276,7 @@ export const cronRouter = {
         try {
           await context.billing.processErasures();
         } catch {
-          logger.warn("cron.billing.retention.stripe_deferred", {});
+          logger.error("cron.billing.retention.stripe_deferred", {});
         }
       }
       const status =

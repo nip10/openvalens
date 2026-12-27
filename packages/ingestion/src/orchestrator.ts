@@ -14,12 +14,17 @@ import { runClaimedJob, type IngestionJobRunners, type RunClaimedJobResult } fro
  * Authentication is not repeated here: the oRPC `cronProcedure` already
  * requires `Authorization: Bearer ${CRON_SECRET}`.
  *
- * Per tick: reclaim at most one stale `running` job (>15 min without
- * update), else claim the oldest queued job; run it; on an unexpected
- * throw mark it failed. Raw-payload purge always runs afterwards and its
+ * Per tick: retry at most one stale `running` job (>15 min without update),
+ * then run queued jobs, oldest first, until none is left or a limit is
+ * reached. A job that keeps failing therefore never blocks the queue. Every
+ * failure is logged at `error`, which also reports it (see
+ * `setErrorLogListener`). Raw-payload purge always runs afterwards and its
  * failure never fails the tick.
  */
 export const STALE_RUNNING_JOB_THRESHOLD_MS = 15 * 60 * 1000;
+export const MAX_JOBS_PER_TICK = 50;
+/** No new job is claimed after this long, so a tick ends before the next one. */
+export const TICK_CLAIM_BUDGET_MS = 60 * 1000;
 
 type Logger = {
   info(event: string, fields?: Record<string, unknown>): void;
@@ -64,8 +69,55 @@ export function createIngestionTick(deps: IngestionTickDependencies) {
     const nowMs = deps.nowMs ?? Date.now;
     const startedAtMs = nowMs();
     const staleBefore = new Date(now.getTime() - STALE_RUNNING_JOB_THRESHOLD_MS);
-    let outcome: Omit<IngestionTickResult, "rawArtifactsPurged">;
+    const outcome: Omit<IngestionTickResult, "rawArtifactsPurged"> = {
+      status: "ok",
+      processed: 0,
+      succeeded: 0,
+      failed: 0,
+      jobIds: [],
+      reclaimedStale: 0,
+    };
     logger.info("cron.ingestion.run.start", { correlationId, jobTypes: deps.jobTypes.length });
+
+    const run = async (job: ClaimableIngestionJob) => {
+      const jobStartedAtMs = nowMs();
+      outcome.processed += 1;
+      outcome.jobIds.push(job.id);
+      try {
+        const result = await deps.runClaimedJob(job);
+        if (result.status === "succeeded") {
+          outcome.succeeded += 1;
+          return;
+        }
+        outcome.failed += 1;
+        logger.error("cron.ingestion.job.failure", {
+          correlationId,
+          jobId: result.jobId,
+          jobType: result.jobType,
+          errorCode: result.errorCode ?? undefined,
+          durationMs: nowMs() - jobStartedAtMs,
+        });
+      } catch (error) {
+        outcome.failed += 1;
+        try {
+          await deps.failClaimedJob(job, error);
+        } catch (failError) {
+          logger.error("cron.ingestion.job.fail_marking_failed", {
+            correlationId,
+            jobId: job.id,
+            category: safeErrorCategory(failError),
+          });
+        }
+        logger.error("cron.ingestion.job.failure", {
+          correlationId,
+          jobId: job.id,
+          jobType: job.jobType,
+          category: safeErrorCategory(error),
+          error,
+          durationMs: nowMs() - jobStartedAtMs,
+        });
+      }
+    };
 
     try {
       const reclaimed = await deps.reclaimStaleRunningJobs({
@@ -74,88 +126,33 @@ export function createIngestionTick(deps: IngestionTickDependencies) {
         limit: 1,
         jobTypes: deps.jobTypes,
       });
-      const job =
-        reclaimed[0] ??
-        (reclaimed.length > 0
-          ? null
-          : await deps.claimNextQueuedJob({ now, jobTypes: deps.jobTypes }));
-      if (!job) {
-        outcome = {
-          status: "ok",
-          processed: 0,
-          succeeded: 0,
-          failed: 0,
-          jobIds: [],
-          reclaimedStale: 0,
-        };
-      } else {
-        try {
-          const result = await deps.runClaimedJob(job);
-          if (result.status === "failed")
-            logger.warn("cron.ingestion.job.failure", {
-              correlationId,
-              jobId: result.jobId,
-              jobType: result.jobType,
-              errorCode: result.errorCode ?? undefined,
-              durationMs: nowMs() - startedAtMs,
-            });
-          outcome = {
-            status: "ok",
-            processed: 1,
-            succeeded: result.status === "succeeded" ? 1 : 0,
-            failed: result.status === "failed" ? 1 : 0,
-            jobIds: [result.jobId],
-            reclaimedStale: reclaimed.length,
-          };
-        } catch (error) {
-          try {
-            await deps.failClaimedJob(job, error);
-          } catch (failError) {
-            logger.error("cron.ingestion.job.fail_marking_failed", {
-              correlationId,
-              jobId: job.id,
-              category: safeErrorCategory(failError),
-            });
-          }
-          logger.warn("cron.ingestion.job.failure", {
-            correlationId,
-            jobId: job.id,
-            jobType: job.jobType,
-            category: safeErrorCategory(error),
-            durationMs: nowMs() - startedAtMs,
-          });
-          outcome = {
-            status: "ok",
-            processed: 1,
-            succeeded: 0,
-            failed: 1,
-            jobIds: [job.id],
-            reclaimedStale: reclaimed.length,
-          };
-        }
+      outcome.reclaimedStale = reclaimed.length;
+      for (const job of reclaimed) await run(job);
+      while (
+        outcome.processed < MAX_JOBS_PER_TICK &&
+        nowMs() - startedAtMs < TICK_CLAIM_BUDGET_MS
+      ) {
+        const job = await deps.claimNextQueuedJob({ now: deps.now(), jobTypes: deps.jobTypes });
+        if (!job) break;
+        await run(job);
       }
     } catch (error) {
       logger.error("cron.ingestion.run.failure", {
         correlationId,
         category: safeErrorCategory(error),
+        error,
       });
-      outcome = {
-        status: "failed",
-        processed: 0,
-        succeeded: 0,
-        failed: 0,
-        jobIds: [],
-        reclaimedStale: 0,
-      };
+      outcome.status = "failed";
     }
 
     let purge = { rawArtifactsPurged: 0 };
     try {
       purge = await deps.runRawPayloadPurge({ now });
     } catch (error) {
-      logger.warn("cron.ingestion.raw_payload_purge_failed", {
+      logger.error("cron.ingestion.raw_payload_purge_failed", {
         correlationId,
         category: safeErrorCategory(error),
+        error,
       });
     }
     const result = { ...outcome, ...purge };

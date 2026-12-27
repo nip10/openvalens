@@ -413,8 +413,13 @@ mobile app reads `EXPO_PUBLIC_SENTRY_DSN` at build time and reports JavaScript
 errors only. Use a separate Sentry project (DSN) per app if you want them apart;
 `SENTRY_ENVIRONMENT` and `SENTRY_RELEASE` apply to all of them.
 
+The server reports every failure it logs at `error`, including those in
+scheduled jobs and background work, not only failed requests.
+
 Every event is reduced to the error type, code locations, release and
-environment before it leaves the instance: no error messages, request data,
+environment, plus the log event name (such as `cron.ingestion.job.failure`) and
+error code (such as a PostgreSQL SQLSTATE) of a logged failure, before it leaves
+the instance: no error messages, request data,
 headers, cookies, URLs, user, device details or breadcrumbs, and no performance
 tracing. The readiness probe reports `"sentry": true` while server reporting is
 on. Events also keep the source-map debug ids (no personal data), so Sentry
@@ -454,7 +459,7 @@ from the host, authenticated with the generated `CRON_SECRET`:
 | Endpoint                      | Suggested schedule      | Job                                                                    |
 | ----------------------------- | ----------------------- | ---------------------------------------------------------------------- |
 | `/rpc/cron/remindersDailyRun` | `5 * * * *` (hourly)    | Daily supplement, medication and event reminders                       |
-| `/rpc/cron/ingestionRun`      | `15 9 * * *` (daily)    | Retry and replay of queued ingestion work                              |
+| `/rpc/cron/ingestionRun`      | `*/15 * * * *` (15 min) | Retry and replay of queued ingestion work, up to 50 jobs per run       |
 | `/rpc/cron/insightsRun`       | `20 * * * *` (hourly)   | Opt-in insight and preventive-care reminder push and email             |
 | `/rpc/cron/wearablesSync`     | `*/15 * * * *` (15 min) | Cloud wearable sync; a no-op without a wearable vendor                 |
 | `/rpc/cron/photoCleanupRun`   | `40 * * * *` (hourly)   | Finishes deleting removed progress photos (25 per run)                 |
@@ -465,7 +470,7 @@ read `deploy/secrets/`); replace both placeholders:
 
 ```bash
 5 * * * *    curl -fsS -X POST https://<domain>/rpc/cron/remindersDailyRun -H "Authorization: Bearer $(cat /path/to/openvalens/deploy/secrets/server/CRON_SECRET)" -H 'Content-Type: application/json' -d '{"json":{}}' >/dev/null
-15 9 * * *   curl -fsS -X POST https://<domain>/rpc/cron/ingestionRun -H "Authorization: Bearer $(cat /path/to/openvalens/deploy/secrets/server/CRON_SECRET)" -H 'Content-Type: application/json' -d '{"json":{}}' >/dev/null
+*/15 * * * * curl -fsS -X POST https://<domain>/rpc/cron/ingestionRun -H "Authorization: Bearer $(cat /path/to/openvalens/deploy/secrets/server/CRON_SECRET)" -H 'Content-Type: application/json' -d '{"json":{}}' >/dev/null
 20 * * * *   curl -fsS -X POST https://<domain>/rpc/cron/insightsRun -H "Authorization: Bearer $(cat /path/to/openvalens/deploy/secrets/server/CRON_SECRET)" -H 'Content-Type: application/json' -d '{"json":{}}' >/dev/null
 */15 * * * * curl -fsS -X POST https://<domain>/rpc/cron/wearablesSync -H "Authorization: Bearer $(cat /path/to/openvalens/deploy/secrets/server/CRON_SECRET)" -H 'Content-Type: application/json' -d '{"json":{}}' >/dev/null
 40 * * * *   curl -fsS -X POST https://<domain>/rpc/cron/photoCleanupRun -H "Authorization: Bearer $(cat /path/to/openvalens/deploy/secrets/server/CRON_SECRET)" -H 'Content-Type: application/json' -d '{"json":{}}' >/dev/null

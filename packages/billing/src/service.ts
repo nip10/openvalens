@@ -404,7 +404,7 @@ export function createBillingService(deps: BillingServiceDeps): BillingService {
       });
       return true;
     } catch (error) {
-      logger.warn("billing.email.failed", { kind, code: providerCode(error) });
+      logger.error("billing.email.failed", { kind, code: providerCode(error) });
       return false;
     }
   }
@@ -741,7 +741,7 @@ export function createBillingService(deps: BillingServiceDeps): BillingService {
         if (done) completed += 1;
       } catch (error) {
         failed += 1;
-        logger.warn("billing.erasure.failed", { code: providerCode(error) });
+        logger.error("billing.erasure.failed", { code: providerCode(error) });
         await db.execute(
           sql`update "billing_customer_erasure" set "attempts" = "attempts" + 1, "last_attempt_at" = clock_timestamp() where "stripe_customer_id" = ${customerId}`,
         );
@@ -853,7 +853,7 @@ export function createBillingService(deps: BillingServiceDeps): BillingService {
           if (outcome === "erased") totals.deleted += 1;
         } catch (error) {
           totals.failed += 1;
-          logger.warn("billing.retention.erase_failed", { code: providerCode(error) });
+          logger.error("billing.retention.erase_failed", { code: providerCode(error) });
         }
       }
     }
