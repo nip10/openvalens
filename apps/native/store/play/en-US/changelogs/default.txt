@@ -1,6 +1,4 @@
-• "What do you use?": search for your watch, ring, scale or app and see how it connects
-• Covers Apple Health, Health Connect, popular health apps and every Bluetooth model the app knows
-• See what syncs from each model, and whether it works on your phone
-• Start looking for a Bluetooth device straight from the search
-• Fixed: the Devices screen could get stuck while loading
-• Request a device that isn't on the list
+• OpenValens Cloud now counts general usage, such as signing up or using the app on a day, unless you turn it off. It never includes health records
+• Turn it off in Settings › Usage analytics
+• On a self-hosted server it stays off unless you turn it on
+• The Coach and connected AI apps now read the same lab results you see in Labs
