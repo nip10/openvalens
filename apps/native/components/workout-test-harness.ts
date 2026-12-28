@@ -126,7 +126,10 @@ export async function setupMountedHarness() {
     };
   });
   mock.module("@/components/exercise-thumbnail", () => ({ ExerciseThumbnail: () => null }));
-  mock.module("expo-crypto", () => ({ randomUUID: () => "12345678-1234-4234-8234-123456789abc" }));
+  mock.module("expo-crypto", () => ({
+    randomUUID: () => "12345678-1234-4234-8234-123456789abc",
+    getRandomValues: <T>(array: T) => array,
+  }));
   mock.module("@/utils/theme", () => ({ useThemeColor: () => "#333" }));
   mock.module("@lingui/react/macro", () => ({
     Trans: ({ children }: { children: React.ReactNode }) => children,

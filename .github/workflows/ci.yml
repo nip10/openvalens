@@ -129,6 +129,10 @@ jobs:
       - uses: ./.github/actions/setup-bun
       - name: Unit tests
         run: bun test
+      # From its own folder: its bunfig.toml takes away what phones lack.
+      - name: Phone app unit tests
+        working-directory: apps/native
+        run: bun test
       - name: Mounted plain-water interaction regressions
         working-directory: apps/web
         run: bun run test:mounted-water
