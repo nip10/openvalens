@@ -82,7 +82,9 @@ import { ENV } from "./env.server";
 import { initErrorReporting } from "./error-reporting";
 import { createAnalyticsService, deriveAnalyticsIdKey } from "./services/analytics";
 
-export const db = createDb(ENV);
+export const db = createDb(ENV, (error) =>
+  createStructuredLogger({ level: "info" }).warn("db.connection.lost", { error }),
+);
 
 // Issue #58 — product display-settings service. Stateless and bound to the
 // shared database: every call reads the current row, so no value is cached
