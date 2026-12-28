@@ -1,4 +1,4 @@
-• O OpenValens Cloud passa a contar a utilização geral, como criar conta ou usar a aplicação num dia, a menos que o desligue. Nunca inclui registos de saúde
-• Desligue em Definições › Estatísticas de utilização
-• Num servidor próprio continua desligado, a menos que o ligue
-• O Coach e as aplicações de IA ligadas leem agora os resultados que vê em Análises
+• Objetivos: adicionar, alterar ou tocar numa ideia já não fecha a aplicação
+• As tomas de suplementos já ficam guardadas: registar, corrigir ou anular
+• Já é possível guardar um relógio, anel ou balança ligado. Se já tentou, tente de novo em Definições › Dispositivos
+• A configuração começa pelo Health Connect, e a aplicação diz o que verificar quando não encontra um dispositivo
