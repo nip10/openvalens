@@ -118,10 +118,23 @@ jobs:
           retention-days: 1
 
   flows:
-    name: Maestro flows (Android)
+    name: Maestro flows (${{ matrix.name }})
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each group has its own emulator and server, and starts with the flows
+        # that make the state the others need (01 to 04; `04-` signs in the demo
+        # account without the navigation flow). scripts/mobile-e2e-groups.test.ts
+        # checks that every flow is in a group.
+        include: >-
+          ${{ fromJSON(inputs.flows && '[{"name":"chosen flows"}]' || '[
+            {"name":"navigation","flows":"01,02,03,04"},
+            {"name":"logging","flows":"01,02,03,04-,05,06,07,14"},
+            {"name":"records and settings","flows":"01,02,03,04-,08,09,10,11,12,13"}
+          ]') }}
     steps:
       - uses: actions/checkout@v6
 
@@ -161,7 +174,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           E2E_DATE: ${{ needs.build.outputs.e2e_date }}
-          FLOWS: ${{ inputs.flows }}
+          FLOWS: ${{ inputs.flows || matrix.flows }}
         with:
           api-level: ${{ env.ANDROID_API_LEVEL }}
           arch: ${{ env.ANDROID_ARCH }}
@@ -180,13 +193,13 @@ jobs:
           # separate command.
           script: |
             adb shell settings put global hide_error_dialogs 1
-            bun --no-env-file apps/native/e2e/run.ts android --no-screenshots $( [ -n "$FLOWS" ] && echo "--flows $FLOWS" )
+            bun --no-env-file apps/native/e2e/run.ts android --no-screenshots --flows "$FLOWS"
 
       - name: Upload flow screenshots
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: mobile-e2e-android-part-flows
+          name: mobile-e2e-android-part-flows-${{ strategy.job-index }}
           path: ${{ env.E2E_OUT_DIR }}/screenshots/
           if-no-files-found: ignore
           retention-days: 1
@@ -195,7 +208,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: mobile-e2e-android-maestro
+          name: mobile-e2e-android-maestro-${{ strategy.job-index }}
           # The JUnit report, Maestro's per-flow output (commands, screenshots
           # of each step, hierarchy at a failure, logcat) and the stack's logs.
           path: ${{ env.E2E_OUT_DIR }}/runs/

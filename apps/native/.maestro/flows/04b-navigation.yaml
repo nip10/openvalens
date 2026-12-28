@@ -1,0 +1,10 @@
+# 4b. Dashboard and every tab and drawer screen, as the demo account.
+appId: com.openvalens.app
+name: 04b Navigation
+tags: [navigation]
+---
+- runFlow: ../subflows/fresh-start.yaml
+- runFlow:
+    file: ../subflows/visit-all-screens.yaml
+    env:
+      PREFIX: "04"

@@ -1,5 +1,10 @@
 # Opens the drawer and taps the item with test id ID (e.g. drawer-records-sleep).
-# A full-screen modal (Add food) has no drawer button: leave it first.
+# From Add food (a full-screen modal without a drawer button), run
+# close-add-food.yaml first.
+#
+# This runs about 55 times a suite. A `when` condition that does not hold costs
+# 7 seconds (Maestro waits for the element), so the checks here are written to
+# pass at once in the normal case, with `retry` for the rare one.
 appId: com.openvalens.app
 ---
 # Let a screen change finish first: mid-transition the menu button can be
@@ -8,17 +13,28 @@ appId: com.openvalens.app
     timeout: 3000
 - runFlow:
     when:
-      visible:
-        id: "add-food-cancel"
-    commands:
-      - runFlow: close-add-food.yaml
-- runFlow:
-    when:
       notVisible: "Show navigation menu"
       platform: Android
     commands:
       - back
-- tapOn: "Show navigation menu"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Show navigation menu"
+# A tap that lands while the screen still settles can leave the drawer shut:
+# open it again ("Close drawer" is the open drawer's backdrop on Android).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - retry:
+          maxRetries: 2
+          commands:
+            - tapOn: "Show navigation menu"
+            - extendedWaitUntil:
+                visible: "Close drawer"
+                timeout: 3000
 # The drawer keeps its scroll position: fling back to the top, then look down.
 - swipe:
     start: "30%, 25%"
@@ -28,24 +44,6 @@ appId: com.openvalens.app
     start: "30%, 25%"
     end: "30%, 90%"
     duration: 200
-# A tap that lands while the screen still settles can leave the drawer shut:
-# open it again ("Close drawer" is the open drawer's backdrop on Android).
-- runFlow:
-    when:
-      platform: Android
-      notVisible: "Close drawer"
-    commands:
-      - tapOn: "Show navigation menu"
-      - waitForAnimationToEnd:
-          timeout: 2000
-      - swipe:
-          start: "30%, 25%"
-          end: "30%, 90%"
-          duration: 200
-      - swipe:
-          start: "30%, 25%"
-          end: "30%, 90%"
-          duration: 200
 # A keyboard (Android gives focus back to the last field when the app
 # resumes) covers the end of the list, where Settings is: close it. Android
 # only: the iOS way (a tap in the gutter) would land on a drawer item.
@@ -65,19 +63,16 @@ appId: com.openvalens.app
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 1500
-- tapOn:
-    id: ${ID}
-- waitForAnimationToEnd:
-    timeout: 3000
 # A tap that lands while the list still moves leaves the drawer open: retry.
-- runFlow:
-    when:
-      visible: "Close drawer"
+- retry:
+    maxRetries: 2
     commands:
-      # The drawer may already be closing: the item is then gone.
+      # On a retry the drawer may already be closing: the item is then gone.
       - tapOn:
           id: ${ID}
           optional: true
       - waitForAnimationToEnd:
           timeout: 3000
-- assertNotVisible: "Close drawer"
+      - extendedWaitUntil:
+          notVisible: "Close drawer"
+          timeout: 3000

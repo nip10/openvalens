@@ -172,6 +172,8 @@ appId: com.openvalens.app
     file: check-screen.yaml
     env:
       SHOT: ${PREFIX}-drawer-15-food-draft
+# A full-screen sheet over the diary, without a drawer button
+- runFlow: close-add-food.yaml
 - runFlow:
     file: drawer-go.yaml
     env:
