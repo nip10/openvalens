@@ -238,6 +238,12 @@ against the shared APK, each bringing up the same local stack as on a Mac
 (Postgres in Docker, seed, server, helper), and a final job combines the
 screenshots and generates `index.html`.
 
+The Gradle build takes 15 to 23 minutes, so its APK is kept in the Actions cache
+under the native fingerprint (`@expo/fingerprint`). While nothing native changes,
+later runs put their own JavaScript and assets in that APK with
+`@expo/repack-app`. A version bump changes the fingerprint, so a release is
+always built in full.
+
 | Trigger                                                        | What runs                                                     |
 | -------------------------------------------------------------- | ------------------------------------------------------------- |
 | Nightly (02:30 UTC)                                            | All flows and all four screenshot tour variants in parallel   |
