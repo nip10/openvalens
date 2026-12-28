@@ -23,6 +23,11 @@ mock.module("@/lib/auth-client", () => ({
 mock.module("@/env", () => ({ ENV: { VITE_SERVER_URL: "https://health.example/" } }));
 const actualOrpc = await import("@/utils/orpc");
 mock.module("@/utils/orpc", () => ({ ...actualOrpc, client: { privateBody: {} } }));
+const actualRouter = await import("@tanstack/react-router");
+mock.module("@tanstack/react-router", () => ({
+  ...actualRouter,
+  Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
+}));
 mock.module("@tanstack/react-query", () => ({
   useQueryClient: () => ({ invalidateQueries: () => Promise.resolve() }),
   useQuery: ({ queryKey }: { queryKey: unknown[] }) =>

@@ -127,7 +127,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup-bun
+      # Each file runs in isolation, so none can pass on another one's mocks.
       - name: Unit tests
+        run: bun test --parallel
+      # From its own folder: its bunfig.toml takes away what phones lack.
+      - name: Phone app unit tests
+        working-directory: apps/native
         run: bun test
       - name: Mounted plain-water interaction regressions
         working-directory: apps/web
