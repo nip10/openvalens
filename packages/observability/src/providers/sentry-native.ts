@@ -1,6 +1,10 @@
 import * as Sentry from "@sentry/react-native";
 
-import { dropBreadcrumb, scrubErrorEvent, type ErrorReportingConfig } from "../error-reporting";
+import {
+  dropBreadcrumb,
+  scrubErrorEventWithCode,
+  type ErrorReportingConfig,
+} from "../error-reporting";
 
 /**
  * Sentry adapter for the mobile app (Issue #54). JS-only: the native SDK is
@@ -22,6 +26,17 @@ export function initNativeErrorReporting(config: ErrorReportingConfig): void {
     integrations: [Sentry.reactNativeErrorHandlersIntegration()],
     maxBreadcrumbs: 0,
     beforeBreadcrumb: dropBreadcrumb,
-    beforeSend: scrubErrorEvent,
+    beforeSend: scrubErrorEventWithCode,
   });
+}
+
+/**
+ * Reports a failure the app handled itself (it told the person, nothing
+ * crashed). `warning` keeps it below the crashes that alert by email.
+ */
+export function captureNativeFailure(
+  error: Error,
+  tags: { log_event: string; error_code: string },
+): void {
+  Sentry.captureException(error, { level: "warning", tags });
 }

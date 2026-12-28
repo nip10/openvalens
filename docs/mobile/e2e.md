@@ -31,6 +31,7 @@ path of the Maestro artifacts and the path of the screenshot folder.
 | 05b Home-screen widget links       | The widget's deep links: "Log…" opens the picker; water +1 glass waits for Save and Undo removes it  |
 | 06 Strength workout                | Start, add an exercise, two sets (weight × reps, done), finish, history                              |
 | 07 Body, vitals and labs           | Weight, a private body measurement, a vital reading, a lab result                                    |
+| 07b Goals                          | A goal idea fills the form; the goal is saved                                                        |
 | 08 Sleep, activity and health data | Sleep and activity views; the Apple Health / Health Connect permission screen                        |
 | 09 Coach                           | AI opt-in (workspace and personal), a conversation answered by a stub model                          |
 | 10 Settings                        | Sign-in methods, language en ⇄ pt-PT, lab units and date format, dark mode, modules                  |

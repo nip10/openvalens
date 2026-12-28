@@ -1137,8 +1137,8 @@
       "sha256": "369e6e5154b044a8760e271a9d2c0e5cd3474f61e40e3b43093a316be5048df8"
     },
     "apps/site/src/pages/privacy.astro": {
-      "date": "2026-12-27",
-      "sha256": "9b9b19e5dbc56bffea845e3da88ea9d81b90d16c63141855ef15271f4d9d64c7"
+      "date": "2026-12-28",
+      "sha256": "d4f1915680de28520c2261fe116594a1dd280c726240820ef51e2fc4d249399d"
     },
     "apps/site/src/pages/pt/about.astro": {
       "date": "2026-12-11",
@@ -1489,8 +1489,8 @@
       "sha256": "a6bfa7954406d4756d9b25402a8028dfb077a0d8d1e2a75b29ccb4cfb88b8c99"
     },
     "docs/self-hosting/configuration.md": {
-      "date": "2026-12-27",
-      "sha256": "5ec6ea93429ebf5261491403667ff99c02bf11a07e5162949e279cb54f823278"
+      "date": "2026-12-28",
+      "sha256": "015ffc24c1272851e0ccccd2ef4bbb62243c96c3d119ea173e8d5c19e56c737e"
     },
     "docs/self-hosting/email.md": {
       "date": "2026-12-27",

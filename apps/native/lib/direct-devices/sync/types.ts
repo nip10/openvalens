@@ -18,6 +18,14 @@ export type DirectDeviceConfirmationTarget = Readonly<{
   connectionGeneration: number;
 }>;
 
+/** What the person was doing with a direct device when it failed. */
+export type DirectDeviceFailure = Readonly<{
+  step: "load" | "scan" | "connect" | "save" | "sync";
+  family: DirectDeviceFamily | null;
+  /** A fixed code, such as `PERMISSION_DENIED`. */
+  code: string;
+}>;
+
 export type HelioSyncSnapshot = Readonly<{
   phase:
     | "idle"

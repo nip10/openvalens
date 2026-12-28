@@ -425,6 +425,13 @@ tracing. The readiness probe reports `"sentry": true` while server reporting is
 on. Events also keep the source-map debug ids (no personal data), so Sentry
 can match browser errors to uploaded source maps.
 
+The mobile app reports its version as the release (`openvalens-app@1.5.2`)
+unless `EXPO_PUBLIC_SENTRY_RELEASE` is set. It keeps the error code of a failed
+request (such as `UNAUTHORIZED`), and reports, as a warning, a watch, ring or
+scale it could not find, connect, save or sync: the step and device family (such
+as `direct_device.connect.garmin`) and a fixed error code, never the device's
+name or a reading.
+
 **Web source maps (optional).** Building the web image with the build argument
 `SENTRY_AUTH_TOKEN` (an organization auth token) turns on the Sentry Vite
 plugin: the build makes hidden source maps, uploads them to `SENTRY_ORG` /
@@ -432,6 +439,12 @@ plugin: the build makes hidden source maps, uploads them to `SENTRY_ORG` /
 served. A failed upload doesn't fail the build. The token is used by the
 builder stage only and is not in the final image. Never put it in `deploy/.env`
 or the running stack. Without it, the build makes no source maps.
+
+**Mobile source maps (optional).** Set `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and
+`SENTRY_PROJECT` in the build environment (for store builds: EAS environment
+variables, with the token as a secret) and each release build uploads its
+source maps, so app crash reports name the file and line. A failed upload
+doesn't fail a store build. Without all three, the build has no Sentry step.
 
 ## Product settings
 

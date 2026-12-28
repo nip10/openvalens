@@ -134,18 +134,22 @@ function AddSupplementForm({ onSaved }: { onSaved: () => void }) {
 
   const submit = async () => {
     if (!valid || pending) return;
-    const created = await addSupplement.mutateAsync({
-      name: name.trim(),
-      dose: supplementDoseLabel(numeric, unit),
-    });
-    // The supplement row has no frequency column; the reminder lives on the
-    // schedule. Persist the chosen cadence so the card reflects it.
-    await addSchedule.mutateAsync({
-      supplementId: created.id,
-      timeOfDay: "morning",
-      frequency,
-      daysOfWeek: needsDays ? days : null,
-    });
+    try {
+      const created = await addSupplement.mutateAsync({
+        name: name.trim(),
+        dose: supplementDoseLabel(numeric, unit),
+      });
+      // The supplement row has no frequency column; the reminder lives on the
+      // schedule. Persist the chosen cadence so the card reflects it.
+      await addSchedule.mutateAsync({
+        supplementId: created.id,
+        timeOfDay: "morning",
+        frequency,
+        daysOfWeek: needsDays ? days : null,
+      });
+    } catch {
+      return; // SaveStatus shows it.
+    }
     setName("");
     setDose("");
     setFrequency(SUPPLEMENT_FREQUENCIES[0]);

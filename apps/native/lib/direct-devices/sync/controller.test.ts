@@ -34,7 +34,11 @@ import { runXiaomiStepsHistory, type XiaomiHistoryTransport } from "../protocol/
 import type { XiaomiCommand } from "../protocol/xiaomi-proto";
 import type { HelioCursor, HelioStepsPage } from "../protocol/types";
 import { weightMeasurementExternalRecordId } from "../protocol/ble-scale";
-import type { DirectDeviceConfirmationTarget, HelioSyncSnapshot } from "./types";
+import type {
+  DirectDeviceConfirmationTarget,
+  DirectDeviceFailure,
+  HelioSyncSnapshot,
+} from "./types";
 import type { PebblePacket, PebblePeer } from "../pebble-types";
 import type { FossilPeer } from "../transport/fossil-hr";
 import { FOSSIL_HR_MODELS } from "../models/fossil-hr";
@@ -244,6 +248,7 @@ async function readyController(args: {
   localIdentity?: DirectDeviceIdentity | null;
   seedBinding?: boolean;
   onApplied?: () => Promise<void>;
+  onFailure?: (failure: DirectDeviceFailure) => void;
   liveCapture?: { handler: ((sample: DirectDeviceLiveSample) => void) | null };
   historyCapture?: { handler: ((sample: DirectDeviceHistorySample) => void) | null };
 }) {
@@ -282,6 +287,7 @@ async function readyController(args: {
     now: args.now ?? (() => Date.parse("2026-02-01T00:00:00.000Z")),
     uuid: args.uuid,
     onApplied: args.onApplied,
+    onFailure: args.onFailure,
     liveCapture: args.liveCapture,
     historyCapture: args.historyCapture,
   });
@@ -3682,4 +3688,37 @@ test("loading saved devices never awaits the client itself", async () => {
   ]);
   expect(awaited).toBe(0);
   expect(controller.getSnapshot().phase).toBe("idle");
+});
+
+test("reports each pairing failure once, with the step, family and code only", async () => {
+  const { store } = sqlite();
+  const failures: DirectDeviceFailure[] = [];
+  const radio = setup(async () => ({ pages: 0, minutes: 0, complete: true }));
+  const { controller } = await readyController({
+    store,
+    setup: radio,
+    seedBinding: false,
+    makeClient: () => ({
+      directDevice: {
+        ...client(() => undefined).directDevice,
+        listDirectDevices: async () => ({ devices: [] }),
+      },
+    }),
+    // What Hermes did before the app added `crypto`: saving a new device threw.
+    uuid: () => {
+      throw new TypeError("undefined is not a function");
+    },
+    onFailure: (failure) => failures.push(failure),
+  });
+  await controller.createBinding();
+  await controller.createBinding();
+  expect(controller.getSnapshot()).toMatchObject({ phase: "error", isBusy: false });
+  await controller.startScan();
+  radio.setSnapshot({ phase: "error", errorCode: "PERMISSION_DENIED" });
+  radio.setSnapshot({ phase: "error", errorCode: "CANCELLED" });
+  expect(failures).toEqual([
+    { step: "save", family: "xiaomi", code: "DIRECT_DEVICE_SYNC_FAILED" },
+    { step: "scan", family: "xiaomi", code: "PERMISSION_DENIED" },
+  ]);
+  await controller.dispose();
 });
