@@ -1,4 +1,1 @@
-• Objetivos: adicionar, alterar ou tocar numa ideia já não fecha a aplicação
-• As tomas de suplementos já ficam guardadas: registar, corrigir ou anular
-• Já é possível guardar um relógio, anel ou balança ligado. Se já tentou, tente de novo em Definições › Dispositivos
-• A configuração começa pelo Health Connect, e a aplicação diz o que verificar quando não encontra um dispositivo
+• O menu já se fecha quando abre uma página. Em alguns telemóveis podia ficar aberto por cima dela
