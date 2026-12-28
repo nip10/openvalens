@@ -4,8 +4,15 @@ import { sql } from "drizzle-orm";
 import type { DatabaseConfig } from "./config";
 import { relations } from "./relations";
 
-export function createDb(env: DatabaseConfig) {
-  return drizzle(env.DATABASE_URL, { relations });
+/**
+ * `onConnectionLost` hears when an idle connection drops, e.g. because Postgres
+ * restarts. The pool replaces it on the next query, but without a listener the
+ * event would end the whole process.
+ */
+export function createDb(env: DatabaseConfig, onConnectionLost: (error: Error) => void = () => {}) {
+  const db = drizzle(env.DATABASE_URL, { relations });
+  db.$client.on("error", (error) => onConnectionLost(error));
+  return db;
 }
 
 export type Database = ReturnType<typeof createDb>;
