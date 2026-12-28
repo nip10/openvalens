@@ -9,6 +9,7 @@ import { useLingui } from "@lingui/react/macro";
 
 import { Details, Icon, Section, Sheet, StatusPill } from "@/components/bloom";
 import { ListRow } from "@/components/list-row";
+import { reportDirectDeviceFailure } from "@/lib/error-reporting";
 import { getHuaweiModel } from "@/lib/direct-devices/models/huawei";
 import type { HuaweiModel, HuaweiModelId } from "@/lib/direct-devices/models/huawei";
 import { getGarminModel, garminUsesRfcommFileTransfer } from "@/lib/direct-devices/models/garmin";
@@ -63,6 +64,8 @@ import type {
 
 /** This phone's platform; fixed for the app's lifetime. */
 const PHONE_PLATFORM = phonePlatform(Platform.OS);
+/** How long a search runs before the panel says what to check. */
+const NOTHING_FOUND_AFTER_MS = 20_000;
 /** Platform-dependent clauses of the intro, from the shared iPhone/Android data. */
 const INTRO_NOTES = directDeviceIntroNotes(PHONE_PLATFORM);
 
@@ -227,6 +230,19 @@ function HelioPanel({
       .catch(() => {})
       .finally(() => setWorking(false));
   };
+  // A search never ends by itself: after a while with no match, say what helps.
+  const searchingWithoutMatch =
+    snapshot.phase === "scanning" && snapshot.nearbyDevices.length === 0;
+  const [nothingFound, setNothingFound] = useState(false);
+  useEffect(() => {
+    setNothingFound(false);
+    if (!searchingWithoutMatch) return;
+    const timer = setTimeout(() => {
+      setNothingFound(true);
+      reportDirectDeviceFailure({ step: "scan", family: null, code: "NO_DEVICE_FOUND" });
+    }, NOTHING_FOUND_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [searchingWithoutMatch]);
   const handledScan = useRef(scanRequest);
   useEffect(() => {
     // Saved devices load when the screen opens: the search waits for them.
@@ -547,6 +563,13 @@ function HelioPanel({
             {t`Bluetooth isn't available on this device.`}
           </Text>
         ) : null}
+        {nothingFound ? (
+          <Text accessibilityLiveRegion="polite" className="font-sans text-sm text-ink-2">
+            {Platform.OS === "ios"
+              ? t`Nothing found yet. Keep the device close and awake, and close its own app: many watches hide while another app is connected. If that app shares with Apple Health, you don't need Bluetooth.`
+              : t`Nothing found yet. Keep the device close and awake, and close its own app: many watches hide while another app is connected. If that app shares with Health Connect, you don't need Bluetooth.`}
+          </Text>
+        ) : null}
         <View className="flex-row flex-wrap gap-2">
           {bluetoothUnavailable ? null : snapshot.phase === "scanning" ? (
             <Button
@@ -749,9 +772,11 @@ function HelioPanel({
           <Text className="font-sans text-sm text-destructive">
             {Object.hasOwn(GARMIN_ERROR_COPY, snapshot.errorCode)
               ? i18n._(GARMIN_ERROR_COPY[snapshot.errorCode]!)
-              : Object.hasOwn(HUAWEI_ERROR_COPY, snapshot.errorCode)
-                ? i18n._(HUAWEI_ERROR_COPY[snapshot.errorCode]!)
-                : friendlyError(snapshot.errorCode)}
+              : pairingErrorCopy(snapshot.errorCode)
+                ? i18n._(pairingErrorCopy(snapshot.errorCode)!)
+                : Object.hasOwn(HUAWEI_ERROR_COPY, snapshot.errorCode)
+                  ? i18n._(HUAWEI_ERROR_COPY[snapshot.errorCode]!)
+                  : friendlyError(snapshot.errorCode)}
           </Text>
         ) : null}
         <View className="flex-row items-center gap-2">
@@ -761,6 +786,31 @@ function HelioPanel({
       </Sheet>
     </Section>
   );
+}
+
+const couldNotConnect = msg`Could not connect. Keep the device close and awake, close its own app, then try again.`;
+
+/** Failures while finding or connecting any device, localized. */
+const PAIRING_ERROR_COPY: Record<string, MessageDescriptor> = {
+  PERMISSION_DENIED: msg`OpenValens isn't allowed to look for nearby devices. Allow it in your phone's settings, then try again.`,
+  SCAN_FAILED: msg`Your phone could not search for devices. Turn Bluetooth off and on, then try again.`,
+  BLUETOOTH_STATE_TIMEOUT: msg`Bluetooth did not answer. Turn it off and on, then try again.`,
+  DEVICE_NOT_DISCOVERED: msg`That device is no longer nearby. Search again.`,
+  DEVICE_DISCONNECTED: msg`The device disconnected. Keep it close to the phone, then connect again.`,
+  CONNECTION_FAILED: couldNotConnect,
+};
+
+/** Codes with their own text elsewhere keep it: Casio, Pebble and Fossil. */
+const OWN_SERVICE_COPY = new Set([
+  "CASIO_SERVICE_MISSING",
+  "PEBBLE_SERVICE_MISSING",
+  "FOSSIL_SERVICE_MISSING",
+]);
+
+function pairingErrorCopy(code: string): MessageDescriptor | undefined {
+  if (Object.hasOwn(PAIRING_ERROR_COPY, code)) return PAIRING_ERROR_COPY[code];
+  if (code.endsWith("_SERVICE_MISSING") && !OWN_SERVICE_COPY.has(code)) return couldNotConnect;
+  return undefined;
 }
 
 /** Garmin failure codes (`lib/direct-devices/transport/garmin.ts`), localized. */

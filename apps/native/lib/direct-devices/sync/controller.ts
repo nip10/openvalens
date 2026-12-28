@@ -44,6 +44,7 @@ import type { DirectDeviceLiveSample } from "../setup/types";
 import type { DirectDeviceFamily, DirectDeviceHistorySample } from "../setup/types";
 import type {
   DirectDeviceConfirmationTarget,
+  DirectDeviceFailure,
   HelioSyncContext,
   HelioSyncController,
   HelioSyncSnapshot,
@@ -68,6 +69,8 @@ type Dependencies = {
   uuid?(): string;
   now?(): number;
   onApplied?(): Promise<void>;
+  /** Told once about each different failure, for error reporting. */
+  onFailure?(failure: DirectDeviceFailure): void;
   /** Mutable sink wired to the setup controller's live GATT/scale notifications. */
   liveCapture?: { handler: ((sample: DirectDeviceLiveSample) => void) | null };
   /** Mutable sink wired to the setup controller's ring history-sync records. */
@@ -464,6 +467,8 @@ export function createHelioSyncController(context: HelioSyncContext): HelioSyncC
     captureCookie: () => authSessionStorage.captureVerifiedSessionCookie(),
     liveCapture,
     historyCapture,
+    onFailure: (require("../../error-reporting") as typeof import("../../error-reporting"))
+      .reportDirectDeviceFailure,
   });
 }
 
@@ -498,7 +503,25 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
   const apiFactory =
     deps.makeClient ??
     ((url, cookie, signal) => immutableClient(url, cookie, deps.fetch ?? fetch, signal));
+  let step: DirectDeviceFailure["step"] = "load";
+  let connectingFamily: DirectDeviceFailure["family"] = null;
+  const reported = new Set<string>();
+  const reportFailure = (code: string) => {
+    // Cancelling is a choice, not a failure.
+    if (code === "CANCELLED") return;
+    const state = deps.setup.getSnapshot();
+    const family = snapshot.connectedFamily ?? state.connectedFamily ?? connectingFamily;
+    const key = `${step}:${family}:${code}`;
+    if (reported.has(key)) return;
+    reported.add(key);
+    try {
+      deps.onFailure?.({ step, family, code });
+    } catch {
+      // Reporting never gets in the way of the device.
+    }
+  };
   const publish = (patch: Partial<HelioSyncSnapshot>) => {
+    if (patch.errorCode && patch.errorCode !== snapshot.errorCode) reportFailure(patch.errorCode);
     snapshot = Object.freeze({
       ...snapshot,
       ...patch,
@@ -1417,6 +1440,7 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
         modelId: setup.connectedModelId,
       };
       const token = generation;
+      step = "save";
       publish({ isBusy: true, phase: "loading_bindings", errorCode: null });
       try {
         const ticket = fresh();
@@ -1460,6 +1484,7 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
     },
     async confirmBindingIdentity(deviceId, expected) {
       if (disposed || snapshot.isBusy || !bindingsById.has(deviceId)) return;
+      step = "save";
       const target = Object.freeze({
         connectedDeviceId: expected.connectedDeviceId,
         family: expected.family,
@@ -1527,6 +1552,8 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
     },
     async startScan() {
       if (!disposed) {
+        step = "scan";
+        connectingFamily = null;
         await deps.setup.startScan();
         syncSetupSnapshot();
       }
@@ -1539,6 +1566,9 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
     },
     async connect(nativeId) {
       if (disposed || snapshot.isBusy) return;
+      step = "connect";
+      connectingFamily =
+        snapshot.nearbyDevices.find((device) => device.id === nativeId)?.family ?? null;
       bumpConnectionGeneration();
       await deps.setup.connect(nativeId);
       syncSetupSnapshot();
@@ -1552,6 +1582,7 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
         !snapshot.canSync
       )
         return;
+      step = "sync";
       // Huawei auth is automatic (MAC-derived key); only the key-entry
       // families require a user-supplied 16-byte key here.
       // Pebble pairs through the OS bond; it has no app-level key either.
@@ -1947,6 +1978,7 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
     },
     async retryUpload() {
       if (disposed || snapshot.isBusy) return;
+      step = "sync";
       const token = ++generation;
       const abort = new AbortController();
       activeAbort = abort;

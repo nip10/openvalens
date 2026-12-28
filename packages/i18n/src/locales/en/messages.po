@@ -1981,10 +1981,6 @@ msgstr "A suggestion to eat less needs your height, so it can stay within safe l
 msgid "A to Z"
 msgstr "A to Z"
 
-#: apps/native/app/(drawer)/settings/devices.tsx
-msgid "A watch, ring or scale nearby over Bluetooth, or a wearable account such as Oura or WHOOP."
-msgstr "A watch, ring or scale nearby over Bluetooth, or a wearable account such as Oura or WHOOP."
-
 #: apps/native/app/(drawer)/invitations.tsx
 #: apps/web/src/components/my-invitations-view.tsx
 msgid "A workspace"
@@ -3724,6 +3720,10 @@ msgstr "Blood pressure readings"
 #: packages/api/src/presenters/care-links.ts
 msgid "Blood pressure screening"
 msgstr "Blood pressure screening"
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "Bluetooth did not answer. Turn it off and on, then try again."
+msgstr "Bluetooth did not answer. Turn it off and on, then try again."
 
 #: apps/native/components/direct-device-settings.tsx
 msgid "Bluetooth isn't available on this device."
@@ -5586,6 +5586,10 @@ msgstr "Could not connect {displayName}. Please try again."
 msgid "Could not connect {name}. Please try again."
 msgstr "Could not connect {name}. Please try again."
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "Could not connect. Keep the device close and awake, close its own app, then try again."
+msgstr "Could not connect. Keep the device close and awake, close its own app, then try again."
+
 #: apps/web/src/components/ai-app-key-form.tsx
 msgid "Could not copy. Select the text and copy it yourself."
 msgstr "Could not copy. Select the text and copy it yourself."
@@ -7399,6 +7403,10 @@ msgstr "Direct devices"
 #: packages/api/src/presenters/score.ts
 msgid "Direction inferred from the start value."
 msgstr "Direction inferred from the start value."
+
+#: apps/native/components/onboarding/steps.tsx
+msgid "Directly over Bluetooth, without its own app. Experimental."
+msgstr "Directly over Bluetooth, without its own app. Experimental."
 
 #: apps/native/app/(drawer)/(tabs)/index.tsx
 msgid "Disabled"
@@ -9611,6 +9619,10 @@ msgstr "Harms: {harms}"
 #: apps/web/src/components/magic-link-form.tsx
 msgid "Have a sign-in code?"
 msgstr "Have a sign-in code?"
+
+#: apps/native/components/onboarding/steps.tsx
+msgid "Have a watch or ring? Turn on sharing with {sourceName} in its app, and its data comes in this way."
+msgstr "Have a watch or ring? Turn on sharing with {sourceName} in its app, and its data comes in this way."
 
 #: packages/api/src/presenters/care-links.ts
 msgid "HbA1c"
@@ -12921,8 +12933,8 @@ msgid "Nearby device"
 msgstr "Nearby device"
 
 #: apps/native/components/onboarding/steps.tsx
-msgid "Nearby over Bluetooth, or a wearable account such as Oura, WHOOP, Polar or Withings."
-msgstr "Nearby over Bluetooth, or a wearable account such as Oura, WHOOP, Polar or Withings."
+msgid "Nearby over Bluetooth, or an account: {accounts}."
+msgstr "Nearby over Bluetooth, or an account: {accounts}."
 
 #: apps/native/app/(drawer)/private-measurements.tsx
 #: apps/web/src/routes/_auth/private-measurements.tsx
@@ -13263,7 +13275,6 @@ msgstr "No change"
 msgid "No changes to save."
 msgstr "No changes to save."
 
-#: apps/native/app/(drawer)/settings/devices.tsx
 #: apps/web/src/components/wearable-devices-view.tsx
 msgid "No cloud devices are available on this server"
 msgstr "No cloud devices are available on this server"
@@ -14179,6 +14190,14 @@ msgstr "Nothing active today"
 msgid "Nothing due now"
 msgstr "Nothing due now"
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "Nothing found yet. Keep the device close and awake, and close its own app: many watches hide while another app is connected. If that app shares with Apple Health, you don't need Bluetooth."
+msgstr "Nothing found yet. Keep the device close and awake, and close its own app: many watches hide while another app is connected. If that app shares with Apple Health, you don't need Bluetooth."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "Nothing found yet. Keep the device close and awake, and close its own app: many watches hide while another app is connected. If that app shares with Health Connect, you don't need Bluetooth."
+msgstr "Nothing found yet. Keep the device close and awake, and close its own app: many watches hide while another app is connected. If that app shares with Health Connect, you don't need Bluetooth."
+
 #: apps/web/src/routes/_auth/records/timeline.tsx
 msgid "Nothing here"
 msgstr "Nothing here"
@@ -14876,6 +14895,10 @@ msgstr "OpenValens home"
 #: apps/web/src/components/about-section.tsx
 msgid "OpenValens is free software under the GNU Affero General Public License, version 3 or later."
 msgstr "OpenValens is free software under the GNU Affero General Public License, version 3 or later."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "OpenValens isn't allowed to look for nearby devices. Allow it in your phone's settings, then try again."
+msgstr "OpenValens isn't allowed to look for nearby devices. Allow it in your phone's settings, then try again."
 
 #: packages/api/src/presenters/preventive-care.ts
 msgid "OpenValens shows public information from these authorities. They have not reviewed or endorsed this app."
@@ -18101,6 +18124,10 @@ msgstr "Secure sign-in link"
 msgid "See all ›"
 msgstr "See all ›"
 
+#: apps/native/app/(drawer)/settings/devices.tsx
+msgid "See how your watch, ring, scale or app connects, and what has synced."
+msgstr "See how your watch, ring, scale or app connects, and what has synced."
+
 #: apps/web/src/routes/_auth/body.tsx
 msgid "See it by region on Body map"
 msgstr "See it by region on Body map"
@@ -20115,6 +20142,10 @@ msgstr "That code did not work. Check it, or send a new one."
 msgid "That description is too long. Keep it under 2,000 characters."
 msgstr "That description is too long. Keep it under 2,000 characters."
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "That device is no longer nearby. Search again."
+msgstr "That device is no longer nearby. Search again."
+
 #: apps/web/src/utils/sign-in-options.ts
 msgid "That email already has an account. Sign in with an email link, then connect {displayName} from Settings."
 msgstr "That email already has an account. Sign in with an email link, then connect {displayName} from Settings."
@@ -20277,6 +20308,10 @@ msgstr "The date you set has arrived."
 #: apps/web/src/components/demo-sign-in.tsx
 msgid "The demo is unavailable right now. Please try again later."
 msgstr "The demo is unavailable right now. Please try again later."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "The device disconnected. Keep it close to the phone, then connect again."
+msgstr "The device disconnected. Keep it close to the phone, then connect again."
 
 #: packages/api/src/presenters/preventive-care.ts
 msgid "The DGS has not reviewed or endorsed this app."
@@ -20749,10 +20784,6 @@ msgstr "This active workout will be deleted."
 #: apps/native/components/server-choice.tsx
 msgid "This address does not use HTTPS"
 msgstr "This address does not use HTTPS"
-
-#: apps/native/app/(drawer)/settings/devices.tsx
-msgid "This app already syncs Apple Health or Health Connect. To connect, disconnect or remove a vendor account such as Oura or WHOOP, sign in to the web app and open Settings, then Devices."
-msgstr "This app already syncs Apple Health or Health Connect. To connect, disconnect or remove a vendor account such as Oura or WHOOP, sign in to the web app and open Settings, then Devices."
 
 #: apps/web/src/components/ai-apps-view.tsx
 msgid "This app connects by signing in, which this server doesn't offer. Use an app on your computer with a personal key instead, such as Claude Code or Cursor."
@@ -21325,6 +21356,10 @@ msgstr "To"
 #: packages/integrations/telegram/src/webhook.ts
 msgid "To connect this chat, open Settings → Telegram in OpenValens and use the connect link there."
 msgstr "To connect this chat, open Settings → Telegram in OpenValens and use the connect link there."
+
+#: apps/native/app/(drawer)/settings/devices.tsx
+msgid "To connect, disconnect or remove one of these accounts, sign in to the web app and open Settings, then Devices."
+msgstr "To connect, disconnect or remove one of these accounts, sign in to the web app and open Settings, then Devices."
 
 #: packages/email/src/templates/admission-invitation.tsx
 msgid "To create your account, open {url} and paste the token."
@@ -23816,6 +23851,10 @@ msgstr "Your pain ratings by body region, only while \"Coach and connected AI ap
 #: apps/web/src/routes/_auth/goals.index.tsx
 msgid "Your personal goals, separate from workout plans. Missing records stay unknown, not zero."
 msgstr "Your personal goals, separate from workout plans. Missing records stay unknown, not zero."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "Your phone could not search for devices. Turn Bluetooth off and on, then try again."
+msgstr "Your phone could not search for devices. Turn Bluetooth off and on, then try again."
 
 #: apps/native/components/onboarding/steps.tsx
 msgid "Your phone's health app isn't available here. You can type things in, or connect later in Settings › Health data."

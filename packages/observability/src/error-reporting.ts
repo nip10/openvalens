@@ -163,12 +163,28 @@ export function scrubErrorEvent<T extends object>(input: T): T | null {
   const tags = scrubTags(event.tags);
   if (tags) {
     safe.tags = tags;
-    // One issue per failing operation, split further by the default stack grouping.
-    if (tags.log_event) safe.fingerprint = ["{{ default }}", ...Object.values(tags)];
+    // One issue per failing operation and code, split further by the default stack grouping.
+    safe.fingerprint = ["{{ default }}", ...Object.values(tags)];
   }
   const debugMeta = scrubDebugMeta(event.debug_meta);
   if (debugMeta) safe.debug_meta = debugMeta;
   return safe as T;
+}
+
+/**
+ * {@link scrubErrorEvent} for SDKs that hand over the thrown error: also keeps
+ * its `code` (such as an API error's `UNAUTHORIZED`), without which a failed
+ * request reads only "Error".
+ */
+export function scrubErrorEventWithCode<T extends object>(
+  input: T,
+  hint?: { originalException?: unknown },
+): T | null {
+  const event = input as ErrorEvent;
+  const code = (hint?.originalException as { code?: unknown } | null | undefined)?.code;
+  if (typeof code !== "string") return scrubErrorEvent(input);
+  const tags = (event.tags ?? {}) as Record<string, unknown>;
+  return scrubErrorEvent({ ...input, tags: { error_code: code, ...tags } });
 }
 
 /** Breadcrumbs record URLs, console output and UI text: never kept. */

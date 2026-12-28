@@ -1,0 +1,43 @@
+# 7b. Goals: an idea fills the form, then the goal is saved and listed. Each
+# step makes an id on the phone, which crashed while Hermes had no `crypto`.
+appId: com.openvalens.app
+name: 07b Goals
+tags: [logging]
+---
+- runFlow: ../subflows/fresh-start.yaml
+- runFlow:
+    file: ../subflows/drawer-go.yaml
+    env:
+      ID: drawer-goals
+- extendedWaitUntil:
+    visible:
+      id: "goals-add"
+    timeout: 15000
+- tapOn:
+    id: "goals-add"
+# An idea from the seeded records, when there is one
+- runFlow:
+    when:
+      visible:
+        id: "goal-idea"
+    commands:
+      - tapOn:
+          id: "goal-idea"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - assertNotVisible:
+          id: "goal-idea"
+      - takeScreenshot: 07b-goal-from-idea
+- scrollUntilVisible:
+    element:
+      id: "goal-save"
+    timeout: 30000
+- tapOn:
+    id: "goal-save"
+# Saved: the form closes
+- extendedWaitUntil:
+    notVisible:
+      id: "goal-save"
+    timeout: 15000
+- takeScreenshot: 07b-goal-saved

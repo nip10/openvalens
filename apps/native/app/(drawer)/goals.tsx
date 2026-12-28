@@ -96,6 +96,7 @@ export default function GoalsScreen() {
             <Text className="text-sm text-ink-3">{t`What needs attention today, followed by your longer-term progress.`}</Text>
           </View>
           <Button
+            testID="goals-add"
             onPress={() => {
               setCreating((value) => !value);
               setSeed(undefined);

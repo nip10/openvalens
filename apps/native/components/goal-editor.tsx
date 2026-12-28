@@ -666,7 +666,11 @@ export function GoalEditor({ initial, seed, replacesId, replacesVersion, onSaved
             t`Could not save. Check the fields and try again.`}
         </Text>
       ) : null}
-      <Button isDisabled={Boolean(error) || create.isPending || update.isPending} onPress={save}>
+      <Button
+        isDisabled={Boolean(error) || create.isPending || update.isPending}
+        onPress={save}
+        testID="goal-save"
+      >
         <Button.Label>
           {create.isPending || update.isPending ? t`Saving…` : t`Save goal`}
         </Button.Label>

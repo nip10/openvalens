@@ -78,6 +78,7 @@ export function GoalIdeas({
             <Pressable
               key={view.key}
               accessibilityRole="button"
+              testID="goal-idea"
               accessibilityLabel={`${view.label}. ${view.basis}`}
               onPress={() =>
                 onPick(

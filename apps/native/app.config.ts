@@ -14,6 +14,11 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  *   HTTP to a local server; on Android that needs cleartext traffic, which
  *   `expo-build-properties` turns on. Never set for a store build.
  *
+ * - `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`: with all three, a
+ *   release build uploads its source maps to Sentry, so crash reports name the
+ *   file and line. Without them the build has no Sentry step. The token is read
+ *   from the environment by the upload only; it is never part of the config.
+ *
  * All are optional. See docs/self-hosting/mobile-app.md#push-notifications
  * and docs/mobile/e2e.md.
  */
@@ -21,6 +26,9 @@ export type BuildEnv = {
   EXPO_PUBLIC_EAS_PROJECT_ID?: string;
   GOOGLE_SERVICES_JSON?: string;
   EXPO_PUBLIC_ALLOW_LOCAL_HTTP?: string;
+  SENTRY_AUTH_TOKEN?: string;
+  SENTRY_ORG?: string;
+  SENTRY_PROJECT?: string;
 };
 
 type PluginEntry = NonNullable<ExpoConfig["plugins"]>[number];
@@ -34,6 +42,14 @@ function withCleartext(plugins: ExpoConfig["plugins"]): ExpoConfig["plugins"] {
   });
 }
 
+/** Adds the source-map upload when the build has everything it needs. */
+function withSourceMapUpload(plugins: ExpoConfig["plugins"], env: BuildEnv): ExpoConfig["plugins"] {
+  const organization = env.SENTRY_ORG?.trim();
+  const project = env.SENTRY_PROJECT?.trim();
+  if (!env.SENTRY_AUTH_TOKEN?.trim() || !organization || !project) return plugins;
+  return [...(plugins ?? []), ["@sentry/react-native/expo", { organization, project }]];
+}
+
 export function withBuildEnv(config: ConfigContext["config"], env: BuildEnv): ExpoConfig {
   const projectId = env.EXPO_PUBLIC_EAS_PROJECT_ID?.trim();
   const googleServicesFile = env.GOOGLE_SERVICES_JSON?.trim();
@@ -41,7 +57,10 @@ export function withBuildEnv(config: ConfigContext["config"], env: BuildEnv): Ex
   const allowLocalHttp = env.EXPO_PUBLIC_ALLOW_LOCAL_HTTP?.trim() === "true";
   return {
     ...config,
-    ...(allowLocalHttp ? { plugins: withCleartext(config.plugins) } : {}),
+    plugins: withSourceMapUpload(
+      allowLocalHttp ? withCleartext(config.plugins) : config.plugins,
+      env,
+    ),
     name: config.name ?? "OpenValens",
     slug: config.slug ?? "openvalens",
     ...(googleServicesFile ? { android: { ...config.android, googleServicesFile } } : {}),
@@ -54,4 +73,7 @@ export default ({ config }: ConfigContext): ExpoConfig =>
     EXPO_PUBLIC_EAS_PROJECT_ID: process.env.EXPO_PUBLIC_EAS_PROJECT_ID,
     GOOGLE_SERVICES_JSON: process.env.GOOGLE_SERVICES_JSON,
     EXPO_PUBLIC_ALLOW_LOCAL_HTTP: process.env.EXPO_PUBLIC_ALLOW_LOCAL_HTTP,
+    SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
+    SENTRY_ORG: process.env.SENTRY_ORG,
+    SENTRY_PROJECT: process.env.SENTRY_PROJECT,
   });

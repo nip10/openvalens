@@ -5,6 +5,7 @@ import {
   errorReportingConfig,
   errorReportingOrigin,
   scrubErrorEvent,
+  scrubErrorEventWithCode,
   type ErrorEvent,
 } from "./error-reporting";
 
@@ -135,6 +136,17 @@ describe("scrubErrorEvent", () => {
       expect(scrubErrorEvent({ ...event, tags: { error_code: code } })).toMatchObject({
         tags: { error_code: code },
       });
+  });
+
+  test("keeps the code of a thrown API error, and nothing else of it", () => {
+    const event = realisticEvent();
+    const failure = Object.assign(new Error(METRIC), { code: "UNAUTHORIZED", data: { EMAIL } });
+    const scrubbed = scrubErrorEventWithCode(event, { originalException: failure }) as ErrorEvent;
+    expect(scrubbed.tags).toEqual({ error_code: "UNAUTHORIZED" });
+    expect(scrubbed.fingerprint).toEqual(["{{ default }}", "UNAUTHORIZED"]);
+    expect(JSON.stringify(scrubbed)).not.toContain("142");
+    for (const originalException of [undefined, null, "text", new Error(EMAIL), { code: EMAIL }])
+      expect(scrubErrorEventWithCode(event, { originalException })).toEqual(scrubErrorEvent(event));
   });
 
   test("drops tag values that are not plain code literals", () => {
