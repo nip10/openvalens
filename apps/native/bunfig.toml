@@ -1,4 +1,4 @@
 env = false
 
 [test]
-preload = ["../../scripts/test/lingui-macro.ts"]
+preload = ["../../scripts/test/phone-globals.ts", "../../scripts/test/lingui-macro.ts"]
