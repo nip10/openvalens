@@ -2,19 +2,27 @@
 # From Add food (a full-screen modal without a drawer button), run
 # close-add-food.yaml first.
 #
-# This runs about 55 times a suite. A `when` condition that does not hold costs
-# 7 seconds (Maestro waits for the element), so the checks here are written to
-# pass at once in the normal case, with `retry` for the rare one.
+# This runs about 55 times a suite, so nothing here may wait in the normal case.
+# Maestro waits up to 7 seconds before it decides that a `when` condition does
+# not hold. So each check asks for what is normally true, records it in
+# `output`, and the fallback runs on that value, which costs nothing.
 appId: com.openvalens.app
 ---
+- evalScript: ${output.menuSeen = false}
+- evalScript: ${output.drawerClosed = false}
 # Let a screen change finish first: mid-transition the menu button can be
 # missing for a moment, and the steps below would then act on the wrong screen.
 - waitForAnimationToEnd:
     timeout: 3000
 - runFlow:
     when:
-      notVisible: "Show navigation menu"
+      visible: "Show navigation menu"
+    commands:
+      - evalScript: ${output.menuSeen = true}
+- runFlow:
+    when:
       platform: Android
+      true: ${!output.menuSeen}
     commands:
       - back
 - runFlow:
@@ -44,35 +52,26 @@ appId: com.openvalens.app
     start: "30%, 25%"
     end: "30%, 90%"
     duration: 200
-# A keyboard (Android gives focus back to the last field when the app
-# resumes) covers the end of the list, where Settings is: close it. Android
-# only: the iOS way (a tap in the gutter) would land on a drawer item.
+- runFlow: drawer-tap.yaml
 - runFlow:
     when:
-      platform: Android
-      visible:
-        id: "com.google.android.inputmethod.latin:id/.*"
+      notVisible: "Close drawer"
     commands:
-      - hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: ${ID}
-    direction: DOWN
-    # No centerElement: items at the end of the list can never be centred.
-    visibilityPercentage: 100
-    timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 1500
-# A tap that lands while the list still moves leaves the drawer open: retry.
-- retry:
-    maxRetries: 2
+      - evalScript: ${output.drawerClosed = true}
+# Still open: the tap landed while the list moved, or on a keyboard (Android
+# gives focus back to the last field when the app resumes, and the keyboard
+# covers the end of the list, where Settings is). Android only: the iOS way to
+# close a keyboard (a tap in the gutter) would land on a drawer item.
+- runFlow:
+    when:
+      true: ${!output.drawerClosed}
     commands:
-      # On a retry the drawer may already be closing: the item is then gone.
-      - tapOn:
-          id: ${ID}
-          optional: true
-      - waitForAnimationToEnd:
-          timeout: 3000
-      - extendedWaitUntil:
-          notVisible: "Close drawer"
-          timeout: 3000
+      - runFlow:
+          when:
+            platform: Android
+            visible:
+              id: "com.google.android.inputmethod.latin:id/.*"
+          commands:
+            - hideKeyboard
+      - runFlow: drawer-tap.yaml
+- assertNotVisible: "Close drawer"
