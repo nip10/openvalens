@@ -1,4 +1,1 @@
-• Goals: adding, changing or tapping a goal idea no longer closes the app
-• Supplement doses now save: log, correct or undo
-• A connected watch, ring or scale can now be saved. If you tried before, try again in Settings › Devices
-• Setup starts with Health Connect, and the app says what to check when a device can't be found
+• The menu now closes when you open a page. On some phones it could stay open on top of it

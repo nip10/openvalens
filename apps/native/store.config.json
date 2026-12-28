@@ -20,7 +20,7 @@
           "nutrition"
         ],
         "promoText": "Labs, sleep, workouts, food and your watch, in one private health record. OpenValens is open source, hosted in the EU or on your own server.",
-        "releaseNotes": "What's new in 1.5.2:\n\n• Goals: adding, changing or tapping a goal idea no longer closes the app\n• Supplement doses now save: log, correct or undo\n• A connected watch, ring or scale can now be saved. If you tried before, try again in Settings › Devices\n• Setup starts with Apple Health, and the app says what to check when a device can't be found",
+        "releaseNotes": "What's new in 1.5.3:\n\n• The menu now closes when you open a page. On some phones it could stay open on top of it",
         "marketingUrl": "https://openvalens.com",
         "supportUrl": "https://openvalens.com/support",
         "privacyPolicyUrl": "https://openvalens.com/privacy"
@@ -40,7 +40,7 @@
           "nutrição"
         ],
         "promoText": "Análises, sono, treinos, refeições e o seu relógio num registo de saúde privado. O OpenValens é de código aberto, alojado na UE ou no seu próprio servidor.",
-        "releaseNotes": "Novidades da versão 1.5.2:\n\n• Objetivos: adicionar, alterar ou tocar numa ideia já não fecha a aplicação\n• As tomas de suplementos já ficam guardadas: registar, corrigir ou anular\n• Já é possível guardar um relógio, anel ou balança ligado. Se já tentou, tente de novo em Definições › Dispositivos\n• A configuração começa pelo Apple Health, e a aplicação diz o que verificar quando não encontra um dispositivo",
+        "releaseNotes": "Novidades da versão 1.5.3:\n\n• O menu já se fecha quando abre uma página. Em alguns telemóveis podia ficar aberto por cima dela",
         "marketingUrl": "https://openvalens.com",
         "supportUrl": "https://openvalens.com/support",
         "privacyPolicyUrl": "https://openvalens.com/privacy"
