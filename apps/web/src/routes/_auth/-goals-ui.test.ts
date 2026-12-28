@@ -1,8 +1,11 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 import type { GoalDefinition } from "@openvalens/plans/goal-model";
 import type { GoalEvaluation } from "@openvalens/plans/goal-evaluation";
 import { trackerGoalProblem } from "@openvalens/plans/goal-tracker";
-import {
+
+// Loading the real `orpc` reads the server URL; the root test run has no web env.
+mock.module("@/env", () => ({ ENV: { VITE_SERVER_URL: "https://health.example/" } }));
+const {
   canEditEvidenceSource,
   checkinCorrectionPayload,
   formatGoalValue,
@@ -16,8 +19,8 @@ import {
   goalTodayMessage,
   parseManualAmount,
   quickActionKind,
-} from "./-goals-ui";
-import { buildRule } from "./-goal-editor";
+} = await import("./-goals-ui");
+const { buildRule } = await import("./-goal-editor");
 
 const definition = {
   id: "goal-id",

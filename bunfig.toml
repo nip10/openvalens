@@ -5,3 +5,6 @@ preload = ["./scripts/test/lingui-macro.ts", "./scripts/test/release-notes-modul
 
 [test]
 preload = ["./scripts/test/lingui-macro.ts", "./scripts/test/release-notes-module.ts"]
+# The phone app's tests run from apps/native, whose bunfig.toml takes away what
+# phones lack. Run from here they would pass on functions no phone has.
+pathIgnorePatterns = ["apps/native/**"]

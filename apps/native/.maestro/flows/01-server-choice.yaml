@@ -12,6 +12,17 @@ tags: [auth]
     stopApp: true
     permissions:
       all: deny
+# On a slow CI emulator the launcher can freeze while it starts, and its
+# "Pixel Launcher isn't responding" dialog covers the app: choose Wait.
+- extendedWaitUntil:
+    visible: "Where is your account\\?|Wait"
+    timeout: 60000
+- runFlow:
+    when:
+      platform: Android
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
 - extendedWaitUntil:
     visible: "Where is your account?"
     timeout: 60000

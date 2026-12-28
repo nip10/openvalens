@@ -172,6 +172,7 @@ bunx oxfmt --check .
 bun run check-types
 bun run i18n:check
 bun test
+(cd apps/native && bun test)   # the phone app, without what phones lack
 ```
 
 User-facing text goes through Lingui macros and needs a pt-PT translation; see
