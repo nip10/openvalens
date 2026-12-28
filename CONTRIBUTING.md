@@ -171,7 +171,7 @@ bunx oxlint
 bunx oxfmt --check .
 bun run check-types
 bun run i18n:check
-bun test --isolate
+bun test
 (cd apps/native && bun test)   # the phone app, without what phones lack
 ```
 

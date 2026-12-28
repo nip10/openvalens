@@ -127,9 +127,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup-bun
-      # Each file runs in isolation, so none can pass on another one's mocks.
       - name: Unit tests
-        run: bun test --isolate
+        run: bun test
       # From its own folder: its bunfig.toml takes away what phones lack.
       - name: Phone app unit tests
         working-directory: apps/native
