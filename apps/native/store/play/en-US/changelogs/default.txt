@@ -1,4 +1,4 @@
-• OpenValens Cloud now counts general usage, such as signing up or using the app on a day, unless you turn it off. It never includes health records
-• Turn it off in Settings › Usage analytics
-• On a self-hosted server it stays off unless you turn it on
-• The Coach and connected AI apps now read the same lab results you see in Labs
+• Goals: adding, changing or tapping a goal idea no longer closes the app
+• Supplement doses now save: log, correct or undo
+• A connected watch, ring or scale can now be saved. If you tried before, try again in Settings › Devices
+• Setup starts with Health Connect, and the app says what to check when a device can't be found
