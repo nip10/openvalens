@@ -20,7 +20,7 @@
           "nutrition"
         ],
         "promoText": "Labs, sleep, workouts, food and your watch, in one private health record. OpenValens is open source, hosted in the EU or on your own server.",
-        "releaseNotes": "What's new in 1.5.1:\n\n• OpenValens Cloud now counts general usage, such as signing up or using the app on a day, unless you turn it off. It never includes health records\n• Turn it off in Settings › Usage analytics\n• On a self-hosted server it stays off unless you turn it on\n• The Coach and connected AI apps now read the same lab results you see in Labs",
+        "releaseNotes": "What's new in 1.5.2:\n\n• Goals: adding, changing or tapping a goal idea no longer closes the app\n• Supplement doses now save: log, correct or undo\n• A connected watch, ring or scale can now be saved. If you tried before, try again in Settings › Devices\n• Setup starts with Apple Health, and the app says what to check when a device can't be found",
         "marketingUrl": "https://openvalens.com",
         "supportUrl": "https://openvalens.com/support",
         "privacyPolicyUrl": "https://openvalens.com/privacy"
@@ -40,7 +40,7 @@
           "nutrição"
         ],
         "promoText": "Análises, sono, treinos, refeições e o seu relógio num registo de saúde privado. O OpenValens é de código aberto, alojado na UE ou no seu próprio servidor.",
-        "releaseNotes": "Novidades da versão 1.5.1:\n\n• O OpenValens Cloud passa a contar a utilização geral, como criar conta ou usar a aplicação num dia, a menos que o desligue. Nunca inclui registos de saúde\n• Desligue em Definições › Estatísticas de utilização\n• Num servidor próprio continua desligado, a menos que o ligue\n• O Coach e as aplicações de IA ligadas leem agora os resultados que vê em Análises",
+        "releaseNotes": "Novidades da versão 1.5.2:\n\n• Objetivos: adicionar, alterar ou tocar numa ideia já não fecha a aplicação\n• As tomas de suplementos já ficam guardadas: registar, corrigir ou anular\n• Já é possível guardar um relógio, anel ou balança ligado. Se já tentou, tente de novo em Definições › Dispositivos\n• A configuração começa pelo Apple Health, e a aplicação diz o que verificar quando não encontra um dispositivo",
         "marketingUrl": "https://openvalens.com",
         "supportUrl": "https://openvalens.com/support",
         "privacyPolicyUrl": "https://openvalens.com/privacy"
