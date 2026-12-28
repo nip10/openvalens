@@ -102,9 +102,11 @@ tags: [logging]
 - assertVisible: "Review: E2E banana, 1 serving.*"
 - takeScreenshot: 14-new-food-amount
 - tapOn: "Save to Breakfast" # tap 5
+# Back on the diary. Not the day summary: the diary keeps its scroll position,
+# so the summary can be above the screen.
 - extendedWaitUntil:
     visible:
-      id: "day-summary"
+      id: "diary-search-bar"
     timeout: 15000
 # One line per food, read out as its name, amount and nutrients (#393). The
 # week strip and day summary (#394) now sit above the meals, so on this

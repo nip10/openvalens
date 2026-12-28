@@ -1,0 +1,16 @@
+# Scrolls the open drawer to the item with test id ID and taps it.
+appId: com.openvalens.app
+---
+- scrollUntilVisible:
+    element:
+      id: ${ID}
+    direction: DOWN
+    # No centerElement: items at the end of the list can never be centred.
+    visibilityPercentage: 100
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: ${ID}
+- waitForAnimationToEnd:
+    timeout: 3000

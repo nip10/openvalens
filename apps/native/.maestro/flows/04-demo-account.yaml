@@ -1,0 +1,10 @@
+# 4. Signs in the seeded demo account (Alex Morgan, about 90 days of synthetic
+# data in every module). The flows after this one use it.
+appId: com.openvalens.app
+name: 04 Demo account
+tags: [auth]
+---
+- runFlow:
+    file: ../subflows/switch-account.yaml
+    env:
+      EMAIL: alex.morgan@example.com

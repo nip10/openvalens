@@ -26,7 +26,8 @@ path of the Maestro artifacts and the path of the screenshot folder.
 | 01 Server choice                   | Empty, invalid, plain-HTTP, unreachable and non-OpenValens addresses; Cloud in one tap; own server   |
 | 02 Sign-up and sign-in             | "Create an account" opens its own sign-up; a new Cloud account; email validation; magic-link sign-in |
 | 03 Onboarding                      | Age check, focus and modules, data sources, basics, a goal, privacy, then the dashboard              |
-| 04 Navigation                      | Every tab, every drawer screen and the screens without a drawer item load without an error           |
+| 04 Demo account                    | Signs in the seeded demo account the next flows use                                                  |
+| 04b Navigation                     | Every tab, every drawer screen and the screens without a drawer item load without an error           |
 | 05 Food and water                  | Search and one-tap log, quick add, the barcode entry point, plain water, "Describe a meal"           |
 | 05b Home-screen widget links       | The widget's deep links: "Log…" opens the picker; water +1 glass waits for Save and Undo removes it  |
 | 06 Strength workout                | Start, add an exercise, two sets (weight × reps, done), finish, history                              |
@@ -230,7 +231,8 @@ Things that trip flows up:
 `.github/workflows/mobile-e2e.yml` builds the release test APK for x86_64 once,
 then runs the Android suite on `ubuntu-latest` runners with KVM and an x86_64
 emulator (`reactivecircus/android-emulator-runner`, API 35, Google Play image,
-AVD `ov-e2e`). The flows job and (when requested) the four screenshot tour
+AVD `ov-e2e`). The flows run in three groups on three emulators (the matrix in the
+workflow; a new flow must be in one, and a test checks it). They and (when requested) the four screenshot tour
 variants (`en-light`, `en-dark`, `pt-PT-light`, `pt-PT-dark`) run in parallel
 against the shared APK, each bringing up the same local stack as on a Mac
 (Postgres in Docker, seed, server, helper), and a final job combines the
