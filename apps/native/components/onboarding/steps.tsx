@@ -376,10 +376,11 @@ const OUTCOME_COPY: Record<Exclude<HealthPermissionOutcome, "granted">, ReturnTy
 };
 
 /**
- * Screen 3 on the phone (and the "Connect your data" item): ask Apple Health
- * or Health Connect for the modules' data types, read only, then "Connect a
- * watch or ring", which opens the device catalog (Settings › Devices):
- * Bluetooth devices and wearable accounts on one screen.
+ * Screen 3 on the phone (and the "Connect your data" item): first Apple Health
+ * or Health Connect, read only, which is how most watches and rings reach
+ * OpenValens; then the search; last "Connect a watch or ring", which opens the
+ * device catalog (Settings › Devices) for Bluetooth and any wearable accounts
+ * this server offers.
  */
 export function ConnectStep({ flow, nav }: StepProps) {
   const { t, i18n } = useLingui();
@@ -388,6 +389,8 @@ export function ConnectStep({ flow, nav }: StepProps) {
   const wearables = useQuery(orpc.wearables.list.queryOptions({ input: {} }));
   const [outcome, setOutcome] = useState<HealthPermissionOutcome | null>(null);
   const sourceName = Platform.OS === "ios" ? "Apple Health" : "Health Connect";
+  // Only the vendor accounts this server really offers; Cloud has none yet.
+  const accounts = (wearables.data?.providers ?? []).map((row) => row.displayName).join(", ");
   const on = [...enabledModuleSet(flow.snapshot)];
   const asked = PHONE_PLATFORM ? healthPermissionsForChoice(PHONE_PLATFORM, on) : [];
   const healthModules = on.filter(
@@ -419,14 +422,6 @@ export function ConnectStep({ flow, nav }: StepProps) {
       error={flow.error}
       onBack={nav.onBack}
     >
-      <ConnectSearch
-        providers={wearables.data?.providers ?? null}
-        healthConnected={granted}
-        onHealthAccess={() => {
-          if (!ask.isPending) ask.mutate();
-        }}
-        onScan={() => router.push({ pathname: "/settings/devices", params: { find: "1" } })}
-      />
       <Section icon={Smartphone} tone="water" title={sourceName}>
         <Sheet className="gap-3">
           {asked.length === 0 ? (
@@ -439,6 +434,14 @@ export function ConnectStep({ flow, nav }: StepProps) {
                 We'll ask {sourceName} only for:{" "}
                 {healthModules.map((module) => i18n._(MODULE_LABELS[module])).join(", ")}. Read
                 only; OpenValens never writes to it.
+              </Trans>
+            </Text>
+          )}
+          {unavailable ? null : (
+            <Text className="font-sans text-sm leading-relaxed text-ink-2">
+              <Trans>
+                Have a watch or ring? Turn on sharing with {sourceName} in its app, and its data
+                comes in this way.
               </Trans>
             </Text>
           )}
@@ -465,12 +468,24 @@ export function ConnectStep({ flow, nav }: StepProps) {
           ) : null}
         </Sheet>
       </Section>
+      <ConnectSearch
+        providers={wearables.data?.providers ?? null}
+        healthConnected={granted}
+        onHealthAccess={() => {
+          if (!ask.isPending) ask.mutate();
+        }}
+        onScan={() => router.push({ pathname: "/settings/devices", params: { find: "1" } })}
+      />
       <Section icon={Watch} tone="sleep" title={t`Connect a watch or ring`}>
         <ListCard
           icon={Bluetooth}
           tone="sleep"
           title={t`Choose your device`}
-          subtitle={t`Nearby over Bluetooth, or a wearable account such as Oura, WHOOP, Polar or Withings.`}
+          subtitle={
+            accounts
+              ? t`Nearby over Bluetooth, or an account: ${accounts}.`
+              : t`Directly over Bluetooth, without its own app. Experimental.`
+          }
           onPress={() => router.push("/settings/devices")}
           testID="onboarding-connect-device"
         />

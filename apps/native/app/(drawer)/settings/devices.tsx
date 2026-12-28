@@ -12,7 +12,6 @@ import { useRef, useState } from "react";
 import { RefreshControl, type ScrollView, Text, View } from "react-native";
 
 import {
-  EmptyState,
   ErrorState,
   ListCard,
   Page,
@@ -103,10 +102,7 @@ export default function DevicesSettingsScreen() {
           eyebrow={<Trans>Integrations</Trans>}
           title={<Trans>Devices</Trans>}
           description={
-            <Trans>
-              A watch, ring or scale nearby over Bluetooth, or a wearable account such as Oura or
-              WHOOP.
-            </Trans>
+            <Trans>See how your watch, ring, scale or app connects, and what has synced.</Trans>
           }
         />
         <ConnectSearch
@@ -136,7 +132,8 @@ export default function DevicesSettingsScreen() {
             context={context}
           />
         </View>
-        <WearableAccounts list={list} />
+        {/* A server without vendor accounts, such as Cloud today, shows no empty section. */}
+        {list.data?.providers.length === 0 ? null : <WearableAccounts list={list} />}
       </Page>
     </Container>
   );
@@ -158,9 +155,8 @@ function WearableAccounts({ list }: { list: ReturnType<typeof useWearables> }) {
         <ToneIcon icon={MonitorSmartphone} tone="signal" size="sm" />
         <Text className="flex-1 font-sans text-sm leading-relaxed text-ink-2">
           <Trans>
-            This app already syncs Apple Health or Health Connect. To connect, disconnect or remove
-            a vendor account such as Oura or WHOOP, sign in to the web app and open Settings, then
-            Devices.
+            To connect, disconnect or remove one of these accounts, sign in to the web app and open
+            Settings, then Devices.
           </Trans>
         </Text>
       </Sheet>
@@ -177,12 +173,6 @@ function WearableAccounts({ list }: { list: ReturnType<typeof useWearables> }) {
               </Button.Label>
             </Button>
           }
-        />
-      ) : providers.length === 0 ? (
-        <EmptyState
-          icon={Watch}
-          tone="signal"
-          title={<Trans>No cloud devices are available on this server</Trans>}
         />
       ) : (
         <View className="gap-3">

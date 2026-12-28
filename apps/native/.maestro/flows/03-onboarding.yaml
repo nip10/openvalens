@@ -43,12 +43,22 @@ tags: [onboarding]
 - takeScreenshot: 03-onboarding-3-first-log-weight
 - runFlow: ../subflows/onboarding-continue.yaml
 
-# 3. Connect your data: search for a device, then the phone's health app
+# 3. Connect your data: the phone's health app first, then search for a device
 - extendedWaitUntil:
     visible:
-      id: "connect-search"
+      id: "onboarding-connect-health"
     timeout: 15000
 - takeScreenshot: 03-onboarding-4-connect
+- scrollUntilVisible:
+    element:
+      id: "onboarding-connect-device"
+    timeout: 15000
+- takeScreenshot: 03-onboarding-4-connect-bottom
+- scrollUntilVisible:
+    element:
+      id: "connect-search"
+    direction: UP
+    timeout: 15000
 - tapOn:
     id: "connect-search"
 - inputText: "Amazfit Balance 2"

@@ -1981,10 +1981,6 @@ msgstr "Uma sugestão para comer menos precisa da sua altura, para se manter den
 msgid "A to Z"
 msgstr "De A a Z"
 
-#: apps/native/app/(drawer)/settings/devices.tsx
-msgid "A watch, ring or scale nearby over Bluetooth, or a wearable account such as Oura or WHOOP."
-msgstr "Um relógio, anel ou balança por perto, por Bluetooth, ou uma conta de wearable como Oura ou WHOOP."
-
 #: apps/native/app/(drawer)/invitations.tsx
 #: apps/web/src/components/my-invitations-view.tsx
 msgid "A workspace"
@@ -3724,6 +3720,10 @@ msgstr "Leituras da tensão arterial"
 #: packages/api/src/presenters/care-links.ts
 msgid "Blood pressure screening"
 msgstr "Rastreio da tensão arterial"
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "Bluetooth did not answer. Turn it off and on, then try again."
+msgstr "O Bluetooth não respondeu. Desligue-o e volte a ligá-lo, depois tente de novo."
 
 #: apps/native/components/direct-device-settings.tsx
 msgid "Bluetooth isn't available on this device."
@@ -5586,6 +5586,10 @@ msgstr "Não foi possível ligar {displayName}. Tente novamente."
 msgid "Could not connect {name}. Please try again."
 msgstr "Não foi possível ligar {name}. Tente novamente."
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "Could not connect. Keep the device close and awake, close its own app, then try again."
+msgstr "Não foi possível ligar. Mantenha o dispositivo perto e ativo, feche a aplicação dele e tente de novo."
+
 #: apps/web/src/components/ai-app-key-form.tsx
 msgid "Could not copy. Select the text and copy it yourself."
 msgstr "Não foi possível copiar. Selecione o texto e copie-o manualmente."
@@ -7399,6 +7403,10 @@ msgstr "Dispositivos diretos"
 #: packages/api/src/presenters/score.ts
 msgid "Direction inferred from the start value."
 msgstr "Direção inferida a partir do valor inicial."
+
+#: apps/native/components/onboarding/steps.tsx
+msgid "Directly over Bluetooth, without its own app. Experimental."
+msgstr "Diretamente por Bluetooth, sem a aplicação do dispositivo. Experimental."
 
 #: apps/native/app/(drawer)/(tabs)/index.tsx
 msgid "Disabled"
@@ -9611,6 +9619,10 @@ msgstr "Danos: {harms}"
 #: apps/web/src/components/magic-link-form.tsx
 msgid "Have a sign-in code?"
 msgstr "Tem um código de início de sessão?"
+
+#: apps/native/components/onboarding/steps.tsx
+msgid "Have a watch or ring? Turn on sharing with {sourceName} in its app, and its data comes in this way."
+msgstr "Tem um relógio ou anel? Ative a partilha com {sourceName} na aplicação dele e os dados chegam por aqui."
 
 #: packages/api/src/presenters/care-links.ts
 msgid "HbA1c"
@@ -12921,8 +12933,8 @@ msgid "Nearby device"
 msgstr "Dispositivo próximo"
 
 #: apps/native/components/onboarding/steps.tsx
-msgid "Nearby over Bluetooth, or a wearable account such as Oura, WHOOP, Polar or Withings."
-msgstr "Por perto, por Bluetooth, ou uma conta de wearable como Oura, WHOOP, Polar ou Withings."
+msgid "Nearby over Bluetooth, or an account: {accounts}."
+msgstr "Por perto, por Bluetooth, ou uma conta: {accounts}."
 
 #: apps/native/app/(drawer)/private-measurements.tsx
 #: apps/web/src/routes/_auth/private-measurements.tsx
@@ -13263,7 +13275,6 @@ msgstr "Sem alteração"
 msgid "No changes to save."
 msgstr "Não há alterações para guardar."
 
-#: apps/native/app/(drawer)/settings/devices.tsx
 #: apps/web/src/components/wearable-devices-view.tsx
 msgid "No cloud devices are available on this server"
 msgstr "Não há dispositivos na nuvem disponíveis neste servidor"
@@ -14179,6 +14190,14 @@ msgstr "Nada ativo hoje"
 msgid "Nothing due now"
 msgstr "Nada para fazer agora"
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "Nothing found yet. Keep the device close and awake, and close its own app: many watches hide while another app is connected. If that app shares with Apple Health, you don't need Bluetooth."
+msgstr "Ainda nada encontrado. Mantenha o dispositivo perto e ativo e feche a aplicação dele: muitos relógios ficam ocultos enquanto outra aplicação está ligada. Se essa aplicação partilha com o Apple Health, não precisa de Bluetooth."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "Nothing found yet. Keep the device close and awake, and close its own app: many watches hide while another app is connected. If that app shares with Health Connect, you don't need Bluetooth."
+msgstr "Ainda nada encontrado. Mantenha o dispositivo perto e ativo e feche a aplicação dele: muitos relógios ficam ocultos enquanto outra aplicação está ligada. Se essa aplicação partilha com o Health Connect, não precisa de Bluetooth."
+
 #: apps/web/src/routes/_auth/records/timeline.tsx
 msgid "Nothing here"
 msgstr "Nada aqui"
@@ -14876,6 +14895,10 @@ msgstr "Página inicial do OpenValens"
 #: apps/web/src/components/about-section.tsx
 msgid "OpenValens is free software under the GNU Affero General Public License, version 3 or later."
 msgstr "O OpenValens é software livre, distribuído sob a Licença Pública Geral GNU Affero, versão 3 ou posterior."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "OpenValens isn't allowed to look for nearby devices. Allow it in your phone's settings, then try again."
+msgstr "O OpenValens não tem permissão para procurar dispositivos por perto. Permita-o nas definições do telemóvel e tente de novo."
 
 #: packages/api/src/presenters/preventive-care.ts
 msgid "OpenValens shows public information from these authorities. They have not reviewed or endorsed this app."
@@ -18101,6 +18124,10 @@ msgstr "Ligação segura de início de sessão"
 msgid "See all ›"
 msgstr "Ver todas ›"
 
+#: apps/native/app/(drawer)/settings/devices.tsx
+msgid "See how your watch, ring, scale or app connects, and what has synced."
+msgstr "Veja como se liga o seu relógio, anel, balança ou aplicação, e o que foi sincronizado."
+
 #: apps/web/src/routes/_auth/body.tsx
 msgid "See it by region on Body map"
 msgstr "Ver por região no Mapa corporal"
@@ -20115,6 +20142,10 @@ msgstr "Esse código não funcionou. Verifique-o ou peça um novo."
 msgid "That description is too long. Keep it under 2,000 characters."
 msgstr "Essa descrição é demasiado longa. Mantenha-a abaixo de 2000 caracteres."
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "That device is no longer nearby. Search again."
+msgstr "Esse dispositivo já não está por perto. Procure de novo."
+
 #: apps/web/src/utils/sign-in-options.ts
 msgid "That email already has an account. Sign in with an email link, then connect {displayName} from Settings."
 msgstr "Esse email já tem uma conta. Inicie sessão com uma ligação por email e depois ligue {displayName} nas Definições."
@@ -20277,6 +20308,10 @@ msgstr "Chegou a data que definiu."
 #: apps/web/src/components/demo-sign-in.tsx
 msgid "The demo is unavailable right now. Please try again later."
 msgstr "A demonstração está indisponível neste momento. Tente novamente mais tarde."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "The device disconnected. Keep it close to the phone, then connect again."
+msgstr "O dispositivo desligou-se. Mantenha-o perto do telemóvel e volte a ligar."
 
 #: packages/api/src/presenters/preventive-care.ts
 msgid "The DGS has not reviewed or endorsed this app."
@@ -20749,10 +20784,6 @@ msgstr "Este treino em curso será eliminado."
 #: apps/native/components/server-choice.tsx
 msgid "This address does not use HTTPS"
 msgstr "Este endereço não usa HTTPS"
-
-#: apps/native/app/(drawer)/settings/devices.tsx
-msgid "This app already syncs Apple Health or Health Connect. To connect, disconnect or remove a vendor account such as Oura or WHOOP, sign in to the web app and open Settings, then Devices."
-msgstr "Esta aplicação já sincroniza o Apple Health ou o Health Connect. Para ligar, desligar ou remover uma conta de fornecedor, como Oura ou WHOOP, inicie sessão na aplicação web e abra Definições e depois Dispositivos."
 
 #: apps/web/src/components/ai-apps-view.tsx
 msgid "This app connects by signing in, which this server doesn't offer. Use an app on your computer with a personal key instead, such as Claude Code or Cursor."
@@ -21325,6 +21356,10 @@ msgstr "Até"
 #: packages/integrations/telegram/src/webhook.ts
 msgid "To connect this chat, open Settings → Telegram in OpenValens and use the connect link there."
 msgstr "Para ligar esta conversa, abra Definições → Telegram no OpenValens e use a ligação que lá encontra."
+
+#: apps/native/app/(drawer)/settings/devices.tsx
+msgid "To connect, disconnect or remove one of these accounts, sign in to the web app and open Settings, then Devices."
+msgstr "Para ligar, desligar ou remover uma destas contas, inicie sessão na aplicação web e abra Definições e depois Dispositivos."
 
 #: packages/email/src/templates/admission-invitation.tsx
 msgid "To create your account, open {url} and paste the token."
@@ -23816,6 +23851,10 @@ msgstr "As suas classificações de dor por região do corpo, só enquanto \"O C
 #: apps/web/src/routes/_auth/goals.index.tsx
 msgid "Your personal goals, separate from workout plans. Missing records stay unknown, not zero."
 msgstr "Os seus objetivos pessoais, separados dos planos de treino. Registos em falta ficam desconhecidos, não zero."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "Your phone could not search for devices. Turn Bluetooth off and on, then try again."
+msgstr "O telemóvel não conseguiu procurar dispositivos. Desligue e volte a ligar o Bluetooth, depois tente de novo."
 
 #: apps/native/components/onboarding/steps.tsx
 msgid "Your phone's health app isn't available here. You can type things in, or connect later in Settings › Health data."

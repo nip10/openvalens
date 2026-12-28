@@ -332,6 +332,7 @@ export function GoalEditor({ initial, seed, replacesId, replacesVersion, onSaved
         value={title}
         onChangeText={setTitle}
         placeholder={t`Sleep at least 8 hours`}
+        testID="goal-name"
       />
       <Choice
         label={t`Evidence source`}
@@ -666,7 +667,11 @@ export function GoalEditor({ initial, seed, replacesId, replacesVersion, onSaved
             t`Could not save. Check the fields and try again.`}
         </Text>
       ) : null}
-      <Button isDisabled={Boolean(error) || create.isPending || update.isPending} onPress={save}>
+      <Button
+        isDisabled={Boolean(error) || create.isPending || update.isPending}
+        onPress={save}
+        testID="goal-save"
+      >
         <Button.Label>
           {create.isPending || update.isPending ? t`Saving…` : t`Save goal`}
         </Button.Label>
@@ -682,6 +687,7 @@ function Field({
   placeholder,
   keyboardType,
   editable,
+  testID,
 }: {
   label: string;
   value: string;
@@ -689,11 +695,13 @@ function Field({
   placeholder?: string;
   keyboardType?: "decimal-pad" | "number-pad";
   editable?: boolean;
+  testID?: string;
 }) {
   return (
     <View className="gap-2">
       <Text className="text-sm font-medium text-ink-3">{label}</Text>
       <TextInput
+        testID={testID}
         accessibilityLabel={label}
         value={value}
         onChangeText={onChangeText}

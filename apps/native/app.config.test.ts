@@ -17,6 +17,17 @@ describe("app.config.ts", () => {
     expect(config.android?.googleServicesFile).toBeUndefined();
   });
 
+  test("uploads source maps only when the build has a token, organization and project", () => {
+    const env = { SENTRY_ORG: "an-org", SENTRY_PROJECT: "a-project" };
+    expect(withBuildEnv(base, env).plugins).toEqual(base.plugins);
+    const config = withBuildEnv(base, { ...env, SENTRY_AUTH_TOKEN: "secret-token" });
+    expect(config.plugins?.at(-1)).toEqual([
+      "@sentry/react-native/expo",
+      { organization: "an-org", project: "a-project" },
+    ]);
+    expect(JSON.stringify(config)).not.toContain("secret-token");
+  });
+
   test("the iOS app is iPhone only (no iPad screenshots needed in App Store Connect)", () => {
     expect(withBuildEnv(base, {}).ios?.supportsTablet).toBe(false);
   });
