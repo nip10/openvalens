@@ -46,7 +46,7 @@ import { Container } from "@/components/container";
 import { InsightsSection } from "@/components/insights-section";
 import { useModules } from "@/lib/modules/use-modules";
 import { ListRow } from "@/components/list-row";
-import { FirstRunGate, FirstResult } from "@/components/finish-setup-card";
+import { FirstResult } from "@/components/finish-setup-card";
 import { WhatsNewCard } from "@/components/whats-new-card";
 import { CloudAccessNotice } from "@/components/cloud-access-notice";
 import { authClient } from "@/lib/auth-client";
@@ -87,11 +87,7 @@ function pairs<T>(items: readonly T[]): T[][] {
 }
 
 export default function CockpitRoute() {
-  return (
-    <FirstRunGate>
-      <CockpitScreen />
-    </FirstRunGate>
-  );
+  return <CockpitScreen />;
 }
 
 function CockpitScreen() {

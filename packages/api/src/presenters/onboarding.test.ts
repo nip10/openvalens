@@ -10,6 +10,7 @@ import {
   FIRST_RUN_STEP_TITLES,
   FIRST_RUN_STEPS,
   firstLogKinds,
+  firstRunAccess,
   firstRunPosition,
   firstRunResumeStep,
   isSetupItem,
@@ -57,6 +58,26 @@ describe("the first run", () => {
 });
 
 describe("who is sent to the first run", () => {
+  test("a failed cold read retries, a cached completion survives offline and fresh data wins", () => {
+    expect(firstRunAccess(null, { failed: false })).toBe("loading");
+    expect(firstRunAccess(undefined, { failed: true })).toBe("retry");
+    expect(firstRunAccess(undefined, { failed: false, paused: true })).toBe("retry");
+    expect(firstRunAccess(null, { failed: true, confirmedOffline: true })).toBe("ready");
+    expect(firstRunAccess({ ...empty, setupStatus: "completed" }, { failed: true })).toBe("ready");
+    expect(firstRunAccess(empty, { failed: false, confirmedOffline: true })).toBe("setup");
+    for (const eligibility of [
+      adult,
+      { state: "recorded", value: "under_18" },
+      { state: "declined" },
+    ] as const) {
+      expect(
+        firstRunAccess({ ...empty, eligibility, setupStatus: "in_progress" }, { failed: false }),
+      ).toBe("setup");
+      expect(firstRunResumeStep({ eligibility }, { consentNeeded: true })).toBe("start");
+      expect(firstRunResumeStep({ eligibility }, { consentNeeded: false })).toBe("first_log");
+    }
+  });
+
   test("a new account, once", () => {
     expect(needsFirstRun(empty)).toBe(true);
     expect(needsFirstRun(null)).toBe(false);

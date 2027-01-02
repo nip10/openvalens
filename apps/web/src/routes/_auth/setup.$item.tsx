@@ -16,14 +16,11 @@ import {
 } from "@/components/onboarding/setup-steps";
 import { ErrorState, Page } from "@/components/page";
 import { orpc } from "@/utils/orpc";
-import { needsWelcomeRedirect } from "@/utils/onboarding-data";
 import { useWellnessProfile } from "@/utils/wellness-profile";
 
 /** Individual setup tools can also be opened from Settings. */
 export const Route = createFileRoute("/_auth/setup/$item")({
-  beforeLoad: async ({ params, context }) => {
-    if (await needsWelcomeRedirect(context.queryClient, context.session?.user?.id))
-      throw redirect({ to: "/welcome" });
+  beforeLoad: ({ params }) => {
     if (!isSetupItem(params.item)) throw redirect({ to: "/dashboard" });
   },
   component: SetupItemPage,

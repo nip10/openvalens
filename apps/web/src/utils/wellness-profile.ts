@@ -35,8 +35,10 @@ export function useUpdateWellnessProfile(userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: WellnessProfileUpdateInput) => client.profile.update(input),
-    onSuccess: (snapshot: WellnessProfileSnapshot) => {
-      queryClient.setQueryData(wellnessProfileQueryKey(userId), snapshot);
+    onSuccess: async (snapshot: WellnessProfileSnapshot) => {
+      const queryKey = wellnessProfileQueryKey(userId);
+      await queryClient.cancelQueries({ queryKey, exact: true });
+      queryClient.setQueryData(queryKey, snapshot);
     },
   });
 }

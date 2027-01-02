@@ -1,6 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
+import { firstRunAccess } from "@openvalens/api/presenters/onboarding";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ChevronLeft, Menu, Plus, Settings } from "lucide-react";
@@ -72,10 +73,11 @@ function useNavGroups() {
 
   // Onboarding stage 1: links of hidden modules leave the menu (every link
   // shows while the profile loads or fails, or before the person chooses).
-  const { isEnabled } = useEnabledModules();
+  const { isEnabled, profile } = useEnabledModules();
   const groups = filterChildren(filterNavByModules(all, isEnabled), isEnabled);
 
-  return { groups, signedIn: hasUserId, sessionPending };
+  const setup = hasUserId && firstRunAccess(profile.data, { failed: profile.isError }) !== "ready";
+  return { groups, signedIn: hasUserId, sessionPending, setup };
 }
 
 /** The round mark alone: the phone's top bar spends its width on where you are. */
@@ -267,9 +269,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
 /** The palette, on signed-in screens only (not the first-run flow). */
 function ShellPalette(props: PaletteRenderProps) {
-  const { groups, signedIn } = useNavGroups();
+  const { groups, signedIn, setup } = useNavGroups();
   const location = useLocation();
-  if (!signedIn || location.pathname === "/welcome") return null;
+  if (!signedIn || setup || location.pathname === "/welcome") return null;
   return <QuickLogPalette {...props} navGroups={flattenGroups(groups)} />;
 }
 
@@ -279,7 +281,7 @@ function ShellPalette(props: PaletteRenderProps) {
  * wordmark only.
  */
 function AppFrame({ children }: { children: ReactNode }) {
-  const { groups, signedIn, sessionPending } = useNavGroups();
+  const { groups, signedIn, sessionPending, setup } = useNavGroups();
   const [mobileOpen, setMobileOpen] = useState(false);
   const mobileNavRef = useRef<HTMLElement>(null);
   const location = useLocation();
@@ -303,7 +305,7 @@ function AppFrame({ children }: { children: ReactNode }) {
   );
 
   // The first-run flow gets a focused frame: no sidebar to wander off into.
-  const focused = location.pathname === "/welcome";
+  const focused = setup || location.pathname === "/welcome";
   useQuickLogHotkey(togglePalette, signedIn && !focused);
 
   if (!signedIn || focused) {
