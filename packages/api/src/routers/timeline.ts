@@ -257,7 +257,7 @@ export const timelineRouter = {
         readWellnessProfile(context.db, viewer.userId),
         canRead(context, "weight"),
       ]);
-      return readTodayRecord(
+      const status = await readTodayRecord(
         context.db,
         {
           organizationId: context.authz.activeOrganizationId,
@@ -266,6 +266,10 @@ export const timelineRouter = {
         profile,
         weight,
       );
+      return {
+        ...status,
+        mayAdd: ["owner", "collaborator", "admin"].includes(context.authz.role),
+      };
     }),
   list: permissionedProcedure({ resource: "records", action: "read" })
     .use(validateInput(timelineFiltersSchema))

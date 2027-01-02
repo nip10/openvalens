@@ -27,7 +27,7 @@ import { InsightsSection, ReadinessSummary } from "@/components/insights-section
 import { ErrorState, Figure, Page, PageHeader, Section, StatTile } from "@/components/page";
 import { ProductSettingsStatus } from "@/components/product-settings-status";
 import { TodaySoFar } from "@/components/today-so-far";
-import { FirstResultCard } from "@/components/onboarding/finish-setup-card";
+import { FirstResultCard, useTodayRecord } from "@/components/onboarding/finish-setup-card";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/utils/orpc";
 import { friendlyDate, pillTone } from "@/utils/friendly";
@@ -62,6 +62,8 @@ function greeting(hour: number) {
 
 function DashboardPage() {
   const { isEnabled } = useEnabledModules();
+  const record = useTodayRecord();
+  const hideEmptySections = record.isSuccess && record.data?.hasRecords === false;
   const weight = useQuery(
     orpc.body.displayWeights.queryOptions({
       input: { limit: WEIGHT_TREND_DAYS, timeZone: deviceTimeZone() },
@@ -108,7 +110,7 @@ function DashboardPage() {
     <Page>
       <PageHeader title={firstName ? `${hello}, ${firstName}` : hello} description={today} />
 
-      <FirstResultCard />
+      <FirstResultCard today={record} />
 
       {/* dashboard#12: what today holds so far, with "Log…" and the full timeline. */}
       <TodaySoFar isEnabled={isEnabled} imperial={settings?.units === "imperial"} />
@@ -232,7 +234,7 @@ function DashboardPage() {
           </div>
         </>
       )}
-      <ReadinessSummary />
+      {!hideEmptySections && <ReadinessSummary />}
 
       {!isPending && !isError && isEnabled("body") && weights.length > 1 ? (
         <WeightTrend
@@ -242,7 +244,7 @@ function DashboardPage() {
         />
       ) : null}
 
-      <InsightsSection />
+      {!hideEmptySections && <InsightsSection />}
     </Page>
   );
 }

@@ -12,20 +12,16 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { SetupItemLink } from "@/components/onboarding/onboarding-steps";
+import { accessStateQueryOptions } from "@/components/access-banner";
 import { authClient } from "@/lib/auth-client";
-
 import { orpc } from "@/utils/orpc";
 import { useOutboxStatus } from "@/utils/sync-engine";
 import { useWellnessProfile, useUpdateWellnessProfile } from "@/utils/wellness-profile";
 
-export function FirstResultCard() {
-  const { i18n } = useLingui();
-  const profile = useWellnessProfile();
-  const update = useUpdateWellnessProfile(profile.userId);
-  const outbox = useOutboxStatus();
-  const client = useQueryClient();
+export function useTodayRecord() {
   const { data } = authClient.useSession();
   const session = data?.session;
+  const outbox = useOutboxStatus();
   const today = useQuery({
     ...orpc.timeline.today.queryOptions({ input: {} }),
     queryKey: [...orpc.timeline.today.key(), session?.id, session?.activeOrganizationId],
@@ -35,6 +31,25 @@ export function FirstResultCard() {
     refetchOnWindowFocus: "always",
     refetchOnReconnect: "always",
   });
+  const { refetch } = today;
+  useEffect(() => {
+    if (!session || outbox.state !== "online") return;
+    const refresh = () => void refetch({ cancelRefetch: false });
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [refetch, session, outbox.state]);
+  return today;
+}
+
+export function FirstResultCard({ today }: { today: ReturnType<typeof useTodayRecord> }) {
+  const access = useQuery(accessStateQueryOptions());
+  const { i18n } = useLingui();
+  const profile = useWellnessProfile();
+  const update = useUpdateWellnessProfile(profile.userId);
+  const outbox = useOutboxStatus();
+  const client = useQueryClient();
+  const { data } = authClient.useSession();
+  const session = data?.session;
   const [receipt, setResult] = useState<{
     value: FirstResult;
     session: string;
@@ -52,7 +67,12 @@ export function FirstResultCard() {
   const result =
     staged?.kind === "record"
       ? staged
-      : profile.isSuccess && offerFirstRecord(profile.data.setupStatus, today, outbox)
+      : access.isSuccess &&
+          access.data.level === "full" &&
+          !access.data.demo &&
+          today.data?.mayAdd &&
+          profile.isSuccess &&
+          offerFirstRecord(profile.data.setupStatus, today, outbox)
         ? { kind: "explore" as const }
         : null;
   if (!result) {

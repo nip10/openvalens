@@ -24,6 +24,7 @@ import {
 import { useIsInstanceAdmin } from "@/components/onboarding/steps";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/utils/orpc";
+import { useCloudAccess, writesPaused } from "@/lib/cloud-access";
 import { useOutboxStatus } from "@/lib/offline/sync";
 import { useServer } from "@/lib/server/server-url";
 import { needsHealthConsent } from "@/lib/health-consent";
@@ -58,6 +59,7 @@ export function FirstResult() {
   const url = server.status === "set" ? server.url : null;
   const { profile, snapshot, save, saving, error } = useOnboardingProfile();
   const outbox = useOutboxStatus();
+  const access = useCloudAccess();
   const enabled = !!url && !!session && outbox.state === "online";
   const today = useQuery({
     ...orpc.timeline.today.queryOptions({ input: {} }),
@@ -88,7 +90,12 @@ export function FirstResult() {
   const result =
     staged && staged.kind !== "explore"
       ? staged
-      : enabled && profile.isSuccess && offerFirstRecord(snapshot?.setupStatus, today, outbox)
+      : enabled &&
+          access.isSuccess &&
+          !writesPaused(access.data) &&
+          today.data?.mayAdd &&
+          profile.isSuccess &&
+          offerFirstRecord(snapshot?.setupStatus, today, outbox)
         ? { kind: "explore" as const }
         : null;
   if (!result) {
