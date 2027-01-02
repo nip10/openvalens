@@ -1012,6 +1012,8 @@ describe.skipIf(!url)("mobile ingest batch on disposable PostgreSQL", () => {
       });
     const result = await upload();
     expect(result.status).toBe("applied");
+    // A scale can write several measurements. Phone import previews must stay out of its reply.
+    expect(result.latest).toBeUndefined();
     await db.update(nutritionTargetSettings).set({ heightCm: 170 });
     expect((await upload()).status).toBe("duplicate");
     // A changed batch hash cannot create extra metrics for this reading.
