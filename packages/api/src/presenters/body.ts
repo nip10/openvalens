@@ -14,7 +14,11 @@ type ScalePercentages = { bodyFatPercent: number | null; bodyWaterPercent: numbe
 type ScaleMarker = {
   date: string;
   weightKg: number | null;
-  estimates?: { scale: ScalePercentages | null; openValens: ScalePercentages | null };
+  estimates?: {
+    scale: ScalePercentages | null;
+    openValens: ScalePercentages | null;
+    bleScaleSync?: ScalePercentages;
+  };
 };
 
 /** Timeline is newest first. Never combine estimates from different readings. */
@@ -23,23 +27,25 @@ export function latestScaleReading(markers: readonly ScaleMarker[], locale: stri
   if (!marker?.estimates || marker.weightKg === null) return null;
   const percent = (value: number | null | undefined) =>
     value == null ? "—" : `${oneDecimal(value, locale)}%`;
-  const { scale, openValens } = marker.estimates;
+  const { bleScaleSync, openValens } = marker.estimates;
+  const reported = bleScaleSync ?? marker.estimates.scale;
   return {
     date: marker.date,
     weightKg: marker.weightKg,
     rows: [
       {
         label: msg`Body fat`,
-        scale: percent(scale?.bodyFatPercent),
+        scale: percent(reported?.bodyFatPercent),
         openValens: percent(openValens?.bodyFatPercent),
       },
       {
         label: msg`Body water`,
-        scale: percent(scale?.bodyWaterPercent),
+        scale: percent(reported?.bodyWaterPercent),
         openValens: percent(openValens?.bodyWaterPercent),
       },
     ],
-    hasScale: !!scale,
+    hasScale: !!reported,
+    imported: !!bleScaleSync,
     hasOpenValens: !!openValens,
   };
 }

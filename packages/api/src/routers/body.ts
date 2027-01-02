@@ -15,6 +15,8 @@ import {
   WeightTrendInputError,
 } from "@openvalens/body";
 import { z } from "zod";
+import { importBleScaleSync } from "@openvalens/ingestion/ble-scale-sync";
+import { importBleScaleSyncInput, importBleScaleSyncOutput } from "../contracts/ble-scale-sync";
 
 import { weightTrendInput, weightTrendOutput } from "../contracts/weight-trend";
 
@@ -112,6 +114,7 @@ const compositionMarker = z.object({
   estimates: z
     .object({
       scale: scalePercentages.nullable(),
+      bleScaleSync: scalePercentages.optional(),
       openValens: scalePercentages.nullable(),
     })
     .optional(),
@@ -182,6 +185,30 @@ export const bodyRouter = {
           throw raiseApiError("INVALID_INPUT", error.message);
         throw error;
       }
+    }),
+
+  importBleScaleSync: tenantScopedProcedure({
+    resource: "weight",
+    action: "write",
+    auditAction: "RECORD_CREATED",
+    targetType: "weight_event",
+  })
+    .use(validateInput(importBleScaleSyncInput))
+    .input(importBleScaleSyncInput)
+    .output(importBleScaleSyncOutput)
+    .handler(async ({ input, context }) => {
+      const { user, activeOrganizationId } = context.authz;
+      if (
+        user.id !== input.expectedContext.userId ||
+        activeOrganizationId !== input.expectedContext.organizationId
+      )
+        throw raiseApiError("PERMISSION_DENIED", "The active account has changed.");
+      return importBleScaleSync(context.db, {
+        organizationId: activeOrganizationId,
+        userId: user.id,
+        readings: input.readings,
+        timeZone: input.timeZone,
+      });
     }),
 
   writeManualWeight: tenantScopedProcedure({

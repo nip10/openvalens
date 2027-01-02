@@ -18,6 +18,29 @@ function compositionMarker(date: string, bodyFatPct: number | null) {
 }
 
 describe("buildBodyComp", () => {
+  test("labels estimates without disclosing the source name or other method fields", () => {
+    const marker = compositionMarker("2026-03-08", 19);
+    const values = { bodyFatPercent: 19, bodyWaterPercent: 57.51 };
+    const result = buildBodyComp(
+      [],
+      {
+        compositionMarkers: [
+          { ...marker, estimates: { openValens: null, scale: null, bleScaleSync: values } },
+          { ...marker, estimates: { openValens: values, scale: null } },
+          { ...marker, estimates: { openValens: values, scale: values } },
+        ],
+      },
+      FIXED_NOW,
+    );
+    if (result.status !== "ok") throw new Error("expected ok");
+    expect(result.measurements.items.map((row) => row.bodyFatMethod)).toEqual([
+      "imported_estimate",
+      "openvalens_estimate",
+      "scale_estimate",
+    ]);
+    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC_SCALE_NAME|bleScaleSync|57\.51/);
+  });
+
   test("projects the two newest DEXA scans with masses in kg", () => {
     const result = buildBodyComp(
       [

@@ -47,6 +47,8 @@ import {
   StatTile,
 } from "@/components/page";
 import { SectionTabs } from "@/components/section-tabs";
+import { ScaleImportButton } from "@/components/ble-scale-sync-import";
+import { authClient } from "@/lib/auth-client";
 import { ProductSettingsStatus } from "@/components/product-settings-status";
 import { SyncStatusBadge } from "@/components/sync-status-badge";
 import { friendlyDate, localIsoDay } from "@/utils/friendly";
@@ -109,7 +111,15 @@ function BodyPage() {
     <Page>
       <SectionTabs parent="/body" />
       <ModuleHiddenNote module="body" />
-      <PageHeader title={<Trans>Body</Trans>} actions={<SyncStatusBadge />} />
+      <PageHeader
+        title={<Trans>Body</Trans>}
+        actions={
+          <>
+            <ScaleImportButton />
+            <SyncStatusBadge />
+          </>
+        }
+      />
 
       <ProductSettingsStatus />
 
@@ -292,9 +302,13 @@ function BodyPage() {
 
 function ScaleEstimatesCard({ settings }: { settings: Settings }) {
   const { i18n } = useLingui();
+  const { data: auth } = authClient.useSession();
+  const userId = auth?.user.id;
+  const organizationId = auth?.session.activeOrganizationId;
   const timeline = useQuery({
-    queryKey: ["body", "getBodyCompositionTimeline", 30],
+    queryKey: ["body", "getBodyCompositionTimeline", organizationId, userId, 30],
     queryFn: () => client.body.getBodyCompositionTimeline({ limit: 30 }),
+    enabled: !!userId && !!organizationId,
     retry: false,
   });
   const reading = latestScaleReading(timeline.data?.compositionMarkers ?? [], i18n.locale);
@@ -313,7 +327,7 @@ function ScaleEstimatesCard({ settings }: { settings: Settings }) {
               </TableHead>
               {reading.hasScale && (
                 <TableHead className="text-right">
-                  <Trans>Scale</Trans>
+                  {reading.imported ? "BLE Scale Sync" : <Trans>Scale</Trans>}
                 </TableHead>
               )}
               {reading.hasOpenValens && <TableHead className="text-right">OpenValens</TableHead>}

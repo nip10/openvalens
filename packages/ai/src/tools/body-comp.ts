@@ -45,6 +45,7 @@ const measurement = z.object({
   date: z.string(),
   weightKg: z.number().nullable(),
   bodyFatPct: z.number().nullable(),
+  bodyFatMethod: z.enum(["imported_estimate", "scale_estimate", "openvalens_estimate"]).optional(),
   fatMassKg: z.number().nullable(),
   leanMassKg: z.number().nullable(),
   boneMassKg: z.number().nullable(),
@@ -109,10 +110,20 @@ function projectDexaScan(row: DexaScanRow): z.infer<typeof dexaScan> {
 function projectMeasurement(
   row: BodyCompositionTimeline["compositionMarkers"][number],
 ): z.infer<typeof measurement> {
+  const estimates = row.estimates;
+  const bodyFatMethod =
+    estimates?.bleScaleSync?.bodyFatPercent != null
+      ? "imported_estimate"
+      : estimates?.scale?.bodyFatPercent != null
+        ? "scale_estimate"
+        : estimates?.openValens?.bodyFatPercent != null
+          ? "openvalens_estimate"
+          : undefined;
   return {
     date: row.date,
     weightKg: roundOrNull(row.weightKg, 2),
     bodyFatPct: roundOrNull(row.bodyFatPct, 1),
+    ...(bodyFatMethod ? { bodyFatMethod } : {}),
     fatMassKg: roundOrNull(row.fatMassKg, 2),
     leanMassKg: roundOrNull(row.leanMassKg, 2),
     boneMassKg: roundOrNull(row.boneMassKg, 2),

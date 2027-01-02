@@ -72,7 +72,7 @@ export function resolveScaleComposition(input: {
 }
 
 /** Only the two displayable percentages per method leave the metadata envelope. */
-export function readScaleEstimates(metadata: unknown) {
+export function readScaleEstimates(metadata: unknown, source = "smart_scale") {
   if (
     !metadata ||
     typeof metadata !== "object" ||
@@ -87,6 +87,11 @@ export function readScaleEstimates(metadata: unknown) {
           bodyWaterPercent: "bodyWaterPercent" in value ? percentage(value.bodyWaterPercent) : null,
         })
       : null;
+  if (source === "ble_scale_sync") {
+    const bleScaleSync = read("bleScaleSync" in metadata ? metadata.bleScaleSync : null);
+    return bleScaleSync ? { scale: null, openValens: null, bleScaleSync } : undefined;
+  }
+  if (source !== "smart_scale") return;
   const scale = read("scale" in metadata ? metadata.scale : null);
   const openValens = read("openValens" in metadata ? metadata.openValens : null);
   if (scale || openValens) return { scale, openValens };

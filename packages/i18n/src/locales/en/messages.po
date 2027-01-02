@@ -736,6 +736,10 @@ msgstr "{count} from {label}"
 msgid "{count} recording streaks"
 msgstr "{count} recording streaks"
 
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "{count} selected"
+msgstr "{count} selected"
+
 #: apps/native/app/(drawer)/body-map.tsx
 #: apps/web/src/routes/_auth/body-map.tsx
 #: packages/api/src/presenters/body-map.ts
@@ -3697,6 +3701,10 @@ msgstr "Birth year: {decline}"
 msgid "Biweekly"
 msgstr "Biweekly"
 
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "BLE Scale Sync file"
+msgstr "BLE Scale Sync file"
+
 #: packages/api/src/presenters/labs.ts
 msgctxt "lab panel"
 msgid "Blood count and iron"
@@ -3757,6 +3765,7 @@ msgstr "Body & weight"
 msgid "Body composition"
 msgstr "Body composition"
 
+#: apps/web/src/components/ble-scale-sync-import.tsx
 #: apps/web/src/routes/_auth/body.tsx
 #: packages/api/src/presenters/body.ts
 #: packages/api/src/presenters/timeline.ts
@@ -3795,6 +3804,7 @@ msgstr "Body summary"
 msgid "Body temperature"
 msgstr "Body temperature"
 
+#: apps/web/src/components/ble-scale-sync-import.tsx
 #: packages/api/src/presenters/body.ts
 msgid "Body water"
 msgstr "Body water"
@@ -4043,6 +4053,7 @@ msgstr "Canada"
 #: apps/web/src/components/ai-app-key-form.tsx
 #: apps/web/src/components/ai-apps-view.tsx
 #: apps/web/src/components/ai-consent-card.tsx
+#: apps/web/src/components/ble-scale-sync-import.tsx
 #: apps/web/src/components/clinical-record-dialog.tsx
 #: apps/web/src/components/complete-export-card.tsx
 #: apps/web/src/components/display-name-field.tsx
@@ -4311,6 +4322,10 @@ msgstr "Check the highlighted values."
 msgid "Check the product, source and amount. Nothing is saved until you press Save."
 msgstr "Check the product, source and amount. Nothing is saved until you press Save."
 
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Check the times in {timeZone}. Only select your own weigh-ins. They will be added to your Body history."
+msgstr "Check the times in {timeZone}. Only select your own weigh-ins. They will be added to your Body history."
+
 #: packages/api/src/presenters/one-liner.ts
 msgid "check the value"
 msgstr "check the value"
@@ -4462,6 +4477,10 @@ msgstr "Choose a date"
 msgid "Choose a different day."
 msgstr "Choose a different day."
 
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Choose a file up to 4 MB with at most 10,000 readings."
+msgstr "Choose a file up to 4 MB with at most 10,000 readings."
+
 #: apps/web/src/components/micronutrient-reference.tsx
 msgid "Choose a group"
 msgstr "Choose a group"
@@ -4469,6 +4488,10 @@ msgstr "Choose a group"
 #: packages/api/src/presenters/food-draft.ts
 msgid "Choose a JPEG or PNG photo up to 10 MB. Nothing was sent."
 msgstr "Choose a JPEG or PNG photo up to 10 MB. Nothing was sent."
+
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Choose a JSONL file from the File exporter. The file and profile names stay in this browser."
+msgstr "Choose a JSONL file from the File exporter. The file and profile names stay in this browser."
 
 #: apps/native/app/log-lab-result.tsx
 #: apps/native/app/scan-lab-report.tsx
@@ -4488,6 +4511,10 @@ msgstr "Choose a plan"
 #: apps/web/src/components/billing-plan-view.tsx
 msgid "Choose a plan to use OpenValens Cloud with your own workspace."
 msgstr "Choose a plan to use OpenValens Cloud with your own workspace."
+
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Choose a profile"
+msgstr "Choose a profile"
 
 #: packages/api/src/presenters/nutrition-templates.ts
 msgid "Choose a recipe"
@@ -6193,6 +6220,10 @@ msgstr "Could not read {storeName}. Check its permissions and try again."
 msgid "Could not read changes saved on this device. Entries on the server are unaffected."
 msgstr "Could not read changes saved on this device. Entries on the server are unaffected."
 
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Could not read the file. Try again."
+msgstr "Could not read the file. Try again."
+
 #: packages/api/src/presenters/lab-report-draft.ts
 msgid "Could not read the report. Nothing was saved."
 msgstr "Could not read the report. Nothing was saved."
@@ -7594,6 +7625,7 @@ msgstr "Domains"
 #: apps/native/components/onboarding/steps.tsx
 #: apps/native/components/workout-overview-sheet.tsx
 #: apps/web/src/components/ai-app-key-form.tsx
+#: apps/web/src/components/ble-scale-sync-import.tsx
 #: apps/web/src/components/invite-dialog.tsx
 #: apps/web/src/components/lab-report-scan.tsx
 #: apps/web/src/components/onboarding/setup-steps.tsx
@@ -10397,6 +10429,14 @@ msgstr "Imperial"
 msgid "Import a recipe"
 msgstr "Import a recipe"
 
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Import from BLE Scale Sync"
+msgstr "Import from BLE Scale Sync"
+
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Import interrupted. Some readings may have been saved. Retry the same selection to skip saved readings."
+msgstr "Import interrupted. Some readings may have been saved. Retry the same selection to skip saved readings."
+
 #: apps/native/components/trackers/tracker-phone-feed.tsx
 msgid "Import now"
 msgstr "Import now"
@@ -10404,6 +10444,18 @@ msgstr "Import now"
 #: packages/api/src/presenters/recipe-draft.ts
 msgid "Import recipes from a web address"
 msgstr "Import recipes from a web address"
+
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Import scale readings"
+msgstr "Import scale readings"
+
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Import selected"
+msgstr "Import selected"
+
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Import stopped. Completed batches have been saved. You can retry the same selection."
+msgstr "Import stopped. Completed batches have been saved. You can retry the same selection."
 
 #. placeholder {0}: result.removed
 #: apps/web/src/routes/_auth/cycle.tsx
@@ -10418,6 +10470,10 @@ msgstr "imported"
 #: apps/native/components/trackers/tracker-phone-feed.tsx
 msgid "Imported {count} new entries."
 msgstr "Imported {count} new entries."
+
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Imported {imported}. Skipped {duplicates} already saved and {conflicts} with a different weight at the same time."
+msgstr "Imported {imported}. Skipped {duplicates} already saved and {conflicts} with a different weight at the same time."
 
 #: apps/native/components/trackers/tracker-phone-feed.tsx
 msgid "Imported 1 new entry."
@@ -10500,6 +10556,10 @@ msgstr "In the same period, your {metric, select, sleep_duration {sleep} resting
 #: apps/native/app/(drawer)/goals.tsx
 msgid "In your own words"
 msgstr "In your own words"
+
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Include body fat and water percentages where available. BLE Scale Sync may calculate these estimates."
+msgstr "Include body fat and water percentages where available. BLE Scale Sync may calculate these estimates."
 
 #: apps/web/src/components/billing-plan-view.tsx
 msgid "Included"
@@ -13129,6 +13189,7 @@ msgstr "New tracker"
 
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 #: apps/native/components/active-workout.tsx
+#: apps/web/src/components/ble-scale-sync-import.tsx
 msgid "Next"
 msgstr "Next"
 
@@ -13796,6 +13857,10 @@ msgstr "No type"
 #: packages/api/src/presenters/reference-comparison.ts
 msgid "No usual value yet (needs {minimum} days with data in the last {window})."
 msgstr "No usual value yet (needs {minimum} days with data in the last {window})."
+
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "No valid weigh-ins found. Choose a BLE Scale Sync JSONL export with timestamps and weights in kg."
+msgstr "No valid weigh-ins found. Choose a BLE Scale Sync JSONL export with timestamps and weights in kg."
 
 #: apps/web/src/routes/_auth/body-map.tsx
 msgid "no value"
@@ -15828,6 +15893,7 @@ msgstr "Preview unavailable."
 
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 #: apps/native/components/active-workout.tsx
+#: apps/web/src/components/ble-scale-sync-import.tsx
 msgid "Previous"
 msgstr "Previous"
 
@@ -15927,6 +15993,10 @@ msgstr "Private to you. Workspace owners and members cannot see it."
 #: apps/web/src/routes/_auth/trackers.$trackerId.tsx
 msgid "Private: only you see it."
 msgstr "Private: only you see it."
+
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Processed {processed} of {count}"
+msgstr "Processed {processed} of {count}"
 
 #: apps/native/app/(drawer)/_layout.tsx
 #: apps/native/app/(drawer)/settings.tsx
@@ -16350,6 +16420,10 @@ msgstr "Reading step history…"
 #: apps/web/src/components/lab-report-scan.tsx
 msgid "Reading…"
 msgstr "Reading…"
+
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Readings at a time already in your history will be skipped. This also applies to their estimates."
+msgstr "Readings at a time already in your history will be skipped. This also applies to their estimates."
 
 #: apps/native/app/(drawer)/(tabs)/index.tsx
 #: apps/native/components/direct-device-settings.tsx
@@ -18194,6 +18268,10 @@ msgstr "Select a region on the map, or add one from the list."
 msgid "Select a region to see its value."
 msgstr "Select a region to see its value."
 
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Select all {total}"
+msgstr "Select all {total}"
+
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 msgid "Select all in meal"
 msgstr "Select all in meal"
@@ -19032,6 +19110,10 @@ msgstr "Skip rest"
 msgid "Skip to content"
 msgstr "Skip to content"
 
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Skipped {invalid} invalid lines in the file. This profile has {duplicates} repeats and {conflicts} conflicting times excluded."
+msgstr "Skipped {invalid} invalid lines in the file. This profile has {duplicates} repeats and {conflicts} conflicting times excluded."
+
 #: packages/api/src/presenters/insights.ts
 msgctxt "insight topic"
 msgid "sleep"
@@ -19522,6 +19604,10 @@ msgstr "Stiffness"
 #: packages/api/src/presenters/insights.ts
 msgid "Still learning your usual"
 msgstr "Still learning your usual"
+
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Stop after this batch"
+msgstr "Stop after this batch"
 
 #: packages/api/src/presenters/reference-comparison.ts
 msgid "Stop comparing"
@@ -22024,6 +22110,10 @@ msgstr "Typed in"
 msgid "Ultrasound"
 msgstr "Ultrasound"
 
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Unassigned"
+msgstr "Unassigned"
+
 #: apps/native/app/(drawer)/(tabs)/index.tsx
 #: apps/native/components/energy-estimate-card.tsx
 #: apps/web/src/components/energy-estimate-card.tsx
@@ -23128,6 +23218,10 @@ msgstr "Where your effort ratings come from changed (for example a new device), 
 msgid "Whether you flossed today."
 msgstr "Whether you flossed today."
 
+#: apps/web/src/components/ble-scale-sync-import.tsx
+msgid "Which profile is yours?"
+msgstr "Which profile is yours?"
+
 #: apps/web/src/routes/_auth/workouts.tsx
 msgid "Which routine did you do?"
 msgstr "Which routine did you do?"
@@ -23194,6 +23288,7 @@ msgstr "Worked out from {used} of the last {days} days of food logs and your tre
 msgid "Working sets in the last 7 days. A muscle the exercise mainly works counts 1 per set; a muscle it also works counts 0.5. Exercises not linked to the catalog are listed below and not counted."
 msgstr "Working sets in the last 7 days. A muscle the exercise mainly works counts 1 per set; a muscle it also works counts 0.5. Exercises not linked to the catalog are listed below and not counted."
 
+#: apps/web/src/components/ble-scale-sync-import.tsx
 #: apps/web/src/components/food-draft-panel.tsx
 #: packages/api/src/presenters/food-logger-capture.ts
 msgid "Working…"

@@ -34,7 +34,7 @@ import {
 import { TrendChart } from "@/components/chart";
 import { Container } from "@/components/container";
 import { SyncStatusBadge } from "@/components/sync-status-badge";
-import { enqueueMetricSample, useCacheFirst } from "@/lib/offline/sync";
+import { enqueueMetricSample, useCacheFirst, useOfflineScope } from "@/lib/offline/sync";
 import { friendlyDate } from "@/utils/friendly";
 import { orpc } from "@/utils/orpc";
 import { useThemeColor } from "@/utils/theme";
@@ -131,8 +131,14 @@ export default function BodyScreen() {
     "body.dailyWeights",
     orpc.body.dailyWeights.queryOptions({ input: { limit: SERIES_DAYS } }),
   );
+  const scope = useOfflineScope();
+  const timelineOptions = orpc.body.getBodyCompositionTimeline.queryOptions({
+    input: { limit: 30 },
+  });
   const timeline = useQuery({
-    ...orpc.body.getBodyCompositionTimeline.queryOptions({ input: { limit: 30 } }),
+    ...timelineOptions,
+    queryKey: [...timelineOptions.queryKey, { offlineScope: scope }],
+    enabled: !!scope,
     retry: false,
   });
   const reading = latestScaleReading(timeline.data?.compositionMarkers ?? [], i18n.locale);
@@ -234,7 +240,9 @@ export default function BodyScreen() {
               <View className="flex-row gap-2">
                 <Text className="flex-1 font-sans text-sm text-ink-3">{t`Measurement`}</Text>
                 {reading.hasScale && (
-                  <Text className="flex-1 text-right font-sans text-sm text-ink-3">{t`Scale`}</Text>
+                  <Text className="flex-1 text-right font-sans text-sm text-ink-3">
+                    {reading.imported ? "BLE Scale Sync" : t`Scale`}
+                  </Text>
                 )}
                 {reading.hasOpenValens && (
                   <Text className="flex-1 text-right font-sans text-sm text-ink-3">OpenValens</Text>
