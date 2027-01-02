@@ -1,6 +1,6 @@
 # Environment reference
 
-**Applies to:** OpenValens 1.5.3
+**Applies to:** OpenValens 1.6.0
 
 > **Generated file — do not edit by hand.** Regenerate with `bun run docs:generate`; CI fails if this file is stale (`bun run docs:check`).
 
