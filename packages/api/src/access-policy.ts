@@ -379,6 +379,8 @@ export const PROCEDURE_ACCESS: Readonly<Record<string, ProcedureAccessClass>> = 
   "profile.update": W,
 
   // Quick log (#440): the palette and log picker read recents and due supplements.
+  "quickLog.savedRecord": R,
+  "quickLog.correctRecord": W,
   "quickLog.recents": R,
   "quickLog.supplementsDue": R,
 
@@ -449,6 +451,7 @@ export const PROCEDURE_ACCESS: Readonly<Record<string, ProcedureAccessClass>> = 
   "pain.map": R,
   "pain.history": R,
 
+  "timeline.today": R,
   "timeline.list": R,
   "timeline.dayTotals": R,
   "timeline.changesSinceReview": R,

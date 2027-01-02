@@ -85,6 +85,7 @@ const ingestMetricDefinition = mock(
   }),
 );
 
+let sampleCreated = true;
 const ingestMetricSample = mock(
   async (input: {
     organizationId: string;
@@ -98,6 +99,7 @@ const ingestMetricSample = mock(
     registerCanonicalDefinition?: boolean;
   }) => ({
     id: 7,
+    created: sampleCreated,
     organizationId: input.organizationId,
     metricDefinitionId: 1,
     dataSourceId: null,
@@ -208,6 +210,7 @@ beforeEach(() => {
   requirePermission.mockClear();
   resolveCanonicalMetric.mockClear();
   ingestMetricDefinition.mockClear();
+  sampleCreated = true;
   ingestMetricSample.mockClear();
   ingestWriteIngestionJob.mockClear();
   getMetricRetentionPolicy.mockClear();
@@ -348,6 +351,19 @@ test("ingestMetricSample audits once with targetType metric_sample and taxonomy 
   } finally {
     for (const log of logs) log.mockRestore();
   }
+});
+
+test("retrying an acknowledged metric returns the original record without a second creation audit", async () => {
+  const save = healthRecordRouter.ingestMetricSample.callable({ context: context() });
+  const input = {
+    metricCode: "weight",
+    observedAt: "2026-09-29T12:00:00.000Z",
+    valueNumeric: 84,
+  };
+  const first = await save(input);
+  sampleCreated = false;
+  expect(await save(input)).toEqual(first);
+  expect(audit).toHaveBeenCalledTimes(1);
 });
 
 test("ingestMetricSample surfaces CanonicalMetricNotFoundError as NOT_FOUND without audit", async () => {
