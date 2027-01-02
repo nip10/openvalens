@@ -1869,6 +1869,10 @@ msgstr "A measure you enter"
 msgid "A measure you will enter"
 msgstr "A measure you will enter"
 
+#: apps/web/src/components/onboarding/study.tsx
+msgid "A member can read shared records, including lab results and imaging. Your personal workouts, sleep and body measurements stay private. Older workspace records may be shared."
+msgstr "A member can read shared records, including lab results and imaging. Your personal workouts, sleep and body measurements stay private. Older workspace records may be shared."
+
 #: apps/web/src/components/telegram-channel.tsx
 msgid "A message names the item, such as a medication, and never a measurement. Anyone who can read your Telegram can see it."
 msgstr "A message names the item, such as a medication, and never a measurement. Anyone who can read your Telegram can see it."
@@ -2142,8 +2146,8 @@ msgid "Activated accounts logging again on days 2–7"
 msgstr "Activated accounts logging again on days 2–7"
 
 #: apps/web/src/components/admin-onboarding-totals.tsx
-msgid "Activation counts each account once for a saved entry or imported record in the first 24 hours. Return counts a new entry on days 2–7 among activated accounts at least seven days old. Automatic imports never count as returns. These totals stay on this server and exclude explicit analytics opt-outs. See docs/self-hosting/privacy.md, section Onboarding totals."
-msgstr "Activation counts each account once for a saved entry or imported record in the first 24 hours. Return counts a new entry on days 2–7 among activated accounts at least seven days old. Automatic imports never count as returns. These totals stay on this server and exclude explicit analytics opt-outs. See docs/self-hosting/privacy.md, section Onboarding totals."
+msgid "Activation counts each account once for a saved entry or imported record in the first 24 hours. Return counts a new entry on days 2–7 among activated accounts at least seven days old. Automatic imports never count as returns. Connected AI app writes are excluded. Payments count only positive subscription invoices for trial owners with a full observation window. These totals stay on this server and exclude explicit analytics opt-outs. See docs/self-hosting/privacy.md, section Onboarding totals."
+msgstr "Activation counts each account once for a saved entry or imported record in the first 24 hours. Return counts a new entry on days 2–7 among activated accounts at least seven days old. Automatic imports never count as returns. Connected AI app writes are excluded. Payments count only positive subscription invoices for trial owners with a full observation window. These totals stay on this server and exclude explicit analytics opt-outs. See docs/self-hosting/privacy.md, section Onboarding totals."
 
 #: apps/native/app/(drawer)/goals.tsx
 #: apps/native/app/(drawer)/goals/[goalId].tsx
@@ -3015,6 +3019,10 @@ msgstr "An open-source, private health record."
 #: apps/native/components/server-choice.tsx
 msgid "An OpenValens server you or your organization runs."
 msgstr "An OpenValens server you or your organization runs."
+
+#: apps/web/src/components/onboarding/study.tsx
+msgid "An owner can also delete shared records and manage people. In Sharing you can revoke a pending invitation or remove a member. Copies already saved by someone else remain with them."
+msgstr "An owner can also delete shared records and manage people. In Sharing you can revoke a pending invitation or remove a member. Copies already saved by someone else remain with them."
 
 #: packages/api/src/presenters/ai-apps.ts
 msgid "An unnamed app"
@@ -4274,6 +4282,10 @@ msgstr "Check each result, then save. Nothing is saved yet."
 #: apps/web/src/routes/_auth/goals.index.tsx
 msgid "Check in"
 msgstr "Check in"
+
+#: apps/web/src/components/onboarding/study.tsx
+msgid "Check last sync"
+msgstr "Check last sync"
 
 #: apps/native/components/server-choice.tsx
 msgid "Check the address and your network, then try again."
@@ -6379,6 +6391,7 @@ msgstr "Could not save. Retry the same dose."
 #: apps/native/app/quick-log.tsx
 #: apps/native/components/quick-log/quick-form.tsx
 #: apps/native/components/trackers/tracker-log-form.tsx
+#: apps/web/src/components/onboarding/finish-setup-card.tsx
 #: apps/web/src/components/quick-log/quick-form.tsx
 #: apps/web/src/components/quick-log/quick-log-palette.tsx
 #: apps/web/src/components/trackers/tracker-log-form.tsx
@@ -7528,6 +7541,7 @@ msgstr "Disconnecting…"
 #: apps/native/components/finish-setup-card.tsx
 #: apps/native/components/whats-new-card.tsx
 #: apps/web/src/components/onboarding/finish-setup-card.tsx
+#: apps/web/src/components/onboarding/study.tsx
 #: packages/api/src/presenters/energy-estimate.ts
 #: packages/api/src/presenters/insights.ts
 #: packages/api/src/presenters/nutrition-targets.ts
@@ -8988,9 +9002,17 @@ msgstr "Finish"
 msgid "Finish or discard your active workout before starting another."
 msgstr "Finish or discard your active workout before starting another."
 
+#: apps/web/src/components/onboarding/study.tsx
+msgid "Finish this session"
+msgstr "Finish this session"
+
 #: apps/native/components/active-workout.tsx
 msgid "Finish workout"
 msgstr "Finish workout"
+
+#: apps/web/src/components/admin-onboarding-totals.tsx
+msgid "Finished setup, including skips"
+msgstr "Finished setup, including skips"
 
 #: apps/web/src/components/admin-onboarding-totals.tsx
 msgid "First device record within 24 hours"
@@ -9007,6 +9029,10 @@ msgstr "First entry within 10 minutes"
 #: apps/web/src/components/admin-onboarding-totals.tsx
 msgid "First entry within 7 days"
 msgstr "First entry within 7 days"
+
+#: apps/web/src/components/admin-onboarding-totals.tsx
+msgid "First paid invoice by seven days after trial"
+msgstr "First paid invoice by seven days after trial"
 
 #: apps/web/src/components/magic-link-form.tsx
 msgid "First setup"
@@ -10199,6 +10225,14 @@ msgstr "I consent to OpenValens processing my health data to provide the service
 msgid "I consent to OpenValens processing my health data to provide the service. This includes any birth year and sex I add to my profile, used to place me in a broad age band and to choose age- and sex-specific guidance and reference ranges. Read our <0>privacy policy</0>."
 msgstr "I consent to OpenValens processing my health data to provide the service. This includes any birth year and sex I add to my profile, used to place me in a broad age band and to choose age- and sex-specific guidance and reference ranges. Read our <0>privacy policy</0>."
 
+#: apps/web/src/components/onboarding/study.tsx
+msgid "I couldn’t connect"
+msgstr "I couldn’t connect"
+
+#: apps/web/src/components/onboarding/study.tsx
+msgid "I finished what I needed"
+msgstr "I finished what I needed"
+
 #. safety
 #. safety
 #. safety
@@ -10212,6 +10246,10 @@ msgstr "I have read this and want to accept the suggestion."
 #: packages/api/src/presenters/nutrition-targets.ts
 msgid "I have read this and want to review the suggestion"
 msgstr "I have read this and want to review the suggestion"
+
+#: apps/web/src/components/onboarding/study.tsx
+msgid "I ran out of time"
+msgstr "I ran out of time"
 
 #: apps/web/src/components/billing-plan-view.tsx
 msgid "I request that my paid subscription starts immediately."
@@ -10879,6 +10917,10 @@ msgstr "Keep a full backup"
 #: packages/api/src/presenters/pain.ts
 msgid "Keep a pain log"
 msgstr "Keep a pain log"
+
+#: apps/web/src/components/onboarding/study.tsx
+msgid "Keep adding and syncing records for {price} a month. There’s no automatic charge. Without a plan you can still read and export your records."
+msgstr "Keep adding and syncing records for {price} a month. There’s no automatic charge. Without a plan you can still read and export your records."
 
 #: apps/native/components/sign-in-methods.tsx
 #: apps/web/src/components/sign-in-methods-section.tsx
@@ -11805,6 +11847,10 @@ msgstr "Log actual dose"
 #: apps/native/app/(drawer)/supplements.tsx
 msgid "Log actual intake"
 msgstr "Log actual intake"
+
+#: apps/web/src/components/onboarding/study.tsx
+msgid "Log again"
+msgstr "Log again"
 
 #: apps/web/src/routes/_auth/supplements.tsx
 msgid "Log another dose"
@@ -12878,6 +12924,10 @@ msgstr "Must be between 0 and 100,000."
 msgid "My body"
 msgstr "My body"
 
+#: apps/web/src/components/onboarding/study.tsx
+msgid "My email didn’t arrive"
+msgstr "My email didn’t arrive"
+
 #: packages/api/src/presenters/nutrition-diary.ts
 msgid "My food"
 msgstr "My food"
@@ -13258,6 +13308,10 @@ msgstr "No apps or keys yet. Connect an app above, or create a key for a tool on
 #: apps/web/src/routes/_auth/trackers.index.tsx
 msgid "No archived trackers."
 msgstr "No archived trackers."
+
+#: apps/web/src/components/sign-up-form.tsx
+msgid "No automatic charge. Without a subscription, adding and syncing pause after the trial. You can still read and export your records."
+msgstr "No automatic charge. Without a subscription, adding and syncing pause after the trial. You can still read and export your records."
 
 #: apps/native/app/(drawer)/goals.tsx
 msgid "No average yet"
@@ -14424,6 +14478,10 @@ msgstr "Obliques"
 #: apps/web/src/components/insights-section.tsx
 msgid "Observations describe recorded timing only. They are not medical advice."
 msgstr "Observations describe recorded timing only. They are not medical advice."
+
+#: apps/web/src/components/admin-onboarding-totals.tsx
+msgid "Observed {observed}. Current records only. Deletions and opt-outs can change these totals."
+msgstr "Observed {observed}. Current records only. Deletions and opt-outs can change these totals."
 
 #: apps/native/app/(drawer)/(tabs)/body.tsx
 #: apps/native/app/(drawer)/records/activity.tsx
@@ -15609,6 +15667,7 @@ msgid "Plan"
 msgstr "Plan"
 
 #: apps/web/src/components/access-banner.tsx
+#: apps/web/src/components/onboarding/study.tsx
 #: apps/web/src/components/user-menu.tsx
 #: apps/web/src/routes/_auth/settings/billing.tsx
 #: apps/web/src/routes/_auth/settings/index.tsx
@@ -15849,6 +15908,10 @@ msgstr "Privacy & data"
 #: packages/api/src/presenters/onboarding.ts
 msgid "Privacy choices"
 msgstr "Privacy choices"
+
+#: apps/web/src/components/onboarding/study.tsx
+msgid "Privacy concerns"
+msgstr "Privacy concerns"
 
 #: apps/web/src/components/coach-ideas.tsx
 msgid "Privacy details"
@@ -18144,6 +18207,10 @@ msgstr "Secure sign-in link"
 msgid "See all ›"
 msgstr "See all ›"
 
+#: apps/web/src/components/sign-up-form.tsx
+msgid "See current prices"
+msgstr "See current prices"
+
 #: apps/native/app/(drawer)/settings/devices.tsx
 msgid "See how your watch, ring, scale or app connects, and what has synced."
 msgstr "See how your watch, ring, scale or app connects, and what has synced."
@@ -18983,6 +19050,7 @@ msgstr "Site: {site}"
 
 #: apps/native/components/active-workout.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
+#: apps/web/src/components/onboarding/study.tsx
 msgid "Skip"
 msgstr "Skip"
 
@@ -20127,6 +20195,10 @@ msgstr "Tennis"
 msgid "Terms version {0}."
 msgstr "Terms version {0}."
 
+#: apps/web/src/components/onboarding/study.tsx
+msgid "Thank you. Your answer stays on this screen."
+msgstr "Thank you. Your answer stays on this screen."
+
 #: apps/web/src/components/billing-plan-view.tsx
 msgid "Thank you. Your plan shows here as soon as Stripe confirms the payment."
 msgstr "Thank you. Your plan shows here as soon as Stripe confirms the payment."
@@ -20538,6 +20610,10 @@ msgstr "The phone app or a wearable account."
 #: apps/web/src/components/recipe-draft-editor.tsx
 msgid "The previous review was cleared. Your pasted text is still here."
 msgstr "The previous review was cleared. Your pasted text is still here."
+
+#: apps/web/src/components/onboarding/study.tsx
+msgid "The price"
+msgstr "The price"
 
 #: packages/api/src/presenters/workout-progression.ts
 msgid "The progression reason is unavailable, so the prescription stays the same."
@@ -21150,6 +21226,10 @@ msgstr "This photo could not be loaded."
 #: apps/web/src/components/progress-photos.tsx
 msgid "This photo is larger than 10 MB. Choose a smaller JPEG or PNG."
 msgstr "This photo is larger than 10 MB. Choose a smaller JPEG or PNG."
+
+#: apps/web/src/components/onboarding/study.tsx
+msgid "This preview sends no invitation."
+msgstr "This preview sends no invitation."
 
 #: packages/api/src/presenters/preventive-care.ts
 msgid "This programme invites people itself. OpenValens does not replace that invitation."
@@ -21980,6 +22060,10 @@ msgstr "Ultrasound"
 msgid "Unavailable"
 msgstr "Unavailable"
 
+#: apps/web/src/components/admin-onboarding-totals.tsx
+msgid "Unavailable until a measured trial has ended for seven days."
+msgstr "Unavailable until a measured trial has ended for seven days."
+
 #: packages/api/src/presenters/body-map.ts
 msgid "Under 4 sets"
 msgstr "Under 4 sets"
@@ -22576,6 +22660,7 @@ msgid "View sleep records"
 msgstr "View sleep records"
 
 #: apps/native/components/finish-setup-card.tsx
+#: apps/web/src/components/onboarding/finish-setup-card.tsx
 msgid "View timeline"
 msgstr "View timeline"
 
@@ -22992,6 +23077,10 @@ msgstr "What do you use?"
 msgid "What is sent"
 msgstr "What is sent"
 
+#: apps/web/src/components/onboarding/study.tsx
+msgid "What made you stop today? Optional"
+msgstr "What made you stop today? Optional"
+
 #: apps/native/app/(drawer)/goals.tsx
 msgid "What needs attention today, followed by your longer-term progress."
 msgstr "What needs attention today, followed by your longer-term progress."
@@ -23033,6 +23122,10 @@ msgstr "What to include"
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 msgid "What to log"
 msgstr "What to log"
+
+#: apps/web/src/components/onboarding/study.tsx
+msgid "What would my family see?"
+msgstr "What would my family see?"
 
 #: apps/native/components/onboarding/first-log.tsx
 #: apps/web/src/components/onboarding/setup-steps.tsx
@@ -23689,6 +23782,10 @@ msgstr "Your change: the entry values."
 #: packages/api/src/presenters/ai-consent.ts
 msgid "Your choice"
 msgstr "Your choice"
+
+#: apps/web/src/components/onboarding/study.tsx
+msgid "Your Cloud trial ends on {date}"
+msgstr "Your Cloud trial ends on {date}"
 
 #: apps/web/src/routes/_auth/coach/route.tsx
 msgid "Your conversations with the coach appear here."

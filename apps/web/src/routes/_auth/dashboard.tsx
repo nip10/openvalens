@@ -27,6 +27,7 @@ import { InsightsSection, ReadinessSummary } from "@/components/insights-section
 import { ErrorState, Figure, Page, PageHeader, Section, StatTile } from "@/components/page";
 import { ProductSettingsStatus } from "@/components/product-settings-status";
 import { TodaySoFar } from "@/components/today-so-far";
+import { OnboardingStudy } from "@/components/onboarding/study";
 import { FirstResultCard, useTodayRecord } from "@/components/onboarding/finish-setup-card";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/utils/orpc";
@@ -116,6 +117,14 @@ function DashboardPage() {
       <TodaySoFar isEnabled={isEnabled} imperial={settings?.units === "imperial"} />
 
       <ProductSettingsStatus />
+      {session && record.isSuccess && record.data && (
+        <OnboardingStudy
+          email={session.user.email}
+          scope={JSON.stringify([session.session.id, session.session.activeOrganizationId])}
+          hasRecords={record.data.hasRecords}
+          synced={!!record.data.latest}
+        />
+      )}
 
       {/* The one dominant tier (#dashboard-0): today's figures and readiness. */}
       {isPending ? (
