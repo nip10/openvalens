@@ -27,6 +27,7 @@ export type DirectDeviceFailure = Readonly<{
 }>;
 
 export type HelioSyncSnapshot = Readonly<{
+  arboleafCheck?: HelioSetupSnapshot["arboleafCheck"];
   phase:
     | "idle"
     | "loading_bindings"
@@ -74,7 +75,7 @@ export interface HelioSyncController {
   selectBinding(deviceId: string): void;
   startScan(): Promise<void>;
   stopScan(): Promise<void>;
-  connect(nativeId: string): Promise<void>;
+  connect(nativeId: string, intent?: "check_cs10k"): Promise<void>;
   syncSteps(authKeyHex: string): Promise<void>;
   retryUpload(): Promise<void>;
   cancel(): Promise<void>;

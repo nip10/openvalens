@@ -48,6 +48,7 @@ import { ENV } from "./env.server";
 import { SCALAR_CONFIG, SCALAR_SCRIPT_URL } from "./api-reference";
 import { aiAppsAllowedOriginHosts, registerAiAppsRoutes } from "./ai-apps-routes";
 import { registerBrandIconRoutes } from "./brand-icon-route";
+import { registerScaleBridgeRoute } from "./scale-bridge-route";
 import { registerHealthRoute } from "./health-route";
 import { registerOpenAiAppsChallengeRoute } from "./openai-apps-challenge-route";
 import { registerServerMetaRoute } from "./server-meta-route";
@@ -292,6 +293,15 @@ app.post("/api/auth/ensure-active-organization", async (c) => {
 });
 
 app.on(["POST", "GET"], "/api/auth/*", async (c) => auth.handler(c.req.raw));
+
+registerScaleBridgeRoute(app, {
+  db,
+  canWrite: async (owner) => {
+    if (deploymentConfig.mode !== "cloud") return true;
+    const billing = await getBillingService();
+    return billing !== null && (await billing.resolveAccess(owner)).level === "full";
+  },
+});
 
 // Issue #14 — Telegram webhook. Plain Hono (NOT oRPC): Telegram is the caller,
 // so the `X-Telegram-Bot-Api-Secret-Token` header is the auth (no session

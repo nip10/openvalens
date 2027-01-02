@@ -9,13 +9,14 @@ import { wearableStatusLabel } from "@openvalens/api/presenters/wearables";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "heroui-native";
 import { Bluetooth, Smartphone, Watch } from "lucide-react-native";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Linking, Text, View } from "react-native";
 import type { KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 
 import { Icon, Prose, Sheet } from "@/components/bloom";
 import { ConnectSearch } from "@/components/connect-search";
 import { DirectDeviceSettings } from "@/components/direct-device-settings";
+import { PhoneScale } from "@/components/phone-scale";
 import { authClient } from "@/lib/auth-client";
 import { useServer } from "@/lib/server/server-url";
 import { orpc } from "@/utils/orpc";
@@ -44,6 +45,8 @@ function ConnectTask({ flow, nav }: StepProps) {
   const [route, setRoute] = useState<ConnectionRoute | null>(null);
   const [importing, setImporting] = useState(false);
   const [scan, setScan] = useState(0);
+  const [scale, setScale] = useState(false);
+  const stopScale = useCallback(() => setScale(false), []);
   const [receipt, setReceipt] = useState<FirstResult | null>(null);
   const scroll = useRef<KeyboardAwareScrollViewRef>(null);
   const panelY = useRef(0);
@@ -54,8 +57,14 @@ function ConnectTask({ flow, nav }: StepProps) {
   });
   const choose = (next: ConnectionRoute) => {
     if (busy || route === next) return;
+    stopScale();
     setReceipt(null);
     setRoute(next);
+    scroll.current?.scrollTo({ y: 0, animated: true });
+  };
+  const readScale = () => {
+    if (!context) return;
+    setScale(true);
     scroll.current?.scrollTo({ y: 0, animated: true });
   };
   const finish = () => {
@@ -102,7 +111,10 @@ function ConnectTask({ flow, nav }: StepProps) {
           </Button>
         ))}
       </View>
-      {route === "bluetooth" && (
+      {route === "bluetooth" && scale && context && (
+        <PhoneScale context={context} exit={stopScale} key={JSON.stringify(context)} />
+      )}
+      {route === "bluetooth" && !(scale && context) && (
         <>
           <Prose>
             <Trans>Keep your device awake and nearby. Bluetooth support is experimental.</Trans>
@@ -111,11 +123,19 @@ function ConnectTask({ flow, nav }: StepProps) {
             providers={wearables.data?.providers ?? null}
             healthConnected={false}
             onHealthAccess={() => choose("phone")}
-            onScan={() => {
+            onScan={(isScale) => {
+              if (isScale) return readScale();
               scroll.current?.scrollTo({ y: panelY.current, animated: true });
               setScan((count) => count + 1);
             }}
           />
+          {context && (
+            <Button variant="outline" onPress={readScale}>
+              <Button.Label>
+                <Trans>Read a scale</Trans>
+              </Button.Label>
+            </Button>
+          )}
           <View
             onLayout={({ nativeEvent }) => {
               panelY.current = nativeEvent.layout.y;

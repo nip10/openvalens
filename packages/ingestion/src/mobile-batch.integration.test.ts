@@ -2,7 +2,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:tes
 import { readdir } from "node:fs/promises";
 import { createDb, sql } from "@openvalens/db";
 import { member, organization, user } from "@openvalens/db/schema/auth";
-import { dailyWeight, weightEvent } from "@openvalens/db/schema/body";
+import { bodyCompEvent, dailyWeight, weightEvent } from "@openvalens/db/schema/body";
+import { getBodyCompositionTimeline } from "@openvalens/body/queries";
 import {
   dataSource,
   healthEvent,
@@ -984,33 +985,37 @@ describe.skipIf(!url)("mobile ingest batch on disposable PostgreSQL", () => {
       userId: "u1",
       heightCm: 180,
     });
-    const result = await ingestDirectDeviceBatch(db, {
-      expectedContext: directContext,
-      authenticatedContext: directContext,
-      batch: {
-        schemaVersion: 1,
-        deviceId: SCALE_DEVICE,
-        deviceIdentity: { family: "ble_scale", modelId: "xiaomi_smart_scale_2" },
-        provider: "direct_device",
-        recordType: "weight_measurement",
-        mode: "backfill",
-        clientTimezone: "UTC",
-        upserts: [
-          {
+    const upload = (copies = 1) =>
+      ingestDirectDeviceBatch(db, {
+        expectedContext: directContext,
+        authenticatedContext: directContext,
+        batch: {
+          schemaVersion: 1,
+          deviceId: SCALE_DEVICE,
+          deviceIdentity: { family: "ble_scale", modelId: "xiaomi_smart_scale_2" },
+          provider: "direct_device",
+          recordType: "weight_measurement",
+          mode: "backfill",
+          clientTimezone: "America/Los_Angeles",
+          upserts: Array.from({ length: copies }, () => ({
             type: "weight_measurement",
             externalRecordId: "scale-1",
             sourceApp: null,
-            startTime: "2026-10-01T07:00:00Z",
+            startTime: "2026-10-01T06:59:00Z",
             weightKg: 72.4,
             impedanceOhm: 480,
-          },
-        ],
-        deletions: [],
-      } as never,
-      traceId: "ble-scale",
-      now,
-    });
+          })),
+          deletions: [],
+        } as never,
+        traceId: "ble-scale",
+        now,
+      });
+    const result = await upload();
     expect(result.status).toBe("applied");
+    await db.update(nutritionTargetSettings).set({ heightCm: 170 });
+    expect((await upload()).status).toBe("duplicate");
+    // A changed batch hash cannot create extra metrics for this reading.
+    expect(await upload(2)).toMatchObject({ accepted: 0, duplicates: 10 });
     const samples = await db.select().from(metricSample);
     expect(samples.map((sample) => sample.externalSampleId).sort()).toEqual(
       [
@@ -1030,6 +1035,36 @@ describe.skipIf(!url)("mobile ingest batch on disposable PostgreSQL", () => {
     expect(definitions.find((definition) => definition.code === "muscle_mass")?.unit).toBe("kg");
     expect(definitions.find((definition) => definition.code === "body_water")?.unit).toBe("%");
     expect(definitions.find((definition) => definition.code === "bone_mass")?.unit).toBe("kg");
+    const timeline = (userId = "u1") => getBodyCompositionTimeline(db, "org-a", userId, 20);
+    const { compositionMarkers, canonicalDailyPoints } = await timeline();
+    expect(canonicalDailyPoints).toHaveLength(1);
+    expect(canonicalDailyPoints[0]?.date).toBe("2026-09-30");
+    expect(compositionMarkers).toHaveLength(1);
+    expect(compositionMarkers[0]).toMatchObject({
+      source: "smart_scale",
+      date: "2026-09-30",
+      estimates: {
+        scale: null,
+        openValens: {
+          bodyFatPercent: expect.closeTo(14.89, 1),
+          bodyWaterPercent: expect.any(Number),
+        },
+      },
+    });
+    expect(compositionMarkers[0]).not.toHaveProperty("metadataJson");
+    expect((await timeline("u2")).compositionMarkers).toEqual([]);
+    const weightId = samples.find((s) => s.externalSampleId?.endsWith(":weight"))!.id;
+    await db.update(metricSample).set({ supersededAt: now }).where(eq(metricSample.id, weightId));
+    expect((await timeline()).compositionMarkers).toEqual([]);
+    await db.update(metricSample).set({ supersededAt: null }).where(eq(metricSample.id, weightId));
+    expect((await timeline()).compositionMarkers).toEqual(compositionMarkers);
+    await db
+      .update(bodyCompEvent)
+      .set({ userId: "u2" })
+      .where(eq(bodyCompEvent.weightMetricSampleId, weightId));
+    expect((await timeline("u2")).compositionMarkers).toEqual([]);
+    await db.delete(metricSample).where(eq(metricSample.id, weightId));
+    expect(await db.select().from(bodyCompEvent)).toHaveLength(0);
   });
 
   test("smart-scale weight without a complete profile publishes weight only", async () => {
@@ -1068,6 +1103,7 @@ describe.skipIf(!url)("mobile ingest batch on disposable PostgreSQL", () => {
       traceId: "ble-scale-no-profile",
       now,
     });
+    expect(await db.select().from(bodyCompEvent)).toHaveLength(0);
     const samples = await db.select().from(metricSample);
     expect(samples.map((sample) => sample.externalSampleId)).toEqual([
       `dd:v1:${SCALE_DEVICE}:weight_measurement:scale-1:weight`,

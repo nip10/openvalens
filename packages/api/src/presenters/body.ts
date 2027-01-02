@@ -10,6 +10,46 @@ import { formatProductNumber, kgToLb, type ProductDisplaySettings } from "./prod
 
 export type DailyWeightLike = { date: string; weightKg: number; source: string };
 
+type ScalePercentages = { bodyFatPercent: number | null; bodyWaterPercent: number | null };
+type ScaleMarker = {
+  date: string;
+  weightKg: number | null;
+  estimates?: {
+    scale: ScalePercentages | null;
+    openValens: ScalePercentages | null;
+    bleScaleSync?: ScalePercentages;
+  };
+};
+
+/** Timeline is newest first. Never combine estimates from different readings. */
+export function latestScaleReading(markers: readonly ScaleMarker[], locale: string) {
+  const marker = markers.find((row) => row.estimates && row.weightKg !== null);
+  if (!marker?.estimates || marker.weightKg === null) return null;
+  const percent = (value: number | null | undefined) =>
+    value == null ? "—" : `${oneDecimal(value, locale)}%`;
+  const { bleScaleSync, openValens } = marker.estimates;
+  const reported = bleScaleSync ?? marker.estimates.scale;
+  return {
+    date: marker.date,
+    weightKg: marker.weightKg,
+    rows: [
+      {
+        label: msg`Body fat`,
+        scale: percent(reported?.bodyFatPercent),
+        openValens: percent(openValens?.bodyFatPercent),
+      },
+      {
+        label: msg`Body water`,
+        scale: percent(reported?.bodyWaterPercent),
+        openValens: percent(openValens?.bodyWaterPercent),
+      },
+    ],
+    hasScale: !!reported,
+    imported: !!bleScaleSync,
+    hasOpenValens: !!openValens,
+  };
+}
+
 export type WeightSummary = {
   latest: DailyWeightLike | null;
   /** kg change against the nearest day on or before 7 / 30 days earlier. */

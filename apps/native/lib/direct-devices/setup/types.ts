@@ -18,6 +18,7 @@ import type { ZeppOsModelId } from "../models/zepp-os";
 import type { BleGattSample } from "../protocol/ble-gatt";
 import type { BangleJsRecord } from "../protocol/bangle-js";
 import type { WeightMeasurementSample } from "../protocol/ble-scale";
+import type { ArboleafCheck } from "../protocol/qn-scale";
 import type { CasioRecord } from "../protocol/casio";
 import type { ColmiRingRecord } from "../protocol/colmi-ring";
 import type { FitProRecord } from "../protocol/fitpro";
@@ -95,6 +96,8 @@ export type HelioDiscoveredDevice = Readonly<{
 }>;
 
 export type HelioSetupSnapshot = Readonly<{
+  /** One local, explicitly requested scale check. Never a saved device identity. */
+  arboleafCheck?: ArboleafCheck | null;
   phase: "idle" | "scanning" | "connecting" | "connected" | "error";
   bluetooth: "unknown" | "powered_on" | "powered_off" | "unauthorized" | "unsupported";
   devices: readonly HelioDiscoveredDevice[];
@@ -123,7 +126,7 @@ export interface HelioSetupController {
   subscribe(listener: () => void): () => void;
   startScan(): Promise<void>;
   stopScan(): Promise<void>;
-  connect(deviceId: string): Promise<void>;
+  connect(deviceId: string, intent?: "check_cs10k"): Promise<void>;
   disconnect(): Promise<void>;
   runCryptoSelfTest(): Promise<void>;
   fetchSteps(options: HelioHistoryOptions): Promise<HelioHistoryResult>;

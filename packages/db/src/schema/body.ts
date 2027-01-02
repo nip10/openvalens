@@ -16,8 +16,33 @@ import {
 import { sql, desc } from "drizzle-orm";
 
 import { orgId, user, member } from "./auth";
+import { metricSample } from "./health-record";
 
 // ─── DEXA / Body Composition ──────────────────────────────────
+
+// A single write-only exporter credential per membership, rotated on replacement.
+export const scaleBridgeGrant = pgTable(
+  "scale_bridge_grant",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: text("organization_id").notNull(),
+    userId: text("user_id").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    timeZone: text("time_zone").notNull(),
+    includeComposition: boolean("include_composition").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId, t.userId],
+      foreignColumns: [member.organizationId, member.userId],
+      name: "scale_bridge_member_fk",
+    }).onDelete("cascade"),
+    uniqueIndex("scale_bridge_member_key").on(t.organizationId, t.userId),
+    uniqueIndex("scale_bridge_token_key").on(t.tokenHash),
+  ],
+);
 
 export const dexaScan = pgTable(
   "dexa_scan",
@@ -240,6 +265,7 @@ export const bodyCompEvent = pgTable(
   "body_comp_event",
   {
     id: serial("id").primaryKey(),
+    weightMetricSampleId: integer("weight_metric_sample_id"),
     organizationId: orgId(),
     userId: text("user_id")
       .notNull()
@@ -260,6 +286,14 @@ export const bodyCompEvent = pgTable(
   },
   (table) => ({
     bodyCompEventOrgIdx: index("body_comp_event_organization_id_idx").on(table.organizationId),
+    bodyCompEventWeightFk: foreignKey({
+      columns: [table.organizationId, table.weightMetricSampleId],
+      foreignColumns: [metricSample.organizationId, metricSample.id],
+      name: "body_comp_event_weight_sample_fk",
+    }).onDelete("cascade"),
+    bodyCompEventWeightUnique: uniqueIndex("body_comp_event_weight_sample_key")
+      .on(table.organizationId, table.weightMetricSampleId)
+      .where(sql`${table.weightMetricSampleId} is not null`),
     bodyCompEventOrgDateIdx: index("body_comp_event_organization_id_date_idx").on(
       table.organizationId,
       desc(table.date),

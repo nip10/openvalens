@@ -1,3 +1,5 @@
+import type { ScaleComposition } from "@openvalens/body/scale-composition";
+
 /**
  * Health Connect → canonical write intents, ported from anchovy
  * `providers/health-connect.ts` (`adaptHealthConnectCanonicalRecords`),
@@ -44,6 +46,8 @@ export type CanonicalMetricWriteIntent = {
   externalId: string | null;
   sourceApp: string | null;
   rawRecord: Record<string, unknown>;
+  /** Attached only to the weight intent. Never part of the reading's dedupe key. */
+  scaleComposition?: ScaleComposition;
   /**
    * Value-free labels stored in the sample metadata, e.g. a cloud wearable's
    * `scoreKind` (`oura_readiness`). Never part of the dedupe key.

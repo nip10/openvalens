@@ -17,7 +17,15 @@ import {
 } from "@openvalens/body";
 import { isValidTimeZone } from "@openvalens/nutrition";
 import { z } from "zod";
-
+import { importBleScaleSync } from "@openvalens/ingestion/ble-scale-sync";
+import {
+  importBleScaleSyncInput,
+  importBleScaleSyncOutput,
+  recordPhoneScaleInput,
+  scaleBridgeConnectInput,
+  scaleBridgeOwnerInput,
+} from "../contracts/ble-scale-sync";
+import { connectScaleBridge, disconnectScaleBridge, scaleBridgeStatus } from "../scale-bridge";
 import { weightTrendInput, weightTrendOutput } from "../contracts/weight-trend";
 
 import {
@@ -28,6 +36,22 @@ import {
   validateInput,
 } from "../index";
 
+function bridgeOwner(
+  session: {
+    user: { id: string };
+    session: { activeOrganizationId?: string | null; impersonatedBy?: string | null };
+  },
+  expected: { userId: string; organizationId: string },
+) {
+  const { activeOrganizationId: organizationId, impersonatedBy } = session.session;
+  if (
+    impersonatedBy ||
+    organizationId !== expected.organizationId ||
+    session.user.id !== expected.userId
+  )
+    throw raiseApiError("PERMISSION_DENIED", "The active account has changed.");
+  return { userId: session.user.id, organizationId };
+}
 const boundedLimit = z.number().int().min(1).max(10);
 const readInput = z.object({ limit: boundedLimit.optional() });
 const dailyInput = z.object({ limit: z.number().int().min(1).max(90).optional() });
@@ -103,6 +127,10 @@ const weightEventRow = z.object({
 // doesn't have to mirror every column the schema adds in the future.
 const dexaScanRow = z.record(z.string(), z.unknown());
 const dexaRegionalRow = z.record(z.string(), z.unknown());
+const scalePercentages = z.object({
+  bodyFatPercent: z.number().gt(0).lt(100).nullable(),
+  bodyWaterPercent: z.number().gt(0).lt(100).nullable(),
+});
 const compositionMarker = z.object({
   date: z.string(),
   measuredAt: z.string(),
@@ -113,6 +141,13 @@ const compositionMarker = z.object({
   fatMassKg: z.number().nullable(),
   leanMassKg: z.number().nullable(),
   boneMassKg: z.number().nullable(),
+  estimates: z
+    .object({
+      scale: scalePercentages.nullable(),
+      bleScaleSync: scalePercentages.optional(),
+      openValens: scalePercentages.nullable(),
+    })
+    .optional(),
 });
 const canonicalPoint = z.object({
   date: z.string(),
@@ -193,6 +228,103 @@ export const bodyRouter = {
           throw raiseApiError("INVALID_INPUT", error.message);
         throw error;
       }
+    }),
+
+  scaleBridgeStatus: protectedProcedure
+    .input(scaleBridgeOwnerInput)
+    .output(
+      z
+        .object({
+          timeZone: z.string(),
+          includeComposition: z.boolean(),
+          lastSyncedAt: z.string().nullable(),
+        })
+        .nullable(),
+    )
+    .handler(({ input, context }) =>
+      scaleBridgeStatus(context.db, bridgeOwner(context.session, input.expectedContext)),
+    ),
+  connectScaleBridge: tenantScopedProcedure({
+    resource: "weight",
+    action: "write",
+    auditAction: "RECORD_CREATED",
+    targetType: "scale_bridge_grant",
+  })
+    .input(scaleBridgeConnectInput)
+    .output(z.object({ token: z.string(), targetId: z.string() }))
+    .handler(({ input, context }) => {
+      const owner = bridgeOwner(context.session, input.expectedContext);
+      if (
+        owner.organizationId !== context.authz.activeOrganizationId ||
+        owner.userId !== context.authz.user.id
+      )
+        throw raiseApiError("PERMISSION_DENIED", "The active account has changed.");
+      return connectScaleBridge(context.db, owner, input);
+    }),
+  disconnectScaleBridge: protectedProcedure
+    .input(scaleBridgeOwnerInput)
+    .output(z.object({ disconnected: z.boolean() }))
+    .handler(async ({ input, context }) => {
+      const owner = bridgeOwner(context.session, input.expectedContext);
+      const id = await disconnectScaleBridge(context.db, owner);
+      if (id)
+        await writeAuditLog({
+          db: context.db,
+          organizationId: owner.organizationId,
+          actorUserId: owner.userId,
+          eventType: "RECORD_DELETED",
+          targetType: "scale_bridge_grant",
+          targetId: id,
+          correlationId: context.correlationId,
+        });
+      return { disconnected: true };
+    }),
+  recordPhoneScale: tenantScopedProcedure({
+    resource: "weight",
+    action: "write",
+    auditAction: "RECORD_CREATED",
+    targetType: "weight_event",
+  })
+    .input(recordPhoneScaleInput)
+    .output(importBleScaleSyncOutput)
+    .handler(({ input, context }) => {
+      const { user, activeOrganizationId } = context.authz;
+      if (
+        user.id !== input.expectedContext.userId ||
+        activeOrganizationId !== input.expectedContext.organizationId
+      )
+        throw raiseApiError("PERMISSION_DENIED", "The active account has changed.");
+      return importBleScaleSync(context.db, {
+        organizationId: activeOrganizationId,
+        userId: user.id,
+        timeZone: input.timeZone,
+        readings: [input.reading],
+        phone: true,
+      });
+    }),
+
+  importBleScaleSync: tenantScopedProcedure({
+    resource: "weight",
+    action: "write",
+    auditAction: "RECORD_CREATED",
+    targetType: "weight_event",
+  })
+    .use(validateInput(importBleScaleSyncInput))
+    .input(importBleScaleSyncInput)
+    .output(importBleScaleSyncOutput)
+    .handler(async ({ input, context }) => {
+      const { user, activeOrganizationId } = context.authz;
+      if (
+        user.id !== input.expectedContext.userId ||
+        activeOrganizationId !== input.expectedContext.organizationId
+      )
+        throw raiseApiError("PERMISSION_DENIED", "The active account has changed.");
+      return importBleScaleSync(context.db, {
+        organizationId: activeOrganizationId,
+        userId: user.id,
+        readings: input.readings,
+        timeZone: input.timeZone,
+      });
     }),
 
   writeManualWeight: tenantScopedProcedure({

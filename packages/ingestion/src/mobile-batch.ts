@@ -6,9 +6,11 @@ import {
   ingestionError,
   ingestionJob,
   ingestionRawArtifact,
+  metricSample,
   provenanceLink,
 } from "@openvalens/db/schema/health-record";
 import { providerConnection } from "@openvalens/db/schema/ingestion";
+import { bodyCompEvent } from "@openvalens/db/schema/body";
 import { wellnessProfile } from "@openvalens/db/schema/profile";
 import { nutritionTargetSettings } from "@openvalens/db/schema/nutrition";
 import { createAutoReconciliationTxService } from "@openvalens/body";
@@ -39,7 +41,11 @@ import {
   reconcilePhoneFirst,
 } from "./phone-first";
 import { lockActivityPublication, reconcileDirectStepsFallback } from "./direct-steps-fallback";
-import { persistCanonicalIntents, type CanonicalRowRef } from "./persist-canonical-records";
+import {
+  mobileIntentDedupeHash,
+  persistCanonicalIntents,
+  type CanonicalRowRef,
+} from "./persist-canonical-records";
 import type { RunClaimedJobResult } from "./run-job";
 import {
   assertDirectDeviceIdentity,
@@ -784,8 +790,15 @@ export async function runMobileIngestBatchJob(
         job.providerConnectionId,
         identity,
       );
-      const intents = adaptMobileHealthRecords(records, { bodyCompositionProfile });
-      intentCount += intents.length;
+      const { intents, duplicates } =
+        batch.provider === "direct_device" && batch.recordType === "weight_measurement"
+          ? await adaptNewScaleReadings(tx, organizationId, records, bodyCompositionProfile)
+          : {
+              intents: adaptMobileHealthRecords(records, { bodyCompositionProfile }),
+              duplicates: 0,
+            };
+      intentCount += intents.length + duplicates;
+      totals.duplicateCount += duplicates;
       const persisted = await persistCanonicalIntents(tx, {
         organizationId,
         dataSourceId,
@@ -815,10 +828,11 @@ export async function runMobileIngestBatchJob(
     if (deviceOwnerId)
       for (const row of inserted) {
         if (row.table !== "metric_sample" || row.metric.code !== "weight") continue;
+        const date = localDateIn(row.metric.sampledAt, batch.clientTimezone);
         await body.ingestAutoWeightEvent({
           organizationId,
           userId: deviceOwnerId,
-          date: localDateIn(row.metric.sampledAt, batch.clientTimezone),
+          date,
           measuredAt: row.metric.sampledAt,
           weightKg: row.metric.value,
           sourceDetail: row.metric.sourceApp ?? batch.provider,
@@ -828,6 +842,27 @@ export async function runMobileIngestBatchJob(
             externalRecordId: row.metric.externalId,
           },
         });
+        // Write only for a newly inserted owner-scoped weight in this same
+        // transaction. Replays never recalculate a saved marker on read.
+        const detail = row.metric.scaleComposition;
+        if (detail && batch.provider === "direct_device") {
+          await tx.insert(bodyCompEvent).values({
+            organizationId,
+            userId: deviceOwnerId,
+            weightMetricSampleId: row.id,
+            source: "smart_scale",
+            date,
+            measuredAt: row.metric.sampledAt,
+            weightKg: row.metric.value,
+            bodyFatPct: detail.scale?.bodyFatPercent ?? detail.openValens?.bodyFatPercent,
+            boneMassKg: detail.openValens?.boneMassKg,
+            metadataJson: {
+              ...detail,
+              modelId: directIdentity?.modelId,
+              calculatedAt: startedAt.toISOString(),
+            },
+          });
+        }
       }
 
     const target = EVENT_TYPES.has(batch.recordType) ? TARGETS.health_event : TARGETS.metric_sample;
@@ -991,6 +1026,51 @@ async function loadBodyCompositionProfile(
     ageYears,
     heightCm,
   };
+}
+
+/**
+ * The direct binding is locked for this transaction. A history replay in a
+ * different batch may use a changed profile. Deduplicate each entire reading
+ * on its existing v1 weight key before writing any of the derived values.
+ */
+async function adaptNewScaleReadings(
+  tx: Pick<Database, "select">,
+  organizationId: string,
+  records: MobileHealthRecord[],
+  bodyCompositionProfile?: BodyCompositionProfile,
+) {
+  const readings = records.map((record) => {
+    const intents = adaptMobileHealthRecords([record], { bodyCompositionProfile });
+    const weight = intents.find(
+      (intent) => intent.kind === "metric_sample" && intent.canonicalType === "weight",
+    );
+    const hash = weight && mobileIntentDedupeHash("direct_device", weight);
+    if (!hash) throw new IngestionStateError("Missing canonical scale weight");
+    return { hash, intents };
+  });
+  const existing = await tx
+    .select({ hash: metricSample.dedupeHash })
+    .from(metricSample)
+    .where(
+      and(
+        eq(metricSample.organizationId, organizationId),
+        inArray(
+          metricSample.dedupeHash,
+          readings.map(({ hash }) => hash),
+        ),
+      ),
+    );
+  const seen = new Set(existing.map(({ hash }) => hash));
+  let duplicates = 0;
+  const intents = readings.flatMap((reading) => {
+    if (seen.has(reading.hash)) {
+      duplicates += reading.intents.length;
+      return [];
+    }
+    seen.add(reading.hash);
+    return reading.intents;
+  });
+  return { intents, duplicates };
 }
 
 /** Time span a batch touched: its upserts plus any rows it superseded. */
