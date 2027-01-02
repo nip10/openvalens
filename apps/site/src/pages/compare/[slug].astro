@@ -6,6 +6,7 @@
  * copy is `lib/comparisons.ts`. Answer first, then the sourced table, then the
  * `/learn` roundups of other options (#626).
  */
+import CloudTrial from "../../components/CloudTrial.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import LastUpdated from "../../components/LastUpdated.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
@@ -69,6 +70,8 @@ const researchUrl = `${GITHUB_URL}/blob/main/${research.file}`;
       <ul>
         {research.whoShouldPick.map((item) => <li>{item}</li>)}
       </ul>
+
+      <CloudTrial locale="en" section="compare" />
 
       <h2 id="compared">{research.column} and OpenValens compared</h2>
       <p class="compare-checked">

@@ -57,7 +57,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: msg`Overview`,
     links: [
-      { to: "/dashboard", label: msg`Dashboard`, icon: LayoutDashboard },
+      { to: "/dashboard", label: msg`Today`, icon: LayoutDashboard },
       { to: "/records/timeline", label: msg`Timeline`, icon: History },
       { to: "/scores", label: msg`Scores`, icon: Gauge },
       { to: "/coach", label: msg`Coach`, icon: CoachIcon },

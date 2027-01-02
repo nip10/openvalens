@@ -57,6 +57,10 @@ const useWearables = () => useQuery(orpc.wearables.list.queryOptions({ input: {}
  *     status and can request a sync, and points to the web app for the rest.
  */
 export default function DevicesSettingsScreen() {
+  return <DevicesContent onHealthAccess={() => router.push("/settings")} />;
+}
+
+export function DevicesContent({ onHealthAccess }: { onHealthAccess: () => void }) {
   const foreground = useThemeColor("foreground");
   const list = useWearables();
   const health = useQuery({ queryKey: ["health-sync", "access"], queryFn: getHealthAccess });
@@ -108,7 +112,7 @@ export default function DevicesSettingsScreen() {
         <ConnectSearch
           providers={list.data?.providers ?? null}
           healthConnected={(health.data?.grantedTypes.length ?? 0) > 0}
-          onHealthAccess={() => router.push("/settings")}
+          onHealthAccess={onHealthAccess}
           onScan={() => {
             toPanel();
             setScanRequest((count) => count + 1);

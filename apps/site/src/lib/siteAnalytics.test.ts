@@ -1,9 +1,20 @@
 import { describe, expect, test } from "bun:test";
 
-import { APP_STORE_URL, APP_URL, PLAY_STORE_URL } from "./site";
+import { APP_STORE_URL, APP_URL, PLAY_STORE_URL, signupUrl } from "./site";
 import { ctaOf, withoutQuery } from "./siteAnalytics";
 
 describe("ctaOf", () => {
+  test("a Cloud link carries the page language without changing attribution (#708)", () => {
+    for (const [locale, language] of [
+      ["en", "en"],
+      ["pt", "pt-PT"],
+    ] as const) {
+      const url = new URL(signupUrl("devices", locale));
+      expect(url.searchParams.get("lang")).toBe(language);
+      expect(ctaOf(url.href)).toEqual({ target: "signup", section: "site-devices" });
+    }
+  });
+
   test("names the calls to action and keeps the link's own label", () => {
     expect(ctaOf(`${APP_URL}/signup?src=site-hero`)).toEqual({
       target: "signup",

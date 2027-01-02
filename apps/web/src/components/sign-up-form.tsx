@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { isLocale, LOCALES, LOCALE_NAMES, type Locale } from "@openvalens/i18n";
 import { Button } from "@openvalens/ui/components/button";
 import { Input } from "@openvalens/ui/components/input";
 import { Label } from "@openvalens/ui/components/label";
@@ -6,6 +7,7 @@ import { MailCheck, UserPlus } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import z from "zod";
 
+import { useAppLocale } from "@/lib/i18n";
 import { ErrorState, ToneIcon } from "@/components/page";
 import SocialSignInButtons from "@/components/social-sign-in-buttons";
 import {
@@ -35,7 +37,7 @@ export type SignUpFormProps = {
   /** Issue #296 — a failed Google or Apple sign-up redirect, or `null`. */
   socialError?: { provider: SocialProvider; code: string } | null;
   /** The language the account is created in. */
-  locale?: string;
+  locale?: Locale;
 };
 
 const linkClass =
@@ -59,6 +61,7 @@ export default function SignUpForm({
   locale,
 }: SignUpFormProps) {
   const { t, i18n } = useLingui();
+  const { setLocale } = useAppLocale();
   const emailId = useId();
   const legalId = useId();
   const healthConsentId = useId();
@@ -122,6 +125,7 @@ export default function SignUpForm({
     setSubmitting(true);
     try {
       await onSubmit(trimmed);
+      if (locale) setLocale(locale);
       setSentTo(trimmed);
     } catch (error) {
       setRequestError(error ?? new Error("sign-up failed"));
@@ -131,14 +135,33 @@ export default function SignUpForm({
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-md gap-6 px-4 pt-16 pb-16">
+    <div className="mx-auto grid w-full max-w-md gap-4 px-4 pt-3 pb-16">
+      <select
+        aria-label={t`Language`}
+        className="min-h-11 justify-self-end rounded-lg border border-rule bg-card px-3 text-sm text-ink"
+        value={i18n.locale}
+        disabled={submitting}
+        onChange={(event) => {
+          const next = event.target.value;
+          if (isLocale(next)) setLocale(next);
+        }}
+      >
+        {LOCALES.map((code) => (
+          <option key={code} value={code} lang={code}>
+            {LOCALE_NAMES[code]}
+          </option>
+        ))}
+      </select>
       <div className="sheet grid gap-6 p-6 sm:p-8">
         <div className="grid justify-items-center gap-3 text-center">
           <ToneIcon icon={UserPlus} tone="signal" size="lg" />
           <h1 className="text-3xl">
             <Trans>Create your account</Trans>
           </h1>
-          <p className="text-ink-3">
+          <p className="text-ink-2">
+            <Trans>Try OpenValens Cloud free for 30 days. Hosted in the EU. No card needed.</Trans>
+          </p>
+          <p className="text-sm text-ink-3">
             <Trans>We'll email you a link to finish. No password needed.</Trans>
           </p>
         </div>
@@ -292,6 +315,7 @@ export default function SignUpForm({
                   return null;
                 }
                 setFieldError(null);
+                if (locale) setLocale(locale);
                 return {
                   acceptLegal: true,
                   acceptedHealthDataConsent: true,

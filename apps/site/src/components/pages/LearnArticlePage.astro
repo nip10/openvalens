@@ -2,7 +2,7 @@
 /**
  * A `/learn` article in either language (#617): editorial hero card, 2-column
  * reading layout with a sticky Table of Contents rail (zero dead side void),
- * card-framed FAQ, numbered sources, and terracotta bottom CTA band.
+ * card-framed FAQ, numbered sources, and Cloud invitation after the article.
  */
 import { render } from "astro:content";
 
@@ -128,6 +128,15 @@ const jsonLd = [
           )
         }
 
+        <section class="learn-cta" aria-labelledby="keep-it">
+          <h2 id="keep-it">{t.ctaHeading}</h2>
+          <p>{t.ctaText}</p>
+          <div class="actions">
+            <a class="button primary" href={signupUrl("learn", locale)}>{t.trial}</a>
+            <a class="button secondary" href={demoUrl("learn")}>{t.demo}</a>
+          </div>
+        </section>
+
         <section class="learn-section" aria-labelledby="sources">
           <h2 id="sources">{t.sources}</h2>
           <ol class="learn-sources">
@@ -162,15 +171,6 @@ const jsonLd = [
             <li><a href={learnPath(locale, category)}>{t.moreIn(label)}</a></li>
             <li><a href={learnPath(locale)}>{t.allTopics}</a></li>
           </ul>
-        </section>
-
-        <section class="learn-cta" aria-labelledby="keep-it">
-          <h2 id="keep-it">{t.ctaHeading}</h2>
-          <p>{t.ctaText}</p>
-          <div class="actions">
-            <a class="button primary" href={signupUrl("learn")}>{t.trial}</a>
-            <a class="button secondary" href={demoUrl("learn")}>{t.demo}</a>
-          </div>
         </section>
       </article>
 

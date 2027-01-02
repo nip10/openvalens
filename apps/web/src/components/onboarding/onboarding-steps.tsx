@@ -10,6 +10,8 @@ import {
   type PersonModule,
 } from "@openvalens/api/presenters/modules";
 import {
+  FIRST_RUN_AGE,
+  FIRST_RUN_BACK,
   FIRST_LOG_CARD_COPY,
   FIRST_LOG_WATER_NOTE,
   turnsOnWater,
@@ -52,11 +54,7 @@ import { answerValue, RadioGroup } from "@/components/wellness-profile-editor";
 const LINK =
   "font-medium text-ink underline decoration-signal underline-offset-[0.15em] hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-/**
- * The frame of one screen: "Step N of 3" in the first run (no counter on a
- * "Finish setting up" screen), the content and the buttons. Skip shows only
- * when `onSkip` is given, so a required screen simply leaves it out.
- */
+/** Only the first run has a step counter. Explore Today is optional. */
 export function StepFrame({
   titleId,
   progress,
@@ -86,7 +84,7 @@ export function StepFrame({
   onBack?: () => void;
   error?: ReactNode;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   return (
     <section
       aria-labelledby={titleId}
@@ -132,7 +130,7 @@ export function StepFrame({
           ) : null}
           {onBack ? (
             <Button variant="ghost" onClick={onBack} disabled={busy}>
-              <Trans>Back</Trans>
+              {i18n._(FIRST_RUN_BACK)}
             </Button>
           ) : null}
         </div>
@@ -150,16 +148,15 @@ export function AgeBody({
   onChange: (answer: EligibilityAnswer) => void;
 }) {
   const { i18n } = useLingui();
-  const copy = WELLNESS_FIELD_COPY.eligibility;
   const notAdult =
     value.state === "declined" || (value.state === "recorded" && value.value === "under_18");
   return (
     <div className="grid gap-4">
       <fieldset className="grid min-w-0 gap-2">
         <legend className="mb-2 flex items-center gap-1.5 font-display font-medium text-ink">
-          {copy.question}
+          {i18n._(FIRST_RUN_AGE.question)}
           <InfoTip>
-            <p>{copy.purpose}</p>
+            <p>{i18n._(FIRST_RUN_AGE.purpose)}</p>
           </InfoTip>
         </legend>
         <RadioGroup
@@ -181,7 +178,7 @@ export function AgeBody({
           }
         />
       </fieldset>
-      {notAdult ? <Note>{copy.limits}</Note> : null}
+      {notAdult ? <Note>{i18n._(FIRST_RUN_AGE.limits)}</Note> : null}
     </div>
   );
 }
@@ -572,39 +569,24 @@ export function ConnectBody({
   );
 }
 
-/** One "Finish setting up" item: done ones ticked; each opens its own screen. */
+/** Each setup tool in Settings opens its own screen. */
 export function SetupItemLink({
   item,
   title,
   description,
-  done,
 }: {
   item: SetupItem;
   title: ReactNode;
   description: ReactNode;
-  done: boolean;
 }) {
-  const { t } = useLingui();
   return (
     <Link
       to="/setup/$item"
       params={{ item }}
       className="flex min-h-14 items-center gap-3 rounded-2xl px-3 py-2 no-underline transition-colors duration-[var(--dur-short)] hover:bg-paper-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >
-      <span
-        className={cn(
-          "grid size-7 shrink-0 place-items-center rounded-full border",
-          done ? "border-success/40 bg-success/12 text-success" : "border-rule-2",
-        )}
-        aria-hidden="true"
-      >
-        {done ? <Check className="size-4" /> : null}
-      </span>
       <span className="grid min-w-0 flex-1 gap-0.5">
-        <span className={cn("font-medium", done ? "text-ink-3" : "text-ink")}>
-          {title}
-          {done ? <span className="sr-only"> {t`(done)`}</span> : null}
-        </span>
+        <span className="font-medium text-ink">{title}</span>
         <span className="text-sm text-ink-3">{description}</span>
       </span>
       <ChevronRight className="size-4 shrink-0 text-ink-3" aria-hidden="true" />

@@ -9,12 +9,12 @@ import type { HomeFigures, HomeText } from "../en/home";
 export const home: HomeText = {
   title: "OpenValens, o seu registo de saúde privado",
   description:
-    "Análises, sono, treinos, refeições e o seu relógio num registo de saúde privado. O OpenValens é de código aberto, alojado na UE ou no seu próprio servidor.",
+    "Análises, sono, treinos, refeições e o seu relógio num registo de saúde privado. Use o OpenValens Cloud no telemóvel e na web. Alojado na UE.",
   hero: {
     eyebrow: "Registo de saúde de código aberto",
     title: "Todo o seu registo de saúde, nos seus termos.",
     subtitle:
-      "Análises, sono, treinos, refeições e o seu relógio num só registo privado. Alojado na UE, ou no seu próprio servidor.",
+      "Análises, sono, treinos, refeições e o seu relógio num só registo privado. O OpenValens Cloud está alojado na UE.",
     trial: "Começar o período experimental",
     demo: "Experimentar a demonstração",
     note: "30 dias grátis, sem cartão.",
@@ -34,7 +34,7 @@ export const home: HomeText = {
     eyebrow: "Porquê o OpenValens",
     title: "O que distingue o OpenValens de uma aplicação de saúde fechada?",
     answer:
-      "O OpenValens é um registo de saúde privado e de código aberto (AGPL) para análises, sono, treinos, refeições e medidas corporais, para quem quer os seus dados de saúde num só lugar sob o seu controlo. Use o OpenValens Cloud, alojado na UE, ou aloje-o no seu próprio servidor com Docker. As aplicações para iPhone e Android sincronizam relógios Garmin, Huawei, Amazfit e outros por Bluetooth, sem a nuvem do fabricante. Aplicações de IA como o Claude ou o ChatGPT só o podem usar se as ligar.",
+      "O OpenValens é um registo de saúde privado e de código aberto (AGPL) para análises, sono, treinos, refeições e medidas corporais, para quem quer os seus dados de saúde num só lugar sob o seu controlo. O OpenValens Cloud está alojado na UE e inclui cópias de segurança e atualizações. As aplicações para iPhone e Android sincronizam relógios Garmin, Huawei, Amazfit e outros por Bluetooth, sem a nuvem do fabricante. Aplicações de IA como o Claude ou o ChatGPT só o podem usar se as ligar.",
     pillars: [
       {
         title: "Código aberto e seu",
@@ -132,7 +132,7 @@ export const home: HomeText = {
   pricing: {
     eyebrow: "Preços simples",
     title: "Quanto custa o OpenValens?",
-    text: "Um plano Cloud: €7,99/mês ou €69/ano, quando terminar o período experimental de 30 dias. O alojamento próprio continua gratuito.",
+    text: "Experimente o OpenValens Cloud grátis durante 30 dias. Depois, escolha €7,99/mês ou €69/ano para continuar a adicionar registos.",
     monthly: { amount: "€7,99", per: "/mês" },
     yearly: { amount: "€69", per: "/ano" },
     vat: "IVA incluído",
@@ -146,7 +146,7 @@ export const home: HomeText = {
     button: "Começar o período experimental",
     apps: {
       title: "A aplicação para iPhone e Android",
-      text: "Inicie sessão no Cloud ou no seu próprio servidor a partir da mesma aplicação.",
+      text: "Crie uma conta no OpenValens Cloud ou inicie sessão na aplicação.",
       label: "Aplicações móveis",
       appStore: "Descarregar na App Store",
       googlePlay: "Disponível no Google Play",

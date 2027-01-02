@@ -214,12 +214,14 @@ export function useCacheFirst<T>(
   queryKey: string,
   queryFn: () => Promise<T>,
   ttlMs: number = CACHE_TTL_MS,
+  // A mutation invalidating its oRPC family should refresh cached views too.
+  queryKeyPrefix: readonly unknown[] = [],
 ): UseQueryResult<T, Error> {
   const scope = useOfflineScope();
   const cached = useMemo(() => (scope ? readCache<T>(scope, queryKey) : null), [scope, queryKey]);
 
   return useQuery<T, Error>({
-    queryKey: ["offline-cache", scope, queryKey],
+    queryKey: [...queryKeyPrefix, "offline-cache", scope, queryKey],
     queryFn: async () => {
       try {
         const data = await queryFn();

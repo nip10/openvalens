@@ -31,6 +31,10 @@ const FIGURE_ICON: Record<OnboardingFigureId, LucideIcon> = {
   first_entry_1d: Clock,
   first_entry_7d: CalendarCheck,
   active_days_2_7: Repeat,
+  first_lab_1d: Clock,
+  first_import_1d: Clock,
+  activated_1d: Sprout,
+  returned_days_2_7: Repeat,
 };
 
 export function AdminOnboardingTotals(props: AdminOnboardingTotalsProps) {
@@ -106,6 +110,10 @@ function TotalsDetails({ totals }: { totals: AdminOnboardingTotalsOutput }) {
     first_entry_1d: t`First entry within 1 day`,
     first_entry_7d: t`First entry within 7 days`,
     active_days_2_7: t`Any entry on days 2–7`,
+    first_lab_1d: t`Lab result saved within 24 hours`,
+    first_import_1d: t`First device record within 24 hours`,
+    activated_1d: t`Entry or import within 24 hours`,
+    returned_days_2_7: t`Activated accounts logging again on days 2–7`,
   };
 
   return (
@@ -148,10 +156,11 @@ function TotalsDetails({ totals }: { totals: AdminOnboardingTotalsOutput }) {
       </dl>
       <p className="max-w-[65ch] text-sm text-ink-3">
         <Trans>
-          Counted from when accounts were created and when entries were saved, on this server only.
-          An entry is something a person typed in, not device data. Each figure counts only the
-          accounts old enough for it, and a figure for fewer than {minimum} accounts is not shown.
-          See docs/self-hosting/privacy.md, section Onboarding totals.
+          Activation counts each account once for a saved entry or imported record in the first 24
+          hours. Return counts a new entry on days 2–7 among activated accounts at least seven days
+          old. Automatic imports never count as returns. These totals stay on this server and
+          exclude explicit analytics opt-outs. See docs/self-hosting/privacy.md, section Onboarding
+          totals.
         </Trans>
       </p>
     </>

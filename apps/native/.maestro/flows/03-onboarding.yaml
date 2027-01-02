@@ -1,7 +1,4 @@
-# 3. Onboarding (the new Cloud account from flow 02), three screens (#444):
-# before you start (the age check; this server asks no health-data consent),
-# a first entry (a weight), connect (nothing connected here), then Today with
-# the "Finish setting up" card.
+# Check both Android Back paths, then save a weight and verify the receipt.
 appId: com.openvalens.app
 name: 03 Onboarding
 tags: [onboarding]
@@ -13,21 +10,70 @@ tags: [onboarding]
     timeout: 30000
 - assertNotVisible:
     id: "onboarding-skip"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+      - assertVisible:
+          id: "chip-eligibility-adult"
+      - assertNotVisible:
+          id: "tab-cockpit"
 - takeScreenshot: 03-onboarding-1-start
 - tapOn:
     id: "chip-eligibility-adult"
 - runFlow: ../subflows/onboarding-continue.yaml
 
-# 2. Your first entry: a weight, through the quick-log fields
 - extendedWaitUntil:
     visible:
-      id: "first-log-weight"
+      id: "first-task-connect"
     timeout: 15000
 - assertVisible:
-    id: "first-log-water"
+    id: "first-task-lab"
+- takeScreenshot: 03-onboarding-2-tasks
+- tapOn:
+    id: "first-task-connect"
+- scrollUntilVisible:
+    element:
+      id: "onboarding-connect-device"
+    visibilityPercentage: 100
+- tapOn:
+    id: "onboarding-connect-device"
+- extendedWaitUntil:
+    visible: "Devices"
+    timeout: 15000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Back"
 - assertVisible:
-    id: "first-log-sleep"
-- takeScreenshot: 03-onboarding-2-first-log
+    id: "onboarding-connect-device"
+- assertNotVisible:
+    id: "tab-cockpit"
+- scrollUntilVisible:
+    element:
+      id: "connect-search"
+    direction: UP
+- tapOn:
+    id: "connect-search"
+- inputText: "Amazfit Balance 2"
+- extendedWaitUntil:
+    visible:
+      id: "connect-result-zepp_os:amazfit_balance_2"
+    timeout: 10000
+- runFlow: ../subflows/hide-keyboard.yaml
+- takeScreenshot: 03-onboarding-3-connect-search
+- tapOn:
+    id: "onboarding-back"
+- scrollUntilVisible:
+    element:
+      id: "first-log-weight"
 - tapOn:
     id: "first-log-weight"
 - extendedWaitUntil:
@@ -43,44 +89,14 @@ tags: [onboarding]
 - takeScreenshot: 03-onboarding-3-first-log-weight
 - runFlow: ../subflows/onboarding-continue.yaml
 
-# 3. Connect your data: the phone's health app first, then search for a device
 - extendedWaitUntil:
     visible:
-      id: "onboarding-connect-health"
-    timeout: 15000
-- takeScreenshot: 03-onboarding-4-connect
-- scrollUntilVisible:
-    element:
-      id: "onboarding-connect-device"
-    timeout: 15000
-- takeScreenshot: 03-onboarding-4-connect-bottom
-- scrollUntilVisible:
-    element:
-      id: "connect-search"
-    direction: UP
-    timeout: 15000
-- tapOn:
-    id: "connect-search"
-- inputText: "Amazfit Balance 2"
-- extendedWaitUntil:
-    visible:
-      id: "connect-result-zepp_os:amazfit_balance_2"
-    timeout: 10000
-- runFlow: ../subflows/hide-keyboard.yaml
-- takeScreenshot: 03-onboarding-4-connect-search
-- runFlow: ../subflows/onboarding-continue.yaml
-
-# Today, with the rest of setup as one card
-- extendedWaitUntil:
-    visible:
-      id: "tab-cockpit"
-    timeout: 20000
-- extendedWaitUntil:
-    visible:
-      id: "finish-setup"
+      id: "first-result"
     timeout: 20000
 - assertVisible:
-    id: "finish-setup-modules"
+    id: "tab-cockpit"
+- assertNotVisible:
+    id: "finish-setup"
 - takeScreenshot: 03-onboarding-5-today
 - assertNotVisible:
     id: "chip-eligibility-adult"

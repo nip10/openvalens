@@ -4,6 +4,7 @@
  * registered model with its status, from the allowlist (`lib/devices.ts`),
  * with its words from `src/i18n/<locale>/devices.ts`.
  */
+import CloudTrial from "../CloudTrial.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import LastUpdated from "../LastUpdated.astro";
 import SiteFooter from "../SiteFooter.astro";
@@ -60,6 +61,7 @@ const STRINGS_FILE = locale === "pt" ? "src/i18n/pt-PT/devices.ts" : "src/i18n/e
       <p set:html={intro.report} />
     </div>
     <Fragment set:html={renderDeviceSummary(t.list)} />
+    <CloudTrial locale={locale} section="devices" />
     <Fragment set:html={renderDeviceFamilies(t.list)} />
     <div class="prose">
       <p class="meta" set:html={t.index.credits} />

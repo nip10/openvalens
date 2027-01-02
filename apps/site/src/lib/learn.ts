@@ -397,7 +397,7 @@ export const LEARN_WORDS = {
     ],
     ctaHeading: "Keep your results in one private record",
     ctaText:
-      "OpenValens keeps lab results, sleep, workouts, food and body measurements in one record you control, on OpenValens Cloud in the EU or on your own server.",
+      "OpenValens Cloud keeps your lab results, sleep and workouts together on your phone and the web. Hosted in the EU. Try it for 30 days without a card.",
     trial: "Start free trial",
     demo: "Try the demo",
     policy: "How we write and check these pages:",
@@ -433,7 +433,7 @@ export const LEARN_WORDS = {
     ],
     ctaHeading: "Guarde os seus resultados num registo privado",
     ctaText:
-      "O OpenValens guarda análises, sono, treinos, alimentação e medidas corporais num só registo que controla, no OpenValens Cloud na UE ou no seu próprio servidor.",
+      "O OpenValens Cloud reúne as suas análises, sono e treinos no telemóvel e na web. Alojado na UE. Experimente durante 30 dias sem cartão.",
     trial: "Começar o período experimental",
     demo: "Experimentar a demonstração",
     policy: "Como escrevemos e verificamos estas páginas:",

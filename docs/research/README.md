@@ -8,6 +8,8 @@ These documents inform product decisions. They are not clinical guidance and not
 
 | Report                                                                                                    | Tickets                                                     |
 | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [Cloud growth audit](reports/Cloud%20growth%20audit.md)                                                   | 57 findings · Acquisition, first use and return             |
+| [Cloud acquisition and onboarding](reports/Cloud%20acquisition%20and%20onboarding.md)                     | Android QA · #295, #444, #584, #616                         |
 | [Health onboarding and scoring evidence](reports/Health%20onboarding%20and%20scoring%20evidence.md)       | #98, #95                                                    |
 | [Personal goal aggregation evidence](reports/Personal%20goal%20aggregation%20evidence.md)                 | #95                                                         |
 | [Insight change detection and delivery](reports/Insight%20change%20detection%20and%20delivery.md)         | #92                                                         |

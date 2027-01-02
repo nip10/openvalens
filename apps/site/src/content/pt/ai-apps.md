@@ -39,9 +39,9 @@ Do seu relógio ou telemóvel até uma aplicação de IA, passo a passo (em ingl
 
 ## Antes de começar
 
-- **O endereço do seu servidor.** Termina em `/api/mcp`, por exemplo
-  `https://openvalens.example.com/api/mcp`. Definições → Aplicações de IA
-  ligadas mostra o seu em "Como ligar uma aplicação".
+- **OpenValens Cloud.** Use `https://app.openvalens.com/api/mcp`. Se gerir
+  o seu próprio servidor, copie o endereço em Definições → Aplicações de IA
+  ligadas, em "Como ligar uma aplicação".
 - **Está ativado?** No OpenValens Cloud, está. Num servidor próprio, o operador
   tem de definir `MCP_ENABLED=true`; até lá, a página das definições fica
   oculta. Veja o [guia para operadores](https://github.com/nip10/openvalens/blob/main/docs/ai-apps.md)

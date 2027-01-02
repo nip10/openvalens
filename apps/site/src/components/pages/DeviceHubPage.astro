@@ -7,6 +7,7 @@
  * page its model is on: its own, or a popular model's page it is a variant on (#628).
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import CloudTrial from "../CloudTrial.astro";
 import Breadcrumbs from "../Breadcrumbs.astro";
 import PlatformCards from "../PlatformCards.astro";
 import SiteFooter from "../SiteFooter.astro";
@@ -116,6 +117,8 @@ const trail = [
         )
       }
     </section>
+
+    <CloudTrial locale={locale} section="devices" />
 
     <section aria-labelledby="setup">
       <h2 id="setup">{t.ui.setUp}</h2>

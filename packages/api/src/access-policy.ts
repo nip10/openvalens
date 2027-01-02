@@ -112,6 +112,7 @@ export const PROCEDURE_ACCESS: Readonly<Record<string, ProcedureAccessClass>> = 
 
   "body.listCheckins": R,
   "body.dailyWeights": R,
+  "body.displayWeights": R,
   "body.weightTrend": R,
   "body.writeManualWeight": W,
   "body.ingestAutoWeightEvent": W,

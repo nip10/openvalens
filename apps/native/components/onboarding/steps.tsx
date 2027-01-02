@@ -1,5 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { FIRST_RUN_AGE } from "@openvalens/api/presenters/onboarding";
+import { stageResult, type FirstResult } from "@openvalens/api/presenters/first-result";
 import {
   enabledModuleSet,
   MODULE_DESCRIPTIONS,
@@ -45,21 +47,21 @@ import {
   Watch,
   type LucideIcon,
 } from "lucide-react-native";
-import { type ReactNode, useEffect, useState } from "react";
-import { Linking, Platform, Pressable, Switch, Text, TextInput, View } from "react-native";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ScrollView,
+  Linking,
+  Platform,
+  Pressable,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
 import { AiSection } from "@/components/ai-section";
 import { AnalyticsConsentSection } from "@/components/analytics-consent-section";
-import {
-  Icon,
-  ListCard,
-  Prose,
-  Section,
-  Sheet,
-  StatusPill,
-  ToneIcon,
-  type Tone,
-} from "@/components/bloom";
+import { Icon, ListCard, Prose, Section, Sheet, ToneIcon, type Tone } from "@/components/bloom";
 import { ConnectSearch } from "@/components/connect-search";
 import { SettingsGroup, SettingsRow } from "@/components/language-section";
 import {
@@ -68,15 +70,22 @@ import {
   ChoiceSelect,
   QuestionLabel,
 } from "@/components/wellness-profile-fields";
+import { authClient } from "@/lib/auth-client";
 import { needsHealthConsent } from "@/lib/health-consent";
-import { getHealthAccess, rememberSyncModules, requestHealthAccess } from "@/lib/health-sync";
+import {
+  getHealthAccess,
+  rememberSyncModules,
+  requestHealthAccess,
+  runHealthSync,
+  syncableTypes,
+} from "@/lib/health-sync";
+import { recordTypeModule } from "@/lib/health-sync/modules";
 import { MODULE_ICON_COMPONENTS } from "@/lib/modules/icons";
 import {
   healthPermissionOutcome,
   healthPermissionsForChoice,
   initialModuleChoice,
   modulesAfterFocusChange,
-  type HealthPermissionOutcome,
 } from "@/lib/onboarding/steps";
 import { describePushRegistration, enablePushOnThisPhone } from "@/lib/push-notifications";
 import { client, orpc } from "@/utils/orpc";
@@ -90,12 +99,7 @@ import {
   type StepNav,
 } from "./flow";
 
-/**
- * Onboarding (#444) — the screens behind the first run and the "Finish
- * setting up" items. Each is usable on its own: the first run strings
- * screen 1 (`StartStep`), the first log and `ConnectStep` together, and each
- * card item opens one with Save and Back.
- */
+/** Shared screens handle either a first task or a tool opened from Settings. */
 export type StepProps = {
   flow: OnboardingProfileFlow & { snapshot: WellnessProfileSnapshot };
   nav: StepNav;
@@ -256,7 +260,7 @@ export function useIsInstanceAdmin(userId: string): { loaded: boolean; isAdmin: 
  * health-data consent. The only screen without Skip.
  */
 export function StartStep({ flow, nav }: StepProps) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const queryClient = useQueryClient();
   const consent = useHealthConsentStatus(flow.userId);
   const [draft, setDraft] = useState<WellnessProfileDraft>(() => draftFromSnapshot(flow.snapshot));
@@ -305,8 +309,8 @@ export function StartStep({ flow, nav }: StepProps) {
       }
       info={
         <>
-          <Prose>{WELLNESS_FIELD_COPY.eligibility.purpose}</Prose>
-          <Prose>{WELLNESS_FIELD_COPY.eligibility.limits}</Prose>
+          <Prose>{i18n._(FIRST_RUN_AGE.purpose)}</Prose>
+          <Prose>{i18n._(FIRST_RUN_AGE.limits)}</Prose>
         </>
       }
       onContinue={() => void next()}
@@ -315,9 +319,7 @@ export function StartStep({ flow, nav }: StepProps) {
       error={flow.error}
       onBack={nav.onBack}
     >
-      <QuestionLabel>
-        <Trans>Are you 18 or older?</Trans>
-      </QuestionLabel>
+      <QuestionLabel>{i18n._(FIRST_RUN_AGE.question)}</QuestionLabel>
       <Chips field="eligibility" draft={draft} onChange={setDraft} layout="rows" />
       {answered && !adult ? (
         <Note>
@@ -360,7 +362,7 @@ export function StartStep({ flow, nav }: StepProps) {
   );
 }
 
-// ─── 3. Connect: the phone's health app, then a watch or ring ──
+// ─── Connect a phone, watch or ring ──
 
 const PHONE_PLATFORM =
   Platform.OS === "ios"
@@ -369,112 +371,174 @@ const PHONE_PLATFORM =
       ? ("android" as const)
       : null;
 
-const OUTCOME_COPY: Record<Exclude<HealthPermissionOutcome, "granted">, ReturnType<typeof msg>> = {
-  nothing_to_ask: msg`None of your modules read from your phone's health app, so nothing was asked.`,
-  denied: msg`No access was given. That's fine: you can connect later in Settings › Health data.`,
-  unavailable: msg`Your phone's health app isn't available here. You can type things in, or connect later in Settings › Health data.`,
+const ACCESS_COPY = {
+  denied: msg`No access granted. Check permissions in your phone settings or log manually.`,
+  unavailable: msg`Your phone's health app is unavailable. You can log manually or try again later.`,
+  partial: msg`Only some of the data you chose is available.`,
+  empty: msg`No new records found. Check sharing in your device app, then try again or log manually.`,
+  failed: msg`Some data could not sync. Check your connection and try again.`,
+  queued: msg`Your records are waiting to be processed. Check your timeline later.`,
+  synced: msg`Records synced. Open Today to see your data.`,
+};
+const HEALTH_CHOICES: Partial<Record<PersonModule, ReturnType<typeof msg>>> = {
+  sleep: msg`Sleep sessions and stages`,
+  body: msg`Weight and body fat`,
+  heart: msg`Heart rate, resting rate, variability, oxygen saturation and breathing rate`,
+  activity: msg`Steps, distance, active energy and workouts`,
 };
 
-/**
- * Screen 3 on the phone (and the "Connect your data" item): first Apple Health
- * or Health Connect, read only, which is how most watches and rings reach
- * OpenValens; then the search; last "Connect a watch or ring", which opens the
- * device catalog (Settings › Devices) for Bluetooth and any wearable accounts
- * this server offers.
- */
 export function ConnectStep({ flow, nav }: StepProps) {
   const { t, i18n } = useLingui();
   const queryClient = useQueryClient();
+  const { data: session } = authClient.useSession();
+  const scroll = useRef<ScrollView>(null);
   const access = useQuery({ queryKey: ["health-sync", "access"], queryFn: getHealthAccess });
   const wearables = useQuery(orpc.wearables.list.queryOptions({ input: {} }));
-  const [outcome, setOutcome] = useState<HealthPermissionOutcome | null>(null);
+  const [selected, setSelected] = useState<PersonModule[]>([]);
+  const [receipt, setReceipt] = useState<FirstResult | null>(null);
   const sourceName = Platform.OS === "ios" ? "Apple Health" : "Health Connect";
-  // Only the vendor accounts this server really offers; Cloud has none yet.
   const accounts = (wearables.data?.providers ?? []).map((row) => row.displayName).join(", ");
-  const on = [...enabledModuleSet(flow.snapshot)];
-  const asked = PHONE_PLATFORM ? healthPermissionsForChoice(PHONE_PLATFORM, on) : [];
-  const healthModules = on.filter(
+  const healthModules = [...enabledModuleSet(flow.snapshot)].filter(
     (module) => PHONE_PLATFORM && healthPermissionsForChoice(PHONE_PLATFORM, [module]).length > 0,
   );
-  const granted = (access.data?.grantedTypes.length ?? 0) > 0;
-  const unavailable = !PHONE_PLATFORM || access.data?.available === false;
-
+  const chosen = healthModules.filter((module) => selected.includes(module));
+  const unavailable = !PHONE_PLATFORM || access.data?.available === false || access.isError;
   const ask = useMutation({
-    // Only the modules' data types, read only (see lib/health-sync/permissions).
-    mutationFn: () => requestHealthAccess(flow.snapshot),
-    onSuccess: (result) => {
+    mutationFn: async () => {
+      const profile = { enabledModules: chosen };
+      const result = await requestHealthAccess(profile, { extended: false });
       queryClient.setQueryData(["health-sync", "access"], result);
-      setOutcome(healthPermissionOutcome(asked, result));
+      const outcome = healthPermissionOutcome(syncableTypes(profile), result);
+      if (outcome === "unavailable" || outcome === "denied") return [outcome];
+      const messages: (keyof typeof ACCESS_COPY)[] = [];
+      if (outcome === "partial" && PHONE_PLATFORM === "android") messages.push("partial");
+      // HealthKit reports which types were requested, never read grants.
+      let latest = "";
+      let time = -Infinity;
+      let queued = false;
+      let rejected = false;
+      const sync = await runHealthSync({
+        selection: chosen,
+        maxBatches: 24,
+        deadline: Date.now() + 25_000,
+        onBatch(records, status, errors, accepted) {
+          if (errors) rejected = true;
+          if (status === "queued") queued = true;
+          if (status !== "applied" || errors || !accepted) return;
+          for (const record of records) {
+            const at = Date.parse(record.startTime);
+            if (at <= time) continue;
+            time = at;
+            const label = i18n._(MODULE_LABELS[recordTypeModule(record.type)]);
+            const value =
+              record.type === "weight"
+                ? `${record.valueKg} kg`
+                : record.type === "steps"
+                  ? t`${record.count} steps`
+                  : label;
+            latest = `${value} · ${new Date(at).toLocaleString()}`;
+          }
+        },
+      });
+      if (latest) {
+        setReceipt({ kind: "sync", latest, source: sourceName, syncedAt: Date.now() });
+        void queryClient.invalidateQueries({ queryKey: orpc.mobile.key() });
+        messages.push("synced");
+      }
+      if (queued) messages.push("queued");
+      if (
+        rejected ||
+        sync.status !== "done" ||
+        sync.summary.fatalErrorCode ||
+        Object.values(sync.summary.types).some((type) => type.status !== "ok")
+      )
+        messages.push("failed");
+      else if (!latest && !queued) messages.push("empty");
+      return messages;
     },
-    onError: () => setOutcome("unavailable"),
   });
-
   return (
     <StepFrame
       step={nav.step}
+      scrollRef={scroll}
       title={<Trans>Connect your data</Trans>}
       description={
-        <Trans>Bring in what your phone and devices already record. You can do this later.</Trans>
+        <Trans>
+          Choose what OpenValens can read into your account. Change access any time in your phone
+          settings.
+        </Trans>
       }
       continueLabel={nav.doneLabel ?? t`Done`}
-      onContinue={nav.onDone}
-      busy={flow.saving}
+      onContinue={() => {
+        if (nav.step) stageResult(queryClient, session?.session, receipt ?? { kind: "explore" });
+        nav.onDone();
+      }}
+      busy={flow.saving || ask.isPending}
       error={flow.error}
       onBack={nav.onBack}
     >
       <Section icon={Smartphone} tone="water" title={sourceName}>
         <Sheet className="gap-3">
-          {asked.length === 0 ? (
-            <Text className="font-sans text-sm leading-relaxed text-ink-2">
-              {i18n._(OUTCOME_COPY.nothing_to_ask)}
-            </Text>
+          {unavailable ? (
+            <Note icon={CircleAlert}>{i18n._(ACCESS_COPY.unavailable)}</Note>
+          ) : healthModules.length === 0 ? (
+            <Note icon={Info}>{t`Turn on a health module in your profile to sync data.`}</Note>
           ) : (
-            <Text className="font-sans text-sm leading-relaxed text-ink-2">
-              <Trans>
-                We'll ask {sourceName} only for:{" "}
-                {healthModules.map((module) => i18n._(MODULE_LABELS[module])).join(", ")}. Read
-                only; OpenValens never writes to it.
-              </Trans>
-            </Text>
+            <>
+              {healthModules.map((module) => (
+                <CheckboxToggle
+                  key={module}
+                  label={i18n._(HEALTH_CHOICES[module] ?? MODULE_LABELS[module])}
+                  checked={chosen.includes(module)}
+                  onPress={() => {
+                    if (ask.isPending) return;
+                    ask.reset();
+                    setSelected((current) =>
+                      current.includes(module)
+                        ? current.filter((id) => id !== module)
+                        : [...current, module],
+                    );
+                  }}
+                />
+              ))}
+              <Button
+                variant="outline"
+                className="self-start"
+                onPress={() => ask.mutate()}
+                isDisabled={ask.isPending || !chosen.length || access.isPending}
+                testID="onboarding-connect-health"
+              >
+                <Icon icon={ShieldCheck} size={16} color="ink-2" />
+                <Button.Label>
+                  {ask.isPending
+                    ? t`Syncing…`
+                    : PHONE_PLATFORM === "ios"
+                      ? t`Continue`
+                      : ask.data || ask.isError
+                        ? t`Try again`
+                        : t`Review permissions`}
+                </Button.Label>
+              </Button>
+              {ask.isError && <Note icon={CircleAlert}>{i18n._(ACCESS_COPY.failed)}</Note>}
+              {ask.data?.map((key) => (
+                <Note key={key} icon={Info}>
+                  {i18n._(ACCESS_COPY[key])}
+                </Note>
+              ))}
+            </>
           )}
-          {unavailable ? null : (
-            <Text className="font-sans text-sm leading-relaxed text-ink-2">
-              <Trans>
-                Have a watch or ring? Turn on sharing with {sourceName} in its app, and its data
-                comes in this way.
-              </Trans>
-            </Text>
-          )}
-          {granted ? (
-            <StatusPill tone="good">{t`Connected`}</StatusPill>
-          ) : unavailable ? (
-            <Note icon={CircleAlert}>{i18n._(OUTCOME_COPY.unavailable)}</Note>
-          ) : asked.length > 0 ? (
-            <Button
-              variant="outline"
-              className="self-start"
-              onPress={() => ask.mutate()}
-              isDisabled={ask.isPending}
-              testID="onboarding-connect-health"
-            >
-              <Icon icon={ShieldCheck} size={16} color="ink-2" />
-              {/* Apple 5.1.1(iv): a message before the permission sheet must
-                  lead on with "Continue", not "Connect" or "Allow". */}
-              <Button.Label>{t`Continue`}</Button.Label>
+          {nav.step && (
+            <Button variant="ghost" isDisabled={ask.isPending} onPress={nav.onBack}>
+              <Button.Label>{t`Log manually`}</Button.Label>
             </Button>
-          ) : null}
-          {outcome && outcome !== "granted" && outcome !== "nothing_to_ask" ? (
-            <Note icon={CircleAlert}>{i18n._(OUTCOME_COPY[outcome])}</Note>
-          ) : null}
+          )}
         </Sheet>
       </Section>
       <ConnectSearch
         providers={wearables.data?.providers ?? null}
-        healthConnected={granted}
-        onHealthAccess={() => {
-          if (!ask.isPending) ask.mutate();
-        }}
-        onScan={() => router.push({ pathname: "/settings/devices", params: { find: "1" } })}
+        healthConnected={!!receipt}
+        onHealthAccess={() => scroll.current?.scrollTo({ y: 0, animated: true })}
+        onScan={() => router.push({ pathname: "/onboarding/devices", params: { find: "1" } })}
       />
       <Section icon={Watch} tone="sleep" title={t`Connect a watch or ring`}>
         <ListCard
@@ -486,7 +550,7 @@ export function ConnectStep({ flow, nav }: StepProps) {
               ? t`Nearby over Bluetooth, or an account: ${accounts}.`
               : t`Directly over Bluetooth, without its own app. Experimental.`
           }
-          onPress={() => router.push("/settings/devices")}
+          onPress={() => router.push("/onboarding/devices")}
           testID="onboarding-connect-device"
         />
       </Section>
@@ -494,7 +558,7 @@ export function ConnectStep({ flow, nav }: StepProps) {
   );
 }
 
-// ─── "Finish setting up" items ─────────────────────────────────
+// ─── Optional setup tools ─────────────────────────────────
 
 /** Focus areas and the module cards; the cards follow the focus until touched. */
 export function ModulesStep({ flow, nav }: StepProps) {

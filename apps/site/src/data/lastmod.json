@@ -1,5 +1,9 @@
 {
   "files": {
+    "apps/site/src/components/CloudTrial.astro": {
+      "date": "2027-01-02",
+      "sha256": "88ee191ed4327e728f1b7c6d469b13160a1b2066928c9b34b2022fcb476759ad"
+    },
     "apps/site/src/components/FeatureCards.astro": {
       "date": "2026-12-19",
       "sha256": "ca75d9bbed9ce68d4018644c32799a765ce619ae2d152708e35ce2ac4d3b40a0"
@@ -25,72 +29,72 @@
       "sha256": "4f720daab975d875485585340ba36f3a85c73c526e7053350ed1817eb2830edb"
     },
     "apps/site/src/components/home/HomeShowcase.tsx": {
-      "date": "2026-12-26",
-      "sha256": "7a7faba5f12881ad946577ef53418c7a753e380052c6c80a5661d875f1394e49"
+      "date": "2027-01-02",
+      "sha256": "89013e2421492f280bb0bf2270b439237d4a1d267a4f40b7c7daf7f48e1f779f"
     },
     "apps/site/src/components/pages/ArticlePage.astro": {
       "date": "2026-12-11",
       "sha256": "31ae6717bddc4a89b8e00e865913056fbe269f12272d255cfc10b0f7f4f2e5f9"
     },
     "apps/site/src/components/pages/CalculatorPage.astro": {
-      "date": "2026-12-19",
-      "sha256": "2ba754c13b0dc921c4845a1e9312e2d3371c3581c315876acfc64eee88e993b2"
+      "date": "2027-01-02",
+      "sha256": "66e6c4f7b97127b6482424181a502f1c0903770ace2519af924fd8905284dd89"
     },
     "apps/site/src/components/pages/DeviceHubPage.astro": {
-      "date": "2026-12-19",
-      "sha256": "af3cef4e5a259d99475412bd98360aefcb6369f3b320d447564406460a3b8fea"
+      "date": "2027-01-02",
+      "sha256": "824bfc34fd9f9fcbbc1de94baf4564e566cb70d4a395160fbb78591e1a8e7dca"
     },
     "apps/site/src/components/pages/DeviceModelPage.astro": {
-      "date": "2026-12-19",
-      "sha256": "8c7706206f08f18f63e0a3a260e6abb32af8fe82dec767616b0807c8c34b9d7a"
+      "date": "2027-01-02",
+      "sha256": "c161751c39dc6f77325b14e9ae4280a6f73df470ee6d5bd0971b1866be9de9ca"
     },
     "apps/site/src/components/pages/DevicesPage.astro": {
-      "date": "2026-12-11",
-      "sha256": "9d733a0fc5c8931ae3c5250fce4f7f5d33aa5483374d9fea289fc97388256335"
+      "date": "2027-01-02",
+      "sha256": "7151599916da0b51fd3d349335feee90779326d7850d25f42a383c8290919e5e"
     },
     "apps/site/src/components/pages/FeaturePage.astro": {
-      "date": "2026-12-26",
-      "sha256": "36d093f796d762c7288d9d27bba100a5d2791bda5cc4a254e698b3a267a6c89f"
+      "date": "2027-01-02",
+      "sha256": "20d6111fd86c44f62d570355719437f2d15522f6dc32ed73983dd137c6bd39d1"
     },
     "apps/site/src/components/pages/FeaturesHubPage.astro": {
-      "date": "2026-12-26",
-      "sha256": "e9ec1422d547a380c1033b82116655f5d70457d690e1e1c2c28abad590d2515b"
+      "date": "2027-01-02",
+      "sha256": "0734b0b4bbcaf4498346c6df458c49fc9b97e5c54191c384b24cdaafdf829001"
     },
     "apps/site/src/components/pages/HomePage.astro": {
-      "date": "2026-12-26",
-      "sha256": "b548baa83a30e88c8f4ede9b34574bbd6776fb7473a289bab6e3e03a63bde511"
+      "date": "2027-01-02",
+      "sha256": "578652c6a2ef6a92eaeb7ed84a5060ba18768ab301e880f82e27d16eef2bae39"
     },
     "apps/site/src/components/pages/LabUnitPage.astro": {
-      "date": "2026-12-19",
-      "sha256": "0293de97fc466b77b0273f52314b609eb6d51502a4a2ae3f93c8bf11b60329f2"
+      "date": "2027-01-02",
+      "sha256": "45850699e863d163d6682814b19bd9fbae92a53be122d5a7f9d0f0f28cd5af0f"
     },
     "apps/site/src/components/pages/LabUnitsHub.astro": {
-      "date": "2026-12-19",
-      "sha256": "bd42071eca442beecbc093eb835b07226f41c23820d1a646080efc4fcb439f67"
+      "date": "2027-01-02",
+      "sha256": "11e0662d887f3ed94f3e3eb7380686cae3c8619cab0b33e2d1feb66e5492ed12"
     },
     "apps/site/src/components/pages/LearnArticlePage.astro": {
-      "date": "2026-12-26",
-      "sha256": "75c38d2e658ce28b322120d7f656f76d5bebfc0bacfd3502d0c4cb84e70a0854"
+      "date": "2027-01-02",
+      "sha256": "4fd823712305122ed0eac4598ccdc031eaf3cc95c6d3dcebe617508ece33c4bd"
     },
     "apps/site/src/components/pages/LearnCategoryPage.astro": {
-      "date": "2026-12-26",
-      "sha256": "4d0a8dd402b96ec514c528f10a647184200c19c0e4c78c6ea232ccc72342f69d"
+      "date": "2027-01-02",
+      "sha256": "9c69526624d2cf3a5ff08b8b2454620877ec569d17ec15eb4181582ee5a0cb0e"
     },
     "apps/site/src/components/pages/LearnHubPage.astro": {
-      "date": "2026-12-26",
-      "sha256": "b3b25b321bab3a8e09fe54f3318c7065f345e8881639d834fafa50b930e3d150"
+      "date": "2027-01-02",
+      "sha256": "984759fbecb19ff87c0bf7127abb30c822a423cc14e93db1ade45ede7c5103a9"
     },
     "apps/site/src/components/pages/SelfHostingPage.astro": {
       "date": "2026-12-11",
       "sha256": "1dadb7efc31d313a25e723764e16aa4b52ee2770729a6abaf9d747b9a12e3b20"
     },
     "apps/site/src/components/pages/TemplatesHub.astro": {
-      "date": "2026-12-19",
-      "sha256": "f5be9d36f8b0c1e31d04c7c411ff87fcb8b861b55cec7fb82aeecbb8f42ddcc0"
+      "date": "2027-01-02",
+      "sha256": "4a402278ce3b81af4b6990b9c7bfc799984e529709b81c0d0aa3cb8ac047e134"
     },
     "apps/site/src/components/pages/ToolsHub.astro": {
-      "date": "2026-12-19",
-      "sha256": "beb004592bded40b3679a0243e4b707f2e35b192377483b302d97a37c1954707"
+      "date": "2027-01-02",
+      "sha256": "8c91e3792f321b1b657f5b74b16f7d93313ef9a0c2ee5e8c675bf2f99a86199e"
     },
     "apps/site/src/components/viewer/Chart.tsx": {
       "date": "2026-12-11",
@@ -741,8 +745,8 @@
       "sha256": "21e2afe324c9835eb6a94e061abdc98cd099c625de409f7ddd24cd718a19deae"
     },
     "apps/site/src/content/pt/ai-apps.md": {
-      "date": "2026-12-11",
-      "sha256": "242a3b42249d731daf9b633a9e4c5dde436ab152b37d6cae9df3cea406402358"
+      "date": "2027-01-02",
+      "sha256": "0d4ceca601db781b0b199140d0028ca97c6ffdef676c947912bcff76953bfc5f"
     },
     "apps/site/src/content/pt/export/coros.md": {
       "date": "2026-12-19",
@@ -833,8 +837,8 @@
       "sha256": "8294aeeebc43d375d3a43512a378039baf435ecc7d1bf52b1b5d172318524c5e"
     },
     "apps/site/src/i18n/en/devices.ts": {
-      "date": "2026-12-19",
-      "sha256": "edc38c05cc6b11826e9aa92e8fbe8bd918a587683433b03b9aefe8a47eeb6506"
+      "date": "2027-01-02",
+      "sha256": "cae06b41f16379ca6edd230eb2ad7ac90a65a2b7c1af4d4acb85ea9aa99275a5"
     },
     "apps/site/src/i18n/en/editorial-policy.ts": {
       "date": "2026-12-16",
@@ -893,12 +897,12 @@
       "sha256": "e736a1bba4d50db3f3bdf439ba9664abab37fddfd7722f2b91dde7460585dbd0"
     },
     "apps/site/src/i18n/en/features.ts": {
-      "date": "2026-12-19",
-      "sha256": "d9d6515e83112245bb8dc0f3a2c31b160c1ba8b5fda3c7154855c1cbf5e1378d"
+      "date": "2027-01-02",
+      "sha256": "e99119d017e113471f2f1cadac506c1b55e1eaaeed5f73cb66cbe42d692f0c44"
     },
     "apps/site/src/i18n/en/home.ts": {
-      "date": "2026-12-27",
-      "sha256": "ddef441ee9ea58412a8471cee9473a83eed71f532e2f0a4c6bca1d4bc92f5222"
+      "date": "2027-01-02",
+      "sha256": "d62cc9ce95e347fb0dd0d1816fa1b2427838a6a179d60df6fa12b463239ffe4e"
     },
     "apps/site/src/i18n/en/lab-units.ts": {
       "date": "2026-12-19",
@@ -929,8 +933,8 @@
       "sha256": "43b365b99639a5f08be8b6dde7663e3395ce28ffa7537af4308fa0b7a1cde0c1"
     },
     "apps/site/src/i18n/pt-PT/devices.ts": {
-      "date": "2026-12-19",
-      "sha256": "ed6866f5e476472ee3f08f142b9882e7a0e2ccca0395c825936ef485b6c1f94c"
+      "date": "2027-01-02",
+      "sha256": "1fcba5a98e87a6393dd1e59f7461251b1213d94ba885cb8f27fb99a84a43117c"
     },
     "apps/site/src/i18n/pt-PT/editorial-policy.ts": {
       "date": "2026-12-16",
@@ -989,12 +993,12 @@
       "sha256": "2f124c5d62bfc0996f4e0ab48d38215873f2e434dda9c9572516e0cb9f56c7b4"
     },
     "apps/site/src/i18n/pt-PT/features.ts": {
-      "date": "2026-12-19",
-      "sha256": "234cfdf9bfe87c33d5d6aa73cdc732bf340e143bfaea174bc38e9ba1f37305b5"
+      "date": "2027-01-02",
+      "sha256": "178146528347f45115505e37e4f8e768901cf3b044842f59caeb9ada3970a6a1"
     },
     "apps/site/src/i18n/pt-PT/home.ts": {
-      "date": "2026-12-27",
-      "sha256": "e2391eeba755dc9357b3330707754f815472b4c58e248650c2bc918819b36e54"
+      "date": "2027-01-02",
+      "sha256": "c308c3519a5786bedbff5076401585e7a2f79c1a154d446046ea6c8da9c00a1b"
     },
     "apps/site/src/i18n/pt-PT/lab-units.ts": {
       "date": "2026-12-19",
@@ -1017,16 +1021,16 @@
       "sha256": "95a233e60f4ce59ca9a8a3289c2da5b36cc66c1cf5c0d8e41eee319cbfb68b0d"
     },
     "apps/site/src/lib/comparisons.ts": {
-      "date": "2026-12-27",
-      "sha256": "580365b0a70ba23289697bb8d3b46e583224478dae92ae2ccb08ab18268638d6"
+      "date": "2027-01-02",
+      "sha256": "8fb76a69cf474f64e411b5341093a1d59743af4d096c443f9bc4698cb12bf169"
     },
     "apps/site/src/lib/device-model-groups.ts": {
       "date": "2026-12-19",
       "sha256": "ccf86c9d3a9e5a8d70fd6a12c3a60369cad6654ef6f5325a23045c17fa4ecccd"
     },
     "apps/site/src/lib/device-pages.ts": {
-      "date": "2026-12-19",
-      "sha256": "3975b642748a939564f8875e91f40bfed9176dbfc7480bec09c52c327b1b1198"
+      "date": "2027-01-02",
+      "sha256": "7980af1f6791c29c5c7220c2e49c9c1ccd5de7f2d02a38c96ca38a5a27f0786c"
     },
     "apps/site/src/lib/features.ts": {
       "date": "2026-12-19",
@@ -1065,20 +1069,20 @@
       "sha256": "f124d2d3c247b0ea03c53e7fd88c36a8d01e141fb3fc456dd78b7115fb4b417d"
     },
     "apps/site/src/pages/ai-apps/mcp.astro": {
-      "date": "2026-12-11",
-      "sha256": "259b0d806465eb28f2715b768c86ed66eae931811fd1d41d25e07eb9d6e68b29"
+      "date": "2027-01-02",
+      "sha256": "d1bdeee93e77ae92a98b99d3ce360834f76d76a0c8d93cb1282021d2e251db85"
     },
     "apps/site/src/pages/changelog.astro": {
       "date": "2026-12-11",
       "sha256": "a46026c711cefe9c236cd7f0b6ea68d7258f4aefc82675d5eea992cc11baa798"
     },
     "apps/site/src/pages/compare/[slug].astro": {
-      "date": "2026-12-20",
-      "sha256": "15bd942b20f1b94d3368babbdafd83b0beb7211aad96a7b6041dc599d55f7d87"
+      "date": "2027-01-02",
+      "sha256": "4913680d5fe4066b41680c2d1a06e74e65399f9f72463b14c93cf54be63af9ae"
     },
     "apps/site/src/pages/compare/index.astro": {
-      "date": "2026-12-20",
-      "sha256": "c2015df5c98a6664f61d3b6c2d6c4ff14631016d0567b7882e559480f83d06f5"
+      "date": "2027-01-02",
+      "sha256": "3a1cc02711b2de44fd7bb669d3d0d476ed3616aa510255ad50d5fae073ed7ad8"
     },
     "apps/site/src/pages/devices.astro": {
       "date": "2026-12-11",
@@ -1097,12 +1101,12 @@
       "sha256": "4975d0da754dacfde379f59adf42ca6c5fd3edd9b584b03f9236771a1b5dee40"
     },
     "apps/site/src/pages/export/[slug].astro": {
-      "date": "2026-12-19",
-      "sha256": "be7ee39d6ea63f52b170ef7fa3b4c2d6e50cd3fc2c8f4e6ed7725c1aee7edf51"
+      "date": "2027-01-02",
+      "sha256": "201380b321a086e6c53155ccf89e786c39e65a0ea4917b5d7071907909ab8471"
     },
     "apps/site/src/pages/export/index.astro": {
-      "date": "2026-12-11",
-      "sha256": "d46f78a89dffd65bcf65847109c8a29e9370408515cab978df65ee4810b38685"
+      "date": "2027-01-02",
+      "sha256": "433041683ab2d02d8559037afe6be5c27b49aa0fe143d2df37a6ede06b7019ea"
     },
     "apps/site/src/pages/features/[slug].astro": {
       "date": "2026-12-19",
@@ -1129,12 +1133,12 @@
       "sha256": "7250dc1654a3a6dbe322df778427c2c964c23a5aec0e7596fcb257a9a8d47730"
     },
     "apps/site/src/pages/preventive-care/[region].astro": {
-      "date": "2026-12-19",
-      "sha256": "52b1c4848118f02bf2fb5caf0329647adaf0e57d2a16203f0a1d8a921b905143"
+      "date": "2027-01-02",
+      "sha256": "ff0ffc9475d6fa0682394ab8589e9283de94de12fd4e25a0dc62fc52024465b3"
     },
     "apps/site/src/pages/preventive-care/index.astro": {
-      "date": "2026-12-19",
-      "sha256": "369e6e5154b044a8760e271a9d2c0e5cd3474f61e40e3b43093a316be5048df8"
+      "date": "2027-01-02",
+      "sha256": "2847afbbd971d4da18d3122a8ff94aa4a35036617996456934071c6c3317df9e"
     },
     "apps/site/src/pages/privacy.astro": {
       "date": "2026-12-28",
@@ -1165,12 +1169,12 @@
       "sha256": "82e9cfe59ad10de2044efdd8034586108b05e746b17bb6cc994561ce862d0e8a"
     },
     "apps/site/src/pages/pt/export/[slug].astro": {
-      "date": "2026-12-19",
-      "sha256": "3dc0db34b1f4d74585742ea3b596fa2ffb7734ce3f2b439d778acc5f7082bc07"
+      "date": "2027-01-02",
+      "sha256": "b59c73d399bff44f311c7dd78a0f9e7adb84fd78efd9cf1e567a1ee37138f81e"
     },
     "apps/site/src/pages/pt/export/index.astro": {
-      "date": "2026-12-19",
-      "sha256": "6ad5c4e18656404781345a4013bb5717dc87e14650c4fd3c084844abb0843195"
+      "date": "2027-01-02",
+      "sha256": "1b2a2f1fdf0caadc8ab5961e4d6087cc8920672409d676a02e39c64b150f45c9"
     },
     "apps/site/src/pages/pt/features/[slug].astro": {
       "date": "2026-12-19",
@@ -1197,8 +1201,8 @@
       "sha256": "e3b2698e4408306c3bddaa071dcd89ac666cdc6547175c2bdb69b178b62577bc"
     },
     "apps/site/src/pages/pt/preventive-care/portugal.astro": {
-      "date": "2026-12-19",
-      "sha256": "3c4b423be8f6f68d15fce3953721e35cc34591cb46292a9f9dff342b4f6d1508"
+      "date": "2027-01-02",
+      "sha256": "8fc9698368249313763cbe734a32d14fdfa63d4eee4adc02cc53372a7e74f3fd"
     },
     "apps/site/src/pages/pt/self-hosting/index.astro": {
       "date": "2026-12-11",
@@ -1209,8 +1213,8 @@
       "sha256": "bee4ce844b44f186115299a93bfd9f02e497fb9f6d9c160480d56879b63f8592"
     },
     "apps/site/src/pages/pt/templates/[slug].astro": {
-      "date": "2026-12-19",
-      "sha256": "9747e23de929bb1968a3b24ba1703ee1c3efbf1394a39e2d61161405a602a86c"
+      "date": "2027-01-02",
+      "sha256": "4de506c165c824e5b91b46b43ab794263a8973129d718c29ba34c5158633a534"
     },
     "apps/site/src/pages/pt/templates/index.astro": {
       "date": "2026-12-19",
@@ -1249,8 +1253,8 @@
       "sha256": "8baa1119f6c057834b3077701d6e1351707312d074ad09e433eb40be360cea9b"
     },
     "apps/site/src/pages/templates/[slug].astro": {
-      "date": "2026-12-19",
-      "sha256": "db0f868626e6cc16bfa1d21e888157697ecd653832f011f1bd9e02b7646624a4"
+      "date": "2027-01-02",
+      "sha256": "5015096322b8cca752076ad66b12e4319a80f8356c801b35946f5576625d16fa"
     },
     "apps/site/src/pages/templates/index.astro": {
       "date": "2026-12-19",
@@ -1281,8 +1285,8 @@
       "sha256": "04c43a560280691cdd9cb85e1722fbc2d3a9cd8c4e35b17d499d707808044347"
     },
     "docs/help/ai-apps/README.md": {
-      "date": "2026-12-11",
-      "sha256": "27d8e2e01545cc51c7fb0fad51a2758362a36421b580befc65c0cea1cc6c0468"
+      "date": "2027-01-02",
+      "sha256": "593ff3d31358cce4375d6dc82f7302d6b7cd72180fdcb5a90361f5122a12a22e"
     },
     "docs/help/ai-apps/chatgpt.md": {
       "date": "2026-11-14",
@@ -1437,8 +1441,8 @@
       "sha256": "0b3113cc56d3378d2b0979917c760e83722a1e5b8477d4b5029cf628201840a3"
     },
     "docs/reference/mcp-tools.json": {
-      "date": "2026-12-20",
-      "sha256": "3219cfe4b6f6ac294a98faa5132b8ad28187cc96cc0c1d60f70ce87f0b6ad0b1"
+      "date": "2027-01-02",
+      "sha256": "394e8d79b3090e0a8bdfee14d3d40ef313368ac14f184d78866e75897809c32f"
     },
     "docs/research/comparisons/bearable.md": {
       "date": "2026-12-20",
@@ -1513,16 +1517,16 @@
       "sha256": "c6c241f37a032131bf35de3f40f6bef5118a586c2efbdb0ad7333aaf41c95049"
     },
     "docs/self-hosting/mobile-app.md": {
-      "date": "2026-12-28",
-      "sha256": "8a5b97f56593a3980008cf15354297e3d77920e2ba8ffe77b0101562a0a8d95d"
+      "date": "2027-01-02",
+      "sha256": "b1fed21d508ece73ae504593e15cd4a99d4ac145e3e9a544c067731aafda8e2d"
     },
     "docs/self-hosting/oidc.md": {
       "date": "2026-12-28",
       "sha256": "e6551f1394aa88a0ebe73944a8ebf0a1b524b9cb18346ab556e3d69ecc8fa54a"
     },
     "docs/self-hosting/privacy.md": {
-      "date": "2026-12-28",
-      "sha256": "4e20db2a55693689b3ddae4a24fcb7fe3790175e2a79cc723966c4df1ddb9884"
+      "date": "2027-01-02",
+      "sha256": "411086fb7d8b0eeb5d68d2c124e6be88e001cc1b557c533bff31d5f7dce6f3a2"
     },
     "docs/self-hosting/security.md": {
       "date": "2026-12-28",

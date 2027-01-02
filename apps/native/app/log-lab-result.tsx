@@ -1,3 +1,4 @@
+import { labResult, type FirstResult } from "@openvalens/api/presenters/first-result";
 import { useLingui } from "@lingui/react/macro";
 import {
   CUSTOM_LAB_MARKER_LIMITS,
@@ -52,12 +53,22 @@ const INPUT_CLASS =
  * range printed on the report is optional (#640), stored like an AI app's.
  */
 export default function LogLabResultRoute() {
-  const { t, i18n } = useLingui();
   const router = useRouter();
+  const close = () => (router.canGoBack() ? router.back() : router.replace("/records/labs"));
+  return <LabResultForm close={close} />;
+}
+
+export function LabResultForm({
+  close,
+  onSaved,
+}: {
+  close: () => void;
+  onSaved?: (result: FirstResult) => void;
+}) {
+  const { t, i18n } = useLingui();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const placeholderColor = useThemeColor("ink-3");
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/records/labs"));
 
   const latest = useCacheFirst(
     "labs.latest",
@@ -116,7 +127,17 @@ export default function LogLabResultRoute() {
 
   const done = () => {
     void queryClient.invalidateQueries({ queryKey: orpc.labs.key() });
-    close();
+    if (onSaved)
+      onSaved(
+        labResult(
+          marker?.displayName ?? (entry ? i18n._(entry.name) : customName.trim()),
+          value,
+          unit,
+          observedAt,
+          rangeFields,
+        ),
+      );
+    else close();
   };
   const save = useMutation(
     orpc.healthRecord.ingestMetricSample.mutationOptions({
@@ -157,7 +178,7 @@ export default function LogLabResultRoute() {
     <View
       className="flex-1 bg-background"
       style={{
-        paddingTop: Platform.OS === "ios" ? 8 : insets.top,
+        paddingTop: !onSaved && Platform.OS === "ios" ? 8 : insets.top,
         paddingBottom: Math.max(insets.bottom, 12),
       }}
     >

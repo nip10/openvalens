@@ -1,4 +1,4 @@
-import { isSetupItem } from "@openvalens/api/presenters/onboarding";
+import { isSetupItem, needsFirstRun } from "@openvalens/api/presenters/onboarding";
 import { Redirect, useLocalSearchParams } from "expo-router";
 
 import {
@@ -17,10 +17,7 @@ import {
   PrivacyStep,
 } from "@/components/onboarding/steps";
 
-/**
- * Onboarding (#444) — one "Finish setting up" item on its own screen.
- * Saving or going back returns to Today, where the card ticks the item off.
- */
+/** Individual tools are available from the profile after first run. */
 export default function SetupItemScreen() {
   const params = useLocalSearchParams<{ item?: string }>();
   const flow = useOnboardingProfile();
@@ -32,6 +29,8 @@ export default function SetupItemScreen() {
   if (flow.profile.isError || !snapshot) {
     return <OnboardingLoadError onRetry={() => void flow.profile.refetch()} />;
   }
+
+  if (needsFirstRun(snapshot)) return <Redirect href="/(drawer)/(tabs)" />;
 
   const nav: StepNav = { step: null, onDone: closeSetupItem, onBack: closeSetupItem };
   const props = { flow: { ...flow, snapshot }, nav };

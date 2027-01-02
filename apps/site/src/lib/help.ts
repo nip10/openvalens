@@ -249,8 +249,8 @@ export function helpCta(section: HelpSection, slug: string | undefined, href: st
   if (section === "export") {
     return cta(
       slug
-        ? "OpenValens is a private health record you control, on OpenValens Cloud in the EU or on your own server. It can’t import this export file yet: “Bring it into OpenValens” above says what can come in today. Keep the file as your own copy."
-        : "OpenValens is a private health record you control, on OpenValens Cloud in the EU or on your own server. It can’t import export files yet. It can read your phone’s health store, sync supported devices over Bluetooth, and keep the lab results you enter.",
+        ? "OpenValens Cloud keeps your private health record in the EU. It can’t import this export file yet: “Bring it into OpenValens” above says what can come in today. Keep the file as your own copy."
+        : "OpenValens Cloud keeps your private health record in the EU. It can’t import export files yet. It can read your phone’s health store, sync supported devices over Bluetooth, and keep the lab results you enter.",
     );
   }
   if (section === "templates") {

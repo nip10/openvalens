@@ -1,6 +1,20 @@
 import { I18nProvider } from "@lingui/react";
-import { activateLocale, createAppI18n, resolveLocale, type Locale } from "@openvalens/i18n";
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  activateLocale,
+  createAppI18n,
+  isLocale,
+  resolveLocale,
+  type Locale,
+} from "@openvalens/i18n";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 /**
  * Web language (#67): a saved choice, else the browser's languages. Switching
@@ -23,7 +37,10 @@ function initialLocale(): Locale {
   return resolveLocale([readSaved(), ...browser]);
 }
 
-const LocaleContext = createContext<{ locale: Locale; setLocale: (locale: Locale) => void }>({
+const LocaleContext = createContext<{
+  locale: Locale;
+  setLocale: (locale: Locale, persist?: boolean) => void;
+}>({
   locale: "en",
   setLocale: () => {},
 });
@@ -31,22 +48,21 @@ const LocaleContext = createContext<{ locale: Locale; setLocale: (locale: Locale
 export function AppI18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
   const i18n = useMemo(() => createAppI18n(locale), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const value = useMemo(
-    () => ({
-      locale,
-      setLocale: (next: Locale) => {
-        activateLocale(i18n, next);
-        document.documentElement.lang = next;
+  const setLocale = useCallback(
+    (next: Locale, persist = true) => {
+      if (i18n.locale !== next) activateLocale(i18n, next);
+      if (persist) {
         try {
           localStorage.setItem(STORAGE_KEY, next);
         } catch {
-          // Not saved; the choice still applies until the tab closes.
+          // The choice still applies while this tab is open.
         }
-        setLocaleState(next);
-      },
-    }),
-    [i18n, locale],
+      }
+      setLocaleState(next);
+    },
+    [i18n],
   );
+  const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale]);
   if (typeof document !== "undefined") document.documentElement.lang = locale;
   return (
     <LocaleContext.Provider value={value}>
@@ -57,4 +73,12 @@ export function AppI18nProvider({ children }: { children: ReactNode }) {
 
 export function useAppLocale() {
   return useContext(LocaleContext);
+}
+
+/** A site visit can suggest a language. Only a choice or submission saves it. */
+export function useSuggestedLocale(hint: Locale | undefined) {
+  const { setLocale } = useAppLocale();
+  useLayoutEffect(() => {
+    if (hint && !isLocale(readSaved())) setLocale(hint, false);
+  }, [hint, setLocale]);
 }

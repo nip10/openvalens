@@ -63,8 +63,8 @@ const STRINGS_FILE = locale === "pt" ? "src/i18n/pt-PT/home.ts" : "src/i18n/en/h
       trialLabel={t.hero.trial}
       demoLabel={t.hero.demo}
       urls={{
-        signupHero: signupUrl("hero"),
-        signupPricing: signupUrl("pricing"),
+        signupHero: signupUrl("hero", locale),
+        signupPricing: signupUrl("pricing", locale),
         demoHero: demoUrl("hero"),
         devices: to("/devices"),
         privacy: to("/privacy"),

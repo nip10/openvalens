@@ -42,10 +42,6 @@ msgstr "“{name}” will be saved as <0>{chosenName}</0>"
 msgid "“{typed}” could mean {whole} or {decimal}. Type {whole} or {decimal}, whichever you mean."
 msgstr "“{typed}” could mean {whole} or {decimal}. Type {whole} or {decimal}, whichever you mean."
 
-#: apps/web/src/components/onboarding/onboarding-steps.tsx
-msgid "(done)"
-msgstr "(done)"
-
 #: apps/web/src/components/clinical-record-dialog.tsx
 msgid "(optional)"
 msgstr "(optional)"
@@ -539,7 +535,9 @@ msgstr "{0} sleep"
 #. safety
 #. placeholder {0}: formatSteps(Math.round(figures.steps))
 #. placeholder {0}: formatSteps(day.steps)
+#. placeholder {0}: record.count
 #: apps/native/app/(drawer)/records/activity.tsx
+#: apps/native/components/onboarding/steps.tsx
 #: apps/web/src/components/timeline-day-figures.tsx
 msgid "{0} steps"
 msgstr "{0} steps"
@@ -828,11 +826,6 @@ msgstr "{displayName} was not connected: access was not granted."
 msgid "{done} of {total}"
 msgstr "{done} of {total}"
 
-#: apps/native/components/finish-setup-card.tsx
-#: apps/web/src/components/onboarding/finish-setup-card.tsx
-msgid "{done} of {total} setup steps done"
-msgstr "{done} of {total} setup steps done"
-
 #: apps/native/components/active-workout.tsx
 msgid "{doneSets, plural, one {# set done} other {# sets done}}"
 msgstr "{doneSets, plural, one {# set done} other {# sets done}}"
@@ -1069,11 +1062,6 @@ msgstr "{label}: value hidden, {coverage}"
 #: apps/web/src/routes/_auth/trackers.index.tsx
 msgid "{lastDay}: {lastValue}"
 msgstr "{lastDay}: {lastValue}"
-
-#. placeholder {0}: items.length
-#: apps/native/components/get-started-card.tsx
-msgid "{left} of {0} left"
-msgstr "{left} of {0} left"
 
 #. safety
 #: packages/api/src/presenters/energy-estimate.ts
@@ -2149,6 +2137,14 @@ msgstr "Ache"
 msgid "Achieved"
 msgstr "Achieved"
 
+#: apps/web/src/components/admin-onboarding-totals.tsx
+msgid "Activated accounts logging again on days 2–7"
+msgstr "Activated accounts logging again on days 2–7"
+
+#: apps/web/src/components/admin-onboarding-totals.tsx
+msgid "Activation counts each account once for a saved entry or imported record in the first 24 hours. Return counts a new entry on days 2–7 among activated accounts at least seven days old. Automatic imports never count as returns. These totals stay on this server and exclude explicit analytics opt-outs. See docs/self-hosting/privacy.md, section Onboarding totals."
+msgstr "Activation counts each account once for a saved entry or imported record in the first 24 hours. Return counts a new entry on days 2–7 among activated accounts at least seven days old. Automatic imports never count as returns. These totals stay on this server and exclude explicit analytics opt-outs. See docs/self-hosting/privacy.md, section Onboarding totals."
+
 #: apps/native/app/(drawer)/goals.tsx
 #: apps/native/app/(drawer)/goals/[goalId].tsx
 #: apps/web/src/components/billing-plan-view.tsx
@@ -2283,10 +2279,6 @@ msgstr "Add a goal"
 msgid "Add a goal in your own words if you have one. It is saved to your Goals, where you can set a target and date later. Nothing is suggested or worked out for you."
 msgstr "Add a goal in your own words if you have one. It is saved to your Goals, where you can set a target and date later. Nothing is suggested or worked out for you."
 
-#: apps/native/components/get-started-card.tsx
-msgid "Add a goal to track"
-msgstr "Add a goal to track"
-
 #: packages/api/src/presenters/score.ts
 msgid "Add a goal with a target to see goal progress."
 msgstr "Add a goal with a target to see goal progress."
@@ -2295,12 +2287,17 @@ msgstr "Add a goal with a target to see goal progress."
 msgid "Add a goal, or resume a paused one below."
 msgstr "Add a goal, or resume a paused one below."
 
-#: apps/web/src/routes/_auth/records/labs.tsx
+#: apps/native/components/onboarding/first-log.tsx
+#: apps/web/src/components/onboarding/setup-steps.tsx
+msgid "Add a lab result"
+msgstr "Add a lab result"
+
+#: apps/web/src/components/add-reading-form.tsx
 msgid "Add a marker"
 msgstr "Add a marker"
 
 #: apps/native/app/log-lab-result.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
+#: apps/web/src/components/add-reading-form.tsx
 msgid "Add a marker…"
 msgstr "Add a marker…"
 
@@ -2324,7 +2321,11 @@ msgstr "Add a note"
 msgid "Add a photo (JPEG or PNG, up to 10 MB)"
 msgstr "Add a photo (JPEG or PNG, up to 10 MB)"
 
+#: apps/native/components/finish-setup-card.tsx
+#: apps/native/components/onboarding/first-log.tsx
 #: apps/web/src/components/clinical-record-dialog.tsx
+#: apps/web/src/components/onboarding/finish-setup-card.tsx
+#: apps/web/src/components/onboarding/setup-steps.tsx
 msgid "Add a record"
 msgstr "Add a record"
 
@@ -2551,6 +2552,11 @@ msgstr "Add your birth year and your sex for reference tables in your profile to
 #: packages/api/src/presenters/reference-comparison.ts
 msgid "Add your birth year in your profile to use this."
 msgstr "Add your birth year in your profile to use this."
+
+#: apps/native/components/finish-setup-card.tsx
+#: apps/web/src/components/onboarding/finish-setup-card.tsx
+msgid "Add your first record"
+msgstr "Add your first record"
 
 #: packages/api/src/presenters/energy-estimate.ts
 msgid "Add your height"
@@ -2876,10 +2882,6 @@ msgstr "All sets reached {0} reps last time, so add {increment} {unit}."
 msgid "All settings"
 msgstr "All settings"
 
-#: apps/web/src/components/onboarding/finish-setup-card.tsx
-msgid "All steps"
-msgstr "All steps"
-
 #: apps/web/src/routes/_auth/exports.tsx
 msgid "All time"
 msgstr "All time"
@@ -3044,7 +3046,7 @@ msgid "another member"
 msgstr "another member"
 
 #: apps/native/app/log-lab-result.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
+#: apps/web/src/components/add-reading-form.tsx
 msgid "Another unit"
 msgstr "Another unit"
 
@@ -3184,7 +3186,7 @@ msgstr "Archiving hides a food from search and logging. Meals you already logged
 msgid "Archiving hides the tracker and keeps its entries."
 msgstr "Archiving hides the tracker and keeps its entries."
 
-#: apps/native/components/onboarding/steps.tsx
+#: packages/api/src/presenters/onboarding.ts
 msgid "Are you 18 or older?"
 msgstr "Are you 18 or older?"
 
@@ -3408,12 +3410,15 @@ msgstr "Awake"
 #: apps/native/app/(drawer)/body-map.tsx
 #: apps/native/app/quick-log.tsx
 #: apps/native/components/muscle-guide.tsx
-#: apps/native/components/onboarding/flow.tsx
 #: apps/web/src/components/lab-marker-history.tsx
 #: apps/web/src/components/muscle-guide.tsx
-#: apps/web/src/components/onboarding/onboarding-steps.tsx
 #: apps/web/src/components/quick-log/quick-form.tsx
 #: apps/web/src/routes/_auth/body-map.tsx
+msgid "Back"
+msgstr "Back"
+
+#: packages/api/src/presenters/onboarding.ts
+msgctxt "navigation"
 msgid "Back"
 msgstr "Back"
 
@@ -3857,7 +3862,6 @@ msgstr "Breathing rate"
 msgid "breaths/min"
 msgstr "breaths/min"
 
-#: apps/native/components/onboarding/steps.tsx
 #: apps/web/src/components/onboarding/setup-steps.tsx
 msgid "Bring in what your phone and devices already record. You can do this later."
 msgstr "Bring in what your phone and devices already record. You can do this later."
@@ -4459,8 +4463,8 @@ msgstr "Choose a JPEG or PNG photo up to 10 MB. Nothing was sent."
 
 #: apps/native/app/log-lab-result.tsx
 #: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/add-reading-form.tsx
 #: apps/web/src/components/lab-report-scan.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
 msgid "Choose a marker"
 msgstr "Choose a marker"
 
@@ -4525,12 +4529,16 @@ msgstr "Choose a supplement or catalog exercise."
 msgid "Choose a supplement."
 msgstr "Choose a supplement."
 
+#: packages/api/src/presenters/onboarding.ts
+msgid "Choose a task"
+msgstr "Choose a task"
+
 #: apps/web/src/routes/_auth/-goal-editor.tsx
 msgid "Choose a tracker"
 msgstr "Choose a tracker"
 
 #: apps/native/app/log-lab-result.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
+#: apps/web/src/components/add-reading-form.tsx
 msgid "Choose a unit"
 msgstr "Choose a unit"
 
@@ -4596,7 +4604,7 @@ msgid "Choose domains and a format, then download."
 msgstr "Choose domains and a format, then download."
 
 #: apps/native/app/log-lab-result.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
+#: apps/web/src/components/add-reading-form.tsx
 msgid "Choose from the list"
 msgstr "Choose from the list"
 
@@ -4612,6 +4620,11 @@ msgstr "Choose one of your trackers"
 #: apps/web/src/routes/_auth/-goal-editor.tsx
 msgid "Choose one of your trackers."
 msgstr "Choose one of your trackers."
+
+#: apps/native/components/onboarding/first-log.tsx
+#: apps/web/src/components/onboarding/setup-steps.tsx
+msgid "Choose one task or explore Today. You can do the rest later."
+msgstr "Choose one task or explore Today. You can do the rest later."
 
 #: apps/native/components/goal-editor.tsx
 msgid "Choose one to seven days per week."
@@ -4650,6 +4663,10 @@ msgstr "Choose the specific supplement entry"
 #: apps/native/components/goal-editor.tsx
 msgid "Choose weekdays (Monday–Sunday)"
 msgstr "Choose weekdays (Monday–Sunday)"
+
+#: apps/native/components/onboarding/steps.tsx
+msgid "Choose what OpenValens can read into your account. Change access any time in your phone settings."
+msgstr "Choose what OpenValens can read into your account. Change access any time in your phone settings."
 
 #: apps/web/src/routes/_auth/exports.tsx
 msgid "Choose what the export is for."
@@ -4830,11 +4847,6 @@ msgstr "Coach style and AI consent"
 #: apps/web/src/routes/_auth/settings/index.tsx
 msgid "Coaching focus"
 msgstr "Coaching focus"
-
-#: apps/native/app/(drawer)/_layout.tsx
-#: apps/native/app/(drawer)/(tabs)/_layout.tsx
-msgid "Cockpit"
-msgstr "Cockpit"
 
 #: apps/native/components/sign-up.tsx
 msgid "Code"
@@ -5017,13 +5029,19 @@ msgstr "Connect"
 msgid "Connect {appName} to OpenValens?"
 msgstr "Connect {appName} to OpenValens?"
 
-#: apps/native/components/get-started-card.tsx
-msgid "Connect {sourceName}"
-msgstr "Connect {sourceName}"
+#: apps/native/components/finish-setup-card.tsx
+#: apps/web/src/components/onboarding/finish-setup-card.tsx
+msgid "Connect a device"
+msgstr "Connect a device"
 
 #: apps/native/app/(drawer)/settings/telegram.tsx
 msgid "Connect a Telegram chat to receive daily reminders."
 msgstr "Connect a Telegram chat to receive daily reminders."
+
+#: apps/native/components/onboarding/first-log.tsx
+#: apps/web/src/components/onboarding/setup-steps.tsx
+msgid "Connect a watch or phone"
+msgstr "Connect a watch or phone"
 
 #: apps/native/components/onboarding/steps.tsx
 msgid "Connect a watch or ring"
@@ -5062,7 +5080,6 @@ msgstr "Connect your data"
 #: apps/native/app/(drawer)/settings/telegram.tsx
 #: apps/native/components/connect-search.tsx
 #: apps/native/components/health-sync-settings.tsx
-#: apps/native/components/onboarding/steps.tsx
 #: apps/native/components/sign-in-methods.tsx
 #: apps/web/src/components/connect-search.tsx
 #: apps/web/src/components/sign-in-methods-section.tsx
@@ -5459,7 +5476,7 @@ msgid "Could not add the exercise. Try again."
 msgstr "Could not add the exercise. Try again."
 
 #: apps/native/app/log-lab-result.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
+#: apps/web/src/components/add-reading-form.tsx
 msgid "Could not add the marker."
 msgstr "Could not add the marker."
 
@@ -6316,9 +6333,9 @@ msgstr "Could not save your setting. Try again."
 #: apps/native/components/blood-pressure-section.tsx
 #: apps/native/components/manual-sleep-section.tsx
 #: apps/native/components/onboarding/steps.tsx
+#: apps/web/src/components/add-reading-form.tsx
 #: apps/web/src/components/lab-marker-history.tsx
 #: apps/web/src/components/lab-report-scan.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
 #: apps/web/src/routes/_auth/supplements.tsx
 #: apps/web/src/routes/_auth/workouts.tsx
 msgid "Could not save."
@@ -6575,10 +6592,6 @@ msgstr "Couldn’t prepare this routine. Refresh when you’re connected."
 msgid "Counted"
 msgstr "Counted"
 
-#: apps/web/src/components/admin-onboarding-totals.tsx
-msgid "Counted from when accounts were created and when entries were saved, on this server only. An entry is something a person typed in, not device data. Each figure counts only the accounts old enough for it, and a figure for fewer than {minimum} accounts is not shown. See docs/self-hosting/privacy.md, section Onboarding totals."
-msgstr "Counted from when accounts were created and when entries were saved, on this server only. An entry is something a person typed in, not device data. Each figure counts only the accounts old enough for it, and a figure for fewer than {minimum} accounts is not shown. See docs/self-hosting/privacy.md, section Onboarding totals."
-
 #: packages/api/src/presenters/logging-streak.ts
 msgid "Counts days with at least one diary entry. It is about the habit of logging, not about what you eat. Hidden in hide-numbers mode and after any declaration."
 msgstr "Counts days with at least one diary entry. It is about the habit of logging, not about what you eat. Hidden in hide-numbers mode and after any declaration."
@@ -6596,6 +6609,10 @@ msgstr "Counts when you rate today on your Mood tracker (Trackers). One rating s
 #: apps/web/src/components/nutrition-day-totals.tsx
 msgid "Coverage"
 msgstr "Coverage"
+
+#: apps/native/components/server-choice.tsx
+msgid "Create a Cloud account"
+msgstr "Create a Cloud account"
 
 #: apps/native/app/(drawer)/goals.tsx
 msgid "Create a goal or review paused and completed goals below."
@@ -6871,10 +6888,6 @@ msgstr "Dark"
 #: apps/native/app/(drawer)/settings.tsx
 msgid "Dark mode"
 msgstr "Dark mode"
-
-#: apps/web/src/components/nav-links.ts
-msgid "Dashboard"
-msgstr "Dashboard"
 
 #: packages/api/src/presenters/insights.ts
 msgid "Data quality (gaps, new devices)"
@@ -7342,6 +7355,7 @@ msgstr "Device score"
 #: apps/native/app/(drawer)/_layout.tsx
 #: apps/native/app/(drawer)/settings.tsx
 #: apps/native/app/(drawer)/settings/devices.tsx
+#: apps/native/app/onboarding/devices.tsx
 #: apps/web/src/routes/_auth/settings/devices.tsx
 #: apps/web/src/routes/_auth/settings/index.tsx
 msgid "Devices"
@@ -7806,10 +7820,6 @@ msgstr "Each mindful session in Apple Health becomes an entry: its length, on th
 msgid "Each mindfulness session in Health Connect becomes an entry: its length, on the day it started."
 msgstr "Each mindfulness session in Health Connect becomes an entry: its length, on the day it started."
 
-#: apps/native/components/finish-setup-card.tsx
-msgid "Each one takes a minute. Skip anything you like."
-msgstr "Each one takes a minute. Skip anything you like."
-
 #: packages/api/src/presenters/insights.ts
 msgid "Each rule compares your last 7 days with your own usual (the median of the 28 days before). A change is only described when it is larger than both your usual day-to-day variation and a fixed minimum size, and when most recent days sit on the same side. A new device or app starts a new usual instead of being mixed with the old one."
 msgstr "Each rule compares your last 7 days with your own usual (the median of the 28 days before). A change is only described when it is larger than both your usual day-to-day variation and a fixed minimum size, and when most recent days sit on the same side. A new device or app starts a new usual instead of being mixed with the old one."
@@ -8158,6 +8168,10 @@ msgstr "Enter a goal greater than zero, or leave it blank to clear it."
 msgid "Enter a goal value."
 msgstr "Enter a goal value."
 
+#: apps/native/components/onboarding/first-log.tsx
+msgid "Enter a marker, value and unit from your report."
+msgstr "Enter a marker, value and unit from your report."
+
 #: packages/api/src/presenters/nutrition-targets.ts
 msgid "Enter a minimum, a maximum or both."
 msgstr "Enter a minimum, a maximum or both."
@@ -8372,6 +8386,10 @@ msgstr "entry at {time}"
 msgid "Entry deleted."
 msgstr "Entry deleted."
 
+#: apps/web/src/components/admin-onboarding-totals.tsx
+msgid "Entry or import within 24 hours"
+msgstr "Entry or import within 24 hours"
+
 #: packages/api/src/presenters/nutrition-diary.ts
 msgid "Entry removed."
 msgstr "Entry removed."
@@ -8402,6 +8420,11 @@ msgstr "Entry restored."
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 msgid "Entry restored. {name}"
 msgstr "Entry restored. {name}"
+
+#: apps/native/components/onboarding/first-log.tsx
+#: apps/web/src/components/onboarding/setup-steps.tsx
+msgid "Entry saved"
+msgstr "Entry saved"
 
 #: apps/native/app/(drawer)/private-measurements.tsx
 #: apps/web/src/routes/_auth/private-measurements.tsx
@@ -8759,6 +8782,11 @@ msgstr "Expires: {0}"
 msgid "Explore synthetic data. Read-only, no sign-up needed."
 msgstr "Explore synthetic data. Read-only, no sign-up needed."
 
+#: apps/native/components/onboarding/flow.tsx
+#: apps/web/src/components/onboarding/setup-steps.tsx
+msgid "Explore Today"
+msgstr "Explore Today"
+
 #: apps/native/components/complete-export-card.tsx
 #: apps/web/src/components/complete-export-card.tsx
 msgid "Export preparation was cancelled."
@@ -8931,6 +8959,10 @@ msgstr "Find it nearby"
 msgid "Find nearby device"
 msgstr "Find nearby device"
 
+#: apps/native/components/onboarding/first-log.tsx
+msgid "Find your device or choose what to sync."
+msgstr "Find your device or choose what to sync."
+
 #. placeholder {0}: finding.item.foodText
 #: apps/web/src/components/log-food-sheet.tsx
 msgid "Finding “{0}” from your draft."
@@ -8956,19 +8988,13 @@ msgstr "Finish"
 msgid "Finish or discard your active workout before starting another."
 msgstr "Finish or discard your active workout before starting another."
 
-#: apps/native/components/finish-setup-card.tsx
-#: apps/web/src/components/onboarding/finish-setup-card.tsx
-msgid "Finish setting up"
-msgstr "Finish setting up"
-
-#: apps/native/components/finish-setup-card.tsx
-#: apps/web/src/components/onboarding/finish-setup-card.tsx
-msgid "Finish setting up, {done} of {total}"
-msgstr "Finish setting up, {done} of {total}"
-
 #: apps/native/components/active-workout.tsx
 msgid "Finish workout"
 msgstr "Finish workout"
+
+#: apps/web/src/components/admin-onboarding-totals.tsx
+msgid "First device record within 24 hours"
+msgstr "First device record within 24 hours"
 
 #: apps/web/src/components/admin-onboarding-totals.tsx
 msgid "First entry within 1 day"
@@ -9350,10 +9376,6 @@ msgstr "Gentle"
 msgid "Get a quiet notification for new insights?"
 msgstr "Get a quiet notification for new insights?"
 
-#: apps/native/components/get-started-card.tsx
-msgid "Get started"
-msgstr "Get started"
-
 #: apps/web/src/components/phone-app-card.tsx
 msgid "Get the phone app"
 msgstr "Get the phone app"
@@ -9419,6 +9441,8 @@ msgid "Go to dashboard"
 msgstr "Go to dashboard"
 
 #: apps/native/app/onboarding/[step].tsx
+#: apps/native/components/onboarding/first-log.tsx
+#: apps/web/src/components/onboarding/setup-steps.tsx
 #: apps/web/src/components/onboarding/welcome-flow.tsx
 msgid "Go to Today"
 msgstr "Go to Today"
@@ -9620,10 +9644,6 @@ msgstr "Harms: {harms}"
 msgid "Have a sign-in code?"
 msgstr "Have a sign-in code?"
 
-#: apps/native/components/onboarding/steps.tsx
-msgid "Have a watch or ring? Turn on sharing with {sourceName} in its app, and its data comes in this way."
-msgstr "Have a watch or ring? Turn on sharing with {sourceName} in its app, and its data comes in this way."
-
 #: packages/api/src/presenters/care-links.ts
 msgid "HbA1c"
 msgstr "HbA1c"
@@ -9718,6 +9738,10 @@ msgstr "Heart rate variability: no published table matches overnight device read
 msgid "Heart rate, HRV, blood pressure"
 msgstr "Heart rate, HRV, blood pressure"
 
+#: apps/native/components/onboarding/steps.tsx
+msgid "Heart rate, resting rate, variability, oxygen saturation and breathing rate"
+msgstr "Heart rate, resting rate, variability, oxygen saturation and breathing rate"
+
 #: packages/api/src/presenters/activity-load.ts
 msgid "Heart-rate based load is not calculated in this version."
 msgstr "Heart-rate based load is not calculated in this version."
@@ -9783,15 +9807,6 @@ msgstr "Hi coach, give me a one-line summary of where I am today and one concret
 msgid "Hidden"
 msgstr "Hidden"
 
-#: apps/native/components/finish-setup-card.tsx
-#: apps/web/src/components/onboarding/finish-setup-card.tsx
-msgid "Hidden. Bring it back any time in Settings › Profile."
-msgstr "Hidden. Bring it back any time in Settings › Profile."
-
-#: apps/native/components/get-started-card.tsx
-msgid "Hide"
-msgstr "Hide"
-
 #: apps/native/app/(drawer)/trackers.tsx
 #: apps/web/src/routes/_auth/trackers.index.tsx
 msgid "Hide archived trackers"
@@ -9804,10 +9819,6 @@ msgstr "Hide numbers"
 #: apps/native/components/active-workout.tsx
 msgid "Hide RPE"
 msgstr "Hide RPE"
-
-#: apps/web/src/components/onboarding/finish-setup-card.tsx
-msgid "Hide steps"
-msgstr "Hide steps"
 
 #: apps/web/src/components/admission-form.tsx
 msgid "Hide token"
@@ -9824,10 +9835,6 @@ msgstr "Hides energy, nutrient and target numbers in the diary. Logging still wo
 #: packages/api/src/presenters/insights.ts
 msgid "Hides this kind of insight for 30 days."
 msgstr "Hides this kind of insight for 30 days."
-
-#: apps/native/components/get-started-card.tsx
-msgid "Hides this list on this phone"
-msgstr "Hides this list on this phone"
 
 #: packages/api/src/presenters/modules.ts
 msgid "Hiding a module keeps its data. Turn it back on and everything is there again."
@@ -9987,10 +9994,6 @@ msgstr "Hormonal contraception or no natural cycle"
 #: apps/native/app/(drawer)/cycle.tsx
 msgid "Hormonal contraception or no natural cycle (turns estimates off)"
 msgstr "Hormonal contraception or no natural cycle (turns estimates off)"
-
-#: apps/native/components/server-choice.tsx
-msgid "Hosted for you at {cloudHost}."
-msgstr "Hosted for you at {cloudHost}."
 
 #: apps/native/components/goal-editor.tsx
 msgid "hours, kg, cups"
@@ -10294,6 +10297,10 @@ msgstr "If this email already has an account, we sent a sign-in link instead."
 #: apps/web/src/components/billing-plan-view.tsx
 msgid "If you also have a workspace of your own, switch to it to see its plan. Your records stay yours in every state, and you can always export or delete them."
 msgstr "If you also have a workspace of your own, switch to it to see its plan. Your records stay yours in every state, and you can always export or delete them."
+
+#: packages/api/src/presenters/onboarding.ts
+msgid "If you are under 18 or prefer not to say, you can still keep your own records; adult-only personalisation stays off. We never guess your age."
+msgstr "If you are under 18 or prefer not to say, you can still keep your own records; adult-only personalisation stays off. We never guess your age."
 
 #: packages/api/src/presenters/insights.ts
 msgid "If you connect Telegram in Settings, the same reminders are sent there instead."
@@ -10811,10 +10818,6 @@ msgstr "It may have been deleted, or its owner stopped sharing it with this work
 msgid "It now fills {otherName}. Linking it here moves it; {otherName} keeps its entries."
 msgstr "It now fills {otherName}. Linking it here moves it; {otherName} keeps its entries."
 
-#: apps/native/components/get-started-card.tsx
-msgid "It starts your weight trend."
-msgstr "It starts your weight trend."
-
 #: apps/web/src/components/food-draft-panel.tsx
 msgid "Item {number}, from {app}: “{heard}”"
 msgstr "Item {number}, from {app}: “{heard}”"
@@ -10885,6 +10888,10 @@ msgstr "Keep at least one way to sign in: this server cannot send email links."
 #: packages/api/src/presenters/nutrition-targets.ts
 msgid "Keep current targets"
 msgstr "Keep current targets"
+
+#: apps/native/components/server-choice.tsx
+msgid "Keep labs, sleep and workouts together. Hosted in the EU at {cloudHost}."
+msgstr "Keep labs, sleep and workouts together. Hosted in the EU at {cloudHost}."
 
 #: packages/api/src/presenters/custom-foods.ts
 #: packages/api/src/presenters/nutrition-diary.ts
@@ -10994,6 +11001,10 @@ msgstr "Lab range: {text} {unit}"
 msgid "Lab result"
 msgstr "Lab result"
 
+#: apps/web/src/components/admin-onboarding-totals.tsx
+msgid "Lab result saved within 24 hours"
+msgstr "Lab result saved within 24 hours"
+
 #: apps/web/src/routes/_auth/exports.tsx
 msgid "Lab results, scans, workouts, weigh-ins and appointments are limited to the period. Current medications, supplements, goals and family history are always included in full."
 msgstr "Lab results, scans, workouts, weigh-ins and appointments are limited to the period. Current medications, supplements, goals and family history are always included in full."
@@ -11022,6 +11033,7 @@ msgstr "Labs, sleep, workouts, steps, vitals, weight and body composition, suppl
 
 #: apps/native/components/language-section.tsx
 #: apps/web/src/components/language-section.tsx
+#: apps/web/src/components/sign-up-form.tsx
 #: apps/web/src/routes/_auth/settings/index.tsx
 msgid "Language"
 msgstr "Language"
@@ -11751,10 +11763,6 @@ msgstr "Log a glass of water, take your next supplement or open the log in one t
 msgid "Log a lab result"
 msgstr "Log a lab result"
 
-#: apps/native/components/get-started-card.tsx
-msgid "Log a meal"
-msgstr "Log a meal"
-
 #: apps/native/app/(drawer)/cycle.tsx
 #: apps/web/src/routes/_auth/cycle.tsx
 msgid "Log a period"
@@ -11781,10 +11789,6 @@ msgstr "Log a result from your report: pick the marker, or add your own, with th
 #: apps/web/src/routes/_auth/workouts.tsx
 msgid "Log a session"
 msgstr "Log a session"
-
-#: apps/native/components/get-started-card.tsx
-msgid "Log a weight"
-msgstr "Log a weight"
 
 #: apps/native/app/(drawer)/(tabs)/index.tsx
 msgid "Log a weight to see it here"
@@ -11846,6 +11850,10 @@ msgstr "Log food ({amount})"
 #: apps/native/app/(drawer)/goals.tsx
 msgid "Log in the tracker"
 msgstr "Log in the tracker"
+
+#: apps/native/components/onboarding/steps.tsx
+msgid "Log manually"
+msgstr "Log manually"
 
 #: apps/native/components/onboarding/steps.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
@@ -11926,8 +11934,6 @@ msgstr "Log weight, body fat, muscle, bone and body water. The app can delete on
 msgid "Log workout sessions with exercises from the exercise catalog. A workout with an exercise that is not in the catalog waits for you to review it. The app can delete only the workouts it added."
 msgstr "Log workout sessions with exercises from the exercise catalog. A workout with an exercise that is not in the catalog waits for you to review it. The app can delete only the workouts it added."
 
-#: apps/native/components/onboarding/first-log.tsx
-#: apps/web/src/components/onboarding/setup-steps.tsx
 #: packages/api/src/presenters/onboarding.ts
 msgid "Log your first entry"
 msgstr "Log your first entry"
@@ -12248,8 +12254,8 @@ msgstr "Marked complete"
 
 #: apps/native/app/log-lab-result.tsx
 #: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/add-reading-form.tsx
 #: apps/web/src/components/lab-report-scan.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
 #: packages/api/src/presenters/log-kinds.ts
 msgid "Marker"
 msgstr "Marker"
@@ -12908,7 +12914,7 @@ msgid "Name"
 msgstr "Name"
 
 #: apps/native/app/log-lab-result.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
+#: apps/web/src/components/add-reading-form.tsx
 msgid "Name as printed on your report"
 msgstr "Name as printed on your report"
 
@@ -13050,7 +13056,7 @@ msgid "New goal"
 msgstr "New goal"
 
 #: apps/native/app/log-lab-result.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
+#: apps/web/src/components/add-reading-form.tsx
 msgid "New marker"
 msgstr "New marker"
 
@@ -13193,8 +13199,8 @@ msgid "No {metric, select, sleep_duration {sleep} resting_heart_rate {resting he
 msgstr "No {metric, select, sleep_duration {sleep} resting_heart_rate {resting heart rate} steps {step count} other {weight}} recorded since {date}"
 
 #: apps/native/components/onboarding/steps.tsx
-msgid "No access was given. That's fine: you can connect later in Settings › Health data."
-msgstr "No access was given. That's fine: you can connect later in Settings › Health data."
+msgid "No access granted. Check permissions in your phone settings or log manually."
+msgstr "No access granted. Check permissions in your phone settings or log manually."
 
 #: apps/web/src/utils/sign-in-options.ts
 msgid "No account is connected to that {displayName} account. Create an account, or sign in with an email link and connect {displayName} from Settings."
@@ -13514,6 +13520,10 @@ msgstr "No monthly cap"
 #: apps/web/src/components/display-name-field.tsx
 msgid "No name yet. The app shows your email."
 msgstr "No name yet. The app shows your email."
+
+#: apps/native/components/onboarding/steps.tsx
+msgid "No new records found. Check sharing in your device app, then try again or log manually."
+msgstr "No new records found. Check sharing in your device app, then try again or log manually."
 
 #: packages/api/src/presenters/score.ts
 msgid "No numbers recorded yet."
@@ -13838,10 +13848,6 @@ msgstr "None of your exercises yet"
 msgid "None of your goals has a numeric target, current value and direction yet, so no number is shown. A focus area alone does not produce a number."
 msgstr "None of your goals has a numeric target, current value and direction yet, so no number is shown. A focus area alone does not produce a number."
 
-#: apps/native/components/onboarding/steps.tsx
-msgid "None of your modules read from your phone's health app, so nothing was asked."
-msgstr "None of your modules read from your phone's health app, so nothing was asked."
-
 #: apps/web/src/components/admin-backup-status.tsx
 msgid "None yet"
 msgstr "None yet"
@@ -13950,7 +13956,7 @@ msgstr "Not Found"
 msgid "Not granted"
 msgstr "Not granted"
 
-#: apps/web/src/routes/_auth/records/labs.tsx
+#: apps/web/src/components/add-reading-form.tsx
 msgid "Not listed"
 msgstr "Not listed"
 
@@ -13959,7 +13965,7 @@ msgid "Not listed in the Gadgetbridge catalog."
 msgstr "Not listed in the Gadgetbridge catalog."
 
 #: apps/native/app/log-lab-result.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
+#: apps/web/src/components/add-reading-form.tsx
 msgid "Not listed: type its name"
 msgstr "Not listed: type its name"
 
@@ -14424,8 +14430,8 @@ msgstr "Observations describe recorded timing only. They are not medical advice.
 #: apps/native/app/(drawer)/records/vitals.tsx
 #: apps/native/app/log-lab-result.tsx
 #: apps/native/components/blood-pressure-section.tsx
+#: apps/web/src/components/add-reading-form.tsx
 #: apps/web/src/routes/_auth/private-measurements.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
 msgid "Observed at"
 msgstr "Observed at"
 
@@ -14702,6 +14708,10 @@ msgstr "Only results you saved yourself can be changed."
 msgid "Only sessions with a recorded intensity count; sessions without one are left out, not counted as zero."
 msgstr "Only sessions with a recorded intensity count; sessions without one are left out, not counted as zero."
 
+#: apps/native/components/onboarding/steps.tsx
+msgid "Only some of the data you chose is available."
+msgstr "Only some of the data you chose is available."
+
 #: apps/web/src/components/billing-plan-view.tsx
 msgid "Only the owner of a workspace pays. People you share your workspace with don’t need a plan. Your records stay yours in every state, and you can always export or delete them."
 msgstr "Only the owner of a workspace pays. People you share your workspace with don’t need a plan. Your records stay yours in every state, and you can always export or delete them."
@@ -14900,6 +14910,10 @@ msgstr "OpenValens is free software under the GNU Affero General Public License,
 msgid "OpenValens isn't allowed to look for nearby devices. Allow it in your phone's settings, then try again."
 msgstr "OpenValens isn't allowed to look for nearby devices. Allow it in your phone's settings, then try again."
 
+#: packages/api/src/presenters/onboarding.ts
+msgid "OpenValens personalisation is designed for adults. Features that use age, sex or guideline ranges only turn on after you confirm you are 18 or older."
+msgstr "OpenValens personalisation is designed for adults. Features that use age, sex or guideline ranges only turn on after you confirm you are 18 or older."
+
 #: packages/api/src/presenters/preventive-care.ts
 msgid "OpenValens shows public information from these authorities. They have not reviewed or endorsed this app."
 msgstr "OpenValens shows public information from these authorities. They have not reviewed or endorsed this app."
@@ -14934,10 +14948,6 @@ msgstr "Optional answers only you can see."
 #: apps/web/src/components/insights-section.tsx
 msgid "Optional descriptions of how your recorded meals line up in time with recorded sleep and workouts. This reads across those logs only when you turn it on. It does not establish a cause or provide health advice. You can turn it off here without changing either log."
 msgstr "Optional descriptions of how your recorded meals line up in time with recorded sleep and workouts. This reads across those logs only when you turn it on. It does not establish a cause or provide health advice. You can turn it off here without changing either log."
-
-#: apps/native/components/get-started-card.tsx
-msgid "Optional. Shown beside your daily totals."
-msgstr "Optional. Shown beside your daily totals."
 
 #: apps/native/components/sign-up.tsx
 #: apps/web/src/components/magic-link-form.tsx
@@ -15524,11 +15534,6 @@ msgstr "Pick a tile above to chart it. The dashed line is your 7-day average. A 
 #: apps/web/src/components/onboarding/setup-steps.tsx
 msgid "Pick any. We'll switch on the matching parts of the app."
 msgstr "Pick any. We'll switch on the matching parts of the app."
-
-#: apps/native/components/onboarding/first-log.tsx
-#: apps/web/src/components/onboarding/setup-steps.tsx
-msgid "Pick one to try it. It takes a few seconds, and you can change it later."
-msgstr "Pick one to try it. It takes a few seconds, and you can change it later."
 
 #: apps/web/src/components/ai-apps-view.tsx
 msgid "Pick your app"
@@ -16507,6 +16512,10 @@ msgstr "Recording streaks"
 msgid "Records"
 msgstr "Records"
 
+#: apps/native/components/onboarding/steps.tsx
+msgid "Records synced. Open Today to see your data."
+msgstr "Records synced. Open Today to see your data."
+
 #: packages/api/src/presenters/coach-settings.ts
 msgid "Recovery"
 msgstr "Recovery"
@@ -16995,7 +17004,7 @@ msgid "Results"
 msgstr "Results"
 
 #: apps/native/app/log-lab-result.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
+#: apps/web/src/components/add-reading-form.tsx
 msgid "Results for this marker are kept in this unit, exactly as you type them."
 msgstr "Results for this marker are kept in this unit, exactly as you type them."
 
@@ -17190,6 +17199,10 @@ msgstr "Review before saving"
 #: apps/web/src/components/recipe-draft-editor.tsx
 msgid "Review draft"
 msgstr "Review draft"
+
+#: apps/native/components/onboarding/steps.tsx
+msgid "Review permissions"
+msgstr "Review permissions"
 
 #: packages/api/src/presenters/nutrition-templates.ts
 msgid "Review recipe"
@@ -17555,6 +17568,7 @@ msgstr "Sauna"
 #: apps/native/components/routine-editor.tsx
 #: apps/native/components/workout-exercise-tools.tsx
 #: apps/native/lib/quick-log/picker.ts
+#: apps/web/src/components/add-reading-form.tsx
 #: apps/web/src/components/display-name-field.tsx
 #: apps/web/src/components/lab-marker-history.tsx
 #: apps/web/src/components/onboarding/setup-steps.tsx
@@ -17563,7 +17577,6 @@ msgstr "Sauna"
 #: apps/web/src/components/quick-log/quick-form.tsx
 #: apps/web/src/components/wellness-profile-editor.tsx
 #: apps/web/src/routes/_auth/nutrition.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
 #: apps/web/src/routes/_auth/supplements.tsx
 #: apps/web/src/routes/_auth/trackers.$trackerId.tsx
 #: packages/api/src/presenters/nutrition-targets.ts
@@ -17765,6 +17778,8 @@ msgstr "Save workout"
 #: apps/native/app/(drawer)/settings.tsx
 #: apps/native/app/(drawer)/supplements.tsx
 #: apps/native/components/blood-pressure-section.tsx
+#: apps/native/components/finish-setup-card.tsx
+#: apps/web/src/components/onboarding/finish-setup-card.tsx
 #: apps/web/src/components/wellness-profile-editor.tsx
 msgid "Saved"
 msgstr "Saved"
@@ -17838,6 +17853,11 @@ msgstr "Saved on this device: {what}. It syncs when you are back online."
 msgid "Saved on this device. It will sync when you're online."
 msgstr "Saved on this device. It will sync when you're online."
 
+#: apps/native/components/finish-setup-card.tsx
+#: apps/web/src/components/onboarding/finish-setup-card.tsx
+msgid "Saved on this device. Waiting to sync."
+msgstr "Saved on this device. Waiting to sync."
+
 #: apps/native/components/onboarding/steps.tsx
 msgid "Saved to Goals, in the menu under Habits. You can change it there."
 msgstr "Saved to Goals, in the menu under Habits. You can change it there."
@@ -17876,6 +17896,10 @@ msgstr "Saving photo…"
 msgid "Saving this also clears your birth year and sex."
 msgstr "Saving this also clears your birth year and sex."
 
+#: packages/api/src/presenters/onboarding.ts
+msgid "Saving turns on water logging"
+msgstr "Saving turns on water logging"
+
 #: apps/native/app/(drawer)/(tabs)/body.tsx
 #: apps/native/app/(drawer)/cycle.tsx
 #: apps/native/app/(drawer)/goals.tsx
@@ -17900,6 +17924,7 @@ msgstr "Saving this also clears your birth year and sex."
 #: apps/native/components/routine-editor.tsx
 #: apps/native/components/trackers/tracker-log-form.tsx
 #: apps/native/components/workout-routines.tsx
+#: apps/web/src/components/add-reading-form.tsx
 #: apps/web/src/components/clinical-record-dialog.tsx
 #: apps/web/src/components/display-name-field.tsx
 #: apps/web/src/components/exercise-library.tsx
@@ -17922,7 +17947,6 @@ msgstr "Saving this also clears your birth year and sex."
 #: apps/web/src/routes/_auth/goals.index.tsx
 #: apps/web/src/routes/_auth/nutrition.tsx
 #: apps/web/src/routes/_auth/private-measurements.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
 #: apps/web/src/routes/_auth/settings/nutrition.tsx
 #: apps/web/src/routes/_auth/supplements.tsx
 #: apps/web/src/routes/_auth/trackers.$trackerId.tsx
@@ -18084,10 +18108,6 @@ msgstr "Search the exercise catalog or enter a name. A session with no exercises
 #: apps/web/src/routes/_auth/records/timeline.tsx
 msgid "Search the timeline"
 msgstr "Search the timeline"
-
-#: apps/native/components/get-started-card.tsx
-msgid "Search, scan a barcode or add it quickly."
-msgstr "Search, scan a barcode or add it quickly."
 
 #: apps/web/src/routes/_auth/-goal-editor.tsx
 msgid "Searching exercises…"
@@ -18442,10 +18462,6 @@ msgstr "Set an energy target first."
 msgid "Set notes"
 msgstr "Set notes"
 
-#: apps/native/components/get-started-card.tsx
-msgid "Set nutrition targets"
-msgstr "Set nutrition targets"
-
 #: packages/api/src/presenters/onboarding.ts
 msgid "Set one goal"
 msgstr "Set one goal"
@@ -18492,6 +18508,11 @@ msgstr "Settings categories"
 msgid "Settings saved."
 msgstr "Settings saved."
 
+#: apps/native/components/finish-setup-card.tsx
+#: apps/web/src/components/onboarding/finish-setup-card.tsx
+msgid "Setup"
+msgstr "Setup"
+
 #: apps/web/src/routes/setup.tsx
 msgid "Setup is complete"
 msgstr "Setup is complete"
@@ -18505,10 +18526,6 @@ msgstr "Setup progress"
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 msgid "Setup progress: step {0} of {1}"
 msgstr "Setup progress: step {0} of {1}"
-
-#: apps/web/src/components/onboarding/finish-setup-card.tsx
-msgid "Setup steps"
-msgstr "Setup steps"
 
 #: apps/web/src/routes/setup.tsx
 msgid "Setup token"
@@ -18674,11 +18691,6 @@ msgstr "Show more"
 msgid "Show on timeline"
 msgstr "Show on timeline"
 
-#: apps/native/components/finish-setup-card.tsx
-#: apps/web/src/components/onboarding/finish-setup-card.tsx
-msgid "Show on Today"
-msgstr "Show on Today"
-
 #: packages/api/src/presenters/onboarding.ts
 msgid "Show only the parts of the app you use."
 msgstr "Show only the parts of the app you use."
@@ -18779,6 +18791,7 @@ msgid "Side"
 msgstr "Side"
 
 #: apps/native/components/complete-export-card.tsx
+#: apps/native/components/server-choice.tsx
 #: apps/native/components/sign-in.tsx
 #: apps/web/src/components/admission-form.tsx
 #: apps/web/src/components/complete-export-card.tsx
@@ -18969,7 +18982,6 @@ msgid "Site: {site}"
 msgstr "Site: {site}"
 
 #: apps/native/components/active-workout.tsx
-#: apps/native/components/onboarding/flow.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 msgid "Skip"
 msgstr "Skip"
@@ -19059,6 +19071,10 @@ msgstr "Sleep records"
 msgid "Sleep session"
 msgstr "Sleep session"
 
+#: apps/native/components/onboarding/steps.tsx
+msgid "Sleep sessions and stages"
+msgstr "Sleep sessions and stages"
+
 #: apps/web/src/routes/_auth/exports.tsx
 msgid "Sleep, activity, vitals, cycle and meals are in the full backup below."
 msgstr "Sleep, activity, vitals, cycle and meals are in the full backup below."
@@ -19111,6 +19127,10 @@ msgstr "Some changes are still on this phone ({0} waiting records and {1} drafts
 msgid "Some changes may not have reached {host} yet. Changing server signs you out and deletes them from this phone."
 msgstr "Some changes may not have reached {host} yet. Changing server signs you out and deletes them from this phone."
 
+#: apps/native/components/onboarding/steps.tsx
+msgid "Some data could not sync. Check your connection and try again."
+msgstr "Some data could not sync. Check your connection and try again."
+
 #. safety
 #: packages/api/src/nutrition-observations.ts
 msgid "Some logged meals occurred within four hours before recorded sleep starts in this window. This describes timing in your records only and does not establish a relationship between meal timing and sleep."
@@ -19140,10 +19160,6 @@ msgstr "Someone asked to create an OpenValens account with this email address, b
 #: packages/api/src/presenters/onboarding.ts
 msgid "Something to work toward, in your own words."
 msgstr "Something to work toward, in your own words."
-
-#: apps/native/components/get-started-card.tsx
-msgid "Something to work toward."
-msgstr "Something to work toward."
 
 #: apps/web/src/components/admin-invitations-view.tsx
 msgid "Something went wrong"
@@ -19442,6 +19458,10 @@ msgstr "Steps / active day"
 #: apps/web/src/routes/_auth/records/activity.tsx
 msgid "Steps, 30 days"
 msgstr "Steps, 30 days"
+
+#: apps/native/components/onboarding/steps.tsx
+msgid "Steps, distance, active energy and workouts"
+msgstr "Steps, distance, active energy and workouts"
 
 #: packages/api/src/presenters/modules.ts
 msgid "Steps, sessions, effort"
@@ -19791,6 +19811,11 @@ msgctxt "weight source"
 msgid "Synced"
 msgstr "Synced"
 
+#. placeholder {0}: new Date(result.syncedAt).toLocaleTimeString()
+#: apps/native/components/finish-setup-card.tsx
+msgid "Synced at {0}"
+msgstr "Synced at {0}"
+
 #: packages/api/src/presenters/nutrition-diary.ts
 #: packages/api/src/presenters/plain-water.ts
 msgid "Syncing"
@@ -19802,6 +19827,7 @@ msgid "Syncing ({pending})"
 msgstr "Syncing ({pending})"
 
 #: apps/native/components/health-sync-settings.tsx
+#: apps/native/components/onboarding/steps.tsx
 msgid "Syncing…"
 msgstr "Syncing…"
 
@@ -20252,11 +20278,6 @@ msgstr "The camera could not start. Type the barcode digits instead."
 #: packages/api/src/presenters/food-lookup.ts
 msgid "The camera is used only while you scan. Nothing is recorded."
 msgstr "The camera is used only while you scan. Nothing is recorded."
-
-#: apps/native/components/finish-setup-card.tsx
-#: apps/web/src/components/onboarding/finish-setup-card.tsx
-msgid "The card on Today with the setup steps you skipped."
-msgstr "The card on Today with the setup steps you skipped."
 
 #: apps/native/components/workout-session.tsx
 msgid "The change will not be saved to your history."
@@ -21215,10 +21236,6 @@ msgstr "This tracker is not available."
 msgid "This tracker was deleted. The goal keeps its history."
 msgstr "This tracker was deleted. The goal keeps its history."
 
-#: packages/api/src/presenters/onboarding.ts
-msgid "This turns on water logging"
-msgstr "This turns on water logging"
-
 #: apps/web/src/components/whats-new-changelog.tsx
 msgid "This version"
 msgstr "This version"
@@ -21407,12 +21424,14 @@ msgid "today"
 msgstr "today"
 
 #: apps/native/app/(drawer)/_layout.tsx
+#: apps/native/app/(drawer)/(tabs)/_layout.tsx
 #: apps/native/app/(drawer)/(tabs)/index.tsx
 #: apps/native/app/(drawer)/goals.tsx
 #: apps/native/app/(drawer)/goals/[goalId].tsx
 #: apps/native/app/(drawer)/records/activity.tsx
 #: apps/native/app/(drawer)/records/vitals.tsx
 #: apps/native/utils/friendly.ts
+#: apps/web/src/components/nav-links.ts
 #: apps/web/src/routes/_auth/cycle.tsx
 #: apps/web/src/routes/_auth/goals.$goalId.tsx
 #: apps/web/src/routes/_auth/records/vitals.tsx
@@ -21681,6 +21700,7 @@ msgstr "Try a recent meal"
 #: apps/native/components/complete-export-card.tsx
 #: apps/native/components/exercise-library.tsx
 #: apps/native/components/health-data-consent-prompt.tsx
+#: apps/native/components/onboarding/steps.tsx
 #: apps/native/components/progress-photos.tsx
 #: apps/native/components/workout-history.tsx
 #: apps/web/src/components/complete-export-card.tsx
@@ -21710,6 +21730,10 @@ msgstr "Try delete again"
 #: packages/api/src/presenters/food-lookup.ts
 msgid "Try lookup again"
 msgstr "Try lookup again"
+
+#: apps/web/src/components/sign-up-form.tsx
+msgid "Try OpenValens Cloud free for 30 days. Hosted in the EU. No card needed."
+msgstr "Try OpenValens Cloud free for 30 days. Hosted in the EU. No card needed."
 
 #: apps/native/components/demo-sign-in.tsx
 #: apps/web/src/components/demo-sign-in.tsx
@@ -21780,6 +21804,10 @@ msgstr "Turn off this email"
 #: packages/api/src/presenters/plain-water.ts
 msgid "Turn on"
 msgstr "Turn on"
+
+#: apps/native/components/onboarding/steps.tsx
+msgid "Turn on a health module in your profile to sync data."
+msgstr "Turn on a health module in your profile to sync data."
 
 #: apps/web/src/routes/_auth/coach/route.tsx
 msgid "Turn on AI"
@@ -22004,6 +22032,7 @@ msgstr "Unfinished sets will not be saved."
 #: apps/native/app/(drawer)/supplements.tsx
 #: apps/native/app/scan-lab-report.tsx
 #: apps/native/components/trackers/tracker-editor.tsx
+#: apps/web/src/components/add-reading-form.tsx
 #: apps/web/src/components/food-draft-panel.tsx
 #: apps/web/src/components/lab-range-fields.tsx
 #: apps/web/src/components/lab-report-scan.tsx
@@ -22012,7 +22041,6 @@ msgstr "Unfinished sets will not be saved."
 #: apps/web/src/routes/_auth/-goal-editor.tsx
 #: apps/web/src/routes/_auth/nutrition.tsx
 #: apps/web/src/routes/_auth/private-measurements.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
 #: apps/web/src/routes/_auth/supplements.tsx
 #: packages/api/src/presenters/nutrition-templates.ts
 #: packages/api/src/presenters/plain-water.ts
@@ -22029,7 +22057,7 @@ msgid "Unit (text)"
 msgstr "Unit (text)"
 
 #: apps/native/app/log-lab-result.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
+#: apps/web/src/components/add-reading-form.tsx
 msgid "Unit as printed on your report"
 msgstr "Unit as printed on your report"
 
@@ -22047,7 +22075,7 @@ msgid "Unit not stated"
 msgstr "Unit not stated"
 
 #: apps/native/app/log-lab-result.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
+#: apps/web/src/components/add-reading-form.tsx
 msgid "Unit on your report"
 msgstr "Unit on your report"
 
@@ -22281,6 +22309,10 @@ msgstr "Use a JPEG or PNG photo, or a PDF where offered, up to 10 MB."
 msgid "Use an address such as https://health.example.org."
 msgstr "Use an address such as https://health.example.org."
 
+#: apps/native/components/server-choice.tsx
+msgid "Use another server"
+msgstr "Use another server"
+
 #: packages/api/src/presenters/custom-foods.ts
 msgid "Use at most 100 characters for the serving name."
 msgstr "Use at most 100 characters for the serving name."
@@ -22296,14 +22328,6 @@ msgstr "Use at most 200 characters for the name."
 #: apps/native/components/direct-device-settings.tsx
 msgid "Use existing"
 msgstr "Use existing"
-
-#: apps/native/components/server-choice.tsx
-msgid "Use my own server"
-msgstr "Use my own server"
-
-#: apps/native/components/server-choice.tsx
-msgid "Use OpenValens Cloud"
-msgstr "Use OpenValens Cloud"
 
 #: apps/web/src/components/food-draft-panel.tsx
 #: packages/api/src/presenters/food-logger-capture.ts
@@ -22382,10 +22406,10 @@ msgstr "Usually {amount}"
 #: apps/native/app/log-lab-result.tsx
 #: apps/native/app/scan-lab-report.tsx
 #: apps/native/components/goal-editor.tsx
+#: apps/web/src/components/add-reading-form.tsx
 #: apps/web/src/components/lab-report-scan.tsx
 #: apps/web/src/routes/_auth/-goal-checkin-dialog.tsx
 #: apps/web/src/routes/_auth/goals.$goalId.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
 #: apps/web/src/routes/_auth/trackers.$trackerId.tsx
 #: packages/api/src/presenters/log-kinds.ts
 #: packages/api/src/presenters/trackers.ts
@@ -22416,7 +22440,7 @@ msgid "Value for {0}"
 msgstr "Value for {0}"
 
 #: apps/native/app/log-lab-result.tsx
-#: apps/web/src/routes/_auth/records/labs.tsx
+#: apps/web/src/components/add-reading-form.tsx
 msgid "Value must be between 0 and 100,000."
 msgstr "Value must be between 0 and 100,000."
 
@@ -22536,6 +22560,11 @@ msgstr "View global environment settings"
 msgid "View goals"
 msgstr "View goals"
 
+#: apps/native/components/finish-setup-card.tsx
+#: apps/web/src/components/onboarding/finish-setup-card.tsx
+msgid "View record"
+msgstr "View record"
+
 #: apps/native/app/(drawer)/goals/[goalId].tsx
 #: apps/web/src/routes/_auth/goals.$goalId.tsx
 msgid "View replacement goal"
@@ -22545,6 +22574,10 @@ msgstr "View replacement goal"
 #: apps/web/src/routes/_auth/goals.$goalId.tsx
 msgid "View sleep records"
 msgstr "View sleep records"
+
+#: apps/native/components/finish-setup-card.tsx
+msgid "View timeline"
+msgstr "View timeline"
 
 #: apps/native/app/(drawer)/goals/[goalId].tsx
 #: apps/web/src/routes/_auth/goals.$goalId.tsx
@@ -22719,11 +22752,6 @@ msgstr "Water diary · linked daily target"
 msgid "Water entries count automatically."
 msgstr "Water entries count automatically."
 
-#: apps/native/components/onboarding/first-log.tsx
-#: apps/web/src/components/onboarding/setup-steps.tsx
-msgid "Water logging is on."
-msgstr "Water logging is on."
-
 #: apps/web/src/routes/_auth/-goal-editor.tsx
 msgid "Water targets are daily amounts managed here."
 msgstr "Water targets are daily amounts managed here."
@@ -22776,11 +22804,6 @@ msgstr "We sent a new email."
 #: apps/web/src/components/magic-link-form.tsx
 msgid "We sent a sign-in link to<0/><1>{sentTo}</1>."
 msgstr "We sent a sign-in link to<0/><1>{sentTo}</1>."
-
-#. placeholder {0}: healthModules.map((module) => i18n._(MODULE_LABELS[module])).join(", ")
-#: apps/native/components/onboarding/steps.tsx
-msgid "We'll ask {sourceName} only for: {0}. Read only; OpenValens never writes to it."
-msgstr "We'll ask {sourceName} only for: {0}. Read only; OpenValens never writes to it."
 
 #: apps/web/src/components/sign-up-form.tsx
 msgid "We'll email you a link to finish. No password needed."
@@ -22893,6 +22916,10 @@ msgstr "Weight ({0})"
 #: apps/web/src/routes/_auth/dashboard.tsx
 msgid "Weight ({unit})"
 msgstr "Weight ({unit})"
+
+#: apps/native/components/onboarding/steps.tsx
+msgid "Weight and body fat"
+msgstr "Weight and body fat"
 
 #. placeholder {0}: units === "metric" ? "kg" : "lb"
 #: apps/web/src/components/workout-routine-exercise-editor.tsx
@@ -23007,6 +23034,11 @@ msgstr "What to include"
 msgid "What to log"
 msgstr "What to log"
 
+#: apps/native/components/onboarding/first-log.tsx
+#: apps/web/src/components/onboarding/setup-steps.tsx
+msgid "What would you like to do first?"
+msgstr "What would you like to do first?"
+
 #: apps/web/src/utils/coach-ideas.ts
 msgid "What's behind my weight trend over the last {weeks, plural, one {week} other {# weeks}}?"
 msgstr "What's behind my weight trend over the last {weeks, plural, one {week} other {# weeks}}?"
@@ -23033,10 +23065,6 @@ msgstr "When"
 #: packages/api/src/presenters/log-kinds.ts
 msgid "Where"
 msgstr "Where"
-
-#: apps/native/components/server-choice.tsx
-msgid "Where is your account?"
-msgstr "Where is your account?"
 
 #: apps/web/src/components/recipe-draft-editor.tsx
 msgid "Where it's from (optional)"
@@ -23695,10 +23723,6 @@ msgstr "Your exercises"
 msgid "Your export is ready. It will be available for 24 hours after preparation."
 msgstr "Your export is ready. It will be available for 24 hours after preparation."
 
-#: packages/api/src/presenters/onboarding.ts
-msgid "Your first entry"
-msgstr "Your first entry"
-
 #: apps/web/src/components/oauth-consent-view.tsx
 #: packages/api/src/presenters/ai-apps.ts
 msgid "Your food diary and nutrient totals."
@@ -23720,9 +23744,9 @@ msgstr "Your free trial and plan"
 msgid "Your free trial has ended. Choose a plan to keep adding and syncing records."
 msgstr "Your free trial has ended. Choose a plan to keep adding and syncing records."
 
-#: apps/native/components/get-started-card.tsx
-msgid "Your goal"
-msgstr "Your goal"
+#: apps/native/components/server-choice.tsx
+msgid "Your health record on phone and web"
+msgstr "Your health record on phone and web"
 
 #: packages/email/src/templates/invitation-revoked.tsx
 msgid "Your invitation from {inviterName} to join {organizationName} has been revoked and can no longer be used."
@@ -23857,8 +23881,8 @@ msgid "Your phone could not search for devices. Turn Bluetooth off and on, then 
 msgstr "Your phone could not search for devices. Turn Bluetooth off and on, then try again."
 
 #: apps/native/components/onboarding/steps.tsx
-msgid "Your phone's health app isn't available here. You can type things in, or connect later in Settings › Health data."
-msgstr "Your phone's health app isn't available here. You can type things in, or connect later in Settings › Health data."
+msgid "Your phone's health app is unavailable. You can log manually or try again later."
+msgstr "Your phone's health app is unavailable. You can log manually or try again later."
 
 #: apps/web/src/components/billing-plan-view.tsx
 msgid "Your plan"
@@ -23899,10 +23923,6 @@ msgstr "Your rating today also counts as \"How you feel\" in the readiness index
 msgid "Your ratings for this region, newest first, with the workouts you logged that day or the two days before."
 msgstr "Your ratings for this region, newest first, with the workouts you logged that day or the two days before."
 
-#: apps/native/components/get-started-card.tsx
-msgid "Your readings then arrive by themselves."
-msgstr "Your readings then arrive by themselves."
-
 #. placeholder {0}: lengths.shortest
 #: apps/web/src/routes/_auth/cycle.tsx
 msgid "Your recent cycles: {0} days"
@@ -23923,6 +23943,10 @@ msgstr "Your record for {title}"
 #: packages/api/src/presenters/ai-apps.ts
 msgid "Your records"
 msgstr "Your records"
+
+#: apps/native/components/onboarding/steps.tsx
+msgid "Your records are waiting to be processed. Check your timeline later."
+msgstr "Your records are waiting to be processed. Check your timeline later."
 
 #: packages/email/src/templates/billing.tsx
 msgid "Your records stay in your account, and you can export them at any time."

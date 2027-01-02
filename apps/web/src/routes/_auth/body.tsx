@@ -6,6 +6,7 @@ import {
   summarizeDailyWeights,
   weightSourceLabel,
 } from "@openvalens/api/presenters/body";
+import { deviceTimeZone } from "@openvalens/api/presenters/nutrition-diary";
 import { kgToLb, type ProductDisplaySettings } from "@openvalens/api/presenters/product-formatting";
 import { Button } from "@openvalens/ui/components/button";
 import {
@@ -49,7 +50,7 @@ import { SectionTabs } from "@/components/section-tabs";
 import { ProductSettingsStatus } from "@/components/product-settings-status";
 import { SyncStatusBadge } from "@/components/sync-status-badge";
 import { friendlyDate, localIsoDay } from "@/utils/friendly";
-import { client } from "@/utils/orpc";
+import { client, orpc } from "@/utils/orpc";
 import { useProductSettings } from "@/utils/product-settings";
 import { useCacheFirst } from "@/utils/sync-engine";
 import { ModuleHiddenNote } from "@/components/module-hidden-note";
@@ -68,8 +69,15 @@ const toDisplay = (kg: number, settings: Settings) =>
   settings?.units === "imperial" ? kgToLb(kg) : kg;
 
 function BodyPage() {
-  const daily = useCacheFirst("body.dailyWeights", () => client.body.dailyWeights({ limit: 90 }));
-  const summary = summarizeDailyWeights(daily.data ?? []);
+  const timeZone = deviceTimeZone();
+  const daily = useCacheFirst(
+    `body.displayWeights:${timeZone}`,
+    () => client.body.displayWeights({ limit: 90, timeZone }),
+    undefined,
+    orpc.body.displayWeights.key(),
+  );
+  const rows = daily.data ?? [];
+  const summary = summarizeDailyWeights(rows);
   const trend = useQuery({
     queryKey: ["body", "weightTrend", localIsoDay()],
     queryFn: () =>
@@ -172,68 +180,77 @@ function BodyPage() {
                   }
                 />
               </div>
-              <Section
-                icon={TrendingUp}
-                tone="weight"
-                title={<Trans>Last 90 days</Trans>}
-                info={
-                  <Trans>
-                    Dots are your daily weights. The line is the 7-day trend: the average of the
-                    recorded days in each week, once a week has at least three.
-                  </Trans>
-                }
-              >
-                <div className="sheet p-5">
-                  <ChartContainer config={chartConfig} className="aspect-auto h-72 w-full">
-                    <ComposedChart data={series} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
-                      <CartesianGrid vertical={false} stroke="var(--rule)" strokeDasharray="4 6" />
-                      <XAxis
-                        dataKey="date"
-                        tickLine={false}
-                        axisLine={false}
-                        minTickGap={48}
-                        tickMargin={8}
-                        tickFormatter={(value: string) => friendlyDate(i18n, value)}
-                      />
-                      <YAxis
-                        domain={[ticks[0] ?? "auto", ticks.at(-1) ?? "auto"]}
-                        ticks={ticks}
-                        interval={0}
-                        tickLine={false}
-                        axisLine={false}
-                        width={44}
-                        tickFormatter={tickText}
-                      />
-                      <ChartTooltip
-                        content={
-                          <ChartTooltipContent
-                            formatter={(value, name) => [
-                              `${tickText(Number(value))} ${unit}`,
-                              name === "trend" ? t`7-day trend` : t`Weight`,
-                            ]}
-                          />
-                        }
-                      />
-                      <Scatter
-                        dataKey="weight"
-                        fill="var(--color-weight)"
-                        fillOpacity={0.35}
-                        shape="circle"
-                        isAnimationActive={false}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="trend"
-                        stroke="var(--color-trend)"
-                        strokeWidth={3}
-                        dot={false}
-                        connectNulls
-                        isAnimationActive={false}
-                      />
-                    </ComposedChart>
-                  </ChartContainer>
-                </div>
-              </Section>
+              {summary.series.length > 1 && (
+                <Section
+                  icon={TrendingUp}
+                  tone="weight"
+                  title={<Trans>Last 90 days</Trans>}
+                  info={
+                    <Trans>
+                      Dots are your daily weights. The line is the 7-day trend: the average of the
+                      recorded days in each week, once a week has at least three.
+                    </Trans>
+                  }
+                >
+                  <div className="sheet p-5">
+                    <ChartContainer config={chartConfig} className="aspect-auto h-72 w-full">
+                      <ComposedChart
+                        data={series}
+                        margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
+                      >
+                        <CartesianGrid
+                          vertical={false}
+                          stroke="var(--rule)"
+                          strokeDasharray="4 6"
+                        />
+                        <XAxis
+                          dataKey="date"
+                          tickLine={false}
+                          axisLine={false}
+                          minTickGap={48}
+                          tickMargin={8}
+                          tickFormatter={(value: string) => friendlyDate(i18n, value)}
+                        />
+                        <YAxis
+                          domain={[ticks[0] ?? "auto", ticks.at(-1) ?? "auto"]}
+                          ticks={ticks}
+                          interval={0}
+                          tickLine={false}
+                          axisLine={false}
+                          width={44}
+                          tickFormatter={tickText}
+                        />
+                        <ChartTooltip
+                          content={
+                            <ChartTooltipContent
+                              formatter={(value, name) => [
+                                `${tickText(Number(value))} ${unit}`,
+                                name === "trend" ? t`7-day trend` : t`Weight`,
+                              ]}
+                            />
+                          }
+                        />
+                        <Scatter
+                          dataKey="weight"
+                          fill="var(--color-weight)"
+                          fillOpacity={0.35}
+                          shape="circle"
+                          isAnimationActive={false}
+                        />
+                        <Line
+                          type="monotone"
+                          dataKey="trend"
+                          stroke="var(--color-trend)"
+                          strokeWidth={3}
+                          dot={false}
+                          connectNulls
+                          isAnimationActive={false}
+                        />
+                      </ComposedChart>
+                    </ChartContainer>
+                  </div>
+                </Section>
+              )}
 
               <Details summary={<Trans>All readings</Trans>}>
                 <div className="sheet min-w-0 px-2 pt-2 pb-1">
@@ -256,8 +273,7 @@ function BodyPage() {
                         .reverse()
                         .slice(0, 14)
                         .map((point) => {
-                          const source =
-                            daily.data?.find((row) => row.date === point.date)?.source ?? "";
+                          const source = rows.find((row) => row.date === point.date)?.source ?? "";
                           return (
                             <TableRow key={point.date}>
                               <TableCell className="num text-left text-ink-3">

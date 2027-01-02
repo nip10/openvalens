@@ -29,7 +29,7 @@ const checklists = (await getCollection("preventiveCare"))
       ["/us", "/england", "/portugal"].findIndex((end) => a.path.endsWith(end)) -
       ["/us", "/england", "/portugal"].findIndex((end) => b.path.endsWith(end)),
   );
-const cta = helpCta("preventive-care", undefined, signupUrl("preventive-care-index"));
+const cta = helpCta("preventive-care", undefined, signupUrl("preventive-care-index", "en"));
 ---
 
 <BaseLayout

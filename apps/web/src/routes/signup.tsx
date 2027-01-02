@@ -1,10 +1,11 @@
-import { useLingui } from "@lingui/react/macro";
+import { LOCALES } from "@openvalens/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import z from "zod";
 
 import SignUpForm from "@/components/sign-up-form";
 import { authClient } from "@/lib/auth-client";
+import { useAppLocale, useSuggestedLocale } from "@/lib/i18n";
 import { orpc } from "@/utils/orpc";
 import { isSocialProvider, signInOptionsQueryOptions } from "@/utils/sign-in-options";
 import { SIGN_UP_LINK_ERRORS, signUpOptionsQueryOptions } from "@/utils/sign-up";
@@ -16,6 +17,7 @@ import { SIGN_UP_LINK_ERRORS, signUpOptionsQueryOptions } from "@/utils/sign-up"
  */
 export const Route = createFileRoute("/signup")({
   validateSearch: z.object({
+    lang: z.enum(LOCALES).optional().catch(undefined),
     // A sign-up link reason, or (with `via`) a Google / Apple error code.
     error: z.string().max(64).optional().catch(undefined),
     via: z.string().max(16).optional().catch(undefined),
@@ -39,8 +41,9 @@ export const Route = createFileRoute("/signup")({
 });
 
 function SignUpPage() {
-  const { error, via } = Route.useSearch();
-  const { i18n } = useLingui();
+  const { error, via, lang } = Route.useSearch();
+  useSuggestedLocale(lang);
+  const { locale } = useAppLocale();
   const options = useQuery(signUpOptionsQueryOptions());
   // Issue #296 — "Continue with Google / Apple" when the server has them.
   const signInOptions = useQuery(signInOptionsQueryOptions());
@@ -52,7 +55,6 @@ function SignUpPage() {
   const linkError = !socialFlow
     ? (SIGN_UP_LINK_ERRORS.find((reason) => reason === error) ?? null)
     : null;
-  const locale = i18n.locale === "pt-PT" ? "pt-PT" : "en";
 
   return (
     <SignUpForm

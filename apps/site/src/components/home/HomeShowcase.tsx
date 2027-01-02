@@ -43,7 +43,7 @@ const SLIDE_COPY = {
   en: {
     headline: "All your health, in one place.",
     subline: (androidCount: string) =>
-      `Labs, sleep, meals, workouts & ${androidCount} wearables. Open source.`,
+      `Labs, sleep, meals, workouts & ${androidCount} wearables. OpenValens Cloud is hosted in the EU.`,
     scrollCue: "Scroll ↓",
     keepScrolling: "Keep scrolling ↓",
     slides: [
@@ -114,7 +114,7 @@ const SLIDE_COPY = {
   pt: {
     headline: "Toda a sua saúde, num só lugar.",
     subline: (androidCount: string) =>
-      `Análises, sono, refeições, treinos e ${androidCount} dispositivos. Código aberto.`,
+      `Análises, sono, refeições, treinos e ${androidCount} dispositivos. O OpenValens Cloud está alojado na UE.`,
     scrollCue: "Desça ↓",
     keepScrolling: "Continue ↓",
     slides: [
@@ -472,6 +472,9 @@ export function HomeShowcase(props: HomeShowcaseProps) {
           </a>
         </div>
 
+        <p className="home-trial-note home-reveal">
+          {locale === "pt" ? "30 dias grátis · Sem cartão" : "30 days free · No card needed"}
+        </p>
         <div className="home-mock-hero home-reveal">
           <TodayWidgetMock locale={locale} theme="light" />
         </div>

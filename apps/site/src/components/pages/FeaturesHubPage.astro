@@ -62,7 +62,7 @@ const STRINGS = locale === "pt" ? "src/i18n/pt-PT/features.ts" : "src/i18n/en/fe
         <h1 id="hub-title">{t.hubHeading}</h1>
         <p class="lede">{t.hubLede}</p>
         <div class="actions">
-          <a class="button primary" href={signupUrl("features")}>{t.trial}</a>
+          <a class="button primary" href={signupUrl("features", locale)}>{t.trial}</a>
           <a class="button secondary" href={demoUrl("features")}>{t.demo}</a>
         </div>
         <LastUpdated author />

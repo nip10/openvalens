@@ -5,6 +5,7 @@
  * server's own constants (`lib/mcpReference.ts`). A test fails when this page
  * and the catalog disagree.
  */
+import CloudTrial from "../../components/CloudTrial.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
@@ -64,6 +65,8 @@ const keyExpiry = MCP_LIMITS.keyExpiryDays
         For step-by-step setup in Claude, ChatGPT, Cursor or a local model, see
         <a href="/ai-apps">Connect an AI app</a>.
       </p>
+
+      <CloudTrial locale="en" section="ai-apps" />
 
       <h2 id="server">Server</h2>
       <div class="table-scroll">

@@ -4,6 +4,7 @@
  * structured Topics grid and Latest Articles grid.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import CloudTrial from "../CloudTrial.astro";
 import Breadcrumbs from "../Breadcrumbs.astro";
 import LastUpdated from "../LastUpdated.astro";
 import LearnList from "../LearnList.astro";
@@ -84,6 +85,7 @@ const trail = [{ name: t.section, path: learnPath(locale) }];
       <h2 id="latest">{t.latest}</h2>
       <LearnList articles={shown.slice(0, LATEST)} locale={locale} showCategory />
     </section>
+    <CloudTrial locale={locale} section="learn" />
   </main>
   <SiteFooter />
 </BaseLayout>

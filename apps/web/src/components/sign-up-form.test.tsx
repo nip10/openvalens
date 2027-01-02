@@ -29,7 +29,12 @@ describe("SignUpForm", () => {
       />,
     );
     expect(html).toInclude("Create your account");
+    expect(html).toInclude("Try OpenValens Cloud free for 30 days.");
+    expect(html).toInclude("No card needed.");
     expect(html).toInclude('type="email"');
+    expect(html).toInclude('aria-label="Language"');
+    expect(html).toInclude('lang="pt-PT"');
+    expect(html).toInclude('lang="en"');
     expect(html).toInclude('type="checkbox"');
     expect(html).toInclude('href="https://legal.test/terms"');
     expect(html).toInclude('href="https://legal.test/privacy"');

@@ -6,7 +6,7 @@ import { z } from "zod";
  * database: no tracking, no events, nothing leaves the instance.
  *
  * **Cohort.** Accounts created in the last `windowDays` days (`user.created_at`),
- * leaving out the placeholder account the baseline migration creates.
+ * excluding the migration placeholder and explicit analytics opt-outs.
  *
  * **Entry.** Something the person typed in (or saved through a connected AI
  * app), timed by when it was saved (`created_at`), not by the time it is
@@ -22,6 +22,11 @@ import { z } from "zod";
  * least 10 minutes ago, the 1-day figure at least a day ago, and the 7-day
  * and days 2–7 figures at least 7 days ago. "Days 2–7" is any entry saved
  * from 24 hours to 7 days after sign-up.
+ *
+ * **Activation.** A retained entry (including manual labs) or an imported
+ * sample/event attributable to the connection owner within [0,24h). Count
+ * accounts once. Return means a further deliberate entry in [24h,168h)
+ * among activated accounts with seven complete days of observation.
  *
  * **Small groups.** A figure whose denominator is below
  * {@link ONBOARDING_MIN_GROUP_SIZE} accounts is suppressed: its count and
@@ -40,6 +45,10 @@ export const ONBOARDING_FIGURE_IDS = [
   "first_entry_1d",
   "first_entry_7d",
   "active_days_2_7",
+  "first_lab_1d",
+  "first_import_1d",
+  "activated_1d",
+  "returned_days_2_7",
 ] as const;
 export type OnboardingFigureId = (typeof ONBOARDING_FIGURE_IDS)[number];
 

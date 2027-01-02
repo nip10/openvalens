@@ -16,7 +16,7 @@ export const features = {
     "The OpenValens dashboard with sleep, steps, heart rate and weight tiles over a 90-day weight chart",
   hubShotCaption: "The dashboard of a synthetic demo account, never a real person’s records.",
   hubNote:
-    "The same features on OpenValens Cloud and on your own server, in the web app and the iPhone and Android apps, unless a page says otherwise.",
+    "OpenValens Cloud keeps one record across the web, iPhone and Android. Each page explains any platform limits.",
   readMore: "Read more",
   canHeading: "What you can do",
   howHeading: "How it works",
@@ -27,7 +27,7 @@ export const features = {
   allFeatures: "All features",
   ctaHeading: "Try it with your own records",
   ctaText:
-    "Start a 30-day free trial with no card, or look around the demo account first. Self-hosting is free.",
+    "Try OpenValens Cloud free for 30 days. Hosted in the EU, with no card needed. The demo uses sample records.",
   trial: "Start free trial",
   demo: "Try the demo",
   englishOnly: "in English",

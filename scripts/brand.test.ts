@@ -75,6 +75,11 @@ describe("surfaces match docs/brand.md (#580)", () => {
     expect(oneLine(blocks[2]!).startsWith(brand.description)).toBe(true);
   });
 
+  test("the first README link opens Cloud registration", () => {
+    const first = /\[[^\]]+\]\(([^)]+)\)/.exec(read("README.md"));
+    expect(first?.[1]).toBe("https://app.openvalens.com/signup");
+  });
+
   test("Google Play short descriptions are the short description", () => {
     expect(oneLine(read("apps/native/store/play/en-US/short_description.txt"))).toBe(brand.short);
     expect(oneLine(read("apps/native/store/play/pt-PT/short_description.txt"))).toBe(brand.shortPt);

@@ -1,3 +1,5 @@
+import type { MobileHealthRecordInput } from "@openvalens/api/contracts/mobile-ingest";
+import type { PersonModule } from "@openvalens/api/presenters/modules";
 import { Platform } from "react-native";
 
 import { asyncStorageCursorStore, clearCursors } from "./cursor-store";
@@ -28,9 +30,23 @@ let inFlight: Promise<HealthSyncResult> | null = null;
  * One sync run. Foreground and background callers share a single in-flight
  * run so two runs never move the same cursor concurrently.
  */
-export function runHealthSync(options: DrainOptions): Promise<HealthSyncResult> {
+type SyncOptions = DrainOptions & {
+  selection?: readonly PersonModule[];
+  onBatch?: (
+    records: MobileHealthRecordInput[],
+    status: "applied" | "queued" | "duplicate",
+    rejected: number,
+    accepted: number,
+  ) => void;
+};
+
+export function runHealthSync(options: SyncOptions): Promise<HealthSyncResult> {
+  // A scoped foreground request must observe its own batches, never another
+  // run's result. Serialize behind an already running background task.
+  if (options.selection && inFlight) return inFlight.then(() => runHealthSync(options));
   inFlight ??= run(options)
     .then(async (result) => {
+      if (options.selection) return result;
       // #452: then the linked tracker feeds (mindful minutes, State of Mind),
       // in what is left of the run's window. Best effort; never fails the sync.
       await importTrackerFeeds({
@@ -46,7 +62,7 @@ export function runHealthSync(options: DrainOptions): Promise<HealthSyncResult> 
   return inFlight;
 }
 
-async function run(options: DrainOptions): Promise<HealthSyncResult> {
+async function run(options: SyncOptions): Promise<HealthSyncResult> {
   const startedAt = new Date();
   if (Platform.OS !== "android" && Platform.OS !== "ios")
     return { status: "skipped", reason: "unsupported_platform" };
@@ -66,7 +82,14 @@ async function run(options: DrainOptions): Promise<HealthSyncResult> {
 
   try {
     // Onboarding stage 1: hidden modules' data types are not read or sent.
-    const modules = await loadSyncModuleProfile();
+    const profile = await loadSyncModuleProfile();
+    const modules = options.selection
+      ? {
+          enabledModules: options.selection.filter(
+            (id) => !profile?.enabledModules || profile.enabledModules.includes(id),
+          ),
+        }
+      : profile;
     const deviceId = await getDeviceId();
     await ensureDeviceRegistered(deviceId);
     const summary = await drainHealthChanges(
@@ -78,7 +101,8 @@ async function run(options: DrainOptions): Promise<HealthSyncResult> {
         source: sourceForModules(ios ? healthKitSource : healthConnectSource, modules),
         cursors: asyncStorageCursorStore,
         send: async (batch) => {
-          await client.mobile.ingestBatch(batch);
+          const response = await client.mobile.ingestBatch(batch);
+          options.onBatch?.(batch.upserts, response.status, response.rejected, response.accepted);
         },
       },
       options,

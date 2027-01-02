@@ -20,7 +20,7 @@ export const features: FeaturesWords = {
   hubShotCaption:
     "O painel de controlo de uma conta de demonstração sintética, nunca os registos de uma pessoa real.",
   hubNote:
-    "As mesmas funcionalidades no OpenValens Cloud e no seu próprio servidor, na aplicação web e nas aplicações para iPhone e Android, salvo quando a página diz o contrário.",
+    "O OpenValens Cloud mantém um só registo na web, no iPhone e no Android. Cada página indica os limites de cada plataforma.",
   readMore: "Saber mais",
   canHeading: "O que pode fazer",
   howHeading: "Como funciona",
@@ -31,7 +31,7 @@ export const features: FeaturesWords = {
   allFeatures: "Todas as funcionalidades",
   ctaHeading: "Experimente com os seus próprios registos",
   ctaText:
-    "Comece um período experimental de 30 dias, sem cartão, ou explore primeiro a conta de demonstração. O alojamento próprio é gratuito.",
+    "Experimente o OpenValens Cloud grátis durante 30 dias. Alojado na UE, sem cartão. A demonstração usa dados fictícios.",
   trial: "Experimentar grátis",
   demo: "Experimentar a demonstração",
   englishOnly: "em inglês",

@@ -4,6 +4,7 @@
  * issue set, with the date its claims were checked, then the `/learn`
  * alternatives roundups (#626). Linked from the footer.
  */
+import CloudTrial from "../../components/CloudTrial.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import LastUpdated from "../../components/LastUpdated.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
@@ -36,10 +37,9 @@ const indexed = pages.filter((page) => !page.noindex);
       <p class="eyebrow">Compare</p>
       <h1>OpenValens compared</h1>
       <p class="lede">
-        OpenValens is an open-source health record you can use on OpenValens Cloud, hosted in
-        Germany, or host yourself. These pages compare it with the apps people use for their watch
-        data, food diaries and trackers: who should pick which, where the other app is better, and
-        how to move your data.
+        OpenValens Cloud keeps your health record in the EU. Compare it with the apps you use
+        for your watch, meals and daily habits. See where each app works best and how to move
+        your data.
       </p>
       <LastUpdated author />
       <p>
@@ -47,6 +47,8 @@ const indexed = pages.filter((page) => !page.noindex);
         checked it. We check them again every quarter; see our
         <a href="/editorial-policy#comparisons">editorial policy</a>.
       </p>
+
+      <CloudTrial locale="en" section="compare" />
 
       <ul class="compare-list">
         {

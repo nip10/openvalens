@@ -458,7 +458,7 @@ function familyFaqs(family: DirectDeviceFamily): Faq[] {
   }
   faqs.push({
     question: "Para onde vão os meus registos?",
-    answer: `Para o seu servidor OpenValens: o OpenValens Cloud ou um servidor gerido por si. O OpenValens não os envia para ${page.maker ?? "o fabricante"}.`,
+    answer: `Os seus registos ficam no OpenValens Cloud, na UE, salvo se escolher outro servidor. O OpenValens não os envia para ${page.maker ?? "o fabricante"}.`,
   });
   faqs.push({
     question: "O meu modelo é suportado?",
@@ -743,7 +743,7 @@ export const devices: DeviceText = {
     familiesList: "Famílias de dispositivos",
     intro: ({ android, ios }) => ({
       paragraphs: [
-        "A aplicação OpenValens comunica diretamente por Bluetooth com estes relógios, anéis, balanças e sensores. Nunca lhe pede a sua conta do fabricante do dispositivo, e os seus registos vão para o seu servidor OpenValens, não para o deles. O que sincroniza depende do dispositivo: passos, frequência cardíaca, sono, peso ou treinos. A aplicação mostra o que um dispositivo envia depois de o ligar.",
+        "A aplicação OpenValens comunica diretamente por Bluetooth com estes relógios, anéis, balanças e sensores. Nunca lhe pede a sua conta do fabricante do dispositivo, e guarda os seus registos no OpenValens Cloud, salvo se escolher outro servidor. O que sincroniza depende do dispositivo: passos, frequência cardíaca, sono, peso ou treinos. A aplicação mostra o que um dispositivo envia depois de o ligar.",
       ],
       iphone: `Todos os ${android} modelos suportados sincronizam com a aplicação para Android; ${ios} deles também sincronizam com a aplicação para iPhone. Os ciclocomputadores Garmin Edge usam Bluetooth Classic, que só a aplicação para Android tem, por isso no iPhone a aplicação só consegue verificar a ligação. Alguns relógios Huawei e Honor só conseguem concluir o emparelhamento no Android.`,
       pairing:

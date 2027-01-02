@@ -8,7 +8,7 @@ import {
   weightCheckin,
   weightEvent,
 } from "@openvalens/db/schema/body";
-import { and, asc, between, desc, eq } from "drizzle-orm";
+import { and, asc, between, desc, eq, sql } from "drizzle-orm";
 
 /**
  * Weigh-ins are private to their member (#509), like workouts: every weight
@@ -68,6 +68,47 @@ export async function listCanonicalDailyWeights(
     .where(and(eq(dailyWeight.organizationId, organizationId), eq(dailyWeight.userId, userId)))
     .orderBy(desc(dailyWeight.date), desc(dailyWeight.id))
     .limit(limit);
+}
+
+/**
+ * Today and Body show the last weight typed on a local day when that day
+ * has no canonical weight (#702). Quick log writes metric samples. Its
+ * repeat menu expires and mixes all kinds, so it cannot supply this history.
+ * Leave the canonical trend and nutrition inputs unchanged.
+ */
+export async function listDisplayWeights(
+  db: Database,
+  scope: { organizationId: string; userId: string },
+  timeZone: string,
+  limit: number,
+) {
+  const { organizationId, userId } = scope;
+  const result = await db.execute<{ date: string; weightKg: number; source: string }>(sql`
+    with manual as (
+      select to_char(m.sampled_at at time zone ${timeZone}, 'YYYY-MM-DD') as date,
+             m.numeric_value as kg, m.sampled_at, m.id
+      from metric_sample m
+      join metric_definition d on d.organization_id = m.organization_id
+        and d.id = m.metric_definition_id and d.code = 'weight'
+      where m.organization_id = ${organizationId} and m.user_id = ${userId}
+        and m.data_source_id is null and m.superseded_at is null
+        and m.metadata_json->>'ingestedByUserId' = ${userId}
+        and not (m.metadata_json ? 'aiApp')
+        and coalesce(m.unit, 'kg') = 'kg'
+        and m.numeric_value > 0 and m.numeric_value < 'Infinity'::real
+    ), candidates as (
+      (select date, weight_kg as kg, source, 0 as priority
+       from daily_weight
+       where organization_id = ${organizationId} and user_id = ${userId}
+       order by date desc limit ${limit})
+      union all
+      (select distinct on (date) date, kg, 'manual', 1
+       from manual order by date desc, sampled_at desc, id desc limit ${limit})
+    )
+    select distinct on (date) date, kg as "weightKg", source
+    from candidates order by date desc, priority limit ${limit}
+  `);
+  return result.rows;
 }
 
 /**

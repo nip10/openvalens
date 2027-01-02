@@ -6,7 +6,7 @@
 # 1. Signed in as the demo account: set the language, then every tab, drawer
 #    screen and sub-screen.
 # 2. Signed out: the sign-in screen and the server choice.
-# 3. A new Cloud account: the three first-run screens and a setup item.
+# 3. A new Cloud account: eligibility, task choice, Connect, sleep and Today.
 appId: com.openvalens.app
 name: Screenshot tour
 ---
@@ -88,9 +88,20 @@ name: Screenshot tour
 - runFlow: ../subflows/onboarding-continue.yaml
 - extendedWaitUntil:
     visible:
-      id: "first-log-weight"
+      id: "first-task-connect"
     timeout: 15000
-- takeScreenshot: ${PREFIX}-onboarding-2-first-log
+- takeScreenshot: ${PREFIX}-onboarding-2-tasks
+- tapOn:
+    id: "first-task-connect"
+- scrollUntilVisible:
+    element:
+      id: "connect-search"
+- takeScreenshot: ${PREFIX}-onboarding-3-connect
+- tapOn:
+    id: "onboarding-back"
+- scrollUntilVisible:
+    element:
+      id: "first-log-sleep"
 - tapOn:
     id: "first-log-sleep"
 - waitForAnimationToEnd:
@@ -100,29 +111,6 @@ name: Screenshot tour
 - runFlow: ../subflows/onboarding-continue.yaml
 - extendedWaitUntil:
     visible:
-      id: "connect-search"
-    timeout: 15000
-- takeScreenshot: ${PREFIX}-onboarding-4-connect
-- runFlow: ../subflows/onboarding-continue.yaml
-- extendedWaitUntil:
-    visible:
-      id: "tab-cockpit"
-    timeout: 20000
-- extendedWaitUntil:
-    visible:
-      id: "finish-setup"
+      id: "first-result"
     timeout: 20000
 - takeScreenshot: ${PREFIX}-onboarding-5-cockpit-new-account
-- tapOn:
-    id: "finish-setup-modules"
-- extendedWaitUntil:
-    visible:
-      id: "onboarding-module-sleep"
-    timeout: 15000
-- takeScreenshot: ${PREFIX}-onboarding-6-modules
-- tapOn:
-    id: "onboarding-back"
-- extendedWaitUntil:
-    visible:
-      id: "finish-setup"
-    timeout: 15000

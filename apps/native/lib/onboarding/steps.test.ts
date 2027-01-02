@@ -16,17 +16,16 @@ import {
   modulesAfterFocusChange,
   nextRoute,
   previousRoute,
-  shouldOpenFirstRun,
 } from "./steps";
 
 const empty: WellnessProfileSnapshot = { ...EMPTY_WELLNESS_PROFILE };
 const adult = { state: "recorded", value: "adult" } as const;
 
 describe("routes", () => {
-  test("three screens; the server checklist leads into screen 1", () => {
+  test("one first task, optional connect branch and admin prelude", () => {
     expect(nextRoute("server")).toBe("start");
     expect(nextRoute("start")).toBe("first_log");
-    expect(nextRoute("first_log")).toBe("connect");
+    expect(nextRoute("first_log")).toBeNull();
     expect(nextRoute("connect")).toBeNull();
     expect(previousRoute("connect")).toBe("first_log");
     expect(previousRoute("start")).toBeNull();
@@ -44,7 +43,7 @@ describe("routes", () => {
     expect(canSkip("start")).toBe(false);
     expect(canSkip("server")).toBe(false);
     expect(canSkip("first_log")).toBe(true);
-    expect(canSkip("connect")).toBe(true);
+    expect(canSkip("connect")).toBe(false);
   });
 });
 
@@ -67,34 +66,6 @@ describe("guard and entry", () => {
     expect(firstRunEntry({ ...empty, setupStatus: "in_progress", eligibility: adult })).toBe(
       "first_log",
     );
-  });
-});
-
-describe("opening by itself", () => {
-  test("a new account, once while Today stays open", () => {
-    expect(shouldOpenFirstRun(empty, {}, false)).toBe(true);
-    expect(shouldOpenFirstRun(empty, {}, true)).toBe(false);
-    expect(shouldOpenFirstRun(undefined, {}, false)).toBe(false);
-  });
-
-  test("part-way: only while the age check or consent is unanswered", () => {
-    const partway = { ...empty, setupStatus: "in_progress" as const };
-    expect(shouldOpenFirstRun(partway, {}, false)).toBe(true);
-    expect(shouldOpenFirstRun({ ...partway, eligibility: adult }, {}, false)).toBe(false);
-    expect(
-      shouldOpenFirstRun({ ...partway, eligibility: adult }, { consentNeeded: true }, false),
-    ).toBe(true);
-  });
-
-  test("existing members: a finished or dismissed first run never opens again", () => {
-    // `completed` includes everyone who finished the earlier 8-step flow.
-    expect(shouldOpenFirstRun({ ...empty, setupStatus: "completed" }, {}, false)).toBe(false);
-    expect(shouldOpenFirstRun({ ...empty, setupStatus: "skipped" }, {}, false)).toBe(false);
-    expect(
-      shouldOpenFirstRun({ ...empty, setupStatus: "completed" }, { consentNeeded: true }, false),
-    ).toBe(false);
-    // Modules chosen before setup was ever opened (the profile screen) count as set up.
-    expect(shouldOpenFirstRun({ ...empty, enabledModules: ["sleep"] }, {}, false)).toBe(false);
   });
 });
 
@@ -152,15 +123,24 @@ describe("connect: the phone's health app", () => {
   });
 
   test("the permission outcome handles nothing to ask, denial and no health app", () => {
+    expect(
+      healthPermissionOutcome(["sleep_session"], { available: true, grantedTypes: ["steps"] }),
+    ).toBe("denied");
+    expect(
+      healthPermissionOutcome(["sleep_session", "steps"], {
+        available: true,
+        grantedTypes: ["steps"],
+      }),
+    ).toBe("partial");
     expect(healthPermissionOutcome([], null)).toBe("nothing_to_ask");
-    expect(healthPermissionOutcome(["Steps"], null)).toBe("unavailable");
-    expect(healthPermissionOutcome(["Steps"], { available: false, grantedTypes: [] })).toBe(
+    expect(healthPermissionOutcome(["steps"], null)).toBe("unavailable");
+    expect(healthPermissionOutcome(["steps"], { available: false, grantedTypes: [] })).toBe(
       "unavailable",
     );
-    expect(healthPermissionOutcome(["Steps"], { available: true, grantedTypes: [] })).toBe(
+    expect(healthPermissionOutcome(["steps"], { available: true, grantedTypes: [] })).toBe(
       "denied",
     );
-    expect(healthPermissionOutcome(["Steps"], { available: true, grantedTypes: ["steps"] })).toBe(
+    expect(healthPermissionOutcome(["steps"], { available: true, grantedTypes: ["steps"] })).toBe(
       "granted",
     );
   });

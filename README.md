@@ -1,20 +1,20 @@
 # OpenValens
 
-**Labs, sleep, workouts, food and your watch, in one private health record. OpenValens is open source, hosted in the EU or on your own server.**
+**Labs, sleep, workouts, food and your watch, in one private health record. Use OpenValens Cloud on your phone and the web. Hosted in the EU.**
 
-OpenValens is an open-source (AGPL) private health record for labs, sleep, workouts, food and body measurements. Use OpenValens Cloud, hosted in the EU, or self-host it with Docker. The iPhone, Android and web apps share one record; the phone apps sync 310+ wearables over Bluetooth without the maker's cloud. AI apps connect over MCP, only if you turn it on.
-"Open" means open source; it never means your records are public. Every
-workspace is invite-only, and you can export all of it at any time.
+Connect a supported watch over Bluetooth or add a lab result and see it on your phone and the web. OpenValens Cloud handles backups and updates. You can export your data at any time. OpenValens is open source (AGPL), and you choose whether to connect AI apps.
 
-> **Status.** The current version is 1.5.3
-> ([Releases](https://github.com/nip10/openvalens/releases)). Self-hosting is
-> one supported install; [OpenValens Cloud](https://app.openvalens.com) is the
-> hosted service, with sign-up on the web. You can
-> [try the demo](https://app.openvalens.com/login?demo=true) without an
-> account: a read-only synthetic record, refreshed daily. The phone app is on the
-> [App Store](https://apps.apple.com/app/openvalens/id6829515766) and
-> [Google Play](https://play.google.com/store/apps/details?id=com.openvalens.app),
-> and connects to Cloud or to your own instance.
+**[Start your 30-day Cloud trial](https://app.openvalens.com/signup)** · No card needed · [Explore a sample record](https://app.openvalens.com/login?demo=true) · [Sign in](https://app.openvalens.com/login)
+
+After the trial, choose €7.99 a month or €69 a year, VAT included. If you
+don't subscribe, you can still read and export your records.
+
+[App Store](https://apps.apple.com/app/openvalens/id6829515766) ·
+[Google Play](https://play.google.com/store/apps/details?id=com.openvalens.app) ·
+[Supported devices](https://openvalens.com/devices) ·
+[Self-hosting guide](docs/self-hosting/README.md)
+
+The current version is 1.5.3 ([release notes](https://github.com/nip10/openvalens/releases)).
 
 ![The OpenValens dashboard: sleep, steps, heart rate and weight tiles over a 90-day weight chart](apps/site/public/screenshots/dashboard.webp)
 
@@ -103,14 +103,15 @@ Talk to a qualified healthcare professional about your health.
 
 ## Where your data goes
 
-Records live in your instance's Postgres database, which has no published
-port. There is no analytics or telemetry. The instance only talks to services
-you configure: Resend for sign-in codes, invitations and opt-in insight emails;
-Let's Encrypt for the HTTPS certificate; and, only if you turn them on, an AI
-provider, Open Food Facts barcode lookup, S3-compatible storage, Expo push and
-one OIDC provider ([integrations](docs/integrations.md)).
+[OpenValens Cloud](https://openvalens.com/privacy) stores your records in Germany.
+You can turn off usage analytics in Settings. The [analytics guide](docs/analytics.md)
+lists the events and explains how the site and app count them separately.
 
-## Quickstart (Docker Compose)
+## Self-hosting with Docker Compose
+
+If you run your own instance, records live in its Postgres database with no
+published port. Usage analytics is off by default. See the [integration
+settings](docs/integrations.md) for email, certificates and optional services.
 
 The one supported self-host install is the pinned Compose stack in `deploy/`,
 driven by `deploy/setup.sh`. You need a Linux host with Docker Engine, the

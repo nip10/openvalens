@@ -69,7 +69,7 @@ export default function TabLayout() {
         name="index"
         options={{
           tabBarButtonTestID: "tab-cockpit",
-          title: t`Cockpit`,
+          title: t`Today`,
           tabBarIcon: ({ color, size }) => <LayoutDashboard size={size - 2} color={color} />,
         }}
       />

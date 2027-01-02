@@ -21,12 +21,12 @@ export type HomeFigures = {
 export const home = {
   title: "OpenValens, your private health record",
   description:
-    "Labs, sleep, workouts, food and your watch, in one private health record. OpenValens is open source, hosted in the EU or on your own server.",
+    "Labs, sleep, workouts, food and your watch, in one private health record. Use OpenValens Cloud on your phone and the web. Hosted in the EU.",
   hero: {
     eyebrow: "Open-source health record",
     title: "Your whole health record, on your terms.",
     subtitle:
-      "Labs, sleep, workouts, food and your watch in one private record. Hosted in the EU, or on your own server.",
+      "Labs, sleep, workouts, food and your watch in one private record. OpenValens Cloud is hosted in the EU.",
     trial: "Start free trial",
     demo: "Try the demo",
     note: "30 days free, no card required.",
@@ -48,7 +48,7 @@ export const home = {
     title: "What makes OpenValens different from a closed health app?",
     /** What OpenValens is, in one paragraph (#583): the definition search and AI answers quote. */
     answer:
-      "OpenValens is an open-source (AGPL) private health record for labs, sleep, workouts, food and body measurements, for people who want their health data in one place they control. Use OpenValens Cloud, hosted in the EU, or self-host it with Docker. The iPhone and Android apps sync Garmin, Huawei, Amazfit and other watches over Bluetooth, without the maker’s cloud. AI apps such as Claude or ChatGPT can use it only if you connect them.",
+      "OpenValens is an open-source (AGPL) private health record for labs, sleep, workouts, food and body measurements, for people who want their health data in one place they control. OpenValens Cloud is hosted in the EU and includes backups and updates. The iPhone and Android apps sync Garmin, Huawei, Amazfit and other watches over Bluetooth, without the maker’s cloud. AI apps such as Claude or ChatGPT can use it only if you connect them.",
     /**
      * In the order of the icons in the component: code, watch, flask, speech
      * bubble. Each card ends on its footer (the note, then the link); the last
@@ -149,7 +149,7 @@ export const home = {
   pricing: {
     eyebrow: "Simple pricing",
     title: "How much does OpenValens cost?",
-    text: "One Cloud plan: €7.99/month or €69/year, once your 30-day trial ends. Self-hosting stays free.",
+    text: "Try OpenValens Cloud free for 30 days. Then choose €7.99/month or €69/year to keep adding records.",
     monthly: { amount: "€7.99", per: " / month" },
     yearly: { amount: "€69", per: " / year" },
     vat: "VAT included",
@@ -163,7 +163,7 @@ export const home = {
     button: "Start free trial",
     apps: {
       title: "The app for iPhone and Android",
-      text: "Sign in to Cloud or to your own server from the same app.",
+      text: "Create an OpenValens Cloud account or sign in from the app.",
       label: "Mobile apps",
       appStore: "Download on the App Store",
       googlePlay: "Get it on Google Play",

@@ -6,6 +6,7 @@ import { createDb, sql, type Database } from "@openvalens/db";
 import { RPCHandler } from "@orpc/server/fetch";
 
 import type { Context } from "../context";
+import type { DailyWeightLike } from "../presenters/body";
 import type { WeightTrendOutput } from "../contracts/weight-trend";
 import { appRouter } from "./index";
 
@@ -300,6 +301,23 @@ describe.skipIf(!url)("body.weightTrend over HTTP against disposable PostgreSQL"
     const otherWorkspace = await trend("2026-03-01", "2026-03-06", "user-b");
     expect(otherWorkspace.body.points.map((p) => [p.date, p.observedKg])).toEqual([
       ["2026-03-03", 72],
+    ]);
+  });
+
+  test("displayed weights respect weight access, workspace, time zone and row limit (#702)", async () => {
+    const input = { timeZone: "UTC", limit: 2 };
+    expect((await call("displayWeights", input, "user-r")).status).toBe(403);
+    expect((await call("displayWeights", input, "anonymous")).status).toBe(401);
+    for (const invalid of [
+      { userId: "user-b" },
+      { organizationId: "org-b" },
+      { limit: 91 },
+      { timeZone: "Unknown/Zone" },
+    ]) {
+      expect((await call("displayWeights", { ...input, ...invalid })).status).toBe(400);
+    }
+    expect((await call<DailyWeightLike[]>("displayWeights", input, "user-b")).body).toEqual([
+      { date: "2026-03-03", weightKg: 72, source: "auto" },
     ]);
   });
 

@@ -22,11 +22,7 @@ import {
   previousRoute,
 } from "@/lib/onboarding/steps";
 
-/**
- * Onboarding (#444) — one screen of the first run: before you start (age
- * check and health-data consent), the first log, connect. Later screens wait
- * for screen 1's answers; an unknown step opens screen 1.
- */
+/** Unanswered eligibility and consent take precedence over a requested task. */
 export default function OnboardingStepScreen() {
   const params = useLocalSearchParams<{ step?: string }>();
   const requested = isOnboardingRoute(params.step) ? params.step : "start";
@@ -77,8 +73,7 @@ export default function OnboardingStepScreen() {
   const nav: StepNav = {
     step,
     onDone: goNext,
-    // The last screen's main button already ends the first run.
-    onSkip: canSkip(step) && next ? goNext : undefined,
+    onSkip: canSkip(step) ? goNext : undefined,
     onBack: previous
       ? () => router.dismissTo({ pathname: "/onboarding/[step]", params: { step: previous } })
       : undefined,

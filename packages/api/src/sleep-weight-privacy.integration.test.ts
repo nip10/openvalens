@@ -437,6 +437,57 @@ describe.skipIf(!url)("sleep and weight are private per member (#509)", () => {
     expect(listed[0].possibleDuplicate).toBe(false);
   });
 
+  test("Today and Body show the member’s newer quick-log weight alongside their daily weight (#702)", async () => {
+    for (const [user, kg] of [
+      ["user-a", A_KG],
+      ["user-b", B_KG],
+    ] as const) {
+      expect(await call("body/displayWeights", { limit: 90, timeZone: "UTC" }, user)).toEqual([
+        { date: dateOf(1), weightKg: kg, source: "manual" },
+        { date: dateOf(2), weightKg: kg, source: "override" },
+      ]);
+    }
+  });
+
+  test("five newer drinks cannot push a weight out of Today (#702)", async () => {
+    await call("plainWater/updatePreferences", { enabled: true });
+    const first = { date: dateOf(1), weightKg: A_KG, source: "manual" };
+    for (let i = 0; i < 5; i++) {
+      await call("plainWater/add", {
+        quantity: 250 + i,
+        unit: "ml",
+        observedAt: at(1, 8 + i).toISOString(),
+        timeZone: "UTC",
+        clientMutationId: `weight-display-water-${i}`,
+      });
+      if (i < 3) continue;
+      const recent = await call("quickLog/recents", {});
+      expect(recent.entries.some((e: { kind: string }) => e.kind === "weight")).toBe(i === 3);
+      expect(await call("body/displayWeights", { limit: 1, timeZone: "UTC" })).toEqual([first]);
+    }
+  });
+
+  test("manual history survives day 31 and respects local dates and daily overrides (#702)", async () => {
+    for (const [daysAgo, hour, kg] of [
+      [31, 1, 73],
+      [31, 2, 74],
+      [2, 15, 75],
+    ] as const) {
+      await call("healthRecord/ingestMetricSample", {
+        metricCode: "weight",
+        observedAt: at(daysAgo, hour).toISOString(),
+        valueNumeric: kg,
+      });
+    }
+    const rows = await call("body/displayWeights", { timeZone: "America/New_York" });
+    expect(rows).toEqual([
+      { date: dateOf(1), weightKg: A_KG, source: "manual" },
+      { date: dateOf(2), weightKg: A_KG, source: "override" },
+      { date: dateOf(32), weightKg: 74, source: "manual" },
+    ]);
+    expect(await call("body/dailyWeights", { limit: 90 })).toHaveLength(1);
+  });
+
   test("body screen: check-ins, daily weights, latest weight, composition and history", async () => {
     for (const [user, view, own, other, ownFat, otherFat] of [
       ["user-a", "a", A_KG, B_KG, A_FAT, B_FAT],

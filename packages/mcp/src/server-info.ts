@@ -12,7 +12,7 @@ export const MCP_SERVER_TITLE = "OpenValens";
 
 /** The canonical one-liner from `docs/brand.md`; `scripts/brand.test.ts` keeps them identical. */
 export const MCP_SERVER_DESCRIPTION =
-  "Labs, sleep, workouts, food and your watch, in one private health record. OpenValens is open source, hosted in the EU or on your own server.";
+  "Labs, sleep, workouts, food and your watch, in one private health record. Use OpenValens Cloud on your phone and the web. Hosted in the EU.";
 
 export const MCP_SERVER_WEBSITE_URL = "https://openvalens.com";
 

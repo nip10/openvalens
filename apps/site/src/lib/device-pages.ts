@@ -798,7 +798,7 @@ export function familyFaqs(family: DirectDeviceFamily): Faq[] {
   }
   faqs.push({
     question: "Where do my records go?",
-    answer: `To your OpenValens server: OpenValens Cloud or a server you run. OpenValens doesn’t send them to ${page.makerAccount ?? "the maker"}.`,
+    answer: `Your records go to OpenValens Cloud in the EU unless you choose another server. OpenValens doesn’t send them to ${page.makerAccount ?? "the maker"}.`,
   });
   faqs.push({
     question: "Is my model supported?",

@@ -153,7 +153,7 @@ export const devices: DeviceText = {
     familiesList: "Device families",
     intro: ({ android, ios }) => ({
       paragraphs: [
-        "The OpenValens app talks to these watches, rings, scales and sensors directly over Bluetooth. It never asks for your account with the device’s maker, and your records go to your OpenValens server, not to theirs. What syncs depends on the device: steps, heart rate, sleep, weight or workouts. The app shows what a device sends once you connect it.",
+        "The OpenValens app talks to these watches, rings, scales and sensors directly over Bluetooth. It never asks for your account with the device’s maker, and saves your records to OpenValens Cloud unless you choose another server. What syncs depends on the device: steps, heart rate, sleep, weight or workouts. The app shows what a device sends once you connect it.",
       ],
       iphone: `All ${android} Supported models sync with the Android app; ${ios} of them also sync with the iPhone app. The Garmin Edge bike computers use Bluetooth Classic, which only the Android app has, so on iPhone the app can only check their connection. Some Huawei and Honor watches can finish pairing only on Android.`,
       pairing:

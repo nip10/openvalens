@@ -89,13 +89,13 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     slug: "garmin-connect",
     title: "Garmin Connect alternative: OpenValens vs Garmin Connect",
     description:
-      "Sync supported Garmin watches without a Garmin account and keep the data in Germany or on your own server. A sourced, dated comparison with Garmin Connect.",
+      "Sync supported Garmin watches without a Garmin account and keep the data on OpenValens Cloud in Germany. A sourced, dated comparison with Garmin Connect.",
     h1: "OpenValens vs Garmin Connect",
     shortName: "Garmin Connect",
     hubSummary:
       "Garmin's free app, with its training metrics and coaching, against Garmin data synced over Bluetooth into a record you control.",
     answer:
-      "Choose Garmin Connect if you want Garmin's training metrics, coaching plans, maps and every watch feature; the core app is free. Choose OpenValens if you want supported Garmin watches synced over Bluetooth without a Garmin account, with the data on OpenValens Cloud in Germany or on your own server, next to labs, food and other records.",
+      "Choose Garmin Connect if you want Garmin's training metrics, coaching plans, maps and every watch feature; the core app is free. Choose OpenValens if you want supported Garmin watches synced over Bluetooth without a Garmin account, with the data on OpenValens Cloud in Germany, next to labs, food and other records.",
     different: [
       "Supported Garmin watches sync straight over Bluetooth, with no Garmin account and no Garmin Connect app. Check your model in the [device list](/devices#garmin).",
       OPEN_SOURCE,
@@ -156,7 +156,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     hubSummary:
       "The Amazfit companion app against Amazfit and Mi Band data synced without it, into an open-source record.",
     answer:
-      "Choose Zepp for the full Amazfit experience: setup, firmware updates, watch faces, maps and Amazfit's own scores, free at its core. Choose OpenValens if you want supported Amazfit and older Mi Band models synced without the Zepp app, into an open-source record on Cloud in Germany or on your own server.",
+      "Choose Zepp for the full Amazfit experience: setup, firmware updates, watch faces, maps and Amazfit's own scores, free at its core. Choose OpenValens if you want supported Amazfit and older Mi Band models synced without the Zepp app, into an open-source record on OpenValens Cloud in Germany.",
     different: [
       "Supported Amazfit (Zepp OS) and older Amazfit and Mi Band models sync straight over Bluetooth, with no Zepp app. Some need a pairing key you fetch once from the maker's account. Check your model in the [device list](/devices#zepp_os).",
       "Apps for iPhone and Android. Gadgetbridge, the open-source Android app OpenValens's Bluetooth support builds on, has no iPhone app.",
@@ -217,7 +217,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     hubSummary:
       "Huawei's companion app and Health+ against Huawei and Honor data synced into an open-source record.",
     answer:
-      "Choose Huawei Health if you want every Huawei watch feature, guided workouts and Health+ content; the core app is free and keeps data on the phone unless you turn on cloud sync. Choose OpenValens if you want supported Huawei and Honor wearables synced without the Huawei Health app, into a record on Cloud in Germany or on your own server.",
+      "Choose Huawei Health if you want every Huawei watch feature, guided workouts and Health+ content; the core app is free and keeps data on the phone unless you turn on cloud sync. Choose OpenValens if you want supported Huawei and Honor wearables synced without the Huawei Health app, into a record on OpenValens Cloud in Germany.",
     different: [
       "Supported Huawei and Honor models sync straight over Bluetooth, with no HUAWEI ID. Some can finish pairing only on Android. Check your model in the [device list](/devices#huawei).",
       "The Android app is on Google Play, so you don't need Huawei AppGallery.",
@@ -394,7 +394,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     hubSummary:
       "The detailed nutrient tracker against a food diary inside an open-source health record.",
     answer:
-      "Choose Cronometer if detailed nutrition tracking is the goal: up to 95 nutrients against a curated database of over 1 million foods, with a free Basic tier. Choose OpenValens if you want your food diary next to lab results, sleep, workouts and wearables in one open-source record, hosted in the EU or on your own server.",
+      "Choose Cronometer if detailed nutrition tracking is the goal: up to 95 nutrients against a curated database of over 1 million foods, with a free Basic tier. Choose OpenValens if you want your food diary next to lab results, sleep, workouts and wearables in one record on OpenValens Cloud, hosted in the EU.",
     different: [
       "The food diary is part of your whole record, next to lab results, vitals, sleep, workouts and wearables.",
       "Hosted on OpenValens Cloud in Nuremberg, Germany, or on your own server.",
@@ -453,7 +453,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     hubSummary:
       "Correlations across health and everyday services against custom trackers in a wider health record.",
     answer:
-      "Choose Exist if you want automatic correlations between mood, habits, sleep, activity and non-health data such as productivity, music and weather. Choose OpenValens if you want custom trackers inside a wider open-source health record with labs, clinical records, food and direct wearable sync, on Cloud in Germany or self-hosted.",
+      "Choose Exist if you want automatic correlations between mood, habits, sleep, activity and non-health data such as productivity, music and weather. Choose OpenValens if you want custom trackers inside a wider open-source health record with labs, clinical records, food and direct wearable sync, on OpenValens Cloud in Germany.",
     different: [
       "Custom trackers (a number, a 1–5 scale, yes/no or a duration) sit next to labs, clinical records, food, sleep and workouts.",
       "Supported wearables sync straight over Bluetooth, without the maker's app or account.",
@@ -505,11 +505,11 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     slug: "bearable",
     title: "Bearable alternative: OpenValens vs Bearable",
     description:
-      "Custom trackers next to labs, food and wearable data in an open-source record, with a web app and self-hosting. A sourced, dated comparison with Bearable.",
+      "Custom trackers next to labs, food and wearable data on OpenValens Cloud, on your phone and the web. A sourced, dated comparison with Bearable.",
     h1: "OpenValens vs Bearable",
     shortName: "Bearable",
     hubSummary:
-      "Quick symptom and mood logging with correlations against custom trackers in a wider record you can self-host.",
+      "Quick symptom and mood logging with correlations against custom trackers in one record on OpenValens Cloud.",
     answer:
       "Choose Bearable for quick daily symptom, mood and energy logging with correlation reports, with a free tier for unlimited tracking. Choose OpenValens if you want custom trackers alongside labs, clinical records, food and wearable data in one open-source record with a web app, which you can also host yourself.",
     different: [

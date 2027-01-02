@@ -97,23 +97,28 @@ beyond identifiers.
 ## Onboarding totals
 
 **Administration › Configuration** (`/admin/settings`, instance administrators only)
-shows how new accounts get started (#444). Of the accounts created in the
-last 30, 90 or 365 days, it gives the share, with the count behind it, that:
+shows how new accounts get started. The cohort covers the last 30, 90 or
+365 days and excludes the migration placeholder and accounts with a saved
+analytics opt-out. The server computes totals on demand from existing
+records. It sends no events or health data to external analytics services.
 
-- saved a first entry within 10 minutes, 1 day and 7 days of creating the
-  account;
-- saved any entry on days 2–7 (from 24 hours to 7 days after sign-up).
+- **First entry** counts a manual save within 10 minutes, 1 day or 7 days.
+  Entries include metric samples and lab results saved by the member or a
+  connected AI app, water, meals, supplement intakes, manual sleep, workouts,
+  pain, manual cycle periods and private body measurements.
+- **Activation** counts each account once for a retained entry or an imported
+  metric sample or health event in the first 24 hours. Save time determines
+  inclusion, even when a lab draw or night of sleep was earlier. The page
+  also shows the fractions with a manual lab save and with an import. A device
+  connection, permission grant or queued batch alone contributes nothing.
+  Imports require a source tied to the account in the same workspace.
+- **Return after activation** counts a further entry from hour 24 up to
+  hour 168 among activated accounts with seven complete days of follow-up.
+  Automatic syncs never count toward return. The separate **Any entry on
+  days 2–7** figure includes people making their first entry late.
+- **Retention of records matters.** Deleted or superseded records no longer
+  count. Totals can change as a result.
 
-The server works these out when the page is opened, from timestamps already
-in the database: when each account was created and when each entry was saved.
-Nothing is tracked, no events are recorded, nothing is sent anywhere, and the
-optional analytics ([docs/analytics.md](../analytics.md)) is not involved.
-
-- **An entry** is something the person typed in, or saved through a connected
-  AI app: a metric without a data source (weight, blood pressure, …), water, a
-  food diary entry, a supplement intake, a manual sleep, a workout, pain, a
-  manual cycle period or a private body measurement. Phone, watch and wearable
-  data never counts. A deleted entry no longer counts.
 - **Each figure counts only the accounts old enough for it.** The 10-minute
   figure leaves out accounts created less than 10 minutes ago, the 1-day figure
   those under a day old, and the 7-day and days 2–7 figures those under 7 days

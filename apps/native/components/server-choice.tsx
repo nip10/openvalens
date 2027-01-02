@@ -23,7 +23,6 @@ import {
 } from "@/lib/server/server-link";
 import { probeServer, type ServerProblem } from "@/lib/server/server-meta";
 import { allowsLocalHttp } from "@/lib/server/server-url";
-import { switchServer } from "@/lib/server/switch-server";
 
 export type ProblemCopy = { title: string; description: string };
 
@@ -67,23 +66,25 @@ export function useServerProblemCopy(): (problem: ServerProblem, url: string) =>
 }
 
 /**
- * Issue #295 — first launch, before sign-in: OpenValens Cloud in one tap, or,
- * behind "Use my own server", the address of a server the person (or their
- * organization) runs. A typed address is checked against the server before it
- * is saved.
+ * Offer Cloud registration and sign-in separately. A typed server address is
+ * checked before it is saved and always opens sign-in.
  *
  * #444 — a server link (`openvalens://server?url=…`, the web's "Get the phone
  * app" QR code) only fills in the address and says where it came from: the
  * person still checks it and taps Connect.
  */
-export function ServerChoice() {
+export function ServerChoice({
+  onChoose,
+}: {
+  onChoose: (url: string, destination: "sign-up" | "sign-in") => Promise<void>;
+}) {
   const { t } = useLingui();
   const problemCopy = useServerProblemCopy();
   // A link's address, carried over when the person left another server for it.
   const [linked, setLinked] = useState<string | null>(linkedServer);
   const [address, setAddress] = useState(linked ?? "");
   const [error, setError] = useState<ProblemCopy | null>(null);
-  const [busy, setBusy] = useState<"cloud" | "own" | null>(null);
+  const [busy, setBusy] = useState<"sign-up" | "sign-in" | "own" | null>(null);
   const [showOwn, setShowOwn] = useState(linked !== null);
   const inFlight = useRef(false);
   const cloudHost = serverLabel(CLOUD_SERVER_URL);
@@ -103,7 +104,7 @@ export function ServerChoice() {
     },
   };
 
-  const run = async (kind: "cloud" | "own", task: () => Promise<void>) => {
+  const run = async (kind: NonNullable<typeof busy>, task: () => Promise<void>) => {
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(kind);
@@ -142,7 +143,8 @@ export function ServerChoice() {
     return () => subscription.remove();
   }, []);
 
-  const chooseCloud = () => run("cloud", () => switchServer(CLOUD_SERVER_URL));
+  const chooseCloud = (destination: "sign-up" | "sign-in") =>
+    run(destination, () => onChoose(CLOUD_SERVER_URL, destination));
 
   const connect = () =>
     run("own", async () => {
@@ -156,8 +158,15 @@ export function ServerChoice() {
         setError(problemCopy(check.problem, normalized.url));
         return;
       }
-      await switchServer(normalized.url);
+      await onChoose(normalized.url, "sign-in");
     });
+
+  const problem = error && (
+    <View accessibilityLiveRegion="polite" accessibilityRole="alert" className="gap-1">
+      <Text className="font-sans text-sm font-semibold text-danger">{error.title}</Text>
+      <Text className="font-sans text-sm text-ink-2">{error.description}</Text>
+    </View>
+  );
 
   return (
     <Container isScrollable={false}>
@@ -178,7 +187,7 @@ export function ServerChoice() {
               OpenValens
             </Text>
             <Text className="text-center font-sans text-base text-ink-3">
-              <Trans>Where is your account?</Trans>
+              <Trans>Your health record on phone and web</Trans>
             </Text>
           </View>
 
@@ -190,35 +199,57 @@ export function ServerChoice() {
                   <Trans>OpenValens Cloud</Trans>
                 </Text>
                 <Text className="font-sans text-sm text-ink-3">
-                  <Trans>Hosted for you at {cloudHost}.</Trans>
+                  <Trans>
+                    Keep labs, sleep and workouts together. Hosted in the EU at {cloudHost}.
+                  </Trans>
                 </Text>
               </View>
             </View>
             <Button
-              onPress={() => void chooseCloud()}
+              testID="cloud-sign-up"
+              onPress={() => void chooseCloud("sign-up")}
               isDisabled={busy !== null}
-              accessibilityLabel={t`Use OpenValens Cloud`}
+              accessibilityLabel={t`Create a Cloud account`}
             >
-              {busy === "cloud" ? (
+              {busy === "sign-up" ? (
                 <Spinner size="sm" />
               ) : (
                 <Button.Label>
-                  <Trans>Use OpenValens Cloud</Trans>
+                  <Trans>Create a Cloud account</Trans>
                 </Button.Label>
               )}
             </Button>
+            <Button
+              variant="outline"
+              testID="cloud-sign-in"
+              onPress={() => void chooseCloud("sign-in")}
+              isDisabled={busy !== null}
+              accessibilityLabel={t`Sign in`}
+            >
+              {busy === "sign-in" ? (
+                <Spinner size="sm" />
+              ) : (
+                <Button.Label>
+                  <Trans>Sign in</Trans>
+                </Button.Label>
+              )}
+            </Button>
+            {!showOwn && problem}
           </Sheet>
 
           {showOwn ? null : (
             <Button
               variant="ghost"
-              onPress={() => setShowOwn(true)}
+              onPress={() => {
+                setError(null);
+                setShowOwn(true);
+              }}
               isDisabled={busy !== null}
               className="min-h-11 self-center"
               testID="own-server-toggle"
             >
               <Button.Label>
-                <Trans>Use my own server</Trans>
+                <Trans>Use another server</Trans>
               </Button.Label>
             </Button>
           )}
@@ -271,12 +302,7 @@ export function ServerChoice() {
                   accessibilityLabel={t`Server address`}
                 />
               </TextField>
-              {error ? (
-                <View accessibilityLiveRegion="polite" accessibilityRole="alert" className="gap-1">
-                  <Text className="font-sans text-sm font-semibold text-danger">{error.title}</Text>
-                  <Text className="font-sans text-sm text-ink-2">{error.description}</Text>
-                </View>
-              ) : null}
+              {problem}
               <Button variant="outline" onPress={() => void connect()} isDisabled={busy !== null}>
                 {busy === "own" ? (
                   <Spinner size="sm" />

@@ -4,7 +4,14 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createDb, sql } from "@openvalens/db";
 import { member, organization, user } from "@openvalens/db/schema/auth";
 import { cyclePeriod } from "@openvalens/db/schema/cycle";
-import { healthEvent, metricDefinition, metricSample } from "@openvalens/db/schema/health-record";
+import { providerConnection } from "@openvalens/db/schema/ingestion";
+import { analyticsConsent } from "@openvalens/db/schema/analytics";
+import {
+  dataSource,
+  healthEvent,
+  metricDefinition,
+  metricSample,
+} from "@openvalens/db/schema/health-record";
 import { plainWaterEntry } from "@openvalens/db/schema/nutrition";
 import { painEntry } from "@openvalens/db/schema/pain";
 import { workout } from "@openvalens/db/schema/plans";
@@ -61,6 +68,7 @@ describe.skipIf(!url)("onboarding totals against disposable PostgreSQL (#444)", 
     a9: before(now, 5 * MINUTE),
     // Outside the 30-day window.
     a0: before(now, 40 * DAY),
+    optedOut: before(now, 8 * DAY),
     // The small cohort, four accounts.
     s1: before(earlier, 20 * DAY),
     s2: before(earlier, 20 * DAY),
@@ -156,6 +164,7 @@ describe.skipIf(!url)("onboarding totals against disposable PostgreSQL (#444)", 
         createdAt,
       })),
     );
+    await db.insert(analyticsConsent).values({ userId: "optedOut", enabled: false });
     await db.insert(member).values(
       accounts.map(([id]) => ({
         id: `member-${id}`,
@@ -170,7 +179,50 @@ describe.skipIf(!url)("onboarding totals against disposable PostgreSQL (#444)", 
       .returning({ id: metricDefinition.id });
     weightId = definition!.id;
 
+    const [lab] = await db
+      .insert(metricDefinition)
+      .values({
+        organizationId: ORG,
+        code: "blood_marker_glucose",
+        displayName: "Glucose",
+      })
+      .returning();
+    const source = async (id: Account) => {
+      const [pc] = await db
+        .insert(providerConnection)
+        .values({
+          userId: id,
+          organizationId: ORG,
+          provider: "health_connect",
+          externalUserId: id,
+        })
+        .returning();
+      const [ds] = await db
+        .insert(dataSource)
+        .values({
+          organizationId: ORG,
+          providerConnectionId: pc!.id,
+          sourceType: "device",
+          sourceKey: id,
+        })
+        .returning();
+      return ds!.id;
+    };
+    const a1Source = await source("a1");
+    const a3Source = await source("a3");
+    const a4Source = await source("a4");
+    const a5Source = await source("a5");
     await db.insert(metricSample).values([
+      // A manual lab and an imported sample for the same person as a weight.
+      weight("a1", after(signUp.a1, HOUR), { metricDefinitionId: lab!.id }),
+      weight(null, after(signUp.a1, HOUR), { dataSourceId: a1Source }),
+      // Automatic data on day 2 cannot qualify as a return.
+      weight(null, after(signUp.a4, HOUR), { dataSourceId: a4Source }),
+      weight(null, after(signUp.a4, DAY), { dataSourceId: a4Source }),
+      // The exact 24h boundary and superseded imports are excluded.
+      weight(null, after(signUp.a5, DAY), { dataSourceId: a5Source }),
+      weight(null, after(signUp.a5, HOUR), { dataSourceId: a5Source, supersededAt: now }),
+      weight("optedOut", after(signUp.optedOut, MINUTE)),
       // a1: a weight 5 minutes in.
       weight("a1", after(signUp.a1, 5 * MINUTE)),
       // a5: an unstamped reading (not typed in by anyone) and a superseded one.
@@ -195,6 +247,7 @@ describe.skipIf(!url)("onboarding totals against disposable PostgreSQL (#444)", 
       water("a8", after(signUp.a8, 5 * MINUTE)),
     ]);
     await db.insert(healthEvent).values([
+      { ...sleep("a3", after(signUp.a3, HOUR), "imported"), dataSourceId: a3Source },
       // a3: last night's sleep, saved on day 4.
       sleep("a3", after(signUp.a3, 3 * DAY), "manual"),
       // a5: a sleep session that was not typed in.
@@ -254,6 +307,10 @@ describe.skipIf(!url)("onboarding totals against disposable PostgreSQL (#444)", 
       { id: "first_entry_7d", eligible: 6, reached: 4, share: 0.667, suppressed: false },
       // a1 (water), a3 (sleep) and a6 (period) came back on days 2–7.
       { id: "active_days_2_7", eligible: 6, reached: 3, share: 0.5, suppressed: false },
+      { id: "first_lab_1d", eligible: 7, reached: 1, share: 0.143, suppressed: false },
+      { id: "first_import_1d", eligible: 7, reached: 3, share: 0.429, suppressed: false },
+      { id: "activated_1d", eligible: 7, reached: 6, share: 0.857, suppressed: false },
+      { id: "returned_days_2_7", eligible: 5, reached: 3, share: 0.6, suppressed: false },
     ]);
   });
 
@@ -261,7 +318,12 @@ describe.skipIf(!url)("onboarding totals against disposable PostgreSQL (#444)", 
     const totals = await readOnboardingTotals(db, 30, earlier);
     expect(totals.signUps).toBe(4);
     for (const row of totals.figures) {
-      expect(row).toMatchObject({ eligible: 4, reached: null, share: null, suppressed: true });
+      expect(row).toMatchObject({
+        eligible: row.id === "returned_days_2_7" ? 2 : 4,
+        reached: null,
+        share: null,
+        suppressed: true,
+      });
     }
   });
 

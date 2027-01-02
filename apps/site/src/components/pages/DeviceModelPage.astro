@@ -13,6 +13,7 @@
  * The build fails when a generated page has no facts of its own.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import CloudTrial from "../CloudTrial.astro";
 import Breadcrumbs from "../Breadcrumbs.astro";
 import PlatformCards from "../PlatformCards.astro";
 import SiteFooter from "../SiteFooter.astro";
@@ -137,6 +138,8 @@ const platformLine = (platform: "ios" | "android") => {
         <li>{page.models.length > 1 ? t.ui.untriedMany : t.ui.untried}</li>
       </ul>
     </section>
+
+    <CloudTrial locale={locale} section="devices" />
 
     {
       group && (

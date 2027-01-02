@@ -3,7 +3,7 @@
   "server": {
     "name": "openvalens",
     "title": "OpenValens",
-    "description": "Labs, sleep, workouts, food and your watch, in one private health record. OpenValens is open source, hosted in the EU or on your own server.",
+    "description": "Labs, sleep, workouts, food and your watch, in one private health record. Use OpenValens Cloud on your phone and the web. Hosted in the EU.",
     "websiteUrl": "https://openvalens.com",
     "endpoint": "/api/mcp",
     "restEndpoint": "/api/v1/tools/<name>"
