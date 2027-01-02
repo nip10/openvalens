@@ -47,7 +47,11 @@ mock.module("react-native", () => ({
 mock.module("@/lib/auth-client", () => ({
   authClient: { useSession: () => ({ data: session }) },
 }));
+const family = { key: () => ["synthetic"] };
+const setReceipt = mock((_key: unknown, _value: unknown) => {});
 mock.module("@/utils/orpc", () => ({
+  orpc: { quickLog: family, healthRecord: family, body: family, labs: family },
+  queryClient: { invalidateQueries: async () => {}, setQueryData: setReceipt },
   client: { healthRecord: { ingestMetricSample: () => sendMetric() } },
 }));
 
@@ -156,7 +160,13 @@ describe("server-leave safety", () => {
     pushOutbox({
       scope: "member-a:org-a",
       dedupeHash: "metric-1",
-      payload: {} as never,
+      payload: {
+        metricCode: "weight",
+        valueNumeric: 70,
+        observedAt: "2027-01-02T10:00:00Z",
+        expectedScope: "member-a:org-a",
+        dedupeHash: "metric-1",
+      },
       savedAt: 1,
       lastError: null,
     });
@@ -164,8 +174,13 @@ describe("server-leave safety", () => {
     expect(isMetricOutboxBusy()).toBe(true);
     expect(countServerLeaveData()).toEqual({ records: 1, drafts: 0 });
     expect(await readServerLeaveSafety()).toEqual({ kind: "busy" });
+    expect(setReceipt).not.toHaveBeenCalled();
     finishSend({ id: 1 });
     await draining;
+    expect(setReceipt).toHaveBeenCalledWith(["setup-save-status", "member-a:org-a", "metric-1"], {
+      kind: "weight",
+      id: 1,
+    });
     expect(countServerLeaveData()).toEqual({ records: 0, drafts: 0 });
     expect(isMetricOutboxBusy()).toBe(false);
     sendMetric = async () => undefined;
