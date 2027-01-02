@@ -7,6 +7,7 @@
  * page its model is on: its own, or a popular model's page it is a variant on (#628).
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import HardwareEvidence from "../HardwareEvidence.astro";
 import CloudTrial from "../CloudTrial.astro";
 import Breadcrumbs from "../Breadcrumbs.astro";
 import PlatformCards from "../PlatformCards.astro";
@@ -14,7 +15,8 @@ import SiteFooter from "../SiteFooter.astro";
 import SiteHeader from "../SiteHeader.astro";
 import { devices as en } from "../../i18n/en/devices";
 import { devices as pt } from "../../i18n/pt-PT/devices";
-import { formatDate } from "../../i18n";
+import { formatDate, localHref } from "../../i18n";
+import { REVIEWED_CHECKS } from "../../lib/device-evidence";
 import { deviceCatalogDate } from "../../lib/devices";
 import {
   DEVICE_PAGE_FILES,
@@ -48,6 +50,12 @@ const explanations = t.platformExplanations(models);
 const { keep, lose } = t.keepAndLose(family);
 const faqs = t.familyFaqs(family);
 const gadgetbridgePages = t.gadgetbridgeFamilyPages(family);
+const reviewed = REVIEWED_CHECKS.some((check) => models.some((model) => model.modelId === check.modelId));
+const verdict = !reviewed
+  ? locale === "pt" ? "O suporte baseia-se no código. Ainda não há testes revistos em equipamento real." : "Support is based on the app’s code. No reviewed hardware tests yet."
+  : locale === "pt"
+  ? "Antes de experimentar, confirme o suporte e os testes para o seu modelo e telemóvel."
+  : "Before starting a trial, check support and hardware tests for your model and phone.";
 const updated = devicePageLastmod(pageSourceFile(Astro.routePattern), [
   `apps/site/${COMPONENT}`,
   `apps/site/${STRINGS_FILE}`,
@@ -80,10 +88,11 @@ const trail = [
   <main id="top" class="wrap legal devices device-page">
     <Breadcrumbs trail={trail} />
     <div class="prose">
-      <p class="eyebrow">{label}</p>
       <h1>{heading}</h1>
       <p class="lede">{t.familyAnswer(family)}</p>
     </div>
+
+    <CloudTrial locale={locale} section="devices" verdict={verdict} checkModels />
 
     <section aria-labelledby="what-syncs">
       <h2 id="what-syncs">{t.ui.whatSyncs}</h2>
@@ -117,8 +126,6 @@ const trail = [
         )
       }
     </section>
-
-    <CloudTrial locale={locale} section="devices" />
 
     <section aria-labelledby="setup">
       <h2 id="setup">{t.ui.setUp}</h2>
@@ -163,7 +170,13 @@ const trail = [
 
     <section aria-labelledby="models">
       <h2 id="models">{t.ui.modelsHeading(models.length)}</h2>
-      <div class="table-scroll">
+      <p class="section-note">
+        {t.ui.legend}{" "}
+        <a href={localHref("/devices#verification", locale)}>
+          {locale === "pt" ? "Como testar e comunicar o resultado" : "How to test and share a result"}
+        </a>
+      </p>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="models">
         <table class="model-table">
           <thead>
             <tr>
@@ -190,12 +203,14 @@ const trail = [
                       {t.list.statusLabels[model.support.status]}
                     </span>
                   </td>
-                  <td data-platform="ios" data-level={model.platforms.ios.level}>
-                    {t.platformCell(model.platforms.ios)}
-                  </td>
-                  <td data-platform="android" data-level={model.platforms.android.level}>
-                    {t.platformCell(model.platforms.android)}
-                  </td>
+                  {(["ios", "android"] as const).map((platform) => (
+                    <td data-platform={platform} data-level={model.platforms[platform].level}>
+                      {t.platformCell(model.platforms[platform])}
+                      {model.platforms[platform].level === "sync" && (
+                        <HardwareEvidence models={[model]} platform={platform} locale={locale} />
+                      )}
+                    </td>
+                  ))}
                   <td>{t.modelRowNote(model)}</td>
                 </tr>
               ))
@@ -203,7 +218,6 @@ const trail = [
           </tbody>
         </table>
       </div>
-      <p class="section-note">{t.ui.legend}</p>
     </section>
 
     <section aria-labelledby="questions">

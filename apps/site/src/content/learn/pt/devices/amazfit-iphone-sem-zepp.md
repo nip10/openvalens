@@ -63,8 +63,7 @@ Bluetooth LE, que os dois telemóveis disponibilizam às aplicações.
 | Frequência cardíaca                                                                | Mostradores e definições                |
 | Sono (estimado a partir dos minutos de atividade nos modelos Zepp OS mais antigos) | Notificações e atualizações de firmware |
 
-Os registos vão para o seu servidor OpenValens,
-[o OpenValens Cloud](/pt#pricing) ou um servidor que gere, e não para a
+Os registos vão para [o OpenValens Cloud](/pt#pricing) ou um servidor que gere, e não para a
 Zepp.
 
 ## Obter a chave de emparelhamento uma vez

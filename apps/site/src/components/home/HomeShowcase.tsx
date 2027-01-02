@@ -23,6 +23,7 @@ export interface HomeShowcaseProps {
   locale: Locale;
   androidCount: string;
   iphoneCount: string;
+  offer: { trial: string; prices: string; end: string };
   monthlyAmount: string;
   monthlyPer: string;
   yearlyAmount: string;
@@ -473,7 +474,7 @@ export function HomeShowcase(props: HomeShowcaseProps) {
         </div>
 
         <p className="home-trial-note home-reveal">
-          {locale === "pt" ? "30 dias grátis · Sem cartão" : "30 days free · No card needed"}
+          {props.offer.trial} <a href="#pricing">{props.offer.prices}</a> {props.offer.end}
         </p>
         <div className="home-mock-hero home-reveal">
           <TodayWidgetMock locale={locale} theme="light" />

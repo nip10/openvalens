@@ -121,6 +121,6 @@ O que faz em dezembro de 2026, segundo o código:
   social. Se é isso que mais conta, o Endurain ou o FitTrackee servem melhor.
 
 O alojamento próprio é gratuito. Se preferir não gerir um servidor, o
-OpenValens Cloud corre o mesmo código na UE por €7,99/mês ou €69/ano, depois
+OpenValens Cloud corre o mesmo código na UE por {{cloud-price}}, depois
 de um período experimental de 30 dias. Para o lado do telemóvel, veja
 [aplicações de saúde de código aberto](/pt/learn/data/aplicacoes-de-saude-codigo-aberto).

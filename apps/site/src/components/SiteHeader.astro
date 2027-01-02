@@ -22,28 +22,54 @@ const ui = UI[locale];
   <a class="brand" href={routeInLocale("/", locale)}
     ><img src="/favicon.svg" alt="" width="32" height="32" /><span>OpenValens</span></a
   >
-  <nav aria-label={ui.siteNav}>
-    {
-      links.map((link) => (
-        <a
-          href={link.href}
-          aria-current={link.current ? "page" : undefined}
-          hreflang={link.englishOnly ? "en" : undefined}
-        >
-          {link.label}
-        </a>
-      ))
-    }
-  </nav>
-  <div class="header-actions">
-    <a
-      class="lang-switch"
-      href={switchHref}
-      hreflang={LOCALES[other].hreflang}
-      lang={LOCALES[other].hreflang}
-      title={ui.switchTitle}>{ui.switchLabel}</a
-    >
-    <a class="sign-in" href={signInUrl("header")}>{ui.signIn}</a>
-    <a class="button primary header-trial" href={signupUrl("header", locale)}>{ui.trial}</a>
+  <a class="button primary header-trial" href={signupUrl("header", locale)}>{ui.trial}</a>
+  <button type="button" class="menu-toggle" hidden aria-controls="header-links" aria-expanded="false">
+    Menu
+  </button>
+  <div id="header-links">
+    <nav aria-label={ui.siteNav}>
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            aria-current={link.current ? "page" : undefined}
+            hreflang={link.englishOnly ? "en" : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="header-actions">
+      <a
+        class="lang-switch"
+        href={switchHref}
+        hreflang={LOCALES[other].hreflang}
+        lang={LOCALES[other].hreflang}
+        title={ui.switchTitle}>{ui.switchLabel}</a
+      >
+      <a class="sign-in" href={signInUrl("header")}>{ui.signIn}</a>
+      <a class="menu-hosting" href={routeInLocale("/self-hosting", locale)}>
+        {locale === "pt" ? "Alojamento próprio" : "Self-hosting"}
+      </a>
+    </div>
   </div>
 </header>
+
+<script>
+  // Without JS the links stay visible. The menu takes up space in the page
+  // so a keyboard user can always reach the content beneath it.
+  const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
+  if (toggle) {
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => {
+      toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+    });
+    toggle.closest("header")?.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.focus();
+      }
+    });
+  }
+</script>

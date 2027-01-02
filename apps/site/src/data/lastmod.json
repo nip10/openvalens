@@ -2,7 +2,7 @@
   "files": {
     "apps/site/src/components/CloudTrial.astro": {
       "date": "2027-01-02",
-      "sha256": "88ee191ed4327e728f1b7c6d469b13160a1b2066928c9b34b2022fcb476759ad"
+      "sha256": "9e91a55c488eba4b6c3b576943f9d79da9a1b7fe0e6bc407358b8453a6c36e2b"
     },
     "apps/site/src/components/FeatureCards.astro": {
       "date": "2026-12-19",
@@ -30,7 +30,7 @@
     },
     "apps/site/src/components/home/HomeShowcase.tsx": {
       "date": "2027-01-02",
-      "sha256": "89013e2421492f280bb0bf2270b439237d4a1d267a4f40b7c7daf7f48e1f779f"
+      "sha256": "8d2a4cf5d31386336dba6a4966256d2454c124eaa1f067a92e48a70055451495"
     },
     "apps/site/src/components/pages/ArticlePage.astro": {
       "date": "2026-12-11",
@@ -38,19 +38,19 @@
     },
     "apps/site/src/components/pages/CalculatorPage.astro": {
       "date": "2027-01-02",
-      "sha256": "66e6c4f7b97127b6482424181a502f1c0903770ace2519af924fd8905284dd89"
+      "sha256": "f4799b2dbcdb86307b39b45fb420f450401a52ebe54dba8e5a62551fef6db3e0"
     },
     "apps/site/src/components/pages/DeviceHubPage.astro": {
       "date": "2027-01-02",
-      "sha256": "824bfc34fd9f9fcbbc1de94baf4564e566cb70d4a395160fbb78591e1a8e7dca"
+      "sha256": "a2eefeaf82aafa1a834cd51323c90702986fcac7788aa2ece4442b20b210e9b7"
     },
     "apps/site/src/components/pages/DeviceModelPage.astro": {
       "date": "2027-01-02",
-      "sha256": "c161751c39dc6f77325b14e9ae4280a6f73df470ee6d5bd0971b1866be9de9ca"
+      "sha256": "3ba08e47e0b3b0e71961fbe73218286393b4827410d0519aee58b04606e69335"
     },
     "apps/site/src/components/pages/DevicesPage.astro": {
       "date": "2027-01-02",
-      "sha256": "7151599916da0b51fd3d349335feee90779326d7850d25f42a383c8290919e5e"
+      "sha256": "e6fb479a8d76c3786ef50884fae803d2d02d9d4f74932bff5ae6a32c40743e1d"
     },
     "apps/site/src/components/pages/FeaturePage.astro": {
       "date": "2027-01-02",
@@ -62,11 +62,11 @@
     },
     "apps/site/src/components/pages/HomePage.astro": {
       "date": "2027-01-02",
-      "sha256": "578652c6a2ef6a92eaeb7ed84a5060ba18768ab301e880f82e27d16eef2bae39"
+      "sha256": "0251c3a1796b7dcd6e1acb940785c90c7be043dedf3ccfa121a06192b853c336"
     },
     "apps/site/src/components/pages/LabUnitPage.astro": {
       "date": "2027-01-02",
-      "sha256": "45850699e863d163d6682814b19bd9fbae92a53be122d5a7f9d0f0f28cd5af0f"
+      "sha256": "ece5953f44aac02fb53ebf62220eddc3c2f4fb6095a88bd74fb285ea89b05720"
     },
     "apps/site/src/components/pages/LabUnitsHub.astro": {
       "date": "2027-01-02",
@@ -74,7 +74,7 @@
     },
     "apps/site/src/components/pages/LearnArticlePage.astro": {
       "date": "2027-01-02",
-      "sha256": "4fd823712305122ed0eac4598ccdc031eaf3cc95c6d3dcebe617508ece33c4bd"
+      "sha256": "594ac6ed42ee007d913155f901f1d803e0e82a4a0c668323c3115e5d7bc1cd3e"
     },
     "apps/site/src/components/pages/LearnCategoryPage.astro": {
       "date": "2027-01-02",
@@ -125,8 +125,8 @@
       "sha256": "8ddf7ca67473af5ec5b9d0f61fac77d3c04058b2bce5e60a775b912eef120cd2"
     },
     "apps/site/src/content/learn/en/data/apple-health-alternative-android.md": {
-      "date": "2026-12-19",
-      "sha256": "30abf2fb1f9c3342a26dcaa34314729e40c4839086cd371cbee6be1012f3b4b4"
+      "date": "2027-01-02",
+      "sha256": "b675dff3d89dae238ec7b4545559b5a9e9b4c619adab90289d44d1df5d4261be"
     },
     "apps/site/src/content/learn/en/data/compare-results-from-different-labs.md": {
       "date": "2026-12-21",
@@ -137,28 +137,28 @@
       "sha256": "530af9bd86f4fe8eb63126a6c064afe6d5350b2a57e0bc065b628b8398f69ea6"
     },
     "apps/site/src/content/learn/en/data/google-health-app-alternatives.md": {
-      "date": "2026-12-19",
-      "sha256": "76f6e314186fc54c057146bdf21d884b5dff7560ced2c3f19d18797e0daa2ed2"
+      "date": "2027-01-02",
+      "sha256": "3baccf4d9b56a6fc9fbfdb1efb44dede95aef5f67f3981d8e42aa64bc9f45e06"
     },
     "apps/site/src/content/learn/en/data/move-apple-health-data-to-android.md": {
       "date": "2026-12-19",
       "sha256": "1e65e3807480ee2d91ffecc7d583452aaa7b7f92d09d1c8e30bfa15f9ee08bac"
     },
     "apps/site/src/content/learn/en/data/open-source-calorie-counters.md": {
-      "date": "2026-12-19",
-      "sha256": "f1be6d12eac841200a466e8cd01afb9d5a9e2ad5c8a54aa68641dbe565eb7de3"
+      "date": "2027-01-02",
+      "sha256": "7be41ea13d45bf1ab96ed6dadd6650d29d1e00cf7dfdf50ef14bca79a42acd37"
     },
     "apps/site/src/content/learn/en/data/open-source-health-apps-android-iphone.md": {
-      "date": "2026-12-19",
-      "sha256": "2a3965325ba0bc1aab34fbb80fecbf01b21fd6875f558b4f4c1a135761facd23"
+      "date": "2027-01-02",
+      "sha256": "8b20f35f2c329cd9f281b471f013bb8901fc5b9d6fa3371d79dcecabafffc607"
     },
     "apps/site/src/content/learn/en/data/self-hosted-health-fitness-trackers.md": {
-      "date": "2026-12-19",
-      "sha256": "afd7f6da3dd8e84afc7fd45e3d99c414abe6af7171995ae02d954b0cf128065b"
+      "date": "2027-01-02",
+      "sha256": "19d3c24f4d9fa65288a6b0058f314e9aecaa6caff965b0ca77ff72c7e66830fc"
     },
     "apps/site/src/content/learn/en/data/supplement-tracker-apps.md": {
-      "date": "2026-12-19",
-      "sha256": "dc3f51ad08ab4d35bed72080ae2610f2331e10217485ea549743103310f18649"
+      "date": "2027-01-02",
+      "sha256": "9877e4880f2691733be277f957f5420f6dce5559cb6244762b2e363ecc6dc997"
     },
     "apps/site/src/content/learn/en/data/switch-apple-watch-to-garmin.md": {
       "date": "2026-12-19",
@@ -169,8 +169,8 @@
       "sha256": "363e004e70be9a8e747e93a55e685bc7c4cb28688e232555028ac352debaf186"
     },
     "apps/site/src/content/learn/en/devices/amazfit-iphone-without-zepp.md": {
-      "date": "2026-12-19",
-      "sha256": "00c5233ec3453aa6d76dd3f42cfcbd8f2ae582cf633e39c9764aee3f14b3b97a"
+      "date": "2027-01-02",
+      "sha256": "00840acffc8c8592e87a7c877d2549722c03b4d71a7e34d01f142ae7b2cebfd2"
     },
     "apps/site/src/content/learn/en/devices/colmi-ring-app-iphone.md": {
       "date": "2026-12-19",
@@ -185,8 +185,8 @@
       "sha256": "d02367df6d2772e723590bea8fde7fcd36e84210042d3d6564c0fee7dcdec6e3"
     },
     "apps/site/src/content/learn/en/devices/gadgetbridge-iphone.md": {
-      "date": "2026-12-19",
-      "sha256": "f6a39eb6df98e590e9e178ba6f6c272c28aa4a92a5e466b61a5c61be0198b48b"
+      "date": "2027-01-02",
+      "sha256": "e04da25838ba4bd80e8f83de34b5b1cb479e61802f0faa28c5ee9fd564bd712f"
     },
     "apps/site/src/content/learn/en/devices/garmin-connect-plus-alternative.md": {
       "date": "2026-12-19",
@@ -201,12 +201,12 @@
       "sha256": "ae4ace9e3bb2835e3adfa18f50b4f13e971b59d8ffbba10fd4015f183a3e9ef6"
     },
     "apps/site/src/content/learn/en/devices/mi-band-iphone-without-mi-fitness.md": {
-      "date": "2026-12-19",
-      "sha256": "31bf0a309b7591dbcdbb484485814ccf23f99239e37768e10b16399ff6a13822"
+      "date": "2027-01-02",
+      "sha256": "339df1903d05a108598ba9ca5e48b5e14d29683eb84a9ce61581cfed37db48b4"
     },
     "apps/site/src/content/learn/en/devices/mi-fitness-alternatives.md": {
-      "date": "2026-12-19",
-      "sha256": "47f3975fb4995f78c26ca478eea645f5561129eb725771fcb97a1172b03bcb04"
+      "date": "2027-01-02",
+      "sha256": "f65b01b95c254d3eda83c726c445aa69101a061775f548857df88ca8daad7e5f"
     },
     "apps/site/src/content/learn/en/devices/samsung-health-alternatives.md": {
       "date": "2026-12-19",
@@ -445,28 +445,28 @@
       "sha256": "54ffc7a352c994ff0b606f15354d01190f2dfd9e864e4528c38ad1cd7721021b"
     },
     "apps/site/src/content/learn/pt/data/alternativa-apple-health-android.md": {
-      "date": "2026-12-19",
-      "sha256": "6e016d4cfbc179e1de4a3d1f638ed72874885c5e71856475d7629d7a7a8451b3"
+      "date": "2027-01-02",
+      "sha256": "28399fac7254004d318e90d8f98d86c179b25a99d49794f1377eb18f202ca16d"
     },
     "apps/site/src/content/learn/pt/data/alternativas-app-google-health.md": {
-      "date": "2026-12-19",
-      "sha256": "41ec1f1c59cab3a80d4f7c3e33f84942f46ea54887f70e09aa2e1a4307f290e4"
+      "date": "2027-01-02",
+      "sha256": "c899f1a6fa3fddaad32d16e51b854170f637748355dcb1de5b29882695b229d7"
     },
     "apps/site/src/content/learn/pt/data/aplicacoes-de-saude-codigo-aberto.md": {
-      "date": "2026-12-19",
-      "sha256": "3114deaa1ebec0cbec6e3320257be57808a6be27e54b46bd78dacddf83122c9b"
+      "date": "2027-01-02",
+      "sha256": "df2a5de3d9697b198039f42fb229796c9069001a6d7fdd3659df36b4d069bb76"
     },
     "apps/site/src/content/learn/pt/data/aplicacoes-registo-suplementos.md": {
-      "date": "2026-12-19",
-      "sha256": "a7d9e8e0590583a8913f4dfb2bbd8ef37fecce96e35458dabed6bd19e1057b26"
+      "date": "2027-01-02",
+      "sha256": "98530a1958c97233a5278c145bb0e1fbad26cee6183c6fe0b55cad5dc3085915"
     },
     "apps/site/src/content/learn/pt/data/aplicacoes-saude-fitness-alojamento-proprio.md": {
-      "date": "2026-12-19",
-      "sha256": "d442990368675026e0e91dc8144c0346353c5fee0d8df3f868dc82f976ab6d61"
+      "date": "2027-01-02",
+      "sha256": "71ec3f63dfa26d45bfef212aae7ac66750a018862e993d9a64e2cd7c9f5b7f50"
     },
     "apps/site/src/content/learn/pt/data/contadores-de-calorias-codigo-aberto.md": {
-      "date": "2026-12-19",
-      "sha256": "e9e804fa354b26a19aa2bd28ca3bd8aea8f0fe4afb4a82e826d79465694cd1b4"
+      "date": "2027-01-02",
+      "sha256": "b0ec655f0fd07c401d5b3614a8f96cd1fac4a0ebdd05589195ab495fe6711d4d"
     },
     "apps/site/src/content/learn/pt/data/google-fit-vai-acabar-o-que-fazer.md": {
       "date": "2026-12-19",
@@ -497,16 +497,16 @@
       "sha256": "844ccb1da7030ed6d01847226e5d26ce446ea3a34324f931921503e8e23bc681"
     },
     "apps/site/src/content/learn/pt/devices/alternativas-mi-fitness.md": {
-      "date": "2026-12-19",
-      "sha256": "7e4dda9dbbe6c30e0392a0c0633f6d1d4224bfc41316b5b8867d8267516b3f05"
+      "date": "2027-01-02",
+      "sha256": "60dbc3e1b0fa707318f9b333bcc5fafdf0ab2089261cc1a51e7a3b237e13d071"
     },
     "apps/site/src/content/learn/pt/devices/alternativas-samsung-health.md": {
       "date": "2026-12-19",
       "sha256": "909f7a946ebc80ac2ac61cb5ee5c463c4227d099aa68fdbe604248d7ad221a9a"
     },
     "apps/site/src/content/learn/pt/devices/amazfit-iphone-sem-zepp.md": {
-      "date": "2026-12-19",
-      "sha256": "46e511e2d67841a109b3677f0b1615ee29d66c70c5f4c6899b1a71a9fbc8869d"
+      "date": "2027-01-02",
+      "sha256": "252407c489cfa7feae80cf6c8799c527bdf647fc81f6259e97ade6b78c34488f"
     },
     "apps/site/src/content/learn/pt/devices/anel-inteligente-sem-subscricao.md": {
       "date": "2026-12-19",
@@ -521,12 +521,12 @@
       "sha256": "1e7e588a4c82f441db1852898b92313228fdcda3a4b447217541d08e207230fe"
     },
     "apps/site/src/content/learn/pt/devices/gadgetbridge-para-iphone.md": {
-      "date": "2026-12-19",
-      "sha256": "343da8096ba61955eb702c3eb3a53876bcd4e5a046a17f7c50020f3acfec673c"
+      "date": "2027-01-02",
+      "sha256": "05cfb797289478e50e9e5a7b1e02698462a1d33e2f7db3d742443c2163886f51"
     },
     "apps/site/src/content/learn/pt/devices/mi-band-iphone-sem-mi-fitness.md": {
-      "date": "2026-12-19",
-      "sha256": "617c8dd3aab49f6ac874e054f391110bd61108614fb749c505cf43909d6877e4"
+      "date": "2027-01-02",
+      "sha256": "9f19ed9e57820f0efd5426de098f2902df017000be7c7adbf8c3875c0828df46"
     },
     "apps/site/src/content/learn/pt/devices/pulseira-de-atividade-sem-subscricao.md": {
       "date": "2026-12-19",
@@ -838,7 +838,7 @@
     },
     "apps/site/src/i18n/en/devices.ts": {
       "date": "2027-01-02",
-      "sha256": "cae06b41f16379ca6edd230eb2ad7ac90a65a2b7c1af4d4acb85ea9aa99275a5"
+      "sha256": "e28bdc6d8047ba71e9fe43ca17092d23f4c92e740dcc2765b444be6937c34363"
     },
     "apps/site/src/i18n/en/editorial-policy.ts": {
       "date": "2026-12-16",
@@ -902,7 +902,7 @@
     },
     "apps/site/src/i18n/en/home.ts": {
       "date": "2027-01-02",
-      "sha256": "d62cc9ce95e347fb0dd0d1816fa1b2427838a6a179d60df6fa12b463239ffe4e"
+      "sha256": "4e07e6c68119b99a150b653b38c3f7a88e848d1578bc88f347a975f4423423f3"
     },
     "apps/site/src/i18n/en/lab-units.ts": {
       "date": "2026-12-19",
@@ -913,12 +913,12 @@
       "sha256": "e35a3d72a1d35c6a945113a27edcc04f291b2c2028c7b09b3c91639769a17ace"
     },
     "apps/site/src/i18n/en/support.ts": {
-      "date": "2026-12-11",
-      "sha256": "97f60ac5f617fef92f93aa4a99209a9206e325fc6bf16dafac5657c35cccb848"
+      "date": "2027-01-02",
+      "sha256": "86af39d0bc25ce2b8495326f8cdb6d63b8db35d3ac14aa8cbeb61dc0bacb00df"
     },
     "apps/site/src/i18n/index.ts": {
-      "date": "2026-12-19",
-      "sha256": "e9515851da7b4d4ec787c6a5a2dad351c90cda59780f4f42c302fd772a95934c"
+      "date": "2027-01-02",
+      "sha256": "9bdc2c2f8017182ae7be93f9b3187f257e32ef396c8e576fa84abbcc57625c3c"
     },
     "apps/site/src/i18n/lab-units.ts": {
       "date": "2026-12-19",
@@ -934,7 +934,7 @@
     },
     "apps/site/src/i18n/pt-PT/devices.ts": {
       "date": "2027-01-02",
-      "sha256": "1fcba5a98e87a6393dd1e59f7461251b1213d94ba885cb8f27fb99a84a43117c"
+      "sha256": "1e30ed75ce035e37e66601a5e123a4aa1f908de15e0894d0afa21983da614e30"
     },
     "apps/site/src/i18n/pt-PT/editorial-policy.ts": {
       "date": "2026-12-16",
@@ -998,7 +998,7 @@
     },
     "apps/site/src/i18n/pt-PT/home.ts": {
       "date": "2027-01-02",
-      "sha256": "c308c3519a5786bedbff5076401585e7a2f79c1a154d446046ea6c8da9c00a1b"
+      "sha256": "08c30d2ea894122da7ad08d472c7f944440f757511d7fb7d4a973a3da130f579"
     },
     "apps/site/src/i18n/pt-PT/lab-units.ts": {
       "date": "2026-12-19",
@@ -1009,8 +1009,8 @@
       "sha256": "1d7b1e210e209df1c37dc5837fd6b14141a823619c66e7b6cf10670f9b67dd0e"
     },
     "apps/site/src/i18n/pt-PT/support.ts": {
-      "date": "2026-12-11",
-      "sha256": "a42a62b7994aff1c8888a5a1ccb08c733c3217ef6f2f684999ee7c47ed32726d"
+      "date": "2027-01-02",
+      "sha256": "11c9ce53b9f6eb520c8672598ea202016386d5481730120e483cf96374d64f13"
     },
     "apps/site/src/lib/calculatorMath.ts": {
       "date": "2026-12-19",
@@ -1022,7 +1022,11 @@
     },
     "apps/site/src/lib/comparisons.ts": {
       "date": "2027-01-02",
-      "sha256": "8fb76a69cf474f64e411b5341093a1d59743af4d096c443f9bc4698cb12bf169"
+      "sha256": "fa69aafcaa6be26c7f25930dbdb8544b768a4b52543ccc5941b0d377a3ee5211"
+    },
+    "apps/site/src/lib/device-evidence.ts": {
+      "date": "2027-01-02",
+      "sha256": "cec9f3af8a5e926037e00334c0bc1250e5e8212e0f2faae1b55053ab4b1e03fc"
     },
     "apps/site/src/lib/device-model-groups.ts": {
       "date": "2026-12-19",
@@ -1030,7 +1034,7 @@
     },
     "apps/site/src/lib/device-pages.ts": {
       "date": "2027-01-02",
-      "sha256": "7980af1f6791c29c5c7220c2e49c9c1ccd5de7f2d02a38c96ca38a5a27f0786c"
+      "sha256": "e317d27165b0667ed59ab021e52638b7bb37c102bdcdae06e5533d50cc365470"
     },
     "apps/site/src/lib/features.ts": {
       "date": "2026-12-19",
@@ -1078,7 +1082,7 @@
     },
     "apps/site/src/pages/compare/[slug].astro": {
       "date": "2027-01-02",
-      "sha256": "4913680d5fe4066b41680c2d1a06e74e65399f9f72463b14c93cf54be63af9ae"
+      "sha256": "902856e73f770e6104769742c56b38c04773aa596a49830105d5637cd14b7e9c"
     },
     "apps/site/src/pages/compare/index.astro": {
       "date": "2027-01-02",

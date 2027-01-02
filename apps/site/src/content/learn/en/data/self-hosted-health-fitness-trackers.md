@@ -114,5 +114,5 @@ December 2026, from its code:
   feed. If those matter most, Endurain or FitTrackee fit better.
 
 Self-hosting is free. If you'd rather not run a server, OpenValens Cloud runs
-the same code in the EU for €7.99 a month or €69 a year after a 30-day trial.
+the same code in the EU for {{cloud-price}} after a 30-day trial.
 For the phone side, see [open-source health apps](/learn/data/open-source-health-apps-android-iphone).

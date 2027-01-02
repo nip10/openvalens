@@ -1,0 +1,35 @@
+---
+/*
+ * A read-only local example. It never sees the calculator state or URL,
+ * never creates a session and cannot write to an existing account.
+ */
+import { signupUrl, type Locale } from "../lib/site";
+interface Props {
+  locale: Locale;
+  kind: "ride" | "lab";
+  section: "devices" | "tools";
+}
+const { locale, kind, section } = Astro.props;
+const pt = locale === "pt";
+const ride = kind === "ride";
+const title = ride
+  ? pt ? "Ver um treino fictício" : "See a sample ride"
+  : pt ? "Como guardar uma análise no OpenValens Cloud" : "How to keep a lab result in OpenValens Cloud";
+---
+<details class="record-example">
+  <summary>{title}</summary>
+  <div>
+    <p class="example-label">{pt ? "Demonstração · Dados fictícios" : "Demo · Synthetic data"}</p>
+    <p>
+      <strong>{ride ? (pt ? "Treinos · Ciclismo" : "Workouts · Cycling") : (pt ? "Análises · Glicose" : "Labs · Glucose")}</strong>
+      <br />
+      {pt ? "12 de maio" : "12 May"} · {ride ? "42 min · 14 km" : "94 mg/dL"}
+    </p>
+    <p>{ride
+      ? pt ? "Depois de sincronizar no Android, procure a atividade em Treinos. Este exemplo não é um teste do dispositivo."
+        : "After syncing on Android, look for the ride in Workouts. This example is not a hardware test."
+      : pt ? "Em Análises, introduza a data, o valor e a unidade do boletim. Esta ferramenta não transfere o resultado."
+        : "In Labs, enter the date, value and unit from your report. This tool doesn’t transfer your result."}</p>
+    <a href={signupUrl(section, locale)}>{pt ? "Criar conta Cloud sem dados de exemplo" : "Create a Cloud account without sample data"}</a>
+  </div>
+</details>

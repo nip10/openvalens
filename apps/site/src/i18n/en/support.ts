@@ -30,11 +30,27 @@ export const support: Article = {
       heading: "Signing in",
       blocks: [
         {
-          ul: [
-            "<strong>Email link.</strong> Enter your email and open the link we send. Links expire after a short time and work once; if one has expired, ask for a new one. Check your spam folder if nothing arrives within a few minutes.",
-            "<strong>Google or Apple.</strong> Use the same method you created the account with. If you chose “Hide my email” with Apple, your account uses Apple's relay address.",
-            "<strong>The app asks for a server.</strong> Choose <strong>OpenValens Cloud</strong> for a Cloud account, or enter the address of your own server.",
-          ],
+          p: "On a new install, choose <strong>Create a Cloud account</strong> or <strong>Sign in</strong>. If you already registered on the web, sign in with that same account.",
+        },
+        { h3: "Creating a Cloud account by email" },
+        {
+          p: "In the app, enter the six-digit sign-up code from your email. On the web, open the sign-up link. The code or link works once, within one hour. If the email says an account already exists, return to Sign in with that address.",
+        },
+        { h3: "Returning to your account" },
+        {
+          p: "Use the same address you registered with. Open the sign-in link on the device where you requested it, or enter the sign-in code in the app if the email includes one. These expire in ten minutes. If you used Google or Apple, choose the same provider and account. Apple’s Hide My Email may have used a relay address.",
+        },
+        { h3: "Wrong address or expired email" },
+        {
+          p: "Check the address shown and your spam folder. Choose <strong>Use a different email</strong> to correct it. For an expired sign-up code, choose <strong>Send a new code</strong>. For an expired link, request a fresh email from the same screen. A sign-in email only works for an existing account.",
+        },
+        { h3: "An account on another server" },
+        {
+          p: "Check the server shown before entering your email. The app remembers your last server and may go straight to sign-in. Choose <strong>Change server</strong> to return to the start, then <strong>Use another server</strong> for an existing server account. Use that server’s address and the email or sign-in method registered there. A Cloud account is separate.",
+        },
+        { h3: "Older app versions" },
+        {
+          p: "If the first screen asks for a server, choose OpenValens Cloud for a Cloud account or enter the address supplied by your server operator. Then sign in.",
         },
       ],
     },

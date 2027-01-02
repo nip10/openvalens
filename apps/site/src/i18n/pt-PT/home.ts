@@ -3,8 +3,11 @@
  * `../en/home.ts`. Product terms are the app’s
  * (`packages/i18n/src/locales/pt-PT/messages.po`) and the store listing’s.
  */
-import { GITHUB_URL } from "../../lib/site";
+import { GITHUB_URL, CLOUD_PRICES } from "../../lib/site";
+import { cloudOffer } from "../index";
 import type { HomeFigures, HomeText } from "../en/home";
+
+const offer = cloudOffer("pt");
 
 export const home: HomeText = {
   title: "OpenValens, o seu registo de saúde privado",
@@ -47,7 +50,7 @@ export const home: HomeText = {
       {
         title: "Os seus dispositivos, sem a nuvem deles",
         paragraphs: [
-          "Muitos relógios Garmin e Amazfit, pulseiras Huawei e anéis, balanças e cintas de frequência cardíaca sincronizam diretamente com a aplicação OpenValens por Bluetooth. Os seus registos vão para o seu servidor OpenValens, não para o do fabricante.",
+          "Muitos relógios Garmin e Amazfit, pulseiras Huawei e anéis, balanças e cintas de frequência cardíaca sincronizam diretamente com a aplicação OpenValens por Bluetooth. O OpenValens Cloud guarda os registos na UE.",
         ],
         note: "Alguns relógios precisam, uma vez, de uma chave de emparelhamento da conta do fabricante.",
         link: { href: "#devices", label: "Sobre os dispositivos", arrow: "↓" },
@@ -66,7 +69,7 @@ export const home: HomeText = {
       {
         title: "A sua própria IA",
         paragraphs: [
-          "Pergunte ao Coach sobre os seus próprios registos e o que mudou neles. No seu próprio servidor, use a Anthropic ou qualquer serviço compatível com OpenAI, incluindo um modelo no seu próprio computador. O Cloud inclui-o, com um limite mensal.",
+          "Pergunte ao Coach sobre os seus próprios registos e o que mudou neles. O Cloud inclui o Coach, com um limite mensal.",
           "Ou ligue a sua própria aplicação de IA, como o claude.ai, o ChatGPT, o Claude Code ou outro cliente MCP. Lê os seus registos e, se o permitir, adiciona entradas, como rascunhos de refeições que confirma.",
           "Cada ligação é opcional: escolhe o que pode ler e adicionar, e pode revogá-la a qualquer momento. Os dados do ciclo e as fotografias de progresso nunca são partilhados.",
         ],
@@ -132,9 +135,9 @@ export const home: HomeText = {
   pricing: {
     eyebrow: "Preços simples",
     title: "Quanto custa o OpenValens?",
-    text: "Experimente o OpenValens Cloud grátis durante 30 dias. Depois, escolha €7,99/mês ou €69/ano para continuar a adicionar registos.",
-    monthly: { amount: "€7,99", per: "/mês" },
-    yearly: { amount: "€69", per: "/ano" },
+    text: `OpenValens Cloud · ${offer.trial} ${offer.prices} ${offer.end}`,
+    monthly: { amount: `€${CLOUD_PRICES.monthly.amount.replace(".", ",")}`, per: "/mês" },
+    yearly: { amount: `€${CLOUD_PRICES.yearly.amount.replace(".", ",")}`, per: "/ano" },
     vat: "IVA incluído",
     includes: [
       "Período experimental gratuito de 30 dias, sem cartão",
@@ -173,7 +176,7 @@ export const home: HomeText = {
         id: "faq-free",
         question: "O OpenValens é gratuito?",
         paragraphs: [
-          `O software é gratuito: corra-o no seu próprio servidor e paga apenas o alojamento. O OpenValens Cloud, em que gerimos o servidor por si, custa €7,99 por mês ou €69 por ano, IVA incluído, após um período experimental gratuito de 30 dias, sem cartão. Os membros que o proprietário convida para um espaço de trabalho não pagam. <a class="text-link" href="${signup}">Começar o período experimental</a>`,
+          `OpenValens Cloud · ${offer.trial} ${offer.prices} ${offer.end} Preços com IVA incluído. Se optar por um servidor próprio, o software é gratuito e paga o alojamento. Os membros que o proprietário convida para um espaço de trabalho não pagam. <a class="text-link" href="${signup}">Começar o período experimental</a>`,
         ],
       },
       {

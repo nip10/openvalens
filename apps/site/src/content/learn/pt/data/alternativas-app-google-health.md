@@ -93,7 +93,7 @@ nosso [guia de exportação da Fitbit](/pt/export/fitbit).
 
 O OpenValens é um registo de saúde pessoal de código aberto. Guarda análises,
 sono, treinos, alimentação, medidas corporais e sinais vitais num só registo,
-no OpenValens Cloud na UE (€7,99/mês ou €69/ano depois de um período
+no OpenValens Cloud na UE ({{cloud-price}} depois de um período
 experimental de 30 dias) ou no seu próprio servidor. O que pode e não pode fazer por quem
 usava uma Fitbit, em dezembro de 2026:
 

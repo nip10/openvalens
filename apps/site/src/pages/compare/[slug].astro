@@ -17,6 +17,7 @@ import {
   claimOf,
   comparisons,
   inlineHtml,
+  openValensClaim,
   sourceLabel,
   type Comparison,
 } from "../../lib/comparisons";
@@ -100,7 +101,7 @@ const researchUrl = `${GITHUB_URL}/blob/main/${research.file}`;
                       <time datetime={claim.checked}>{formatReleaseDate(claim.checked)}</time>
                     </span>
                   </td>
-                  <td data-label="OpenValens">{claim.ours}</td>
+                  <td data-label="OpenValens">{openValensClaim(claim)}</td>
                 </tr>
               ))
             }

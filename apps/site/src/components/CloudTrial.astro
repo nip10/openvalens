@@ -1,13 +1,17 @@
 ---
+import TrialTerms from "./TrialTerms.astro";
 import { UI } from "../i18n";
 import { signupUrl, type Locale } from "../lib/site";
 
 interface Props {
   locale: Locale;
+  /** Already covered the general benefits in a compatibility verdict. */
+  verdict?: string;
+  checkModels?: boolean;
   section: "devices" | "compare" | "ai-apps" | "learn";
 }
 
-const { locale, section } = Astro.props;
+const { locale, section, verdict, checkModels } = Astro.props;
 const pt = locale === "pt";
 const benefit = {
   devices: pt
@@ -28,8 +32,10 @@ const benefit = {
 <aside class="cloud-trial" aria-label="OpenValens Cloud">
   <div>
     <strong>OpenValens Cloud</strong>
-    <p>{benefit[section]}</p>
-    <span>{pt ? "Alojado na UE · 30 dias grátis · Sem cartão" : "Hosted in the EU · 30 days free · No card"}</span>
+    <p>{verdict ?? benefit[section]}</p>
+    {checkModels && <a class="check-models" href="#models">{pt ? "Verificar o meu modelo" : "Check my model"}</a>}
   </div>
   <a class="button primary" href={signupUrl(section, locale)}>{UI[locale].trial}</a>
+  <TrialTerms locale={locale} />
+  <slot />
 </aside>

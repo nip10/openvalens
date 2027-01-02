@@ -63,7 +63,7 @@ diary and is in the list; we make it.
 | [FitBook](https://github.com/brandonp2412/FitBook)                  | MIT                              | Android (F-Droid, Play)              | About 7,000 bundled foods, plus Open Food Facts                    | Yes         | Not checked                  | None stated             | 2.1.4, 14 Dec 2026   |
 | [wger](https://github.com/wger-project/wger)                        | AGPL-3.0                         | Web, iPhone, Android                 | Open Food Facts                                                    | Yes         | Nutrition plan PDF, REST API | On its server           | 2.7, 3 Sep 2026      |
 | [SparkyFitness](https://github.com/CodeWithCJ/SparkyFitness)        | Non-commercial, source-available | Self-hosted web, iPhone, Android APK | 13 providers, including Open Food Facts and USDA                   | Yes         | CSV (the project's claim)    | On its server           | v1.13.2, 30 Nov 2026 |
-| [OpenValens](https://github.com/nip10/openvalens)                   | AGPL-3.0                         | Web, iPhone, Android                 | USDA FoodData Central, Open Food Facts, your own foods and recipes | Yes         | JSON, CSV                    | On your server or Cloud | v1.2.1, 15 Nov 2026  |
+| [OpenValens](https://github.com/nip10/openvalens)                   | AGPL-3.0                         | Web, iPhone, Android                 | USDA FoodData Central, Open Food Facts, your own foods and recipes | Yes         | JSON, CSV                    | On Cloud or your server | v1.2.1, 15 Nov 2026  |
 
 "None" means the project says no account is needed. Release dates are from
 GitHub, Codeberg and F-Droid, as of 19 December 2026; the OpenValens phone

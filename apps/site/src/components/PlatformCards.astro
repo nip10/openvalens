@@ -5,6 +5,9 @@
  * from the page language's `levelLabels` (`src/i18n/<locale>/devices.ts`), so
  * a page can't claim sync the data doesn't give.
  */
+import HardwareEvidence from "./HardwareEvidence.astro";
+import type { DeviceModel } from "../lib/device-pages";
+import { localHref } from "../i18n";
 import { devices as en } from "../i18n/en/devices";
 import { devices as pt } from "../i18n/pt-PT/devices";
 import type { Locale } from "../lib/site";
@@ -23,10 +26,11 @@ type Card = {
 
 interface Props {
   cards: readonly Card[];
+  models?: readonly DeviceModel[];
   locale?: Locale;
 }
 
-const { cards, locale = "en" } = Astro.props;
+const { cards, models, locale = "en" } = Astro.props;
 const t = locale === "pt" ? pt : en;
 ---
 
@@ -34,13 +38,20 @@ const t = locale === "pt" ? pt : en;
   {
     cards.map((card) => (
       <div class="platform-card" data-platform={card.platform} data-level={card.level}>
-        <p class="platform-name">{t.platformLabels[card.platform]}</p>
-        <p>
+        <p class="platform-name">
+          {t.platformLabels[card.platform]}
           <span class={`level level-${card.level.replaceAll("_", "-")}`}>
             {`${t.levelLabels[card.level]}${card.limited ? t.withLimit : ""}`}
           </span>
         </p>
         <p class="platform-line">{card.line}</p>
+        {models && (
+          card.level === "sync"
+            ? <HardwareEvidence models={models} platform={card.platform} locale={locale} />
+            : <a class="platform-alternative" href={localHref("/features/import-and-export", locale)}>
+                {locale === "pt" ? "Importar registos já no Apple Health" : "Import records already in Apple Health"}
+              </a>
+        )}
       </div>
     ))
   }

@@ -11,7 +11,7 @@ import SiteHeader from "../SiteHeader.astro";
 import { HomeShowcase } from "../home/HomeShowcase";
 import { home as en } from "../../i18n/en/home";
 import { home as pt } from "../../i18n/pt-PT/home";
-import { localHref } from "../../i18n";
+import { cloudOffer, localHref } from "../../i18n";
 import { readReleases } from "../../lib/changelog";
 import { DEVICE_DATA_FILES, platformDeviceCounts, supportedDeviceCountLabel } from "../../lib/devices";
 import { APP_LOCALES_FILE } from "../../lib/homeFacts";
@@ -55,6 +55,7 @@ const STRINGS_FILE = locale === "pt" ? "src/i18n/pt-PT/home.ts" : "src/i18n/en/h
       locale={locale}
       androidCount={androidCount}
       iphoneCount={iphoneCount}
+      offer={cloudOffer(locale)}
       monthlyAmount={t.pricing.monthly.amount}
       monthlyPer={t.pricing.monthly.per}
       yearlyAmount={t.pricing.yearly.amount}

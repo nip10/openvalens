@@ -95,13 +95,13 @@ from Google's, Samsung's and Apple's own pages, checked on 19 December 2026.
 
 ## The apps that sit on top
 
-| App                       | Who makes it             | Phones                           | Health Connect                                        | Price                                                                     |
-| ------------------------- | ------------------------ | -------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------- |
-| Google Health (ex-Fitbit) | Google                   | Android 9 and later; also iPhone | Reads and writes                                      | Free; Premium US$9.99 a month                                             |
-| Samsung Health            | Samsung                  | Android 10 and later, any maker  | Reads and writes 18 data types                        | Free; some content paid                                                   |
-| Health Sync               | appyhapps.nl B.V.        | Android                          | Copies data between Health Connect and other services | One-week trial, then a one-time licence or a subscription                 |
-| Gadgetbridge              | Open-source project      | Android                          | Writes watch and band data                            | Free                                                                      |
-| OpenValens                | Open-source project (us) | Android, iPhone and web          | Reads                                                 | Free to self-host; Cloud €7.99 a month or €69 a year after a 30-day trial |
+| App                       | Who makes it             | Phones                           | Health Connect                                        | Price                                                                                                             |
+| ------------------------- | ------------------------ | -------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Google Health (ex-Fitbit) | Google                   | Android 9 and later; also iPhone | Reads and writes                                      | Free; Premium US$9.99 a month                                                                                     |
+| Samsung Health            | Samsung                  | Android 10 and later, any maker  | Reads and writes 18 data types                        | Free; some content paid                                                                                           |
+| Health Sync               | appyhapps.nl B.V.        | Android                          | Copies data between Health Connect and other services | One-week trial, then a one-time licence or a subscription                                                         |
+| Gadgetbridge              | Open-source project      | Android                          | Writes watch and band data                            | Free                                                                                                              |
+| OpenValens                | Open-source project (us) | Android, iPhone and web          | Reads                                                 | Cloud {{cloud-price}} after 30 days free. [Self-hosting](/self-hosting) has no software fee. Hosting costs extra. |
 
 Google Health works with just a phone: it counts steps, distance and
 calories from the phone

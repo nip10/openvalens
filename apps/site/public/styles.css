@@ -230,7 +230,7 @@ pre {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 2rem;
+  gap: 0.75rem 1.2rem;
   padding-block: 1.25rem;
 }
 
@@ -251,7 +251,7 @@ pre {
 
 .site-header nav {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
 }
@@ -303,55 +303,116 @@ pre {
   box-shadow: none;
 }
 
-/*
- * Below desktop width: the brand and Start free trial on the first row, then
- * the menu, Sign in and the language switch, wrapping as they need to.
- */
-@media (max-width: 62rem) {
-  .site-header {
-    justify-content: flex-start;
-    gap: 0.75rem 1.25rem;
-  }
+#header-links {
+  display: contents;
+}
 
-  .header-actions {
-    display: contents;
+.menu-toggle,
+.menu-hosting {
+  display: none;
+}
+
+.header-trial {
+  order: 1;
+}
+
+@media (max-width: 67rem) {
+  .site-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.35rem;
+    padding-block: 0.6rem;
+    overflow-wrap: anywhere;
   }
 
   .header-trial {
-    order: 1;
+    order: 0;
     margin-left: auto;
   }
 
-  .site-header nav {
-    order: 2;
-    flex: 0 1 auto;
-    gap: 0.25rem 1.1rem;
+  .menu-toggle:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-rule-2);
+    background: var(--color-sheet);
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--color-ink);
+    cursor: pointer;
   }
 
-  .sign-in {
-    order: 3;
+  .menu-toggle:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
   }
 
-  .lang-switch {
-    order: 4;
+  #header-links {
+    grid-column: 1 / -1;
+    display: grid;
+    width: 100%;
+    border-top: 1px solid var(--color-rule);
+    padding-block: 0.35rem;
+  }
+
+  .menu-toggle:not([hidden])[aria-expanded="false"] + #header-links {
+    display: none;
+  }
+
+  .site-header nav,
+  .header-actions {
+    gap: 0.2rem 1rem;
+    align-items: center;
+  }
+
+  #header-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .header-actions {
+    margin-top: 0.25rem;
   }
 }
 
-/* On a phone, a smaller brand keeps Start free trial beside it in either language. */
 @media (max-width: 30rem) {
+  .site-header {
+    container-type: inline-size;
+  }
+
   .brand {
-    gap: 0.5rem;
-    font-size: 1.2rem;
+    gap: 0.35rem;
+    font-size: 1.02rem;
   }
 
   .brand img {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
   }
 
   .button.primary.header-trial {
-    padding-inline: 0.9rem;
-    font-size: 0.9rem;
+    padding-inline: 0.65rem;
+    font-size: 0.88rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+    min-width: 0;
+  }
+}
+
+@container (max-width: 22rem) {
+  .brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -1830,6 +1891,136 @@ pre {
 
 /* Device hubs and model pages (/devices/<brand>[/<model>], src/lib/device-pages.ts) */
 
+.device-page {
+  max-width: 56rem;
+  padding-top: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.device-page > .prose {
+  max-width: none;
+}
+
+.platform-card .platform-name {
+  display: flex;
+  gap: 0.35rem 0.7rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.device-evidence,
+.platform-alternative {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.device-evidence {
+  color: var(--color-ink-2);
+}
+
+summary {
+  cursor: pointer;
+}
+
+.hardware-protocol summary,
+.record-example summary,
+.answer-action a,
+.check-models {
+  padding-block: 0.6rem;
+  color: var(--color-link);
+  font-weight: 600;
+}
+
+.answer-action,
+.record-example {
+  margin-block: 1.25rem;
+  border-inline-start: 3px solid var(--color-accent);
+  padding: 0.5rem 1rem;
+  background: var(--color-paper-2);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  font-size: 0.97rem;
+  line-height: 1.5;
+}
+
+.answer-action {
+  padding-top: 1rem;
+}
+
+.answer-action .actions {
+  gap: 0 1.25rem;
+}
+
+.record-example > div {
+  padding: 1rem;
+  background: var(--color-sheet);
+  border-radius: var(--radius-control);
+}
+
+.example-label {
+  font-size: 0.9rem;
+  color: var(--color-ink-2);
+}
+
+.device-page .cloud-trial {
+  margin-block: 1rem;
+  padding: 1.15rem 1.25rem;
+  gap: 0.65rem 1.25rem;
+}
+
+.cloud-trial > .record-example {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.cloud-trial .trial-terms {
+  flex: 1 1 100%;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 22rem) {
+  .learn-page .learn-hero .lede {
+    display: none;
+  }
+}
+
+@media (max-width: 36rem) {
+  .device-page .platform-cards {
+    gap: 0.65rem;
+  }
+
+  .device-page .platform-card {
+    padding: 0.8rem 1rem;
+  }
+
+  .device-page .breadcrumbs ol,
+  .learn-page .breadcrumbs ol {
+    margin-bottom: 0.75rem;
+  }
+
+  .device-page .prose .lede {
+    font-size: 1rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .learn-page .learn-hero {
+    padding: 1.15rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .learn-page .learn-hero .lede,
+  .learn-page .learn-article-body > p:first-child {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .learn-page .learn-hero .eyebrow,
+  .learn-page .breadcrumbs li[aria-current],
+  .device-page .breadcrumbs li[aria-current] {
+    display: none;
+  }
+}
+
 .device-page .lede {
   max-width: 40rem;
   color: var(--color-ink-2);
@@ -2746,6 +2937,8 @@ pre {
 
 .learn-shell {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 3rem;
   align-items: start;
 }
@@ -3125,7 +3318,8 @@ pre {
 }
 
 .home-trial-note {
-  margin: 0 0 2.35rem;
+  max-width: 54ch;
+  margin: 0 auto 2.35rem;
   font-size: 0.95rem;
   color: var(--color-ink-2);
 }

@@ -27,7 +27,15 @@ export function ctaOf(href: string): Cta | null {
 }
 
 /** Address properties that must lose their query and fragment. */
-const PAGE_ADDRESSES = ["$current_url", "$session_entry_url", "$prev_pageview_url"];
+const PAGE_ADDRESSES = [
+  "$current_url",
+  "$session_entry_url",
+  "$prev_pageview_url",
+  "$initial_current_url",
+];
+const PAGE_PATHS = ["$pathname", "$session_entry_pathname", "$prev_pageview_pathname"];
+// A tool slug can name a lab marker. Keep only the page family.
+const TOOL_PAGE = /^(\/(?:pt\/)?tools)(?:[/?#]|$)/;
 /** Other sites' addresses: only the site is kept, never which page. */
 const REFERRERS = ["$referrer", "$session_entry_referrer"];
 
@@ -38,19 +46,44 @@ const AD_CLICK_IDS =
 /** Campaign tags (`utm_*`) survive as their own properties; the rest of a query is dropped. */
 export function withoutQuery<Event extends { properties: Record<string, unknown> }>(
   event: Event,
+  pathname = "",
 ): Event {
   const properties = { ...event.properties };
+  let toolPage = TOOL_PAGE.test(pathname);
+  for (const name of PAGE_PATHS) {
+    const value = properties[name];
+    const family = typeof value === "string" && TOOL_PAGE.exec(value)?.[1];
+    if (family) {
+      properties[name] = family;
+      toolPage = true;
+    }
+  }
   for (const name of Object.keys(properties)) {
     if (AD_CLICK_IDS.test(name)) delete properties[name];
   }
   for (const name of PAGE_ADDRESSES) {
     const value = properties[name];
-    if (typeof value === "string") properties[name] = value.replace(/[?#].*$/, "");
+    if (typeof value !== "string") continue;
+    const url = URL.canParse(value) && new URL(value);
+    const family = url && TOOL_PAGE.exec(url.pathname)?.[1];
+    if (url && family) {
+      properties[name] = url.origin + family;
+      toolPage = true;
+    } else {
+      properties[name] = value.replace(/[?#].*$/, "");
+    }
   }
   for (const name of REFERRERS) {
     const value = properties[name];
     if (typeof value === "string" && URL.canParse(value)) {
       properties[name] = `${new URL(value).origin}/`;
+    }
+  }
+  if (toolPage) {
+    // Drop even tagged queries, page titles and nested acquisition metadata.
+    for (const name of Object.keys(properties)) {
+      if (/^(\$initial_|\$session_entry_)?utm_|title|^\$set(_once)?$/i.test(name))
+        delete properties[name];
     }
   }
   return { ...event, properties };

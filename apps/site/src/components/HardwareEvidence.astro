@@ -1,0 +1,36 @@
+---
+import { devices as en } from "../i18n/en/devices";
+import { devices as pt } from "../i18n/pt-PT/devices";
+import { formatDate } from "../i18n";
+import { hardwareChecks } from "../lib/device-evidence";
+import type { DeviceModel } from "../lib/device-pages";
+import type { Locale } from "../lib/site";
+import type { DevicePlatform } from "../../../../packages/health-record/src/device-platform-support";
+
+interface Props {
+  models: readonly DeviceModel[];
+  platform: DevicePlatform;
+  locale: Locale;
+}
+
+const { models, platform, locale } = Astro.props;
+const t = locale === "pt" ? pt : en;
+const checks = hardwareChecks(models, platform);
+---
+{checks.length === 0 ? (
+  <small class="device-evidence">{locale === "pt" ? "Sem verificação em equipamento real" : "Unverified on hardware"}</small>
+) : (
+  <details class="device-evidence">
+    <summary>{locale === "pt" ? "Testes por modelo e telemóvel" : "Tests by model and phone"}</summary>
+    {checks.map((check) => (
+      <p>
+        <strong>{models.find((model) => model.modelId === check.modelId)!.displayName}</strong>
+        {" · "}{check.phone} · {check.os} · firmware {check.firmware} · OpenValens {check.app} · {formatDate(check.date, locale)}.
+        {" "}{check.synced.length > 0
+          ? (locale === "pt" ? "Sincronização confirmada — " : "Verified sync — ") + t.metricLabels(check.synced).join(", ")
+          : locale === "pt" ? "Falhou a primeira sincronização." : "First sync failed."}
+      </p>
+    ))}
+    {locale === "pt" ? "As outras combinações estão por verificar." : "Other combinations remain unverified."}
+  </details>
+)}
