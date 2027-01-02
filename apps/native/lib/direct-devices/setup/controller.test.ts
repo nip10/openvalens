@@ -174,6 +174,9 @@ function fixture(
     destroy?: () => Promise<void>;
     cancelConnection?: () => Promise<void>;
     deviceName?: string;
+    localName?: string;
+    manufacturerData?: string;
+    monitor?: Device["monitorCharacteristicForService"];
     serviceUuids?: string[];
     xiaomiHistoryTransport?: (
       device: Device,
@@ -209,6 +212,7 @@ function fixture(
   const serviceRows =
     options.services ?? (async () => [{ uuid: "0000fee0-0000-1000-8000-00805f9b34fb" }]);
   const discovered = {
+    monitorCharacteristicForService: options.monitor,
     discoverAllServicesAndCharacteristics: options.discover ?? (async () => discovered),
     services: serviceRows,
     requestMTU: async () => discovered,
@@ -231,6 +235,8 @@ function fixture(
   const selected = {
     id: "local-id",
     name: options.deviceName ?? "Amazfit Helio Strap",
+    localName: options.localName ?? null,
+    manufacturerData: options.manufacturerData ?? null,
     rssi: -50,
     serviceUUIDs: options.serviceUuids ?? null,
     connect: options.connect ?? (async () => discovered),
@@ -1954,6 +1960,90 @@ test("a smart scale without its service is rejected", async () => {
   await f.controller.dispose();
 });
 
+const qnScale = {
+  deviceName: "QN-Scale",
+  manufacturerData: Buffer.from([255, 255, 0, 0, 0, 0, 0, 11, 12, 13, 14, 15, 16, 0x52]).toString(
+    "base64",
+  ),
+  services: async () => [{ uuid: "fff0" }],
+  characteristics: async () => [
+    { uuid: "fff1", isNotifiable: true },
+    { uuid: "fff2", isWritableWithResponse: true },
+  ],
+};
+
+test("CS10K inspection is opt-in and returns only a local summary after disconnect", async () => {
+  let monitors = 0;
+  const f = fixture({
+    ...qnScale,
+    monitor: (_service, _char, callback) => {
+      monitors++;
+      const bytes = new Uint8Array(20);
+      bytes.set([18, 20, 1, 2, 3, 4, 5, 6, 7]);
+      bytes[19] = 66;
+      callback(null, { value: Buffer.from(bytes).toString("base64") } as never);
+      return { remove() {} };
+    },
+  });
+  await f.controller.startScan();
+  f.emit();
+  await f.controller.connect("local-id", "check_cs10k");
+  expect(f.controller.getSnapshot()).toMatchObject({
+    phase: "idle",
+    connectedDeviceId: null,
+    connectedModelId: null,
+    capabilities: { liveCapture: false },
+    arboleafCheck: { hint: 134, service: "fff0", format: "fixed", status: "match" },
+  });
+  expect(f.counts().cancelCount).toBe(1);
+  expect(JSON.stringify(f.controller.getSnapshot())).not.toContain(qnScale.manufacturerData);
+  await f.controller.connect("local-id");
+  expect(f.controller.getSnapshot()).toMatchObject({
+    connectedModelId: "chipsea_qn_scale",
+    arboleafCheck: null,
+  });
+  expect(monitors).toBe(1);
+  await f.controller.dispose();
+});
+
+test("cancelling an active CS10K check removes the monitor and releases the peer", async () => {
+  const listening = deferred<void>();
+  let removals = 0;
+  const f = fixture({
+    ...qnScale,
+    deviceName: "Bathroom",
+    localName: "QN-Scale",
+    monitor: () => {
+      listening.resolve();
+      return {
+        remove() {
+          removals++;
+        },
+      };
+    },
+  });
+  await f.controller.startScan();
+  f.emit();
+  const checking = f.controller.connect("local-id", "check_cs10k");
+  await within(listening.promise);
+  await within(Promise.all([f.controller.disconnect(), checking]));
+  expect(removals).toBe(1);
+  expect(f.controller.getSnapshot().arboleafCheck).toBeNull();
+  await within(f.controller.connect("local-id"));
+  expect(f.controller.getSnapshot().phase).toBe("connected");
+  await f.controller.dispose();
+});
+
+test("CS10K check cannot connect to another device family", async () => {
+  const f = fixture({ deviceName: "MI SCALE2" });
+  await f.controller.startScan();
+  f.emit();
+  await f.controller.connect("local-id", "check_cs10k");
+  expect(f.controller.getSnapshot().phase).toBe("error");
+  expect(f.counts().cancelCount).toBe(0);
+  await f.controller.dispose();
+});
+
 test("an unimplemented scale model connects without a service claim", async () => {
   const f = fixture({
     deviceName: "F8",
@@ -1970,7 +2060,7 @@ test("an unimplemented scale model connects without a service claim", async () =
     phase: "connected",
     connectedModelId: "viatom_f8",
     connectedFamily: "ble_scale",
-    capabilities: { stepsHistory: false, liveCapture: true },
+    capabilities: { stepsHistory: false, liveCapture: false },
   });
   await f.controller.dispose();
 });

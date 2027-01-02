@@ -681,6 +681,7 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
     const buffer = liveBuffer;
     liveBuffer = null;
     if (!buffer || buffer.samples.length === 0 || disposed) return;
+    let committed = false;
     try {
       const ticket = fresh();
       const binding = deps.store.getBinding(ticket, buffer.deviceId);
@@ -708,7 +709,10 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
           mode: "backfill",
           upserts: group.upserts,
           deletions: [],
-          clientTimezone: "UTC",
+          clientTimezone:
+            group.recordType === "weight_measurement"
+              ? Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
+              : "UTC",
         },
       })) as IngestDirectDeviceBatchInput[];
       deps.store.commitCapture(ticket, {
@@ -719,10 +723,21 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
         nextCheckpoint: `live:${endTime}`,
         envelopes,
       });
-      publish({ pendingEnvelopes: deps.store.countUnaccepted(ticket.scope) });
+      committed = true;
+      publish({
+        pendingEnvelopes: deps.store.countUnaccepted(ticket.scope),
+        ...(snapshot.errorCode === "SCALE_PERSISTENCE_FAILED" ? { errorCode: null } : {}),
+      });
     } catch {
-      // Best effort: a stale authority or checkpoint conflict drops this
-      // window rather than interrupting the live connection.
+      // Unlike continuous sensors, losing the single final reading would
+      // silently lose the whole weigh-in.
+      if (
+        !disposed &&
+        !committed &&
+        snapshot.phase !== "cancelled" &&
+        buffer.samples.some((sample) => sample.type === "weight_measurement")
+      )
+        publish({ errorCode: "SCALE_PERSISTENCE_FAILED" });
     }
   };
 
@@ -759,7 +774,7 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
       liveBuffer = { deviceId: bindingId, samples: [] };
     const buffer = liveBuffer;
     buffer.samples.push(sample);
-    if (buffer.samples.length >= 10) queueLiveFlush();
+    if (sample.type === "weight_measurement" || buffer.samples.length >= 10) queueLiveFlush();
     else scheduleLiveFlush();
   };
   if (deps.liveCapture) deps.liveCapture.handler = handleLiveSample;
@@ -1311,6 +1326,7 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
       selected.modelId === state.connectedModelId;
     publish({
       nearbyDevices: state.devices,
+      arboleafCheck: state.arboleafCheck ?? null,
       connectedDeviceId: state.connectedDeviceId,
       connectedModelId: state.connectedModelId ?? null,
       connectedFamily: state.connectedFamily ?? null,
@@ -1324,7 +1340,11 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
             ? "connecting"
             : connected
               ? "connected"
-              : snapshot.phase,
+              : state.phase === "error"
+                ? "error"
+                : state.arboleafCheck || snapshot.phase === "scanning"
+                  ? "idle"
+                  : snapshot.phase,
       errorCode: state.errorCode,
       pairingPrompt: state.pairingPrompt ?? null,
       canSync: connected && state.capabilities.stepsHistory && compatible && !snapshot.isBusy,
@@ -1564,13 +1584,13 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
         syncSetupSnapshot();
       }
     },
-    async connect(nativeId) {
+    async connect(nativeId, intent) {
       if (disposed || snapshot.isBusy) return;
       step = "connect";
       connectingFamily =
         snapshot.nearbyDevices.find((device) => device.id === nativeId)?.family ?? null;
       bumpConnectionGeneration();
-      await deps.setup.connect(nativeId);
+      await deps.setup.connect(nativeId, intent);
       syncSetupSnapshot();
     },
     async syncSteps(authKeyHex) {
@@ -2026,6 +2046,9 @@ function createController(contextInput: HelioSyncContext, deps: Dependencies): H
     async dispose() {
       if (disposed) return;
       clearLiveFlushTimer();
+      // The final weight may still be waiting for its microtask on unmount.
+      if (liveBuffer?.samples.some((sample) => sample.type === "weight_measurement"))
+        void flushLiveSamples();
       clearHistoryFlushTimer();
       bumpConnectionGeneration();
       disposed = true;

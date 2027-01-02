@@ -95,6 +95,10 @@ const weightEventRow = z.object({
 // doesn't have to mirror every column the schema adds in the future.
 const dexaScanRow = z.record(z.string(), z.unknown());
 const dexaRegionalRow = z.record(z.string(), z.unknown());
+const scalePercentages = z.object({
+  bodyFatPercent: z.number().gt(0).lt(100).nullable(),
+  bodyWaterPercent: z.number().gt(0).lt(100).nullable(),
+});
 const compositionMarker = z.object({
   date: z.string(),
   measuredAt: z.string(),
@@ -105,6 +109,12 @@ const compositionMarker = z.object({
   fatMassKg: z.number().nullable(),
   leanMassKg: z.number().nullable(),
   boneMassKg: z.number().nullable(),
+  estimates: z
+    .object({
+      scale: scalePercentages.nullable(),
+      openValens: scalePercentages.nullable(),
+    })
+    .optional(),
 });
 const canonicalPoint = z.object({
   date: z.string(),

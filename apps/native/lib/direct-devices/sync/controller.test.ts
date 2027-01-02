@@ -1566,6 +1566,66 @@ test("live GATT samples are committed as short backfill batches", async () => {
   invalidateDirectDeviceAuthority();
 });
 
+test("the opt-in QN check reaches the settings snapshot without a binding or upload", async () => {
+  const { db, store } = sqlite();
+  const radio = setup(async () => ({ pages: 0, minutes: 0, complete: true }));
+  radio.setSnapshot({
+    phase: "scanning",
+    devices: [
+      {
+        id: "local",
+        name: "QN-Scale",
+        family: "ble_scale",
+        modelId: "chipsea_qn_scale",
+        rssi: -50,
+      },
+    ],
+    connectedDeviceId: null,
+    connectedModelId: null,
+    connectedFamily: null,
+    capabilities: { liveCapture: false, stepsHistory: false, historySync: false },
+  });
+  let requests = 0;
+  const check = {
+    status: "match",
+    service: "fff0",
+    hint: 152,
+    format: "dynamic",
+    packets: [],
+  } as const;
+  radio.connect = async (id, intent) => {
+    expect([id, intent]).toEqual(["local", "check_cs10k"]);
+    radio.setSnapshot({ phase: "connecting" });
+    radio.setSnapshot({ phase: "idle", arboleafCheck: check });
+  };
+  const { controller, ticket } = await readyController({
+    store,
+    setup: radio,
+    seedBinding: false,
+    makeClient: () => ({
+      directDevice: {
+        listDirectDevices: async () => ({ devices: [] }),
+        registerDirectDevice: async () => ({ providerConnectionId: ++requests }),
+        ingestDirectDeviceBatch: async () => requests++,
+      },
+    }),
+  });
+  await controller.connect("local", "check_cs10k");
+  expect(controller.getSnapshot()).toMatchObject({
+    phase: "idle",
+    arboleafCheck: check,
+    connectedDeviceId: null,
+    canSync: false,
+    pendingEnvelopes: 0,
+    selectedBindingId: null,
+  });
+  expect(requests).toBe(0);
+  expect(store.listBindings(ticket)).toEqual([]);
+  await controller.dispose();
+  db.close();
+  invalidateDirectDeviceAuthority();
+});
+
 test("live smart-scale weights are committed as weight_measurement batches", async () => {
   const { db, store } = sqlite();
   const liveCapture: { handler: ((sample: DirectDeviceLiveSample) => void) | null } = {
@@ -1612,6 +1672,7 @@ test("live smart-scale weights are committed as weight_measurement batches", asy
   expect(batch).toMatchObject({
     recordType: "weight_measurement",
     mode: "backfill",
+    clientTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
     deviceIdentity: { family: "ble_scale", modelId: "xiaomi_smart_scale_2" },
   });
   expect(batch.upserts).toHaveLength(10);
@@ -1629,7 +1690,37 @@ test("live smart-scale weights are committed as weight_measurement batches", asy
       impedanceOhm: 500,
     }),
   );
+  // A single final weight must reach the outbox without waiting for a
+  // five-second sensor window or another nine measurements.
+  liveCapture.handler!({
+    type: "weight_measurement",
+    time: new Date(base + 60_000).toISOString(),
+    weightKg: 73,
+    impedanceOhm: null,
+    deviceTimestamp: true,
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(store.listPending(ticket, 10)).toHaveLength(2);
+  db.exec("PRAGMA query_only = ON");
+  const last = {
+    type: "weight_measurement" as const,
+    time: new Date(base + 120_000).toISOString(),
+    weightKg: 73,
+    impedanceOhm: null,
+    deviceTimestamp: true,
+  };
+  liveCapture.handler!(last);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(controller.getSnapshot().errorCode).toBe("SCALE_PERSISTENCE_FAILED");
+  expect(store.listPending(ticket, 10)).toHaveLength(2);
+  db.exec("PRAGMA query_only = OFF");
+  liveCapture.handler!(last);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(controller.getSnapshot().errorCode).toBeNull();
+  expect(store.listPending(ticket, 10)).toHaveLength(3);
+  liveCapture.handler!({ ...last, time: new Date(base + 240_000).toISOString() });
   await controller.dispose();
+  expect(store.listPending(ticket, 10)).toHaveLength(4);
   db.close();
   invalidateDirectDeviceAuthority();
 });

@@ -210,12 +210,25 @@ function indexed(source: ConnectSource, keywords: string): Indexed {
   };
 }
 
+// Search can launch the explicit check without creating an uploadable model.
+const CS10K_CHECK = "check:arboleaf_cs10k";
 let index: readonly Indexed[] | null = null;
 
 /** Apps first, then every Bluetooth model; built on the first search. */
 function connectIndex(): readonly Indexed[] {
   index ??= [
     ...APPS.map(({ keywords, ...source }) => indexed(source, keywords)),
+    indexed(
+      {
+        kind: "device",
+        id: CS10K_CHECK,
+        name: "Arboleaf CS10K",
+        platforms: { ios: { level: "connection_only" }, android: { level: "connection_only" } },
+        metrics: [],
+        experimental: true,
+      },
+      "smart scale cs 10k",
+    ),
     ...DIRECT_DEVICE_MODELS.map((model) =>
       indexed(
         {
@@ -417,6 +430,13 @@ function deviceAnswer(
   source: Extract<ConnectSource, { kind: "device" }>,
   { surface }: ConnectContext,
 ): ConnectAnswer {
+  if (source.id === CS10K_CHECK)
+    return {
+      ...BASE,
+      metrics: [],
+      text: msg`The phone app can check the Bluetooth format. Wake your scale and choose “Check my CS10K” under QN scale. Weight sync is disabled.`,
+      action: surface === "web" ? "phone_app" : "scan",
+    };
   const { ios, android } = source.platforms;
   const syncs = { ios: ios.level === "sync", android: android.level === "sync" };
   if (!syncs.ios && !syncs.android)

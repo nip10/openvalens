@@ -1,4 +1,4 @@
-import { computeBodyComposition } from "@openvalens/body/body-composition-calculator";
+import { resolveScaleComposition, type ScaleComposition } from "@openvalens/body/scale-composition";
 import type { BodyCompositionGender } from "@openvalens/body/body-composition-calculator";
 
 import {
@@ -116,6 +116,7 @@ export function adaptMobileHealthRecords(
       unit: string,
       endAt?: string,
       externalId = record.externalRecordId,
+      scaleComposition?: ScaleComposition,
     ) =>
       intents.push({
         kind: "metric_sample",
@@ -125,6 +126,7 @@ export function adaptMobileHealthRecords(
         value,
         unit,
         rawRecord: record,
+        ...(scaleComposition ? { scaleComposition } : {}),
         ...common,
         externalId,
       });
@@ -221,36 +223,25 @@ export function adaptMobileHealthRecords(
         break;
       }
       case "weight_measurement": {
-        // Weight is always honest on its own. Body composition is an estimate
-        // that needs impedance plus a complete server-side profile; anything
-        // missing degrades to weight only rather than inventing values.
+        // V1 has no scale-reported estimates. Only its whole-body impedance
+        // can produce an estimate, calculated against the owner's profile.
         const base = record.externalRecordId;
-        metric("weight", record.weightKg, "kg", undefined, `${base}:weight`);
-        const profile = options.bodyCompositionProfile;
-        if (record.impedanceOhm !== undefined && profile) {
-          let composition: ReturnType<typeof computeBodyComposition> = null;
-          try {
-            composition = computeBodyComposition({
-              ...profile,
-              weightKg: record.weightKg,
-              impedanceOhm: record.impedanceOhm,
-            });
-          } catch {
-            composition = null;
-          }
-          if (composition) {
-            metric("body_fat", composition.bodyFatPercent, "%", undefined, `${base}:body_fat`);
-            metric("muscle_mass", composition.muscleMassKg, "kg", undefined, `${base}:muscle_mass`);
-            metric(
-              "body_water",
-              composition.bodyWaterPercent,
-              "%",
-              undefined,
-              `${base}:body_water`,
-            );
-            metric("bone_mass", composition.boneMassKg, "kg", undefined, `${base}:bone_mass`);
-          }
-        }
+        const detail = resolveScaleComposition({
+          weightKg: record.weightKg,
+          wholeBodyImpedanceOhm: record.impedanceOhm,
+          profile: options.bodyCompositionProfile,
+        });
+        metric("weight", record.weightKg, "kg", undefined, `${base}:weight`, detail ?? undefined);
+        if (!detail) break;
+        const { scale, openValens } = detail;
+        const fat = scale?.bodyFatPercent ?? openValens?.bodyFatPercent;
+        const water = scale?.bodyWaterPercent ?? openValens?.bodyWaterPercent;
+        if (fat != null) metric("body_fat", fat, "%", undefined, `${base}:body_fat`);
+        if (openValens)
+          metric("muscle_mass", openValens.muscleMassKg, "kg", undefined, `${base}:muscle_mass`);
+        if (water != null) metric("body_water", water, "%", undefined, `${base}:body_water`);
+        if (openValens)
+          metric("bone_mass", openValens.boneMassKg, "kg", undefined, `${base}:bone_mass`);
         break;
       }
       case "sleep_session": {
