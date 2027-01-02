@@ -133,6 +133,12 @@ jobs:
       - name: Phone app unit tests
         working-directory: apps/native
         run: bun test
+      - name: Cloud registration, first save and scale import
+        working-directory: apps/web
+        run: |
+          bun run test:mounted-access
+          bun run test:mounted-first-save
+          bun run test:mounted-scale-import
       - name: Mounted plain-water interaction regressions
         working-directory: apps/web
         run: bun run test:mounted-water
