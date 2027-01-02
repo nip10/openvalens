@@ -40,13 +40,13 @@ most six recent notification types, lengths and elapsed times since service
 inspection began. The app keeps this summary in memory. It sends no
 application commands to the scale and creates no measurement or upload.
 
-| Outcome | Meaning |
-| --- | --- |
-| `match` | Advertising hint and information flag agree with a reported CS10K variant. Other products can share these traits. |
-| `unconfirmed` | A valid format arrived without a recognized model hint. |
-| `conflict` | The advertising hint and format point to different variants. Check the physical label and repeat with only one scale awake. |
-| `unsupported` | The characteristic roles or information format differ from the expected ones. |
-| `invalid` | Information arrived with a bad length or checksum and no valid repeat. |
+| Outcome               | Meaning                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `match`               | Advertising hint and information flag agree with a reported CS10K variant. Other products can share these traits.               |
+| `unconfirmed`         | A valid format arrived without a recognized model hint.                                                                         |
+| `conflict`            | The advertising hint and format point to different variants. Check the physical label and repeat with only one scale awake.     |
+| `unsupported`         | The characteristic roles or information format differ from the expected ones.                                                   |
+| `invalid`             | Information arrived with a bad length or checksum and no valid repeat.                                                          |
 | `timeout` or `failed` | The check did not receive usable information in time or Bluetooth failed. Retry with the scale awake and the vendor app closed. |
 
 ## Evidence and limits
@@ -69,10 +69,10 @@ uses its own BLE PLX transport, parser and synthetic fixtures.
   and additive checksum. Bit `20` in hex at offset 18 selects the dynamic
   layout when set and the fixed layout when clear. Ignore result packets.
 
-| Variant | iOS | Android | Upload from the read-only check |
-| --- | --- | --- | --- |
-| 134, fixed | Untested | Untested | Disabled |
-| 152, dynamic | Untested | Untested | Disabled |
+| Variant      | iOS      | Android  | Upload from the read-only check |
+| ------------ | -------- | -------- | ------------------------------- |
+| 134, fixed   | Untested | Untested | Disabled                        |
+| 152, dynamic | Untested | Untested | Disabled                        |
 
 Before relying on the experimental reader, verify the specific hardware revision, pairing
 requirements, profile slot, units, ownership, stability and repeated results
