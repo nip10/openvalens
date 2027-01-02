@@ -1,1 +1,6 @@
-• The menu now closes when you open a page. On some phones it could stay open on top of it
+What’s new in OpenValens 1.7.0
+
+• Create an OpenValens Cloud account from the first screen. If you close the app, you can finish signing up with the code we emailed you.
+• Start with a lab result, your weight, water or sleep. You can also explore Today and add your first record later.
+• Choose how to connect a watch, import phone data or link an account.
+• Open your first saved entry from Today to check it or make a correction.

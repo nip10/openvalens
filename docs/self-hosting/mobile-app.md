@@ -1,6 +1,6 @@
 # Connecting the mobile app
 
-**Applies to:** OpenValens 1.6.0 · Last updated: 2026-12-22
+**Applies to:** OpenValens 1.7.0 · Last updated: 2026-12-22
 
 The OpenValens app from the App Store and Google Play connects to any
 OpenValens server, not only to OpenValens Cloud. You do not need to build the

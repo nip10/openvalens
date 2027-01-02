@@ -30,8 +30,15 @@ Apple Health on iOS, Health Connect on Android.
 **What's New** is rewritten for each release from the Highlights of
 `docs/releases/vX.Y.Z.md` (and its pt-PT translation): `releaseNotes` in
 `store.config.json` (App Store, up to 4,000 characters) and
-`store/play/<locale>/changelogs/default.txt` (Play, up to 500). The same test
-checks it.
+`store/play/<locale>/changelogs/default.txt` (Play, up to 500). Include the
+app version in the first line of all four notes, followed by the changes.
+Run `bun test ./store/listing.test.ts` from `apps/native` after the version bump.
+The test catches an old heading, an empty body and text over the store limit.
+
+The tag workflow starts store builds. With submission configured, it sends
+builds to TestFlight and Play internal testing. Updating the public listings
+requires the separate metadata step above. Review the selected version,
+locales and screenshots before publishing.
 
 **Wording rules** (checked by the test, in both languages):
 

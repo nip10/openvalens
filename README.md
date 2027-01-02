@@ -14,7 +14,7 @@ don't subscribe, you can still read and export your records.
 [Supported devices](https://openvalens.com/devices) ·
 [Self-hosting guide](docs/self-hosting/README.md)
 
-The current version is 1.6.0 ([release notes](https://github.com/nip10/openvalens/releases)).
+The current version is 1.7.0 ([release notes](https://github.com/nip10/openvalens/releases)).
 
 ![The OpenValens dashboard: sleep, steps, heart rate and weight tiles over a 90-day weight chart](apps/site/public/screenshots/dashboard.webp)
 

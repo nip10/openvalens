@@ -14,6 +14,7 @@ import {
   BANNED_TERMS,
   BANNED_TERMS_PT,
 } from "../../site/scripts/wording-rules";
+import appConfig from "../app.json";
 import storeConfig from "../store.config.json";
 
 const LOCALES = ["en-US", "pt-PT"] as const;
@@ -86,6 +87,14 @@ for (const locale of LOCALES) {
       expect(a.keywords.join(",").length).toBeLessThanOrEqual(100);
       expect(a.description.length).toBeLessThanOrEqual(4000);
       expect(a.releaseNotes.length).toBeLessThanOrEqual(4000);
+    });
+
+    test("both stores describe the current app version", () => {
+      for (const notes of [apple(locale).releaseNotes, play(locale, "changelogs/default")]) {
+        const [heading, ...body] = notes.split("\n");
+        expect(heading?.match(/\b\d+\.\d+\.\d+\b/)?.[0]).toBe(appConfig.expo.version);
+        expect(body.join("").trim().length).toBeGreaterThan(0);
+      }
     });
 
     test("fits the Google Play limits", () => {
