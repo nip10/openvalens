@@ -1,4 +1,4 @@
-import { afterAll, expect, test } from "bun:test";
+import { afterAll, expect, mock, test } from "bun:test";
 
 // Better Auth captures fetch when the component modules load.
 const original = globalThis.fetch;
@@ -156,6 +156,102 @@ test.skipIf(!mounted)(
       ]);
     } finally {
       cleanup();
+    }
+  },
+);
+
+test.skipIf(!mounted)(
+  "the web home page leads with registration only for signed-out visitors on ready Cloud",
+  async () => {
+    if (!mounted) throw new Error("mounted suite setup not loaded");
+    const [{ cleanup, render, screen }, , { AppI18nProvider }] = mounted;
+    const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
+    const { createMountedRouter } = await import("./router-fixture");
+    const { signUpOptionsQueryOptions } = await import("../src/utils/sign-up");
+    const { orpc } = await import("../src/utils/orpc");
+    const { authClient } = await import("../src/lib/auth-client");
+    const session: {
+      data: { user: { id: string } } | null;
+      isPending: boolean;
+      error: Error | null;
+    } = {
+      data: null,
+      isPending: false,
+      error: null,
+    };
+    mock.module("../src/lib/auth-client", () => ({ authClient: { useSession: () => session } }));
+    const previousLocale = localStorage.getItem("openvalens.locale");
+    const doc = { url: "https://legal.example/policy", version: "v1" };
+    const ready = { mode: "cloud", signUp: true, terms: doc, privacy: doc, healthDataConsent: doc };
+    try {
+      const { Route } = await import("../src/routes/index");
+      const Home = Route.options.component!;
+      async function links(options: unknown, failed = false) {
+        const client = new QueryClient({ defaultOptions: { queries: { refetchOnMount: false } } });
+        const { queryKey } = signUpOptionsQueryOptions();
+        client.setQueryData(queryKey, options);
+        // An unsuccessful refresh must override even previously valid Cloud options.
+        if (failed) {
+          await client.prefetchQuery({
+            queryKey,
+            retry: false,
+            queryFn: async () => {
+              throw new Error("offline");
+            },
+          });
+        }
+        client.setQueryData([...orpc.health.readiness.queryOptions({ input: {} }).queryKey], {
+          status: "ok",
+        });
+        const { router, RouterProvider } = createMountedRouter(
+          <QueryClientProvider client={client}>
+            <Home />
+          </QueryClientProvider>,
+        );
+        try {
+          render(
+            <AppI18nProvider>
+              <RouterProvider router={router} />
+            </AppI18nProvider>,
+          );
+          const actions = await screen.findAllByRole("link");
+          expect(actions.filter((link) => link.classList.contains("bg-primary"))).toEqual([
+            actions[0],
+          ]);
+          return actions.map((link) => [link.textContent, link.getAttribute("href")]);
+        } finally {
+          cleanup();
+          client.clear();
+        }
+      }
+      localStorage.setItem("openvalens.locale", "pt-PT");
+      expect(await links(ready)).toEqual([
+        ["Criar conta na Cloud", "/signup"],
+        ["Iniciar sessão", "/login"],
+        ["Usar convite", "/join"],
+      ]);
+      localStorage.setItem("openvalens.locale", "en");
+      const access = [
+        ["Sign in", "/login"],
+        ["Redeem invitation", "/join"],
+      ];
+      expect(await links(ready)).toEqual([["Create a Cloud account", "/signup"], ...access]);
+      expect(await links({ ...ready, mode: "self-hosted" })).toEqual(access);
+      expect(await links({ ...ready, signUp: false })).toEqual(access);
+      expect(await links({ ...ready, healthDataConsent: null })).toEqual(access);
+      expect(await links(ready, true)).toEqual(access);
+      session.isPending = true;
+      expect(await links(ready)).toEqual(access);
+      session.isPending = false;
+      session.error = new Error("session unavailable");
+      expect(await links(ready)).toEqual(access);
+      session.error = null;
+      session.data = { user: { id: "returning" } };
+      expect(await links(ready)).toEqual([["Open your dashboard", "/dashboard"]]);
+    } finally {
+      if (previousLocale === null) localStorage.removeItem("openvalens.locale");
+      else localStorage.setItem("openvalens.locale", previousLocale);
+      mock.module("../src/lib/auth-client", () => ({ authClient }));
     }
   },
 );
