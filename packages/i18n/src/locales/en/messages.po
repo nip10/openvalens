@@ -6756,6 +6756,7 @@ msgid "Coverage"
 msgstr "Coverage"
 
 #: apps/native/components/server-choice.tsx
+#: apps/web/src/routes/index.tsx
 msgid "Create a Cloud account"
 msgstr "Create a Cloud account"
 
@@ -22367,6 +22368,7 @@ msgid "Try lookup again"
 msgstr "Try lookup again"
 
 #: apps/web/src/components/sign-up-form.tsx
+#: apps/web/src/routes/index.tsx
 msgid "Try OpenValens Cloud free for 30 days. Hosted in the EU. No card needed."
 msgstr "Try OpenValens Cloud free for 30 days. Hosted in the EU. No card needed."
 

@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { signUpAvailability } from "@openvalens/api/presenters/sign-up";
 import { buttonVariants } from "@openvalens/ui/components/button";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, redirect } from "@tanstack/react-router";
@@ -8,6 +9,7 @@ import { Page, StatusPill, ToneIcon } from "@/components/page";
 import { authClient } from "@/lib/auth-client";
 import { needsWelcomeRedirect } from "@/utils/onboarding-data";
 import { orpc } from "@/utils/orpc";
+import { signUpOptionsQueryOptions } from "@/utils/sign-up";
 
 export const Route = createFileRoute("/")({
   component: HomeComponent,
@@ -29,7 +31,11 @@ export const Route = createFileRoute("/")({
 function HomeComponent() {
   const readiness = useQuery(orpc.health.readiness.queryOptions({ input: {} }));
   const isConnected = readiness.data?.status === "ok";
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending, error } = authClient.useSession();
+  const signedOut = !session && !isPending && !error;
+  const options = useQuery({ ...signUpOptionsQueryOptions(), enabled: signedOut });
+  const canSignUp =
+    signedOut && signUpAvailability(options.data, options.isError).state === "ready";
 
   return (
     <Page
@@ -48,19 +54,37 @@ function HomeComponent() {
           OpenValens
         </h1>
         <p className="max-w-[34ch] text-xl leading-snug text-ink-2">
-          <Trans>An open-source, private health record.</Trans>
+          {canSignUp ? (
+            <Trans>Try OpenValens Cloud free for 30 days. Hosted in the EU. No card needed.</Trans>
+          ) : (
+            <Trans>An open-source, private health record.</Trans>
+          )}
         </p>
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <div className="flex w-full flex-col justify-center gap-3 pt-2 sm:w-auto sm:flex-row sm:flex-wrap">
           {session ? (
             <Link to="/dashboard" className={buttonVariants({ size: "lg" })}>
               <Trans>Open your dashboard</Trans>
             </Link>
           ) : (
             <>
-              <Link to="/login" className={buttonVariants({ size: "lg" })}>
+              {canSignUp && (
+                <Link to="/signup" className={buttonVariants({ size: "lg" })}>
+                  <Trans>Create a Cloud account</Trans>
+                </Link>
+              )}
+              <Link
+                to="/login"
+                className={buttonVariants({
+                  variant: canSignUp ? "outline" : "default",
+                  size: "lg",
+                })}
+              >
                 <Trans>Sign in</Trans>
               </Link>
-              <Link to="/join" className={buttonVariants({ variant: "outline", size: "lg" })}>
+              <Link
+                to="/join"
+                className={buttonVariants({ variant: canSignUp ? "ghost" : "outline", size: "lg" })}
+              >
                 <Trans>Redeem invitation</Trans>
               </Link>
             </>
