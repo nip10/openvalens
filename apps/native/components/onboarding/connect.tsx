@@ -10,7 +10,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "heroui-native";
 import { Bluetooth, Smartphone, Watch } from "lucide-react-native";
 import { useRef, useState } from "react";
-import { Linking, type ScrollView, Text, View } from "react-native";
+import { Linking, Text, View } from "react-native";
+import type { KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 
 import { Icon, Prose, Sheet } from "@/components/bloom";
 import { ConnectSearch } from "@/components/connect-search";
@@ -44,7 +45,8 @@ function ConnectTask({ flow, nav }: StepProps) {
   const [importing, setImporting] = useState(false);
   const [scan, setScan] = useState(0);
   const [receipt, setReceipt] = useState<FirstResult | null>(null);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<KeyboardAwareScrollViewRef>(null);
+  const panelY = useRef(0);
   const busy = flow.saving || importing;
   const wearables = useQuery({
     ...orpc.wearables.list.queryOptions({ input: {} }),
@@ -73,6 +75,7 @@ function ConnectTask({ flow, nav }: StepProps) {
     <StepFrame
       step={nav.step}
       scrollRef={scroll}
+      keyboardOffset={route === "bluetooth" ? 272 : undefined}
       title={<Trans>Connect your data</Trans>}
       busy={busy}
       error={flow.error}
@@ -84,13 +87,17 @@ function ConnectTask({ flow, nav }: StepProps) {
         {CONNECTION_ROUTES.map((id) => (
           <Button
             key={id}
-            variant={route === id ? "secondary" : "outline"}
+            variant={route === id ? "primary" : "outline"}
             accessibilityState={{ selected: route === id }}
             isDisabled={busy}
             onPress={() => choose(id)}
             testID={`onboarding-connect-${id}`}
           >
-            <Icon icon={ICONS[id]} size={18} color="ink-2" />
+            <Icon
+              icon={ICONS[id]}
+              size={18}
+              color={route === id ? "primary-foreground" : "ink-2"}
+            />
             <Button.Label>{i18n._(CONNECTION_LABELS[id])}</Button.Label>
           </Button>
         ))}
@@ -100,16 +107,22 @@ function ConnectTask({ flow, nav }: StepProps) {
           <Prose>
             <Trans>Keep your device awake and nearby. Bluetooth support is experimental.</Trans>
           </Prose>
-          <DirectDeviceSettings context={context} scanRequest={scan} />
           <ConnectSearch
             providers={wearables.data?.providers ?? null}
             healthConnected={false}
             onHealthAccess={() => choose("phone")}
             onScan={() => {
-              scroll.current?.scrollTo({ y: 0, animated: true });
+              scroll.current?.scrollTo({ y: panelY.current, animated: true });
               setScan((count) => count + 1);
             }}
           />
+          <View
+            onLayout={({ nativeEvent }) => {
+              panelY.current = nativeEvent.layout.y;
+            }}
+          >
+            <DirectDeviceSettings context={context} scanRequest={scan} />
+          </View>
         </>
       )}
       {route === "account" && (

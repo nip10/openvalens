@@ -16,8 +16,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useFocusEffect } from "expo-router";
 import { Button } from "heroui-native";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
-import { BackHandler, ScrollView, Text, View } from "react-native";
-import { KeyboardStickyView } from "react-native-keyboard-controller";
+import { BackHandler, Text, View } from "react-native";
+import {
+  KeyboardAwareScrollView,
+  type KeyboardAwareScrollViewRef,
+  KeyboardStickyView,
+} from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ErrorState, Meter, Page, PageHeader, Sheet } from "@/components/bloom";
@@ -194,12 +198,15 @@ export function StepFrame({
   onSkip,
   backLabel,
   scrollRef,
+  keyboardOffset = 150,
   onBack,
 }: {
   step: StepNav["step"];
   title: ReactNode;
   backLabel?: string;
-  scrollRef?: React.Ref<ScrollView>;
+  scrollRef?: React.RefObject<KeyboardAwareScrollViewRef | null>;
+  /** Space above the keyboard for the sticky actions and any inline suggestions. */
+  keyboardOffset?: number;
   description?: ReactNode;
   info?: ReactNode;
   children?: ReactNode;
@@ -233,9 +240,10 @@ export function StepFrame({
 
   return (
     <Container isScrollable={false}>
-      <ScrollView
+      <KeyboardAwareScrollView
         ref={scrollRef}
-        className="flex-1"
+        bottomOffset={keyboardOffset}
+        style={{ flex: 1 }}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: insets.top }}
@@ -267,7 +275,7 @@ export function StepFrame({
             </Text>
           ) : null}
         </Page>
-      </ScrollView>
+      </KeyboardAwareScrollView>
       <KeyboardStickyView offset={{ opened: insets.bottom }}>
         <View className="gap-1 border-t border-rule bg-background px-4 pb-2 pt-3">
           {onContinue ? (

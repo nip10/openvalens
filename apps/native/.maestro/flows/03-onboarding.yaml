@@ -65,6 +65,10 @@ tags: [onboarding]
     visible:
       id: "connect-result-zepp_os:amazfit_balance_2"
     timeout: 10000
+# The keyboard used to cover both the query and its first match.
+- assertVisible:
+    id: "connect-search"
+- takeScreenshot: 03-onboarding-3-search-typing
 - runFlow: ../subflows/hide-keyboard.yaml
 - takeScreenshot: 03-onboarding-3-connect-search
 - runFlow:
