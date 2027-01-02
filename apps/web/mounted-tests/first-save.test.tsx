@@ -18,7 +18,12 @@ test.skipIf(!mounted)(
     const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
     const { createElement } = await import("react");
     const { WelcomeFlow } = await import("../src/components/onboarding/welcome-flow");
-    const { FirstResultCard } = await import("../src/components/onboarding/finish-setup-card");
+    const { FirstResultCard, useTodayRecord } =
+      await import("../src/components/onboarding/finish-setup-card");
+    function Today() {
+      const today = useTodayRecord();
+      return createElement(FirstResultCard, { today });
+    }
     const { stopSyncEngine } = await import("../src/utils/sync-engine");
     const profile = {
       ...EMPTY_WELLNESS_PROFILE,
@@ -37,7 +42,19 @@ test.skipIf(!mounted)(
       revision: number;
     } = null;
     const procedure = os.input(z.any());
+    let latest: { code: string; provider: string; at: string } | null = null;
     const rpc = new RPCHandler({
+      timeline: {
+        today: procedure.handler(() => ({ hasRecords: !!entry || !!latest, latest, mayAdd: true })),
+      },
+      access: {
+        status: procedure.handler(() => ({
+          mode: "cloud",
+          level: "full",
+          viewer: "owner",
+          state: "trialing",
+        })),
+      },
       profile: {
         get: procedure.handler(() => {
           if (offline) throw new Error("synthetic outage");
@@ -103,7 +120,7 @@ test.skipIf(!mounted)(
         defaultOptions: { queries: { retry: false, retryDelay: 0 }, mutations: { retry: false } },
       });
     let client = fresh();
-    function mount(component: typeof WelcomeFlow | typeof FirstResultCard) {
+    function mount(component: typeof WelcomeFlow | typeof Today) {
       const { router, RouterProvider } = createMountedRouter(
         createElement(QueryClientProvider, { client }, createElement(component)),
       );
@@ -138,7 +155,7 @@ test.skipIf(!mounted)(
       await waitFor(() => expect(completions).toBe(2));
       expect(adds).toBe(1);
       cleanup();
-      mount(FirstResultCard);
+      mount(Today);
       await user.click(await screen.findByRole("button", { name: "View record" }));
       const correction = await screen.findByLabelText(/Value.*ml/);
       await user.clear(correction);
@@ -159,7 +176,7 @@ test.skipIf(!mounted)(
         when: "",
         path: "/nutrition",
       });
-      mount(FirstResultCard);
+      mount(Today);
       await screen.findByText(/Waiting to sync/);
       expect(screen.queryByRole("button", { name: "View record" })).toBeNull();
       client.setQueryData(receiptStatusKey("another:org", "first-synthetic"), {
@@ -173,6 +190,18 @@ test.skipIf(!mounted)(
       });
       await screen.findByRole("button", { name: "View record" });
       expect(screen.queryByText(/Waiting to sync/)).toBeNull();
+      cleanup();
+      client.clear();
+      client = fresh();
+      profile.setupStatus = "completed";
+      entry = null;
+      mount(Today);
+      await screen.findByText("Add your first record");
+      latest = { code: "steps", provider: "health_connect", at: new Date().toISOString() };
+      window.dispatchEvent(new window.Event("focus"));
+      await screen.findByText(/Health Connect/);
+      expect(screen.queryByText("Add your first record")).toBeNull();
+      expect(screen.getByText("Steps")).toBeDefined();
     } finally {
       cleanup();
       client.clear();

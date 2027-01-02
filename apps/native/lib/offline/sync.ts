@@ -217,7 +217,7 @@ export async function drainOutbox(): Promise<void> {
   }
 }
 
-/** True while a metric row may be between dequeue and transport settlement. */
+/** True while queued writes are being delivered and acknowledged. */
 export function isMetricOutboxBusy(): boolean {
   return syncing;
 }

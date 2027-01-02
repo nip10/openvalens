@@ -149,7 +149,7 @@ describe("server-leave safety", () => {
     onSafetyCountRead = null;
   });
 
-  test("the metric drain remains busy after dequeue until send settles", async () => {
+  test("a metric stays durable and blocks leaving until the server acknowledges it", async () => {
     clearRows();
     let finishSend!: (value: unknown) => void;
     sendMetric = () => new Promise((resolve) => (finishSend = resolve));
@@ -162,10 +162,11 @@ describe("server-leave safety", () => {
     });
     const draining = drainOutbox();
     expect(isMetricOutboxBusy()).toBe(true);
-    expect(countServerLeaveData()).toEqual({ records: 0, drafts: 0 });
+    expect(countServerLeaveData()).toEqual({ records: 1, drafts: 0 });
     expect(await readServerLeaveSafety()).toEqual({ kind: "busy" });
-    finishSend(undefined);
+    finishSend({ id: 1 });
     await draining;
+    expect(countServerLeaveData()).toEqual({ records: 0, drafts: 0 });
     expect(isMetricOutboxBusy()).toBe(false);
     sendMetric = async () => undefined;
   });
