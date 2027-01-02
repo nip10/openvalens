@@ -11,3 +11,8 @@ tags: [auth]
     file: ../subflows/switch-account.yaml
     env:
       EMAIL: alex.morgan@example.com
+# The tab bar alone is also visible on Training. Verify Today itself.
+- extendedWaitUntil:
+    visible:
+      id: "today-timeline"
+    timeout: 30000
