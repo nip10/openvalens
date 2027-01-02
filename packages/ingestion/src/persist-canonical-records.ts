@@ -60,6 +60,7 @@ export type CanonicalRowRef =
         value: number;
         externalId: string | null;
         sourceApp: string | null;
+        scaleComposition?: CanonicalMetricWriteIntent["scaleComposition"];
       };
     }
   | { table: "health_event"; id: number };
@@ -241,6 +242,7 @@ export async function persistCanonicalIntents(
           value,
           externalId: intent.externalId,
           sourceApp: intent.sourceApp,
+          ...(intent.scaleComposition ? { scaleComposition: intent.scaleComposition } : {}),
         },
       });
     }

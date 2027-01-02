@@ -24,6 +24,7 @@ import { getFitProModel } from "@/lib/direct-devices/models/fitpro";
 import type { FitProModel, FitProModelId } from "@/lib/direct-devices/models/fitpro";
 import { getBleScaleModel } from "@/lib/direct-devices/models/ble-scale";
 import type { BleScaleModel, BleScaleModelId } from "@/lib/direct-devices/models/ble-scale";
+import { describeArboleafCheck, type ArboleafCheck } from "@/lib/direct-devices/protocol/qn-scale";
 import { getCasioModel } from "@/lib/direct-devices/models/casio";
 import type { CasioModel, CasioModelId } from "@/lib/direct-devices/models/casio";
 import { getPebbleModel } from "@/lib/direct-devices/models/pebble";
@@ -194,6 +195,28 @@ export function DirectDeviceSettings({
   );
 
   return <HelioPanel controller={controller} scanRequest={scanRequest} />;
+}
+
+function ArboleafResult({ check }: { check: ArboleafCheck }) {
+  const { t } = useLingui();
+  const messages: Record<ArboleafCheck["status"], string> = {
+    match: t`This scale matches a known CS10K Bluetooth format. Weight sync is still experimental and disabled.`,
+    unconfirmed: t`The scale reported a known QN format. Its model could not be confirmed.`,
+    conflict: t`The model and Bluetooth format disagree. Check the label underneath the scale.`,
+    unsupported: t`This scale uses a different Bluetooth format.`,
+    invalid: t`The scale sent incomplete or damaged device information. Try again.`,
+    timeout: t`No device information arrived. Close the scale’s app, wake the scale and try again.`,
+    failed: t`The Bluetooth check failed. Keep the scale awake and try again.`,
+  };
+  return (
+    <View className="gap-1" accessibilityLiveRegion="polite">
+      <Text className="font-sans text-base font-medium text-ink">{t`Arboleaf CS10K check`}</Text>
+      <Text className="font-sans text-sm leading-relaxed text-ink-2">{messages[check.status]}</Text>
+      <Text selectable className="font-sans text-sm text-ink-3">
+        {describeArboleafCheck(check)}
+      </Text>
+    </View>
+  );
 }
 
 function HelioPanel({
@@ -494,6 +517,7 @@ function HelioPanel({
           </Text>
         </Details>
         <StatusPill tone={statusTone}>{phaseLabel[snapshot.phase]}</StatusPill>
+        {snapshot.arboleafCheck ? <ArboleafResult check={snapshot.arboleafCheck} /> : null}
         {snapshot.connectedDeviceId && !focus ? (
           <View className="gap-1">
             <Text className="font-sans text-base font-medium text-ink">{t`Connected device`}</Text>
@@ -548,16 +572,44 @@ function HelioPanel({
           </Button>
         ) : null}
 
-        {snapshot.nearbyDevices.map((device) => (
-          <ListRow
-            key={device.id}
-            icon={<Icon icon={Bluetooth} size={18} color="ink-2" />}
-            title={modelLabel(device.modelId, device.name || t`Nearby device`)}
-            subtitle={t`Nearby device`}
-            onPress={() => controller && run(() => controller.connect(device.id))}
-            trailing={<Text className="font-sans text-sm text-signal">{t`Connect`}</Text>}
-          />
-        ))}
+        {snapshot.nearbyDevices.map((device) =>
+          device.modelId === "chipsea_qn_scale" ? (
+            <View key={device.id} className="gap-2">
+              <ListRow
+                icon={<Icon icon={Bluetooth} size={18} color="ink-2" />}
+                title={t`QN scale`}
+                subtitle={t`Several brands use this Bluetooth name.`}
+                onPress={() => controller && run(() => controller.connect(device.id))}
+                trailing={<Text className="font-sans text-sm text-signal">{t`Connect`}</Text>}
+              />
+              {!snapshot.connectedDeviceId ? (
+                <>
+                  <Text className="font-sans text-sm text-ink-2">
+                    {t`If the label says Arboleaf CS10K, try this experimental check. It reads device information on this phone, then disconnects. No weigh-ins or profiles are sent.`}
+                  </Text>
+                  <Button
+                    variant="outline"
+                    isDisabled={!controller || busy}
+                    onPress={() =>
+                      controller && run(() => controller.connect(device.id, "check_cs10k"))
+                    }
+                  >
+                    <Button.Label>{t`Check my CS10K`}</Button.Label>
+                  </Button>
+                </>
+              ) : null}
+            </View>
+          ) : (
+            <ListRow
+              key={device.id}
+              icon={<Icon icon={Bluetooth} size={18} color="ink-2" />}
+              title={modelLabel(device.modelId, device.name || t`Nearby device`)}
+              subtitle={t`Nearby device`}
+              onPress={() => controller && run(() => controller.connect(device.id))}
+              trailing={<Text className="font-sans text-sm text-signal">{t`Connect`}</Text>}
+            />
+          ),
+        )}
         {bluetoothUnavailable ? (
           <Text accessibilityLiveRegion="polite" className="font-sans text-sm text-ink-2">
             {t`Bluetooth isn't available on this device.`}
@@ -578,7 +630,7 @@ function HelioPanel({
             >
               <Button.Label>{t`Stop finding`}</Button.Label>
             </Button>
-          ) : snapshot.isBusy && !snapshot.connectedDeviceId ? (
+          ) : busy && !snapshot.connectedDeviceId ? (
             <Button
               variant="outline"
               onPress={() => controller && run(() => controller.cancel(), true)}
@@ -774,9 +826,11 @@ function HelioPanel({
               ? i18n._(GARMIN_ERROR_COPY[snapshot.errorCode]!)
               : pairingErrorCopy(snapshot.errorCode)
                 ? i18n._(pairingErrorCopy(snapshot.errorCode)!)
-                : Object.hasOwn(HUAWEI_ERROR_COPY, snapshot.errorCode)
-                  ? i18n._(HUAWEI_ERROR_COPY[snapshot.errorCode]!)
-                  : friendlyError(snapshot.errorCode)}
+                : snapshot.errorCode === "SCALE_PERSISTENCE_FAILED"
+                  ? t`Could not save this weigh-in on your phone. Check available storage and weigh again.`
+                  : Object.hasOwn(HUAWEI_ERROR_COPY, snapshot.errorCode)
+                    ? i18n._(HUAWEI_ERROR_COPY[snapshot.errorCode]!)
+                    : friendlyError(snapshot.errorCode)}
           </Text>
         ) : null}
         <View className="flex-row items-center gap-2">

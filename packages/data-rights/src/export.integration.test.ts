@@ -549,6 +549,8 @@ describe.skipIf(!url)("data-rights export against disposable PostgreSQL", () => 
     expect(all).not.toContain("e".repeat(64));
     // #439 — personal API key digests never leave the server.
     expect(all).not.toContain("seed-key-hash-");
+    expect(parse("scale_bridge_grant")[0]).not.toHaveProperty("token_hash");
+    expect(parse("scale_bridge_grant")[0]).toHaveProperty("time_zone", "Europe/Lisbon");
     expect(parse("ai_app_key")[0]).not.toHaveProperty("key_hash");
     // #439 (M2) — write receipts keep their entry ids, never the fingerprint.
     expect(all).not.toContain("seed-write-fingerprint-");
@@ -577,6 +579,7 @@ describe.skipIf(!url)("data-rights export against disposable PostgreSQL", () => 
       "oauth_client",
       "oauth_refresh_token",
       "push_device",
+      "scale_bridge_grant",
       "session",
       "sign_up_request",
       "stored_object",

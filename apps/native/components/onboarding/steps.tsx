@@ -474,7 +474,9 @@ export function ConnectStep({ flow, nav }: StepProps) {
         onHealthAccess={() => {
           if (!ask.isPending) ask.mutate();
         }}
-        onScan={() => router.push({ pathname: "/settings/devices", params: { find: "1" } })}
+        onScan={(scale) =>
+          router.push({ pathname: "/settings/devices", params: { find: scale ? "scale" : "1" } })
+        }
       />
       <Section icon={Watch} tone="sleep" title={t`Connect a watch or ring`}>
         <ListCard

@@ -154,7 +154,7 @@ type WriteDevice = Pick<Device, "writeCharacteristicWithResponseForService">;
 
 const BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-function encodeBase64(bytes: Uint8Array): string {
+export function encodeBase64(bytes: Uint8Array): string {
   let output = "";
   for (let index = 0; index < bytes.length; index += 3) {
     const first = bytes[index]!;

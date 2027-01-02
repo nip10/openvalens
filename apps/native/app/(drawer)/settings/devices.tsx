@@ -8,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "heroui-native";
 import { MonitorSmartphone, Watch } from "lucide-react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { RefreshControl, type ScrollView, Text, View } from "react-native";
 
 import {
@@ -24,6 +24,7 @@ import {
 import { Container } from "@/components/container";
 import { ConnectSearch } from "@/components/connect-search";
 import { DirectDeviceSettings } from "@/components/direct-device-settings";
+import { PhoneScale } from "@/components/phone-scale";
 import { PhoneSyncStatus } from "@/components/phone-sync-status";
 import { authClient } from "@/lib/auth-client";
 import type { HelioSyncContext } from "@/lib/direct-devices/sync/types";
@@ -65,6 +66,8 @@ export default function DevicesSettingsScreen() {
   const { find } = useLocalSearchParams<{ find?: string }>();
   const scroll = useRef<ScrollView>(null);
   const panelY = useRef<number | null>(null);
+  const [scale, setScale] = useState(find === "scale");
+  const stopScale = useCallback(() => setScale(false), []);
   const [scanRequest, setScanRequest] = useState(0);
   const toPanel = () => {
     if (panelY.current !== null) scroll.current?.scrollTo({ y: panelY.current, animated: true });
@@ -109,8 +112,13 @@ export default function DevicesSettingsScreen() {
           providers={list.data?.providers ?? null}
           healthConnected={(health.data?.grantedTypes.length ?? 0) > 0}
           onHealthAccess={() => router.push("/settings")}
-          onScan={() => {
+          onScan={(readScale) => {
             toPanel();
+            setScale(!!readScale);
+            if (readScale) {
+              setScanRequest(0);
+              return;
+            }
             setScanRequest((count) => count + 1);
           }}
         />
@@ -122,15 +130,34 @@ export default function DevicesSettingsScreen() {
             if (first && find) toPanel();
           }}
         >
-          <DirectDeviceSettings
-            scanRequest={scanRequest}
-            key={
-              context
-                ? `${context.serverUrl}:${context.sessionId}:${context.userId}:${context.organizationId}`
-                : "no-scope"
-            }
-            context={context}
-          />
+          {context && scale ? (
+            <PhoneScale context={context} exit={stopScale} key={JSON.stringify(context)} />
+          ) : (
+            <>
+              {context && (
+                <Button
+                  variant="outline"
+                  onPress={() => {
+                    setScanRequest(0);
+                    setScale(true);
+                  }}
+                >
+                  <Button.Label>
+                    <Trans>Read a scale</Trans>
+                  </Button.Label>
+                </Button>
+              )}
+              <DirectDeviceSettings
+                scanRequest={scanRequest}
+                key={
+                  context
+                    ? `${context.serverUrl}:${context.sessionId}:${context.userId}:${context.organizationId}`
+                    : "no-scope"
+                }
+                context={context}
+              />
+            </>
+          )}
         </View>
         {/* A server without vendor accounts, such as Cloud today, shows no empty section. */}
         {list.data?.providers.length === 0 ? null : <WearableAccounts list={list} />}

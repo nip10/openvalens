@@ -8,7 +8,9 @@ import {
   weightCheckin,
   weightEvent,
 } from "@openvalens/db/schema/body";
-import { and, asc, between, desc, eq } from "drizzle-orm";
+import { metricSample } from "@openvalens/db/schema/health-record";
+import { and, asc, between, desc, eq, isNotNull, isNull, or } from "drizzle-orm";
+import { readScaleEstimates } from "./scale-composition";
 
 /**
  * Weigh-ins are private to their member (#509), like workouts: every weight
@@ -228,14 +230,35 @@ export async function getBodyCompositionTimeline(
       fatMassKg: bodyCompEvent.fatMassKg,
       leanMassKg: bodyCompEvent.leanMassKg,
       boneMassKg: bodyCompEvent.boneMassKg,
+      weightMetricSampleId: bodyCompEvent.weightMetricSampleId,
+      metadataJson: bodyCompEvent.metadataJson,
     })
     .from(bodyCompEvent)
-    .where(and(eq(bodyCompEvent.organizationId, organizationId), eq(bodyCompEvent.userId, userId)))
+    .leftJoin(
+      metricSample,
+      and(
+        eq(metricSample.id, bodyCompEvent.weightMetricSampleId),
+        eq(metricSample.organizationId, bodyCompEvent.organizationId),
+        eq(metricSample.userId, bodyCompEvent.userId),
+        isNull(metricSample.supersededAt),
+      ),
+    )
+    .where(
+      and(
+        eq(bodyCompEvent.organizationId, organizationId),
+        eq(bodyCompEvent.userId, userId),
+        or(isNull(bodyCompEvent.weightMetricSampleId), isNotNull(metricSample.id)),
+      ),
+    )
     .orderBy(desc(bodyCompEvent.date), desc(bodyCompEvent.measuredAt), desc(bodyCompEvent.id))
     .limit(limit);
 
   return {
     canonicalDailyPoints: await canonical,
-    compositionMarkers: await markers,
+    compositionMarkers: (await markers).map(({ metadataJson, weightMetricSampleId, ...marker }) => {
+      const estimates =
+        weightMetricSampleId !== null ? readScaleEstimates(metadataJson, marker.source) : undefined;
+      return { ...marker, ...(estimates ? { estimates } : {}) };
+    }),
   };
 }

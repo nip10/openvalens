@@ -1,4 +1,4 @@
-import type { BleManager, Device, State, Subscription } from "react-native-ble-plx";
+import type { Device, State, Subscription } from "react-native-ble-plx";
 
 import type {
   DirectDeviceFamily,
@@ -31,6 +31,7 @@ import {
 } from "../transport/ble-gatt-sensors";
 import type { BleGattProfile } from "../transport/ble-gatt-sensors";
 import { createBleScaleSession, selectBleScaleProfile } from "../transport/ble-scale";
+import { checkArboleaf } from "../transport/qn-scale";
 import type { BleScaleProfile, BleScaleSession } from "../transport/ble-scale";
 import { createColmiRingSession, selectColmiRingProfile } from "../transport/colmi-ring";
 import type { ColmiRingProfile, ColmiRingSession } from "../transport/colmi-ring";
@@ -83,30 +84,14 @@ import type { XiaomiHistoryTransport } from "../protocol/xiaomi-history";
 import type { HelioHistoryOptions } from "../protocol/types";
 import { BANGLE_JS_MTU_REQUEST } from "../protocol/bangle-js";
 
-type Radio = {
-  manager: Pick<
-    BleManager,
-    | "state"
-    | "onStateChange"
-    | "startDeviceScan"
-    | "stopDeviceScan"
-    | "destroy"
-    | "onDeviceDisconnected"
-    | "cancelTransaction"
-  >;
-  devices: Map<string, Device>;
-};
-type Runtime = {
-  platform: string;
-  version: number;
-  requestPermissions(permissions: string[]): Promise<Record<string, string>>;
-  granted: string;
-  /**
-   * False on a phone without Bluetooth LE hardware (#524), where the radio
-   * must not be started. Absent means unknown: the radio's state decides.
-   */
-  hasBluetoothLe?: () => boolean;
-};
+import {
+  type Runtime,
+  type Radio,
+  loadBlePlx,
+  loadRuntime,
+  waitUntilPoweredOn,
+  requestBlePermissions,
+} from "./radio";
 type Deps = {
   platform?: string;
   runtime?: () => Runtime;
@@ -229,6 +214,7 @@ export function createHelioSetupController(deps: Deps = {}): HelioSetupControlle
   let connectedGarminSession: GarminSession | null = null;
   let connectedBleGattSession: BleGattSession | null = null;
   let connectedBleScaleSession: BleScaleSession | null = null;
+  let scaleCheckAbort: AbortController | null = null;
   let connectedColmiRingSession: ColmiRingSession | null = null;
   let connectedGloryFitSession: GloryFitSession | null = null;
   let connectedBangleJsSession: BangleJsSession | null = null;
@@ -360,17 +346,7 @@ export function createHelioSetupController(deps: Deps = {}): HelioSetupControlle
         const platform = deps.platform ?? native!.platform;
         if (platform === "android") {
           const android = native ?? runtime();
-          // Android 12+ scans with BLUETOOTH_SCAN marked neverForLocation, and
-          // location is declared only up to Android 11 (maxSdkVersion 30), so
-          // asking for it there would always be denied (#668).
-          const required =
-            android.version >= 31
-              ? ["android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT"]
-              : ["android.permission.ACCESS_FINE_LOCATION"];
-          const results = await android.requestPermissions(required);
-          if (current !== generation || disposed) return;
-          if (required.some((permission) => results[permission] !== android.granted))
-            throw new Error("PERMISSION_DENIED");
+          await requestBlePermissions(android);
         }
         if (current !== generation || disposed) return;
         const r = await ensureRadio();
@@ -398,6 +374,7 @@ export function createHelioSetupController(deps: Deps = {}): HelioSetupControlle
         publish({
           bluetooth: "powered_on",
           phase: "scanning",
+          arboleafCheck: null,
           devices: Object.freeze([]),
           errorCode: null,
         });
@@ -423,7 +400,12 @@ export function createHelioSetupController(deps: Deps = {}): HelioSetupControlle
               return;
             }
             if (!device) return;
-            const name = device.name ?? device.localName ?? null;
+            // The OS may cache a renamed peripheral. Prefer the actual QN
+            // advertisement in that case, also used to recheck on connect.
+            const name =
+              matchBleScaleDevice(device.localName)?.id === "chipsea_qn_scale"
+                ? device.localName
+                : (device.name ?? device.localName ?? null);
             const serviceUuids = device.serviceUUIDs ?? [];
             const zeppModel = name ? matchDeviceName(name) : null;
             const xiaomiModel = zeppModel || !name ? null : matchXiaomiDeviceName(name);
@@ -686,7 +668,7 @@ export function createHelioSetupController(deps: Deps = {}): HelioSetupControlle
       if (!disposed && current === generation && !scanRequested && snapshot.phase === "scanning")
         publish({ phase: "idle" });
     },
-    async connect(deviceId) {
+    async connect(deviceId, intent) {
       if (snapshot.phase === "scanning") {
         const beforeStop = generation;
         await controller.stopScan();
@@ -703,6 +685,8 @@ export function createHelioSetupController(deps: Deps = {}): HelioSetupControlle
           const selected = r.devices.get(deviceId);
           const knownDevice = snapshot.devices.find((device) => device.id === deviceId);
           if (!selected || !knownDevice) throw new Error("DEVICE_NOT_DISCOVERED");
+          if (intent === "check_cs10k" && knownDevice.modelId !== "chipsea_qn_scale")
+            throw new Error("DEVICE_NOT_DISCOVERED");
           // Every Pebble-shaped name or Pebble-family entry takes the durable
           // Pebble path: the model is never guessed from the advertised name,
           // only taken from the firmware identity during prepare.
@@ -776,7 +760,7 @@ export function createHelioSetupController(deps: Deps = {}): HelioSetupControlle
           if (cancelLeaseWait === cancelWait) cancelLeaseWait = null;
           if (!lease) return;
           if (current !== generation || disposed) return;
-          publish({ phase: "connecting", errorCode: null });
+          publish({ phase: "connecting", errorCode: null, arboleafCheck: null });
           connectionAttempt = attempt;
           connectingLease = lease;
           connecting = selected;
@@ -808,6 +792,28 @@ export function createHelioSetupController(deps: Deps = {}): HelioSetupControlle
           const services = await discovered.services();
           if (current !== generation || disposed) {
             await discovered.cancelConnection();
+            return;
+          }
+          // A diagnostic never enters the capture or binding flow, even if a
+          // saved QN scale is selected. Close the link before showing the result.
+          if (intent === "check_cs10k") {
+            const abort = new AbortController();
+            scaleCheckAbort = abort;
+            const check = await checkArboleaf(
+              discovered,
+              services.map((service) => service.uuid),
+              selected.manufacturerData,
+              abort.signal,
+            );
+            if (scaleCheckAbort === abort) scaleCheckAbort = null;
+            if (current !== generation || disposed) return;
+            await cancelDevice(discovered);
+            if (current !== generation || disposed) return;
+            connecting = null;
+            connectingLease = null;
+            connectionAttempt = null;
+            ownedDevice = null;
+            publish({ phase: "idle", arboleafCheck: check });
             return;
           }
           const bleScaleModel =
@@ -1364,7 +1370,7 @@ export function createHelioSetupController(deps: Deps = {}): HelioSetupControlle
                 (family === "fossil_hr" && fossilPeer !== null) ||
                 (family === "huawei" && (huaweiModel?.sync === true || huaweiBrSync)) ||
                 (family === "garmin" && (garminModel?.sync === true || garminRfcomm)),
-              liveCapture: family === "ble_gatt" || family === "ble_scale",
+              liveCapture: family === "ble_gatt" || bleScaleProfile !== null,
               historySync:
                 family === "colmi_ring" ||
                 family === "bangle_js" ||
@@ -1407,6 +1413,8 @@ export function createHelioSetupController(deps: Deps = {}): HelioSetupControlle
       }
     },
     async disconnect() {
+      scaleCheckAbort?.abort();
+      scaleCheckAbort = null;
       historyAbort?.abort();
       const pendingHistory = historyCompletion;
       ++generation;
@@ -1486,6 +1494,7 @@ export function createHelioSetupController(deps: Deps = {}): HelioSetupControlle
       if (!disposed && current === generation)
         publish({
           phase: "idle",
+          arboleafCheck: null,
           connectedDeviceId: null,
           connectedModelId: null,
           connectedFamily: null,
@@ -1767,6 +1776,8 @@ export function createHelioSetupController(deps: Deps = {}): HelioSetupControlle
     },
     async dispose() {
       if (disposed) return;
+      scaleCheckAbort?.abort();
+      scaleCheckAbort = null;
       disposed = true;
       ++generation;
       busy = false;
@@ -1864,11 +1875,6 @@ export function createHelioSetupController(deps: Deps = {}): HelioSetupControlle
   return controller;
 }
 
-function loadBlePlx(): Radio {
-  // Native BLE module is deliberately required only after an explicit scan/connect action.
-  const { BleManager } = require("react-native-ble-plx") as typeof import("react-native-ble-plx");
-  return { manager: new BleManager(), devices: new Map() };
-}
 function cancelDevice(device: Device): Promise<void> {
   try {
     return device
@@ -1878,56 +1884,6 @@ function cancelDevice(device: Device): Promise<void> {
   } catch {
     return Promise.resolve();
   }
-}
-function loadRuntime(): Runtime {
-  const { Platform, PermissionsAndroid } = require("react-native") as typeof import("react-native");
-  return {
-    platform: Platform.OS,
-    version: Number(Platform.Version),
-    granted: PermissionsAndroid.RESULTS.GRANTED,
-    requestPermissions: (permissions) =>
-      PermissionsAndroid.requestMultiple(permissions as never) as Promise<Record<string, string>>,
-    hasBluetoothLe: () =>
-      (
-        require("../../../modules/bt-classic") as typeof import("../../../modules/bt-classic")
-      ).hasBluetoothLeHardware(),
-  };
-}
-async function waitUntilPoweredOn(
-  radio: Radio,
-  active: () => boolean,
-  timeoutMs: number,
-  registerCancel: (cancel: (() => void) | null) => void,
-): Promise<State> {
-  const current = await radio.manager.state();
-  if (!active()) throw new Error("CANCELLED");
-  if (current === "PoweredOn" || ["PoweredOff", "Unauthorized", "Unsupported"].includes(current))
-    return current;
-  return new Promise<State>((resolve, reject) => {
-    let settled = false;
-    let subscription: Subscription | null = null;
-    let timer: ReturnType<typeof setTimeout>;
-    const finish = (state?: State, error?: Error) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      subscription?.remove();
-      registerCancel(null);
-      if (error) reject(error);
-      else if (state) resolve(state);
-      else reject(new Error("BLUETOOTH_STATE_TIMEOUT"));
-    };
-    registerCancel(() => finish(undefined, new Error("CANCELLED")));
-    timer = setTimeout(() => finish(undefined, new Error("BLUETOOTH_STATE_TIMEOUT")), timeoutMs);
-    subscription = radio.manager.onStateChange((state) => {
-      if (!active()) {
-        finish(undefined, new Error("CANCELLED"));
-        return;
-      }
-      if (["PoweredOn", "PoweredOff", "Unauthorized", "Unsupported"].includes(state)) finish(state);
-    }, true);
-    if (settled) subscription.remove();
-  });
 }
 function bluetoothState(state: State): HelioSetupSnapshot["bluetooth"] {
   return (
