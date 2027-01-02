@@ -1,6 +1,7 @@
 # Confirms the "Sign out of this phone?" alert when it shows. The alert's
 # text is not translated, so the English button works in every language;
-# rightOf Cancel keeps it off the Settings "Sign out" button underneath.
+# On iOS the Settings button can also be right of Cancel behind the dialog.
+# Match only the confirmation underneath the dialog title.
 appId: com.openvalens.app
 ---
 - runFlow:
@@ -9,4 +10,5 @@ appId: com.openvalens.app
     commands:
       - tapOn:
           text: "Sign out"
+          below: "Sign out of this phone.*"
           rightOf: "Cancel"

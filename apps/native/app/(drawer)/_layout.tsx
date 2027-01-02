@@ -280,20 +280,27 @@ function DrawerContent() {
 function SessionChangeNavigator({ navigation }: Pick<DrawerContentComponentProps, "navigation">) {
   const { data: session, isPending } = authClient.useSession();
   const userId = session?.user?.id ?? null;
-  // undefined until the first settled session: a launch is not a change.
+  // The setup gate can remount this drawer while a session is ending. The
+  // first settled value may already be signed out, with no transition to see.
   const lastUserId = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     if (isPending) return;
     const previous = lastUserId.current;
     lastUserId.current = userId;
-    if (previous === undefined || previous === userId) return;
-    if (userId === null) navigation.navigate("index");
-    else void queryClient.resetQueries();
+    if (previous === userId) return;
+    if (userId === null) {
+      // A restored navigation state can still point at an authenticated tab.
+      const state = navigation.getState();
+      if (state.routes[state.index]?.name !== "index") navigation.navigate("index");
+    } else if (previous !== undefined) {
+      void queryClient.resetQueries();
+    }
   }, [isPending, navigation, userId]);
   return null;
 }
 
 function DrawerLayout() {
+  const { data: session } = authClient.useSession();
   const themeColorForeground = useThemeColor("foreground");
   const themeColorBackground = useThemeColor("background");
   const themeColorSidebar = useThemeColor("sidebar");
@@ -322,9 +329,8 @@ function DrawerLayout() {
       <HomeWidgetSync />
 
       <Drawer
-        // Right after a server is chosen the screens mount afresh: open the
-        // sign-in screen (this group's index), as a launch at `/` does.
-        initialRouteName={wasServerChosenThisRun() ? "index" : "(tabs)"}
+        // The drawer can mount afresh after both server selection and logout.
+        initialRouteName={!session?.user || wasServerChosenThisRun() ? "index" : "(tabs)"}
         drawerContent={({ navigation }) => (
           <>
             <SessionChangeNavigator navigation={navigation} />

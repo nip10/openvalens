@@ -296,7 +296,12 @@ function CockpitScreen() {
           description={longDate}
           actions={
             <Link href="/timeline" asChild>
-              <Button variant="outline" size="sm" accessibilityLabel={t`Timeline`}>
+              <Button
+                testID="today-timeline"
+                variant="outline"
+                size="sm"
+                accessibilityLabel={t`Timeline`}
+              >
                 <Icon icon={History} size={16} color="ink-2" />
                 <Button.Label>{t`Timeline`}</Button.Label>
               </Button>
