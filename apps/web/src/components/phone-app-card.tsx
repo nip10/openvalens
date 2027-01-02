@@ -10,7 +10,7 @@ const LINK =
 
 /** A QR code drawn as SVG squares (dark on light in both themes, so phones read it). */
 export function QrCode({ value, label }: { value: string; label: string }) {
-  const matrix = useMemo(() => encode(value, { ecc: "M", border: 2 }), [value]);
+  const matrix = useMemo(() => encode(value, { ecc: "M", border: 4 }), [value]);
   const path = useMemo(() => {
     let d = "";
     matrix.data.forEach((row, y) =>

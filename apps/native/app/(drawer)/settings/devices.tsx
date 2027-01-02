@@ -111,7 +111,9 @@ export function DevicesContent({ onHealthAccess }: { onHealthAccess: () => void 
         />
         <ConnectSearch
           providers={list.data?.providers ?? null}
-          healthConnected={(health.data?.grantedTypes.length ?? 0) > 0}
+          healthConnected={
+            health.data?.platform === "health_connect" && health.data.grantedTypes.length > 0
+          }
           onHealthAccess={onHealthAccess}
           onScan={() => {
             toPanel();

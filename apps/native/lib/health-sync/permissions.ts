@@ -32,7 +32,7 @@ export type HealthAccess = {
 };
 
 /** Types that can sync on this platform, for the modules that are on. */
-export function syncableTypes(profile?: ModuleProfile): string[] {
+export function syncableTypes(profile?: ModuleProfile) {
   return Platform.OS === "ios"
     ? syncableRecordTypes(HEALTHKIT_SYNCED_TYPES, profile)
     : syncableRecordTypes(SYNCED_TYPES, profile);

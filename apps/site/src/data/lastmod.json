@@ -84,6 +84,10 @@
       "date": "2027-01-02",
       "sha256": "984759fbecb19ff87c0bf7127abb30c822a423cc14e93db1ade45ede7c5103a9"
     },
+    "apps/site/src/components/pages/PhonePage.astro": {
+      "date": "2027-01-02",
+      "sha256": "fc20142d175baf3f59e2149441fb3368ea80d4dfc4cbb869d2a6d9e136d89847"
+    },
     "apps/site/src/components/pages/SelfHostingPage.astro": {
       "date": "2026-12-11",
       "sha256": "1dadb7efc31d313a25e723764e16aa4b52ee2770729a6abaf9d747b9a12e3b20"
@@ -917,8 +921,8 @@
       "sha256": "97f60ac5f617fef92f93aa4a99209a9206e325fc6bf16dafac5657c35cccb848"
     },
     "apps/site/src/i18n/index.ts": {
-      "date": "2026-12-19",
-      "sha256": "e9515851da7b4d4ec787c6a5a2dad351c90cda59780f4f42c302fd772a95934c"
+      "date": "2027-01-02",
+      "sha256": "ada34b8435a73468fe3b599f491def8ebecc98fef77c92d20d46fc2ab08866b7"
     },
     "apps/site/src/i18n/lab-units.ts": {
       "date": "2026-12-19",
@@ -1132,6 +1136,10 @@
       "date": "2026-12-19",
       "sha256": "7250dc1654a3a6dbe322df778427c2c964c23a5aec0e7596fcb257a9a8d47730"
     },
+    "apps/site/src/pages/phone.astro": {
+      "date": "2027-01-02",
+      "sha256": "2439bc61205c7d484611b7ac67d3bac9abf4fe43f31e5760731cbe247a50c35b"
+    },
     "apps/site/src/pages/preventive-care/[region].astro": {
       "date": "2027-01-02",
       "sha256": "ff0ffc9475d6fa0682394ab8589e9283de94de12fd4e25a0dc62fc52024465b3"
@@ -1199,6 +1207,10 @@
     "apps/site/src/pages/pt/learn/index.astro": {
       "date": "2026-12-19",
       "sha256": "e3b2698e4408306c3bddaa071dcd89ac666cdc6547175c2bdb69b178b62577bc"
+    },
+    "apps/site/src/pages/pt/phone.astro": {
+      "date": "2027-01-02",
+      "sha256": "71af597a7eb27966884466ec97a53fab5cb688e01820f99139b32a8f93116837"
     },
     "apps/site/src/pages/pt/preventive-care/portugal.astro": {
       "date": "2027-01-02",

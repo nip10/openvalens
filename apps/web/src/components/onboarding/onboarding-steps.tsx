@@ -504,12 +504,14 @@ export type ConnectProvider = {
 export function ConnectBody({
   phoneLink,
   initialRoute = null,
+  retryAccounts,
   serverUrl,
   providers,
   busyProvider,
   onConnect,
 }: {
   initialRoute?: ConnectionRoute | null;
+  retryAccounts?: () => void;
   phoneLink: string;
   serverUrl: string;
   /** `null` while loading; empty when the operator set none up. */
@@ -519,6 +521,10 @@ export function ConnectBody({
 }) {
   const { t, i18n } = useLingui();
   const [route, setRoute] = useState(initialRoute);
+  const [selected, setSelected] = useState<WearableProviderId | null>(null);
+  const available = providers?.filter((row) => row.status !== "active") ?? [];
+  const target =
+    available.length === 1 ? available[0] : available.find((row) => row.provider === selected);
   return (
     <div className="grid gap-6">
       <div className="grid gap-2 sm:grid-cols-3">
@@ -555,7 +561,11 @@ export function ConnectBody({
             <Watch className="size-5 text-ink-3" aria-hidden="true" />
             <Trans>Wearable accounts</Trans>
           </h2>
-          {providers === null ? (
+          {retryAccounts ? (
+            <Button onClick={retryAccounts}>
+              <Trans>Retry</Trans>
+            </Button>
+          ) : providers === null ? (
             <p className="text-sm text-ink-3">
               <Trans>Loading…</Trans>
             </p>
@@ -578,19 +588,29 @@ export function ConnectBody({
                   </span>
                   {row.status === "active" ? (
                     <Check className="size-5 text-success" aria-hidden="true" />
-                  ) : (
+                  ) : available.length > 1 ? (
                     <Button
                       variant="outline"
                       size="sm"
+                      aria-pressed={selected === row.provider}
                       disabled={busyProvider !== null}
-                      onClick={() => onConnect(row.provider)}
+                      onClick={() => setSelected(row.provider)}
                     >
-                      {busyProvider === row.provider ? t`Opening…` : t`Connect`}
+                      {t`Choose`}
                     </Button>
-                  )}
+                  ) : null}
                 </li>
               ))}
             </ul>
+          )}
+          {!retryAccounts && target && (
+            <Button
+              className="justify-self-start"
+              disabled={busyProvider !== null}
+              onClick={() => onConnect(target.provider)}
+            >
+              {busyProvider ? t`Opening…` : t`Connect ${target.displayName}`}
+            </Button>
           )}
         </section>
       ) : null}

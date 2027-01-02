@@ -31,7 +31,7 @@ import { orpc } from "@/utils/orpc";
  * `/.well-known/openvalens` advertises. A server that cannot be reached or
  * does not match this app says so, with a way to retry or change server.
  */
-export function SignIn() {
+export function SignIn({ handoff = false }: { handoff?: boolean } = {}) {
   const { t } = useLingui();
   const server = useServer();
   const url = server.status === "set" ? server.url : null;
@@ -101,7 +101,7 @@ export function SignIn() {
   const anyMethod = methods.magicLink || methods.oidc || methods.google || methods.apple;
   return (
     <Sheet className="gap-4 p-6">
-      {methods.signUp && url === CLOUD_SERVER_URL ? <CreateAccount prominent /> : null}
+      {methods.signUp && !handoff && url === CLOUD_SERVER_URL ? <CreateAccount prominent /> : null}
       {methods.magicLink ? <MagicLinkSignIn /> : <SignInHeading />}
       {methods.google || methods.apple ? (
         <SocialSignIn
@@ -117,7 +117,7 @@ export function SignIn() {
         </Text>
       )}
       {methods.signUp && url !== CLOUD_SERVER_URL ? <CreateAccount /> : null}
-      <DemoSignIn />
+      {!handoff && <DemoSignIn />}
       {footer}
     </Sheet>
   );

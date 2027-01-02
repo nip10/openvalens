@@ -1,16 +1,28 @@
 ---
+import SiteHeader from "../SiteHeader.astro";
+import SiteFooter from "../SiteFooter.astro";
+import { routeInLocale } from "../../lib/locales";
+import { webPageSchema } from "../../lib/structuredData";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { APP_STORE_URL, APP_URL, PLAY_STORE_URL, type Locale } from "../../lib/site";
 
 interface Props { locale: Locale }
-const pt = Astro.props.locale === "pt";
+const { locale } = Astro.props;
+const pt = locale === "pt";
 const title = pt ? "Abra a aplicação OpenValens" : "Open the OpenValens app";
 const instructions = pt
   ? "Escolha OpenValens Cloud e inicie sessão com a mesma conta. Escolha o que pretende ligar ou abra Definições e depois Dispositivos."
   : "Choose OpenValens Cloud and sign in with the same account. Choose what to connect or open Settings, then Devices.";
 ---
 
-<BaseLayout title={title} description={instructions} noindex offline>
+<BaseLayout
+  title={title}
+  description={instructions}
+  noindex
+  offline
+  jsonLd={[webPageSchema(routeInLocale("/phone", locale), title, instructions, locale)]}
+>
+  <SiteHeader />
   <main id="top" class="wrap legal">
     <div class="prose">
       <p class="eyebrow">OpenValens Cloud · {new URL(APP_URL).host}</p>
@@ -24,4 +36,5 @@ const instructions = pt
       <p><a href={APP_URL}>{pt ? "Continuar na web" : "Continue on the web"}</a></p>
     </div>
   </main>
+  <SiteFooter />
 </BaseLayout>

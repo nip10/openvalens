@@ -1,4 +1,4 @@
-import type { MobileHealthRecordInput } from "@openvalens/api/contracts/mobile-ingest";
+import type { BatchUpdate } from "./attempt";
 import type { PersonModule } from "@openvalens/api/presenters/modules";
 import { Platform } from "react-native";
 
@@ -8,7 +8,7 @@ import { drainHealthChanges, type DrainOptions, type DrainSummary } from "./drai
 import { healthConnectSource } from "./health-connect-source";
 import { healthKitSource } from "./healthkit-source";
 import { loadSyncModuleProfile } from "./module-profile";
-import { sourceForModules } from "./modules";
+import { importScope, sourceForModules } from "./modules";
 import { getHealthAccess } from "./permissions";
 import { recordHealthSyncRun } from "./status";
 
@@ -32,12 +32,7 @@ let inFlight: Promise<HealthSyncResult> | null = null;
  */
 type SyncOptions = DrainOptions & {
   selection?: readonly PersonModule[];
-  onBatch?: (
-    records: MobileHealthRecordInput[],
-    status: "applied" | "queued" | "duplicate",
-    rejected: number,
-    accepted: number,
-  ) => void;
+  onBatch?: (batch: BatchUpdate) => void;
 };
 
 export function runHealthSync(options: SyncOptions): Promise<HealthSyncResult> {
@@ -64,6 +59,7 @@ export function runHealthSync(options: SyncOptions): Promise<HealthSyncResult> {
 
 async function run(options: SyncOptions): Promise<HealthSyncResult> {
   const startedAt = new Date();
+  const counts = { imported: 0, rejected: 0, waitingBatches: 0 };
   if (Platform.OS !== "android" && Platform.OS !== "ios")
     return { status: "skipped", reason: "unsupported_platform" };
   const ios = Platform.OS === "ios";
@@ -83,13 +79,7 @@ async function run(options: SyncOptions): Promise<HealthSyncResult> {
   try {
     // Onboarding stage 1: hidden modules' data types are not read or sent.
     const profile = await loadSyncModuleProfile();
-    const modules = options.selection
-      ? {
-          enabledModules: options.selection.filter(
-            (id) => !profile?.enabledModules || profile.enabledModules.includes(id),
-          ),
-        }
-      : profile;
+    const modules = importScope(profile, options.selection);
     const deviceId = await getDeviceId();
     await ensureDeviceRegistered(deviceId);
     const summary = await drainHealthChanges(
@@ -102,19 +92,28 @@ async function run(options: SyncOptions): Promise<HealthSyncResult> {
         cursors: asyncStorageCursorStore,
         send: async (batch) => {
           const response = await client.mobile.ingestBatch(batch);
-          options.onBatch?.(batch.upserts, response.status, response.rejected, response.accepted);
+          if (response.status === "applied") counts.imported += response.accepted;
+          if (response.status === "queued") counts.waitingBatches++;
+          counts.rejected += response.rejected;
+          options.onBatch?.({
+            type: batch.recordType,
+            status: response.status,
+            accepted: response.accepted,
+            rejected: response.rejected,
+            latest: response.latest,
+          });
         },
       },
       options,
     );
     // A revoked device starts from scratch if it is ever re-registered.
     if (summary.fatalErrorCode === "PERMISSION_DENIED") await clearCursors();
-    await recordHealthSyncRun(startedAt, summary, null);
+    await recordHealthSyncRun(startedAt, summary, null, counts);
     return { status: "done", summary };
   } catch (error) {
     const code = (error as { code?: unknown } | null)?.code;
     const errorCode = typeof code === "string" ? code : "SYNC_FAILED";
-    await recordHealthSyncRun(startedAt, null, errorCode);
+    await recordHealthSyncRun(startedAt, null, errorCode, counts);
     return { status: "failed", errorCode };
   }
 }

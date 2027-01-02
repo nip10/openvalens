@@ -2516,21 +2516,39 @@ describe("/compare pages (#589)", () => {
   });
 });
 
+test("the public phone handoff offers an installed app link, both stores and a web exit", async () => {
+  for (const file of ["phone.html", "pt/phone.html"]) {
+    const body = await html(file);
+    expect(body).toContain('href="openvalens://phone"');
+    expect(body).toContain('href="https://apps.apple.com/app/openvalens/id6829515766"');
+    expect(body).toContain(
+      'href="https://play.google.com/store/apps/details?id=com.openvalens.app"',
+    );
+    expect(body).toContain('href="https://app.openvalens.com"');
+    expect(body).toContain('content="noindex"');
+  }
+  const apple = JSON.parse(
+    await readFile(join(outDir, ".well-known/apple-app-site-association"), "utf8"),
+  );
+  expect(apple.applinks.details[0].components).toEqual([{ "/": "/phone" }, { "/": "/pt/phone" }]);
+});
+
 describe("health export viewer (#596)", () => {
   const page = "tools/health-export-viewer.html";
 
-  test("only the viewer's page allows WebAssembly and refuses every connection", async () => {
+  test("the app handoff is offline and only the viewer allows WebAssembly", async () => {
     for (const built of await builtPages(outDir)) {
       const csp = /<meta http-equiv="content-security-policy" content="([^"]+)"/.exec(
         built.html,
       )![1]!;
+      const offline = [page, "phone.html", "pt/phone.html"].includes(built.file);
       expect({ file: built.file, connect: /connect-src [^;]+/.exec(csp)?.[0] }).toEqual({
         file: built.file,
-        connect: built.file === page ? "connect-src 'none'" : "connect-src 'self'",
+        connect: offline ? "connect-src 'none'" : "connect-src 'self'",
       });
       expect({ file: built.file, analytics: built.html.includes("/_astro/Analytics") }).toEqual({
         file: built.file,
-        analytics: built.file !== page,
+        analytics: !offline,
       });
       expect({ file: built.file, wasm: csp.includes("'wasm-unsafe-eval'") }).toEqual({
         file: built.file,

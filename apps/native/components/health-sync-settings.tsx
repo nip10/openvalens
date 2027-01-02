@@ -23,6 +23,9 @@ import { useModules } from "@/lib/modules/use-modules";
 const FOREGROUND_BUDGET = { maxBatches: 50, windowMs: 60_000 };
 
 const ERROR_COPY: Record<string, MessageDescriptor> = {
+  MORE_TO_SYNC: msg`There is more to import. Sync again to continue.`,
+  REJECTED_RECORDS: msg`Some records were rejected. Check the source app.`,
+  QUEUED: msg`Some batches are waiting for the server to process them.`,
   PERMISSION_DENIED: msg`This device's access was revoked. Reconnect from the web app.`,
   UNAUTHENTICATED: msg`Sign in again to sync.`,
   NO_MEMBERSHIP: msg`Your account has no organization. Sync is paused.`,
@@ -77,7 +80,7 @@ export function HealthSyncSettings() {
   const total = syncable.length;
   const appleHealth = access.data?.platform === "apple_health";
   const sourceName = appleHealth ? "Apple Health" : "Health Connect";
-  const granted = access.data?.grantedTypes.filter((type) => syncable.includes(type)).length ?? 0;
+  const granted = syncable.filter((type) => access.data?.grantedTypes.includes(type)).length;
   const connected = granted > 0;
   // Installs from before a data type was added (sleep, #131; the vitals,
   // #655) keep syncing the rest and tap here to allow just the new ones: the
@@ -109,9 +112,11 @@ export function HealthSyncSettings() {
       ? errorCopy
         ? i18n._(errorCopy)
         : t`Last sync failed. Try again.`
-      : last?.lastSuccessAt
-        ? t`Last synced ${formatTimestamp(last.lastSuccessAt)}`
-        : t`Not synced yet`;
+      : last?.lastImportAt
+        ? t`Last import · ${formatTimestamp(last.lastImportAt)}`
+        : last?.lastRunAt
+          ? t`No confirmed import yet`
+          : t`Not synced yet`;
 
   return (
     <Section title={t`Health data`} icon={Activity} tone="signal">
@@ -131,7 +136,7 @@ export function HealthSyncSettings() {
             <StatusPill tone={connected ? "good" : "neutral"}>
               {/* Apple 5.1.1(iv): the tap opens the permission sheet, so it
                   reads "Continue", not "Connect". */}
-              {connected ? t`Connected` : t`Continue`}
+              {connected ? (appleHealth ? t`Requested` : t`Connected`) : t`Continue`}
             </StatusPill>
           }
         />

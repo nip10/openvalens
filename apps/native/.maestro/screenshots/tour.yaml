@@ -93,6 +93,8 @@ name: Screenshot tour
 - takeScreenshot: ${PREFIX}-onboarding-2-tasks
 - tapOn:
     id: "first-task-connect"
+- tapOn:
+    id: "onboarding-connect-bluetooth"
 - scrollUntilVisible:
     element:
       id: "connect-search"

@@ -163,7 +163,8 @@ describe("first run screens", () => {
     const account = choose("account");
     expect(account).not.toContain("Open the app");
     expect(account).toContain("Oura");
-    expect(account.match(/>Connect</g)?.length).toBe(1);
+    expect(account).toContain(">Connect Oura<");
+    expect(account).not.toContain(">Connect WHOOP<");
   });
 
   test("the server address is absolute, without a trailing slash", () => {

@@ -237,7 +237,7 @@ export function FirstLogStep({
         <ListCard
           icon={Watch}
           tone="signal"
-          title={t`Connect a watch or phone`}
+          title={t`Connect a watch, phone or account`}
           subtitle={t`Find your device or choose what to sync.`}
           testID="first-task-connect"
           onPress={() => openFirstRun("connect")}

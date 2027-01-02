@@ -72,6 +72,7 @@ export const TRANSLATED_PAGES = [
   "/about",
   "/editorial-policy",
   "/support",
+  "/phone",
   "/devices",
   "/devices/*",
   "/devices/*/*",

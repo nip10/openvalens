@@ -1645,6 +1645,22 @@ describe.skipIf(!url)("mobile ingest batch on disposable PostgreSQL", () => {
     expect(links).toEqual({ n: 12_000 });
   }, 60_000);
 
+  test("only the registering member gets a preview, with no raw input or identifiers", async () => {
+    await register();
+    const apply = (expectedOwnerId: string) =>
+      ingestMobileBatch(db, {
+        organizationId: "org-a",
+        batch: batch(),
+        traceId: "preview",
+        now,
+        expectedOwnerId,
+      });
+    await expect(apply("u2")).rejects.toBeInstanceOf(MobileDeviceNotRegisteredError);
+    const received = await apply("u1");
+    expect(received.latest).toEqual({ at: "2026-10-01T08:00:00.000Z", value: 72.1, unit: "kg" });
+    expect((await apply("u1")).latest).toBeUndefined();
+  });
+
   test("an accepted batch whose apply failed stays queued and the cron tick applies it", async () => {
     await register();
     const res = await ingestMobileBatch(db, {
@@ -1659,6 +1675,14 @@ describe.skipIf(!url)("mobile ingest batch on disposable PostgreSQL", () => {
     expect(res).toMatchObject({ status: "queued" });
     const [queued] = await db.select().from(ingestionJob);
     expect(queued?.status).toBe("queued");
+    const retryBeforeApply = await ingestMobileBatch(db, {
+      organizationId: "org-a",
+      batch: batch(),
+      traceId: "retry-before-apply",
+      now,
+    });
+    expect(retryBeforeApply).toMatchObject({ status: "queued", accepted: 0 });
+    expect(retryBeforeApply.latest).toBeUndefined();
     expect(await db.select().from(metricSample)).toHaveLength(0);
 
     const tick = createDatabaseIngestionTick({

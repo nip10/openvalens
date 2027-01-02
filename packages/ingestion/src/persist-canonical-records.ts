@@ -58,11 +58,12 @@ export type CanonicalRowRef =
         code: string;
         sampledAt: string;
         value: number;
+        unit: string;
         externalId: string | null;
         sourceApp: string | null;
       };
     }
-  | { table: "health_event"; id: number };
+  | { table: "health_event"; id: number; event?: { at: string; endAt: string } };
 
 export type PersistCanonicalIntentsResult = PersistCanonicalRecordsResult & {
   /** Rows actually inserted by this call (duplicates excluded), for provenance links. */
@@ -211,7 +212,7 @@ export async function persistCanonicalIntents(
   let samples: {
     intent: CanonicalMetricWriteIntent;
     value: number;
-    row: typeof metricSample.$inferInsert & { dedupeHash: string };
+    row: typeof metricSample.$inferInsert & { dedupeHash: string; unit: string };
   }[] = [];
   const flushSamples = async () => {
     if (!samples.length) return;
@@ -238,6 +239,7 @@ export async function persistCanonicalIntents(
         metric: {
           code: intent.canonicalType,
           sampledAt: intent.sampledAt,
+          unit: row.unit,
           value,
           externalId: intent.externalId,
           sourceApp: intent.sourceApp,
@@ -358,7 +360,11 @@ export async function persistCanonicalIntents(
       .returning({ id: healthEvent.id });
     if (inserted[0]) {
       result.healthEventCount += 1;
-      result.inserted.push({ table: "health_event", id: inserted[0].id });
+      result.inserted.push({
+        table: "health_event",
+        id: inserted[0].id,
+        ...(intent.endAt && { event: { at: intent.eventAt, endAt: intent.endAt } }),
+      });
     } else result.duplicateCount += 1;
   }
   await flushSamples();

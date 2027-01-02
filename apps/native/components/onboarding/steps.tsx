@@ -1,9 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { FIRST_RUN_AGE } from "@openvalens/api/presenters/onboarding";
-import { stageResult, type FirstResult } from "@openvalens/api/presenters/first-result";
 import {
-  enabledModuleSet,
   MODULE_DESCRIPTIONS,
   MODULE_ICONS,
   MODULE_LABELS,
@@ -34,9 +32,7 @@ import { router } from "expo-router";
 import { Button, cn } from "heroui-native";
 import {
   Bell,
-  Bluetooth,
   Check,
-  CircleAlert,
   Info,
   Mail,
   Server,
@@ -44,25 +40,14 @@ import {
   Smartphone,
   Sparkles,
   Target,
-  Watch,
   type LucideIcon,
 } from "lucide-react-native";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import {
-  type ScrollView,
-  Linking,
-  Platform,
-  Pressable,
-  Switch,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { type ReactNode, useEffect, useState } from "react";
+import { Linking, Pressable, Switch, Text, TextInput, View } from "react-native";
 
 import { AiSection } from "@/components/ai-section";
 import { AnalyticsConsentSection } from "@/components/analytics-consent-section";
 import { Icon, ListCard, Prose, Section, Sheet, ToneIcon, type Tone } from "@/components/bloom";
-import { ConnectSearch } from "@/components/connect-search";
 import { SettingsGroup, SettingsRow } from "@/components/language-section";
 import {
   CheckboxToggle,
@@ -70,23 +55,10 @@ import {
   ChoiceSelect,
   QuestionLabel,
 } from "@/components/wellness-profile-fields";
-import { authClient } from "@/lib/auth-client";
 import { needsHealthConsent } from "@/lib/health-consent";
-import {
-  getHealthAccess,
-  rememberSyncModules,
-  requestHealthAccess,
-  runHealthSync,
-  syncableTypes,
-} from "@/lib/health-sync";
-import { recordTypeModule } from "@/lib/health-sync/modules";
+import { rememberSyncModules } from "@/lib/health-sync";
 import { MODULE_ICON_COMPONENTS } from "@/lib/modules/icons";
-import {
-  healthPermissionOutcome,
-  healthPermissionsForChoice,
-  initialModuleChoice,
-  modulesAfterFocusChange,
-} from "@/lib/onboarding/steps";
+import { initialModuleChoice, modulesAfterFocusChange } from "@/lib/onboarding/steps";
 import { describePushRegistration, enablePushOnThisPhone } from "@/lib/push-notifications";
 import { client, orpc } from "@/utils/orpc";
 import { useThemeColor } from "@/utils/theme";
@@ -362,201 +334,7 @@ export function StartStep({ flow, nav }: StepProps) {
   );
 }
 
-// ─── Connect a phone, watch or ring ──
-
-const PHONE_PLATFORM =
-  Platform.OS === "ios"
-    ? ("ios" as const)
-    : Platform.OS === "android"
-      ? ("android" as const)
-      : null;
-
-const ACCESS_COPY = {
-  denied: msg`No access granted. Check permissions in your phone settings or log manually.`,
-  unavailable: msg`Your phone's health app is unavailable. You can log manually or try again later.`,
-  partial: msg`Only some of the data you chose is available.`,
-  empty: msg`No new records found. Check sharing in your device app, then try again or log manually.`,
-  failed: msg`Some data could not sync. Check your connection and try again.`,
-  queued: msg`Your records are waiting to be processed. Check your timeline later.`,
-  synced: msg`Records synced. Open Today to see your data.`,
-};
-const HEALTH_CHOICES: Partial<Record<PersonModule, ReturnType<typeof msg>>> = {
-  sleep: msg`Sleep sessions and stages`,
-  body: msg`Weight and body fat`,
-  heart: msg`Heart rate, resting rate, variability, oxygen saturation and breathing rate`,
-  activity: msg`Steps, distance, active energy and workouts`,
-};
-
-export function ConnectStep({ flow, nav }: StepProps) {
-  const { t, i18n } = useLingui();
-  const queryClient = useQueryClient();
-  const { data: session } = authClient.useSession();
-  const scroll = useRef<ScrollView>(null);
-  const access = useQuery({ queryKey: ["health-sync", "access"], queryFn: getHealthAccess });
-  const wearables = useQuery(orpc.wearables.list.queryOptions({ input: {} }));
-  const [selected, setSelected] = useState<PersonModule[]>([]);
-  const [receipt, setReceipt] = useState<FirstResult | null>(null);
-  const sourceName = Platform.OS === "ios" ? "Apple Health" : "Health Connect";
-  const accounts = (wearables.data?.providers ?? []).map((row) => row.displayName).join(", ");
-  const healthModules = [...enabledModuleSet(flow.snapshot)].filter(
-    (module) => PHONE_PLATFORM && healthPermissionsForChoice(PHONE_PLATFORM, [module]).length > 0,
-  );
-  const chosen = healthModules.filter((module) => selected.includes(module));
-  const unavailable = !PHONE_PLATFORM || access.data?.available === false || access.isError;
-  const ask = useMutation({
-    mutationFn: async () => {
-      const profile = { enabledModules: chosen };
-      const result = await requestHealthAccess(profile, { extended: false });
-      queryClient.setQueryData(["health-sync", "access"], result);
-      const outcome = healthPermissionOutcome(syncableTypes(profile), result);
-      if (outcome === "unavailable" || outcome === "denied") return [outcome];
-      const messages: (keyof typeof ACCESS_COPY)[] = [];
-      if (outcome === "partial" && PHONE_PLATFORM === "android") messages.push("partial");
-      // HealthKit reports which types were requested, never read grants.
-      let latest = "";
-      let time = -Infinity;
-      let queued = false;
-      let rejected = false;
-      const sync = await runHealthSync({
-        selection: chosen,
-        maxBatches: 24,
-        deadline: Date.now() + 25_000,
-        onBatch(records, status, errors, accepted) {
-          if (errors) rejected = true;
-          if (status === "queued") queued = true;
-          if (status !== "applied" || errors || !accepted) return;
-          for (const record of records) {
-            const at = Date.parse(record.startTime);
-            if (at <= time) continue;
-            time = at;
-            const label = i18n._(MODULE_LABELS[recordTypeModule(record.type)]);
-            const value =
-              record.type === "weight"
-                ? `${record.valueKg} kg`
-                : record.type === "steps"
-                  ? t`${record.count} steps`
-                  : label;
-            latest = `${value} · ${new Date(at).toLocaleString()}`;
-          }
-        },
-      });
-      if (latest) {
-        setReceipt({ kind: "sync", latest, source: sourceName, syncedAt: Date.now() });
-        void queryClient.invalidateQueries({ queryKey: orpc.mobile.key() });
-        messages.push("synced");
-      }
-      if (queued) messages.push("queued");
-      if (
-        rejected ||
-        sync.status !== "done" ||
-        sync.summary.fatalErrorCode ||
-        Object.values(sync.summary.types).some((type) => type.status !== "ok")
-      )
-        messages.push("failed");
-      else if (!latest && !queued) messages.push("empty");
-      return messages;
-    },
-  });
-  return (
-    <StepFrame
-      step={nav.step}
-      scrollRef={scroll}
-      title={<Trans>Connect your data</Trans>}
-      description={
-        <Trans>
-          Choose what OpenValens can read into your account. Change access any time in your phone
-          settings.
-        </Trans>
-      }
-      continueLabel={nav.doneLabel ?? t`Done`}
-      onContinue={() => {
-        if (nav.step) stageResult(queryClient, session?.session, receipt ?? { kind: "explore" });
-        nav.onDone();
-      }}
-      busy={flow.saving || ask.isPending}
-      error={flow.error}
-      onBack={nav.onBack}
-    >
-      <Section icon={Smartphone} tone="water" title={sourceName}>
-        <Sheet className="gap-3">
-          {unavailable ? (
-            <Note icon={CircleAlert}>{i18n._(ACCESS_COPY.unavailable)}</Note>
-          ) : healthModules.length === 0 ? (
-            <Note icon={Info}>{t`Turn on a health module in your profile to sync data.`}</Note>
-          ) : (
-            <>
-              {healthModules.map((module) => (
-                <CheckboxToggle
-                  key={module}
-                  label={i18n._(HEALTH_CHOICES[module] ?? MODULE_LABELS[module])}
-                  checked={chosen.includes(module)}
-                  onPress={() => {
-                    if (ask.isPending) return;
-                    ask.reset();
-                    setSelected((current) =>
-                      current.includes(module)
-                        ? current.filter((id) => id !== module)
-                        : [...current, module],
-                    );
-                  }}
-                />
-              ))}
-              <Button
-                variant="outline"
-                className="self-start"
-                onPress={() => ask.mutate()}
-                isDisabled={ask.isPending || !chosen.length || access.isPending}
-                testID="onboarding-connect-health"
-              >
-                <Icon icon={ShieldCheck} size={16} color="ink-2" />
-                <Button.Label>
-                  {ask.isPending
-                    ? t`Syncing…`
-                    : PHONE_PLATFORM === "ios"
-                      ? t`Continue`
-                      : ask.data || ask.isError
-                        ? t`Try again`
-                        : t`Review permissions`}
-                </Button.Label>
-              </Button>
-              {ask.isError && <Note icon={CircleAlert}>{i18n._(ACCESS_COPY.failed)}</Note>}
-              {ask.data?.map((key) => (
-                <Note key={key} icon={Info}>
-                  {i18n._(ACCESS_COPY[key])}
-                </Note>
-              ))}
-            </>
-          )}
-          {nav.step && (
-            <Button variant="ghost" isDisabled={ask.isPending} onPress={nav.onBack}>
-              <Button.Label>{t`Log manually`}</Button.Label>
-            </Button>
-          )}
-        </Sheet>
-      </Section>
-      <ConnectSearch
-        providers={wearables.data?.providers ?? null}
-        healthConnected={!!receipt}
-        onHealthAccess={() => scroll.current?.scrollTo({ y: 0, animated: true })}
-        onScan={() => router.push({ pathname: "/onboarding/devices", params: { find: "1" } })}
-      />
-      <Section icon={Watch} tone="sleep" title={t`Connect a watch or ring`}>
-        <ListCard
-          icon={Bluetooth}
-          tone="sleep"
-          title={t`Choose your device`}
-          subtitle={
-            accounts
-              ? t`Nearby over Bluetooth, or an account: ${accounts}.`
-              : t`Directly over Bluetooth, without its own app. Experimental.`
-          }
-          onPress={() => router.push("/onboarding/devices")}
-          testID="onboarding-connect-device"
-        />
-      </Section>
-    </StepFrame>
-  );
-}
+export { ConnectStep } from "./connect";
 
 // ─── Optional setup tools ─────────────────────────────────
 

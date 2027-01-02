@@ -406,6 +406,7 @@ export function ConnectStep({
       error={error ? i18n._(error) : undefined}
     >
       <ConnectBody
+        retryAccounts={wearables.isError ? () => void wearables.refetch() : undefined}
         initialRoute={device ? "bluetooth" : null}
         phoneLink={phoneAppLink(server, i18n.locale)}
         serverUrl={server}
