@@ -7,6 +7,7 @@ import { RPCHandler } from "@orpc/server/fetch";
 
 import type { Context } from "../context";
 import type { WeightTrendOutput } from "../contracts/weight-trend";
+import { receiveScaleMeasurement } from "../scale-bridge";
 import { appRouter } from "./index";
 
 /**
@@ -42,6 +43,7 @@ async function migrate(db: Database): Promise<void> {
  * whose weight access was reduced by a permission override.
  */
 const MEMBERS: Record<string, { org: string; role: string }> = {
+  "user-c": { org: "org-a", role: "owner" },
   "user-a": { org: "org-a", role: "owner" },
   "user-a2": { org: "org-a", role: "collaborator" },
   "user-b": { org: "org-b", role: "owner" },
@@ -166,12 +168,12 @@ describe.skipIf(!url)("body.weightTrend over HTTP against disposable PostgreSQL"
     await db.execute(
       sql.raw(`
       insert into "user" (id, email) values
-        ('user-a', 'a@example.test'), ('user-a2', 'a2@example.test'),
+        ('user-c', 'c@example.test'), ('user-a', 'a@example.test'), ('user-a2', 'a2@example.test'),
         ('user-b', 'b@example.test'), ('user-r', 'r@example.test');
       insert into organization (id, name, slug) values
         ('org-a', 'Record A', 'record-a'), ('org-b', 'Record B', 'record-b');
       insert into member (id, organization_id, user_id, role) values
-        ('m-user-a', 'org-a', 'user-a', 'owner'), ('m-user-a2', 'org-a', 'user-a2', 'collaborator'),
+        ('m-user-c','org-a','user-c','owner'), ('m-user-a', 'org-a', 'user-a', 'owner'), ('m-user-a2', 'org-a', 'user-a2', 'collaborator'),
         ('m-user-b', 'org-b', 'user-b', 'owner'), ('m-user-r', 'org-a', 'user-r', 'collaborator');
     `),
     );
@@ -208,6 +210,128 @@ describe.skipIf(!url)("body.weightTrend over HTTP against disposable PostgreSQL"
   });
 
   afterAll(() => clearRegisteredAuth());
+
+  test("a reviewed phone weight is private, labelled separately, and idempotent on retry", async () => {
+    const input = {
+      expectedContext: { userId: "user-c", organizationId: "org-a" },
+      timeZone: "Asia/Tokyo",
+      reading: { measuredAt: "2026-10-01T22:00:00.001Z", weightKg: 70.25 },
+    };
+    const submit = (reading: Record<string, unknown>, actor = "user-c") =>
+      call("recordPhoneScale", { ...input, reading }, actor);
+    expect((await submit(input.reading, "user-a")).status).toBe(403);
+    expect((await submit({ ...input.reading, deviceName: "other" })).status).toBe(400);
+    expect((await submit({ ...input.reading, bodyFatPercent: 27 })).status).toBe(400);
+    expect((await submit(input.reading)).body).toMatchObject({ imported: 1 });
+    expect((await submit(input.reading)).body).toMatchObject({ duplicates: 1 });
+    expect(
+      (
+        await db.execute(
+          sql`select user_id, date, metadata_json->>'provider' as provider from weight_event where measured_at=${input.reading.measuredAt}`,
+        )
+      ).rows,
+    ).toEqual([{ user_id: "user-c", date: "2026-10-02", provider: "smart_scale" }]);
+  });
+
+  test("a per-person scale token accepts only its own weights and estimates and can be revoked", async () => {
+    const expectedContext = { organizationId: "org-a", userId: "user-c" };
+    const options = { expectedContext, timeZone: "America/New_York", includeComposition: true };
+    const measuredAt = "2026-09-10T01:01:05.001Z";
+    const weight = { measuredAt, type: "WEIGHT", value: 80 };
+    const send = (token: string, payload: unknown, allow = true) =>
+      receiveScaleMeasurement(db, {
+        authorization: "Bearer " + token,
+        payload,
+        correlationId: "test",
+        canWrite: async (owner) =>
+          allow &&
+          owner.userId === expectedContext.userId &&
+          owner.organizationId === expectedContext.organizationId,
+      });
+    expect((await call("connectScaleBridge", options, "user-b")).status).toBe(403);
+    expect(
+      (
+        await call(
+          "connectScaleBridge",
+          { ...options, expectedContext: { ...expectedContext, userId: "user-r" } },
+          "user-r",
+        )
+      ).status,
+    ).toBe(403);
+    const {
+      body: { token },
+    } = await call<{ token: string }>("connectScaleBridge", options, "user-c");
+    expect(token).toMatch(/^ovscale_/);
+    expect(await send("invalid", weight)).toBe(401);
+    expect(await send(token, weight, false)).toBe(403);
+    expect(await send(token, { ...weight, userId: "user-b" })).toBe(422);
+    const fat = { measuredAt, type: "BODY_FAT", value: 24 };
+    expect(await send(token, fat)).toBe(422);
+    expect(
+      await Promise.all([send(token, weight), send(token, weight)]).then((status) => status.sort()),
+    ).toEqual([200, 201]);
+    expect(await send(token, { ...weight, value: 79 })).toBe(422);
+    expect(await send(token, fat)).toBe(201);
+    expect(await send(token, fat)).toBe(200);
+    expect(await send(token, { ...fat, value: 20 })).toBe(422);
+    for (const [type, value] of [
+      ["TOTAL_BODY_WATER", 40],
+      ["BONE_MASS", 3],
+      ["MUSCLE_MASS", 38],
+      ["VISCERAL_FAT", 9],
+    ]) {
+      expect(await send(token, { measuredAt, type, value })).toBe(201);
+    }
+    const result = await db.execute(
+      sql`select organization_id,user_id,date,body_fat_pct,bone_mass_kg,metadata_json->'bleScaleSync' as estimates from body_comp_event where measured_at=${measuredAt}`,
+    );
+    expect(result.rows).toEqual([
+      {
+        organization_id: "org-a",
+        user_id: "user-c",
+        date: "2026-09-09",
+        body_fat_pct: 24,
+        bone_mass_kg: 3,
+        estimates: {
+          bodyFatPercent: 24,
+          bodyWaterPercent: 50,
+          waterKg: 40,
+          boneMassKg: 3,
+          muscleMassKg: 38,
+          visceralFatRating: 9,
+        },
+      },
+    ]);
+    const status = await call("scaleBridgeStatus", { expectedContext }, "user-c");
+    expect(status.body).toEqual({
+      lastSyncedAt: expect.any(String),
+      includeComposition: true,
+      timeZone: options.timeZone,
+    });
+    expect((await call("disconnectScaleBridge", { expectedContext }, "user-a2")).status).toBe(403);
+    const time = "2026-09-11T00:00:00.000Z";
+    expect((await ingest("2026-09-11", time, 80, "user-c")).status).toBe(200);
+    expect(await send(token, { ...weight, measuredAt: time })).toBe(200);
+    expect(await send(token, { ...fat, measuredAt: time })).toBe(422);
+    const {
+      body: { token: second },
+    } = await call<{ token: string }>(
+      "connectScaleBridge",
+      { ...options, includeComposition: false },
+      "user-c",
+    );
+    expect(await send(token, weight)).toBe(401);
+    expect(await send(second, fat)).toBe(403);
+    await db.execute(sql`update member set role='viewer' where id='m-user-c'`);
+    try {
+      expect(await send(second, weight)).toBe(403);
+    } finally {
+      await db.execute(sql`update member set role='owner' where id='m-user-c'`);
+    }
+    expect((await call("disconnectScaleBridge", { expectedContext }, "user-c")).status).toBe(200);
+    expect(await send(second, weight)).toBe(401);
+    expect((await call("scaleBridgeStatus", { expectedContext }, "user-c")).body).toBeNull();
+  });
 
   test("reads the canonical daily rows: one per day, gaps kept, labelled provisional", async () => {
     const result = await trend("2026-03-01", "2026-03-06");

@@ -10,6 +10,8 @@ test.skipIf(!enabled)(
   "preview stays local, switching profiles clears selection and only approved fields leave the browser",
   async () => {
     const calls: unknown[] = [];
+    let grant: { timeZone: string; includeComposition: boolean; lastSyncedAt: null } | null = null;
+    const token = "ovscale_synthetic_secret";
     let pause: Promise<void> | undefined;
     let userId = "member-a";
     mock.module("@/lib/auth-client", () => ({
@@ -22,6 +24,27 @@ test.skipIf(!enabled)(
     mock.module("@/utils/orpc", () => ({
       client: {
         body: {
+          scaleBridgeStatus: async () => grant,
+          connectScaleBridge: async (input: {
+            includeComposition: boolean;
+            timeZone: string;
+            expectedContext: { userId: string; organizationId: string };
+          }) => {
+            expect(input.expectedContext).toEqual({
+              userId: "member-b",
+              organizationId: "workspace",
+            });
+            grant = {
+              includeComposition: input.includeComposition,
+              timeZone: input.timeZone,
+              lastSyncedAt: null,
+            };
+            return { token, targetId: "grant" };
+          },
+          disconnectScaleBridge: async () => {
+            grant = null;
+            return { disconnected: true };
+          },
           importBleScaleSync: async (input: unknown) => {
             const parsed = importBleScaleSyncInput.parse(input);
             calls.push(parsed);
@@ -115,6 +138,33 @@ test.skipIf(!enabled)(
       rerender(view());
       expect(screen.queryByText("72.51 kg")).toBeNull();
       expect(screen.queryByRole("dialog")).toBeNull();
+
+      fireEvent.click(screen.getByRole("button", { name: "Sync a scale" }));
+      const create = await screen.findByRole("button", { name: "Create scale key" });
+      expect(screen.getByText(/type: healthlog/).textContent).toContain("sync_measurements: false");
+      fireEvent.click(screen.getByText(/Include body fat/));
+      expect(screen.getByText(/type: healthlog/).textContent).toContain("sync_measurements: true");
+      fireEvent.click(create);
+      await screen.findByText(token);
+      await screen.findByRole("button", { name: "Disconnect scale bridge" });
+      expect(
+        JSON.stringify(
+          client
+            .getQueryCache()
+            .getAll()
+            .map((q) => q.state.data),
+        ),
+      ).not.toContain(token);
+      userId = "member-a";
+      rerender(view());
+      expect(screen.queryByText(token)).toBeNull();
+      userId = "member-b";
+      rerender(view());
+      fireEvent.click(screen.getByRole("button", { name: "Sync a scale" }));
+      const disconnect = await screen.findByRole("button", { name: "Disconnect scale bridge" });
+      expect(screen.queryByText(token)).toBeNull();
+      fireEvent.click(disconnect);
+      await screen.findByRole("button", { name: "Create scale key" });
     } finally {
       cleanup();
       client.clear();
