@@ -75,8 +75,10 @@ export default function MagicLinkForm({
   socialError = null,
 }: MagicLinkFormProps) {
   const [sentTo, setSentTo] = useState<string | null>(null);
-  // "Have a sign-in code?" — always offered, so it reveals nothing about which
-  // account may use one (only the app store review account can).
+  const [emailCode, setEmailCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [codeError, setCodeError] = useState<string | null>(null);
+  // Review access is always offered, regardless of the email address.
   const [codeMode, setCodeMode] = useState(false);
   const { t, i18n } = useLingui();
 
@@ -86,11 +88,59 @@ export default function MagicLinkForm({
     return safe ? `${origin}${safe}` : `${origin}/dashboard`;
   })();
 
+  const send = async (email: string) => {
+    setBusy(true);
+    setCodeError(null);
+    try {
+      const { error } = await authClient.signIn.magicLink({
+        email,
+        callbackURL,
+        errorCallbackURL: `${window.location.origin}/login?error=link`,
+        // Servers without email codes can still send the link.
+        metadata: { appCode: true },
+      });
+      if (error) toast.error(t`Could not send the sign-in link. Please try again.`);
+      else {
+        if (sentTo) toast.success(t`We sent a new email.`);
+        setSentTo(email);
+        setEmailCode("");
+      }
+    } catch {
+      toast.error(t`Could not send the sign-in link. Please try again.`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verifyEmailCode = async () => {
+    if (busy || !sentTo || emailCode.length !== 6) return;
+    setBusy(true);
+    setCodeError(null);
+    try {
+      const outcome = await signInWithCode(
+        authClient.$fetch as unknown as CodeSignInFetch,
+        {
+          email: sentTo,
+          code: emailCode,
+        },
+        "email",
+      );
+      if (outcome === "signed-in") window.location.assign(callbackURL);
+      else
+        setCodeError(
+          outcome === "rate-limited"
+            ? i18n._(codeSignInErrorMessage(outcome))
+            : t`That code did not work. Check it, or send a new email.`,
+        );
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const form = useForm({
     defaultValues: { email: "", code: "" },
     onSubmit: async ({ value }) => {
       const email = value.email.trim();
-      const origin = window.location.origin;
       if (codeMode) {
         const outcome = await signInWithCode(authClient.$fetch as unknown as CodeSignInFetch, {
           email,
@@ -100,17 +150,7 @@ export default function MagicLinkForm({
         else toast.error(i18n._(codeSignInErrorMessage(outcome)));
         return;
       }
-      try {
-        const { error } = await authClient.signIn.magicLink({
-          email,
-          callbackURL,
-          errorCallbackURL: `${origin}/login?error=link`,
-        });
-        if (error) toast.error(t`Could not send the sign-in link. Please try again.`);
-        else setSentTo(email);
-      } catch {
-        toast.error(t`Could not send the sign-in link. Please try again.`);
-      }
+      await send(email);
     },
     validators: {
       onSubmit: z.object({
@@ -119,7 +159,7 @@ export default function MagicLinkForm({
           ? z
               .string()
               .trim()
-              .min(1, t`Enter your sign-in code`)
+              .min(1, t`Enter your pre-issued access code`)
           : z.string(),
       }),
     },
@@ -133,15 +173,38 @@ export default function MagicLinkForm({
           <h1 className="text-3xl">
             <Trans>Check your email</Trans>
           </h1>
-          <p className="text-balance text-ink-2">
+          <p className="text-balance wrap-anywhere text-ink-2">
             <Trans>
-              We sent a sign-in link to
-              <br />
-              <span className="font-medium text-ink wrap-anywhere">{sentTo}</span>.
+              Open the latest sign-in email for {sentTo}. Use the link or enter the code within 10
+              minutes.
             </Trans>
-            <br />
-            <Trans>It expires in 10 minutes.</Trans>
           </p>
+          <form
+            className="grid w-full gap-3 text-left"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void verifyEmailCode();
+            }}
+          >
+            <Label htmlFor="email-code">
+              <Trans>6-digit sign-in code</Trans>
+            </Label>
+            <Input
+              id="email-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={emailCode}
+              onChange={(event) => setEmailCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+            />
+            {codeError && (
+              <p role="alert" className="text-sm text-destructive">
+                {codeError}
+              </p>
+            )}
+            <Button type="submit" disabled={busy || emailCode.length !== 6}>
+              <Trans>Sign in</Trans>
+            </Button>
+          </form>
           <p className="text-sm text-balance text-ink-3">
             <Trans>The link only works for an existing account.</Trans>
             <br />
@@ -156,7 +219,18 @@ export default function MagicLinkForm({
               <Trans>New accounts need an invitation.</Trans>
             )}
           </p>
-          <Button variant="link" onClick={() => setSentTo(null)}>
+          <Button variant="outline" disabled={busy} onClick={() => void send(sentTo)}>
+            <Trans>Send a new email</Trans>
+          </Button>
+          <Button
+            variant="link"
+            disabled={busy}
+            onClick={() => {
+              setSentTo(null);
+              setEmailCode("");
+              setCodeError(null);
+            }}
+          >
             <Trans>Use a different email</Trans>
           </Button>
         </div>
@@ -173,7 +247,11 @@ export default function MagicLinkForm({
             <Trans>Sign in</Trans>
           </h1>
           <p className="text-ink-3">
-            <Trans>We'll email you a link to sign in. No password needed.</Trans>
+            {codeMode ? (
+              <Trans>Use the access code issued to you separately from email sign-in.</Trans>
+            ) : (
+              <Trans>We'll email you a link and a code to sign in. No password needed.</Trans>
+            )}
           </p>
         </div>
         {oidcError !== null && (
@@ -270,13 +348,13 @@ export default function MagicLinkForm({
               {(field) => (
                 <div className="grid gap-2">
                   <Label htmlFor={field.name}>
-                    <Trans>Sign-in code</Trans>
+                    <Trans>Pre-issued access code</Trans>
                   </Label>
                   <Input
                     id={field.name}
                     name={field.name}
                     type="text"
-                    autoComplete="one-time-code"
+                    autoComplete="off"
                     autoCapitalize="none"
                     spellCheck={false}
                     value={field.state.value}
@@ -314,6 +392,7 @@ export default function MagicLinkForm({
             variant="link"
             size="sm"
             className="justify-self-center text-ink-3"
+            disabled={busy}
             aria-expanded={codeMode}
             onClick={() => {
               setCodeMode((current) => !current);
@@ -323,7 +402,7 @@ export default function MagicLinkForm({
             {codeMode ? (
               <Trans>Email me a link instead</Trans>
             ) : (
-              <Trans>Have a sign-in code?</Trans>
+              <Trans>Use a pre-issued access code</Trans>
             )}
           </Button>
         </form>

@@ -16,6 +16,8 @@ export function signUpOptionsQueryOptions() {
   return {
     ...orpc.signUp.options.queryOptions({ input: {} }),
     queryKey: ["signUp", "options"] as const,
+    // Let the signup loader surface an offline error instead of pausing forever.
+    networkMode: "always" as const,
     staleTime: 5 * 60_000,
     retry: 1,
   };

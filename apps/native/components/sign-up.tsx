@@ -1,10 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { signUpAvailability } from "@openvalens/api/presenters/sign-up";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Button, Input, Label, Spinner, TextField, useToast } from "heroui-native";
 import { Check, MailCheck, UserPlus } from "lucide-react-native";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import z from "zod";
 
@@ -43,16 +44,17 @@ export function SignUp() {
   const { t } = useLingui();
   const server = useServer();
   const url = server.status === "set" ? server.url : null;
-  const options = useQuery(orpc.signUp.options.queryOptions({ input: {} }));
+  const options = useQuery({
+    ...orpc.signUp.options.queryOptions({ input: {} }),
+    networkMode: "always",
+    retry: 1,
+  });
   const meta = useQuery({
     queryKey: ["serverMeta", url],
     queryFn: () => probeServer(url ?? ""),
     enabled: !!url,
     staleTime: 5 * 60_000,
   });
-  const [sentTo, setSentTo] = useState<{ email: string; resend: () => Promise<boolean> } | null>(
-    null,
-  );
 
   if (options.isPending) {
     return (
@@ -61,53 +63,49 @@ export function SignUp() {
       </Sheet>
     );
   }
-  const data = options.data;
-  if (!data?.signUp || !data.terms || !data.privacy || !data.healthDataConsent) {
+  const data = signUpAvailability(options.data, options.isError);
+  if (data.state !== "ready") {
     return (
-      <ErrorState
-        title={
-          options.isError
-            ? t`Could not reach the server. Check your connection and try again.`
-            : t`This server does not take new sign-ups.`
-        }
-        action={
-          <Button variant="outline" size="sm" onPress={() => router.back()}>
-            <Button.Label>{t`Back to sign in`}</Button.Label>
-          </Button>
-        }
-      />
-    );
-  }
-
-  if (sentTo) {
-    return (
-      <EnterCode
-        email={sentTo.email}
-        resend={sentTo.resend}
-        onDifferentEmail={() => setSentTo(null)}
-      />
+      <View className="gap-4">
+        <ErrorState
+          title={
+            data.state === "failed"
+              ? t`Could not reach the server. Check your connection and try again.`
+              : data.state === "missing"
+                ? t`We couldn't load all the required documents. Please try again before creating your account.`
+                : t`This server does not take new sign-ups.`
+          }
+          action={
+            data.state === "disabled" ? undefined : (
+              <Button
+                variant="outline"
+                isDisabled={options.isFetching}
+                onPress={() => void options.refetch()}
+              >
+                <Button.Label>{t`Retry`}</Button.Label>
+              </Button>
+            )
+          }
+        />
+        <BackToSignIn />
+      </View>
     );
   }
 
   const methods = meta.data?.ok ? meta.data.meta.signIn : null;
   return (
     <SignUpForm
+      key={data.key}
       terms={data.terms}
       privacy={data.privacy}
       healthDataConsent={data.healthDataConsent}
       google={methods?.google === true}
       apple={methods?.apple === true}
-      onSent={(email, resend) => setSentTo({ email, resend })}
     />
   );
 }
 
 type LegalDocument = { url: string; version: string };
-
-function openDocument(url: string) {
-  // An in-app browser sheet: the person reads and comes straight back.
-  void WebBrowser.openBrowserAsync(url).catch(() => undefined);
-}
 
 function Heading({ icon, children }: { icon: typeof UserPlus; children: ReactNode }) {
   return (
@@ -124,48 +122,58 @@ function Heading({ icon, children }: { icon: typeof UserPlus; children: ReactNod
   );
 }
 
-/** One unticked acknowledgement. Links inside open their document, not the box. */
+/** Sibling targets keep reading independent of agreement on touch and screen readers. */
 function Acknowledgement({
   checked,
   onToggle,
   label,
-  children,
+  link,
+  document,
   testID,
 }: {
   checked: boolean;
   onToggle: () => void;
   label: string;
-  children: ReactNode;
+  link: string;
+  document: LegalDocument;
   testID: string;
 }) {
+  const { t } = useLingui();
+  const { toast } = useToast();
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
-      accessibilityLabel={label}
-      onPress={onToggle}
-      className="min-h-11 flex-row items-start gap-3"
-    >
-      <View
-        className={`mt-0.5 h-6 w-6 items-center justify-center rounded-md border ${checked ? "border-primary bg-primary" : "border-rule-2 bg-paper"}`}
+    <View>
+      <Pressable
+        testID={testID}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked }}
+        accessibilityLabel={label}
+        onPress={onToggle}
+        className="min-h-12 flex-row items-start gap-3"
       >
-        {checked ? <Icon icon={Check} size={16} color="primary-foreground" /> : null}
-      </View>
-      <View className="flex-1 gap-1">{children}</View>
-    </Pressable>
-  );
-}
-
-function DocumentLink({ url, children }: { url: string; children: ReactNode }) {
-  return (
-    <Text
-      accessibilityRole="link"
-      className="font-semibold text-signal underline"
-      onPress={() => openDocument(url)}
-    >
-      {children}
-    </Text>
+        <View
+          className={`mt-0.5 h-6 w-6 items-center justify-center rounded-md border ${checked ? "border-primary bg-primary" : "border-rule-2 bg-paper"}`}
+        >
+          {checked ? <Icon icon={Check} size={16} color="primary-foreground" /> : null}
+        </View>
+        <Text className="flex-1 font-sans text-sm leading-relaxed text-ink-2">{label}</Text>
+      </Pressable>
+      <Pressable
+        testID={`${testID}-document`}
+        accessibilityRole="link"
+        accessibilityLabel={link}
+        className="min-h-12 justify-center pl-9"
+        onPress={() => {
+          void WebBrowser.openBrowserAsync(document.url).catch(() => {
+            toast.show({
+              variant: "danger",
+              label: t`Could not open this document. Please try again.`,
+            });
+          });
+        }}
+      >
+        <Text className="font-semibold text-signal underline">{link}</Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -175,14 +183,12 @@ function SignUpForm({
   healthDataConsent,
   google,
   apple,
-  onSent,
 }: {
   terms: LegalDocument;
   privacy: LegalDocument;
   healthDataConsent: LegalDocument;
   google: boolean;
   apple: boolean;
-  onSent: (email: string, resend: () => Promise<boolean>) => void;
 }) {
   const { t } = useLingui();
   const { locale } = useAppLocale();
@@ -190,6 +196,9 @@ function SignUpForm({
     ...orpc.signIn.options.queryOptions({ input: {} }),
     enabled: apple,
   });
+  const [sentTo, setSentTo] = useState<{ email: string; resend?: () => Promise<boolean> } | null>(
+    null,
+  );
   const [email, setEmail] = useState("");
   const [acceptance, setAcceptance] = useState<SignUpAcceptance>({
     terms: false,
@@ -197,9 +206,8 @@ function SignUpForm({
     healthData: false,
   });
   const [error, setError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState(false);
   const version = healthDataConsent.version;
-  // A new consent version must be read and ticked again.
-  useEffect(() => setAcceptance((current) => ({ ...current, healthData: false })), [version]);
   const ready = acceptedEverything(acceptance);
 
   const problemCopy = (problem: ReturnType<typeof signUpRequestProblem>) => {
@@ -220,10 +228,18 @@ function SignUpForm({
       client.signUp.request(input),
   });
 
-  const submit = async () => {
+  const submit = async (resume = false) => {
+    if (request.isPending) return;
     const parsed = z.string().trim().email().safeParse(email);
     if (!parsed.success) {
-      setError(t`Enter a valid email address`);
+      setEmailError(true);
+      return;
+    }
+    // Resume only verifies an existing server-side request and its recorded
+    // consent. Never persist an address, code or acknowledgement to resume.
+    if (resume) {
+      setError(null);
+      setSentTo({ email: parsed.data });
       return;
     }
     const input = signUpRequestInput({
@@ -245,18 +261,34 @@ function SignUpForm({
     }
     // Asking again re-sends the same request (the server keeps any code
     // already emailed working until it expires).
-    onSent(input.email, async () => {
-      try {
-        await client.signUp.request(input);
-        return true;
-      } catch {
-        return false;
-      }
+    setSentTo({
+      email: input.email,
+      resend: async () => {
+        try {
+          await client.signUp.request(input);
+          return true;
+        } catch {
+          return false;
+        }
+      },
     });
   };
 
   const toggle = (key: keyof SignUpAcceptance) =>
     setAcceptance((current) => ({ ...current, [key]: !current[key] }));
+
+  if (sentTo) {
+    return (
+      <EnterCode
+        email={sentTo.email}
+        resend={sentTo.resend}
+        onDifferentEmail={() => {
+          setSentTo(null);
+          setAcceptance({ terms: false, privacy: false, healthData: false });
+        }}
+      />
+    );
+  }
 
   return (
     <View className="gap-5">
@@ -264,12 +296,17 @@ function SignUpForm({
         <Trans>Create your account</Trans>
       </Heading>
       <Sheet className="gap-5 p-6">
-        <TextField isInvalid={!!error}>
+        <TextField isInvalid={emailError}>
           <Label>{t`Email`}</Label>
           <Input
             testID="sign-up-email-input"
             value={email}
-            onChangeText={setEmail}
+            editable={!request.isPending}
+            onChangeText={(value) => {
+              setError(null);
+              setEmailError(false);
+              setEmail(value);
+            }}
             placeholder="email@example.com"
             keyboardType="email-address"
             autoCapitalize="none"
@@ -279,45 +316,55 @@ function SignUpForm({
           />
         </TextField>
 
-        <View className="gap-4">
+        {emailError ? (
+          <Text accessibilityLiveRegion="polite" className="font-sans text-sm text-danger">
+            {t`Enter a valid email address`}
+          </Text>
+        ) : null}
+        <Button
+          testID="sign-up-resume"
+          variant="ghost"
+          onPress={() => void submit(true)}
+          isDisabled={request.isPending}
+        >
+          <Button.Label>{t`I already have a sign-up code`}</Button.Label>
+        </Button>
+        <View className="gap-2">
+          <Text className="font-sans text-sm text-ink-2">
+            {t`To start a new registration, read each document and tick all three boxes.`}
+          </Text>
           <Acknowledgement
             testID="sign-up-accept-terms"
             checked={acceptance.terms}
             onToggle={() => toggle("terms")}
             label={t`I agree to the terms of service.`}
-          >
-            <Text className="font-sans text-sm leading-relaxed text-ink-2">
-              <Trans>
-                I agree to the <DocumentLink url={terms.url}>terms of service</DocumentLink>.
-              </Trans>
-            </Text>
-          </Acknowledgement>
+            link={t`Read the terms of service`}
+            document={terms}
+          />
           <Acknowledgement
             testID="sign-up-accept-privacy"
             checked={acceptance.privacy}
             onToggle={() => toggle("privacy")}
             label={t`I agree to the privacy policy.`}
-          >
-            <Text className="font-sans text-sm leading-relaxed text-ink-2">
-              <Trans>
-                I agree to the <DocumentLink url={privacy.url}>privacy policy</DocumentLink>.
-              </Trans>
-            </Text>
-          </Acknowledgement>
+            link={t`Read the privacy policy`}
+            document={privacy}
+          />
           <Acknowledgement
             testID="sign-up-accept-health-data"
             checked={acceptance.healthData}
             onToggle={() => toggle("healthData")}
             label={t`I consent to OpenValens processing my health data to provide the service. This includes any birth year and sex I add to my profile, used to place me in a broad age band and to choose age- and sex-specific guidance and reference ranges.`}
-          >
-            <Text className="font-sans text-sm leading-relaxed text-ink-2">
-              {t`I consent to OpenValens processing my health data to provide the service. This includes any birth year and sex I add to my profile, used to place me in a broad age band and to choose age- and sex-specific guidance and reference ranges.`}{" "}
-              <DocumentLink url={healthDataConsent.url}>{t`Read the privacy policy`}</DocumentLink>
-            </Text>
-            <Text className="font-sans text-xs text-ink-3">{t`Consent version: ${version}`}</Text>
-          </Acknowledgement>
+            link={t`Read about health data processing`}
+            document={healthDataConsent}
+          />
+          <Text className="pl-9 font-sans text-xs text-ink-3">{t`Consent version: ${version}`}</Text>
         </View>
 
+        {!ready ? (
+          <Text accessibilityLiveRegion="polite" className="font-sans text-sm text-ink-3">
+            {t`Tick all three to continue.`}
+          </Text>
+        ) : null}
         {error ? (
           <Text accessibilityLiveRegion="polite" className="font-sans text-sm text-danger">
             {error}
@@ -349,7 +396,7 @@ function SignUpForm({
               apple={apple}
               appleNative={appleOptions.data?.appleNative === true}
               signUpAvailable
-              disabled={!ready}
+              disabled={!ready || request.isPending}
               signUp={() => {
                 const accepted = socialSignUpData({
                   acceptance,
@@ -391,7 +438,7 @@ function EnterCode({
   onDifferentEmail,
 }: {
   email: string;
-  resend: () => Promise<boolean>;
+  resend?: () => Promise<boolean>;
   onDifferentEmail: () => void;
 }) {
   const { t } = useLingui();
@@ -420,7 +467,8 @@ function EnterCode({
       if (outcome === "signed-in") return;
       if (outcome === "account-ready") {
         toast.show({ variant: "default", label: t`Your account is ready. Sign in to continue.` });
-        router.back();
+        if (router.canGoBack()) router.back();
+        else router.replace("/");
         return;
       }
       setError(
@@ -435,11 +483,15 @@ function EnterCode({
   };
 
   const again = async () => {
-    if (inFlight.current) return;
+    if (inFlight.current || !resend) return;
     inFlight.current = true;
     setBusy(true);
     try {
       const ok = await resend();
+      if (ok) {
+        setError(null);
+        setCode("");
+      }
       toast.show(
         ok
           ? { variant: "default", label: t`We sent a new email.` }
@@ -461,10 +513,10 @@ function EnterCode({
           testID="sign-up-code-sent"
           className="text-center font-sans text-base leading-relaxed text-ink-2"
         >
-          <Trans>Sent to {email}. It works for 1 hour.</Trans>
+          <Trans>Open the sign-up email for {email}. The code works for 1 hour.</Trans>
         </Text>
         <TextField isInvalid={!!error}>
-          <Label>{t`Code`}</Label>
+          <Label>{t`6-digit sign-up code`}</Label>
           <Input
             testID="sign-up-code-input"
             value={code}
@@ -501,14 +553,28 @@ function EnterCode({
           <Trans>No code? If this email already has an account, we sent a note instead.</Trans>
         </Text>
         <View className="flex-row flex-wrap justify-center gap-2">
-          <Button variant="ghost" size="sm" onPress={() => void again()} isDisabled={busy}>
+          {resend ? (
+            <Button
+              testID="sign-up-resend"
+              variant="ghost"
+              size="sm"
+              onPress={() => void again()}
+              isDisabled={busy}
+            >
+              <Button.Label>
+                <Trans>Send a new code</Trans>
+              </Button.Label>
+            </Button>
+          ) : null}
+          <Button
+            testID="sign-up-restart"
+            variant="ghost"
+            size="sm"
+            onPress={onDifferentEmail}
+            isDisabled={busy}
+          >
             <Button.Label>
-              <Trans>Send a new code</Trans>
-            </Button.Label>
-          </Button>
-          <Button variant="ghost" size="sm" onPress={onDifferentEmail} isDisabled={busy}>
-            <Button.Label>
-              <Trans>Use a different email</Trans>
+              {resend ? t`Use a different email` : t`Start again or request a new code`}
             </Button.Label>
           </Button>
         </View>

@@ -10,8 +10,7 @@ settings, creating and seeding the account, and what to give the reviewers.
 - Two server settings turn it on: `REVIEW_ACCOUNT_EMAIL` and
   `REVIEW_ACCOUNT_CODE` (at least 12 characters; a shorter code stops the
   server at startup). It is off unless both are set.
-- The sign-in screens on the web and in the app always show a small **Have a
-  sign-in code?** link under the email field. It reveals a code field. Only
+- The sign-in screens on the web and in the app always show a small **Use a pre-issued access code** link under the email field. It reveals a code field. Only
   the review email can use a code: a wrong code, any other email and the
   feature being off all give the same "That email and code do not match."
   error, so the screen never tells anyone which email is the review account.
@@ -45,8 +44,7 @@ settings, creating and seeding the account, and what to give the reviewers.
    `REVIEW_ACCOUNT_CODE_FILE=/run/secrets/REVIEW_ACCOUNT_CODE` instead.
 
 3. **Seed the demo data** (next section).
-4. **Check it:** on `https://app.openvalens.com/login`, choose **Have a
-   sign-in code?**, enter the email and the code, and confirm the dashboard
+4. **Check it:** on `https://app.openvalens.com/login`, choose **Use a pre-issued access code**, enter the email and the code, and confirm the dashboard
    shows the demo data. Do the same in the app.
 
 ## Seed the demo data
@@ -157,8 +155,7 @@ Console (App access › All or some functionality is restricted):
 
 - **Username:** the review email.
 - **Password:** the code.
-- **Notes:** "OpenValens Cloud. On the sign-in screen, tap **Have a sign-in
-  code?**, enter the email above and this code, then **Sign in with code**. In
+- **Notes:** "OpenValens Cloud. On the sign-in screen, tap **Use a pre-issued access code**, enter the email above and this code, then **Sign in with code**. In
   the app, keep the server on OpenValens Cloud."
 
 ## Keep in mind

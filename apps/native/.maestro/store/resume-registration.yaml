@@ -1,0 +1,66 @@
+# On a dedicated local Cloud test instance, after requesting a synthetic
+# sign-up code. No codes or credentials enter the test runner.
+appId: com.openvalens.app
+name: Resume interrupted registration
+---
+- assertVisible:
+    id: "sign-up-code-input"
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-email-input"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Signing in to localhost:.*"
+- scrollUntilVisible:
+    element:
+      id: "create-account"
+    direction: UP
+- tapOn:
+    id: "create-account"
+- extendedWaitUntil:
+    visible:
+      id: "sign-up-email-input"
+    timeout: 30000
+- tapOn:
+    id: "sign-up-email-input"
+- inputText: "casey.lane@example.com"
+- runFlow: ../subflows/hide-keyboard.yaml
+- tapOn:
+    id: "sign-up-resume"
+- extendedWaitUntil:
+    visible:
+      id: "sign-up-code-input"
+    timeout: 10000
+- runFlow: ../subflows/hide-keyboard.yaml
+- assertNotVisible:
+    id: "sign-up-resend"
+- scrollUntilVisible:
+    element:
+      id: "sign-up-restart"
+- tapOn:
+    id: "sign-up-restart"
+- scrollUntilVisible:
+    element:
+      id: "sign-up-accept-terms"
+      checked: false
+    direction: UP
+- tapOn:
+    id: "sign-up-accept-terms"
+- assertVisible:
+    id: "sign-up-accept-terms"
+    checked: true
+- scrollUntilVisible:
+    element:
+      id: "sign-up-accept-privacy"
+      checked: false
+- scrollUntilVisible:
+    element:
+      id: "sign-up-accept-health-data"
+      checked: false
+- scrollUntilVisible:
+    element:
+      id: "sign-up-submit"
+      enabled: false

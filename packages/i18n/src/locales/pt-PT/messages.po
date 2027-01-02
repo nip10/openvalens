@@ -1729,6 +1729,15 @@ msgstr "5: Difícil"
 msgid "6 to 7"
 msgstr "6 a 7"
 
+#: apps/native/components/sign-in.tsx
+#: apps/web/src/components/magic-link-form.tsx
+msgid "6-digit sign-in code"
+msgstr "Código de início de sessão de 6 dígitos"
+
+#: apps/native/components/sign-up.tsx
+msgid "6-digit sign-up code"
+msgstr "Código de registo de 6 dígitos"
+
 #: apps/native/app/(drawer)/(tabs)/body.tsx
 #: apps/native/app/(drawer)/(tabs)/index.tsx
 #: apps/web/src/routes/_auth/dashboard.tsx
@@ -3433,7 +3442,7 @@ msgstr "Voltar à lista de verificação do rascunho"
 msgid "Back to meal diary"
 msgstr "Voltar ao diário de refeições"
 
-#: apps/native/components/sign-up.tsx
+#: apps/web/src/routes/signup.tsx
 msgid "Back to sign in"
 msgstr "Voltar ao início de sessão"
 
@@ -4848,10 +4857,6 @@ msgstr "Estilo do coach e consentimento de IA"
 msgid "Coaching focus"
 msgstr "Foco do coach"
 
-#: apps/native/components/sign-up.tsx
-msgid "Code"
-msgstr "Código"
-
 #: packages/api/src/presenters/drinks.ts
 msgid "Cola"
 msgstr "Cola"
@@ -6158,6 +6163,10 @@ msgstr "Não foi possível abrir o pagamento Stripe. Tente novamente."
 msgid "Could not open the billing portal. Try again."
 msgstr "Não foi possível abrir o portal de faturação. Tente novamente."
 
+#: apps/native/components/sign-up.tsx
+msgid "Could not open this document. Please try again."
+msgstr "Não foi possível abrir este documento. Tente novamente."
+
 #: apps/native/components/complete-export-card.tsx
 #: apps/web/src/components/complete-export-card.tsx
 msgid "Could not prepare the export. You can try again."
@@ -6173,6 +6182,7 @@ msgid "Could not reach {host}"
 msgstr "Não foi possível contactar {host}"
 
 #: apps/native/components/sign-up.tsx
+#: apps/web/src/routes/signup.tsx
 #: apps/web/src/utils/sign-up.ts
 msgid "Could not reach the server. Check your connection and try again."
 msgstr "Não foi possível contactar o servidor. Verifique a ligação e tente novamente."
@@ -6448,10 +6458,6 @@ msgstr "Não foi possível enviar a ligação de registo. Tente novamente."
 msgid "Could not send. Check AI consent in Settings."
 msgstr "Não foi possível enviar. Verifique o consentimento para IA nas Definições."
 
-#: apps/native/components/social-sign-in.tsx
-msgid "Could not sign in with {name}. Please try again."
-msgstr "Não foi possível iniciar sessão com {name}. Tente novamente."
-
 #: apps/native/app/(drawer)/coach/index.tsx
 #: apps/web/src/routes/_auth/coach/route.tsx
 msgid "Could not start a conversation. Check that AI is enabled in Settings."
@@ -6466,10 +6472,6 @@ msgstr "Não foi possível iniciar a ligação. Tente novamente."
 #: apps/web/src/components/oidc-sign-in-button.tsx
 msgid "Could not start sign-in with {displayName}. Please try again."
 msgstr "Não foi possível iniciar sessão com {displayName}. Tente novamente."
-
-#: apps/web/src/components/social-sign-in-buttons.tsx
-msgid "Could not start sign-in with {name}. Please try again."
-msgstr "Não foi possível iniciar sessão com {name}. Tente novamente."
 
 #: apps/native/app/(drawer)/insight-settings.tsx
 #: apps/native/components/onboarding/steps.tsx
@@ -8319,8 +8321,8 @@ msgid "Enter the token again to continue enrollment as <0>{0}</0>."
 msgstr "Introduza novamente o token para continuar a inscrição como <0>{0}</0>."
 
 #: packages/email/src/templates/magic-link.tsx
-msgid "Enter this code in the app, or use the button below."
-msgstr "Introduza este código na aplicação ou use o botão abaixo."
+msgid "Enter this code in the app or on the sign-in page, or use the button below."
+msgstr "Introduza este código na aplicação ou na página de início de sessão, ou use o botão abaixo."
 
 #: packages/email/src/templates/public-sign-up.tsx
 msgid "Enter this code in the app. Or open the link instead:"
@@ -8339,14 +8341,14 @@ msgstr "Introduza os valores do rótulo. Deixe em branco o que não souber; é m
 msgid "Enter your height in cm."
 msgstr "Introduza a sua altura em cm."
 
+#: apps/native/components/sign-in.tsx
+#: apps/web/src/components/magic-link-form.tsx
+msgid "Enter your pre-issued access code"
+msgstr "Introduza o código de acesso emitido previamente"
+
 #: apps/native/components/server-choice.tsx
 msgid "Enter your server's address"
 msgstr "Introduza o endereço do seu servidor"
-
-#: apps/native/components/sign-in.tsx
-#: apps/web/src/components/magic-link-form.tsx
-msgid "Enter your sign-in code"
-msgstr "Introduza o seu código de início de sessão"
 
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 #: packages/api/src/presenters/custom-foods.ts
@@ -9639,11 +9641,6 @@ msgstr "Isquiotibiais"
 msgid "Harms: {harms}"
 msgstr "Danos: {harms}"
 
-#: apps/native/components/sign-in.tsx
-#: apps/web/src/components/magic-link-form.tsx
-msgid "Have a sign-in code?"
-msgstr "Tem um código de início de sessão?"
-
 #: packages/api/src/presenters/care-links.ts
 msgid "HbA1c"
 msgstr "HbA1c"
@@ -10152,20 +10149,12 @@ msgid "I agree to store my cycle data on this server for my own reference."
 msgstr "Aceito guardar os meus dados do ciclo neste servidor para minha própria referência."
 
 #: apps/native/components/sign-up.tsx
-msgid "I agree to the <0>privacy policy</0>."
-msgstr "Aceito a <0>política de privacidade</0>."
-
-#: apps/web/src/components/sign-up-form.tsx
-msgid "I agree to the <0>terms of service</0> and the <1>privacy policy</1>."
-msgstr "Aceito os <0>termos de serviço</0> e a <1>política de privacidade</1>."
-
-#: apps/native/components/sign-up.tsx
-msgid "I agree to the <0>terms of service</0>."
-msgstr "Aceito os <0>termos de serviço</0>."
-
-#: apps/native/components/sign-up.tsx
 msgid "I agree to the privacy policy."
 msgstr "Aceito a política de privacidade."
+
+#: apps/web/src/components/sign-up-form.tsx
+msgid "I agree to the terms of service and the privacy policy."
+msgstr "Aceito os termos de serviço e a política de privacidade."
 
 #: apps/native/components/sign-up.tsx
 msgid "I agree to the terms of service."
@@ -10180,6 +10169,10 @@ msgstr "Aceito os termos de serviço."
 msgid "I agree to this health data processing."
 msgstr "Aceito este tratamento dos dados de saúde."
 
+#: apps/native/components/sign-up.tsx
+msgid "I already have a sign-up code"
+msgstr "Já tenho um código de registo"
+
 #: apps/native/components/health-data-consent-prompt.tsx
 #: apps/web/src/components/health-data-consent-prompt.tsx
 msgid "I consent"
@@ -10192,12 +10185,9 @@ msgstr "Dou o meu consentimento"
 #: apps/web/src/components/accept-invitation-view.tsx
 #: apps/web/src/components/health-data-consent-prompt.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
+#: apps/web/src/components/sign-up-form.tsx
 msgid "I consent to OpenValens processing my health data to provide the service. This includes any birth year and sex I add to my profile, used to place me in a broad age band and to choose age- and sex-specific guidance and reference ranges."
 msgstr "Consinto que a OpenValens trate os meus dados de saúde para prestar o serviço. Isto inclui o ano de nascimento e o sexo que eu adicionar ao meu perfil, usados para me situar numa faixa etária ampla e para escolher orientações e intervalos de referência específicos da idade e do sexo."
-
-#: apps/web/src/components/sign-up-form.tsx
-msgid "I consent to OpenValens processing my health data to provide the service. This includes any birth year and sex I add to my profile, used to place me in a broad age band and to choose age- and sex-specific guidance and reference ranges. Read our <0>privacy policy</0>."
-msgstr "Consinto que a OpenValens trate os meus dados de saúde para prestar o serviço. Isto inclui o ano de nascimento e o sexo que eu adicionar ao meu perfil, usados para me situar numa faixa etária ampla e para escolher orientações e intervalos de referência específicos da idade e do sexo. Leia a nossa <0>política de privacidade</0>."
 
 #. safety
 #. safety
@@ -10795,7 +10785,6 @@ msgstr "Pode ler as suas análises, frequência cardíaca, passos, sono, peso e 
 msgid "It comes off your history and any goal it counted for."
 msgstr "Sai do seu histórico e de qualquer objetivo para que contava."
 
-#: apps/web/src/components/magic-link-form.tsx
 #: packages/email/src/templates/admission-verification.tsx
 msgid "It expires in 10 minutes."
 msgstr "Expira dentro de 10 minutos."
@@ -11709,6 +11698,7 @@ msgstr "A carregar o seu espaço de trabalho…"
 #: apps/web/src/routes/_auth/cycle.tsx
 #: apps/web/src/routes/_auth/records/timeline.tsx
 #: apps/web/src/routes/_auth/workouts.tsx
+#: apps/web/src/routes/signup.tsx
 msgid "Loading…"
 msgstr "A carregar…"
 
@@ -14833,10 +14823,19 @@ msgstr "Na aplicação móvel, abra Definições e, depois, Dispositivos, e pesq
 msgid "Open source URL"
 msgstr "Abrir URL de origem"
 
+#: apps/native/components/sign-in.tsx
+#: apps/web/src/components/magic-link-form.tsx
+msgid "Open the latest sign-in email for {sentTo}. Use the link or enter the code within 10 minutes."
+msgstr "Abra o último e-mail de início de sessão enviado para {sentTo}. Use a ligação ou introduza o código no prazo de 10 minutos."
+
 #: apps/native/app/(drawer)/settings/telegram.tsx
 #: apps/web/src/components/telegram-channel.tsx
 msgid "Open the link in Telegram and press Start. This page updates once the chat is connected."
 msgstr "Abra a ligação no Telegram e carregue em Start. Esta página atualiza-se quando a conversa estiver ligada."
+
+#: apps/native/components/sign-up.tsx
+msgid "Open the sign-up email for {email}. The code works for 1 hour."
+msgstr "Abra o e-mail de registo enviado para {email}. O código é válido durante 1 hora."
 
 #: apps/native/app/(drawer)/goals/[goalId].tsx
 #: apps/web/src/routes/_auth/goals.$goalId.tsx
@@ -14965,10 +14964,6 @@ msgstr "Ou como está no boletim, p. ex. < 5,0"
 #: apps/web/src/components/workout-session-editor.tsx
 msgid "Or enter an exercise name"
 msgstr "Ou introduza o nome de um exercício"
-
-#: apps/native/components/sign-in.tsx
-msgid "Or enter the code from the email"
-msgstr "Ou introduza o código do email"
 
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 msgid "Or in your own words"
@@ -15703,6 +15698,11 @@ msgstr "libras"
 msgid "Pre-bed"
 msgstr "Antes de dormir"
 
+#: apps/native/components/sign-in.tsx
+#: apps/web/src/components/magic-link-form.tsx
+msgid "Pre-issued access code"
+msgstr "Código de acesso emitido previamente"
+
 #: packages/api/src/presenters/preventive-care.ts
 #: packages/api/src/presenters/wellness-profile.ts
 msgid "Prefer not to say"
@@ -15853,6 +15853,10 @@ msgstr "Escolhas de privacidade"
 #: apps/web/src/components/coach-ideas.tsx
 msgid "Privacy details"
 msgstr "Detalhes de privacidade"
+
+#: apps/web/src/components/sign-up-form.tsx
+msgid "Privacy policy"
+msgstr "Política de privacidade"
 
 #: apps/web/src/components/oauth-consent-view.tsx
 #: packages/api/src/presenters/ai-apps.ts
@@ -16232,6 +16236,11 @@ msgstr "Atingido em {0}"
 msgid "Reaching a target does not mean your health has improved. Goals you have not set are never counted against you."
 msgstr "Atingir um alvo não significa que a sua saúde melhorou. Os objetivos que não definiu nunca contam contra si."
 
+#: apps/native/components/sign-up.tsx
+#: apps/web/src/components/sign-up-form.tsx
+msgid "Read about health data processing"
+msgstr "Ler sobre o tratamento de dados de saúde"
+
 #: apps/web/src/components/whats-new-dialog.tsx
 msgid "Read more"
 msgstr "Saber mais"
@@ -16243,6 +16252,10 @@ msgstr "Só leitura: nada é escrito nos dados de saúde do seu telemóvel."
 #: apps/web/src/components/billing-plan-view.tsx
 msgid "Read our <0>Terms</0>."
 msgstr "Leia os nossos <0>Termos</0>."
+
+#: apps/web/src/components/sign-up-form.tsx
+msgid "Read the documents and tick both boxes to continue."
+msgstr "Leia os documentos e assinale as duas caixas para continuar."
 
 #. safety
 #: apps/native/app/(drawer)/invitations.tsx
@@ -16265,6 +16278,10 @@ msgstr "Ler o relatório"
 #: packages/api/src/presenters/preventive-care.ts
 msgid "Read the source"
 msgstr "Ler a fonte"
+
+#: apps/native/components/sign-up.tsx
+msgid "Read the terms of service"
+msgstr "Ler os termos de serviço"
 
 #: apps/web/src/components/billing-plan-view.tsx
 msgid "Read-only"
@@ -17069,6 +17086,7 @@ msgstr "Versão anterior"
 #: apps/native/components/server-compatibility-gate.tsx
 #: apps/native/components/sign-in-methods.tsx
 #: apps/native/components/sign-in.tsx
+#: apps/native/components/sign-up.tsx
 #: apps/web/src/components/accept-invitation-view.tsx
 #: apps/web/src/components/admin-ai-usage.tsx
 #: apps/web/src/components/admin-backup-status.tsx
@@ -17124,6 +17142,7 @@ msgstr "Versão anterior"
 #: apps/web/src/routes/_auth/supplements.tsx
 #: apps/web/src/routes/_auth/trackers.index.tsx
 #: apps/web/src/routes/_auth/workouts.tsx
+#: apps/web/src/routes/signup.tsx
 #: packages/api/src/presenters/custom-foods.ts
 #: packages/api/src/presenters/nutrition-diary.ts
 #: packages/api/src/presenters/plain-water.ts
@@ -18241,6 +18260,12 @@ msgstr "Enviar"
 msgid "Send a new code"
 msgstr "Enviar um novo código"
 
+#: apps/native/components/sign-in.tsx
+#: apps/web/src/components/magic-link-form.tsx
+#: apps/web/src/components/sign-up-form.tsx
+msgid "Send a new email"
+msgstr "Enviar um novo e-mail"
+
 #: apps/web/src/components/onboarding/server-checklist.tsx
 msgid "Send an invitation to each person who should have an account."
 msgstr "Envie um convite a cada pessoa que deve ter uma conta."
@@ -18318,10 +18343,6 @@ msgstr "Envia alguns eventos gerais ao PostHog, na UE: que criou conta, concluiu
 #: apps/web/src/components/admin-settings-view.tsx
 msgid "Sensitive"
 msgstr "Sensível"
-
-#: apps/native/components/sign-up.tsx
-msgid "Sent to {email}. It works for 1 hour."
-msgstr "Enviado para {email}. É válido durante 1 hora."
 
 #: apps/native/components/change-server.tsx
 msgid "Server"
@@ -18901,11 +18922,6 @@ msgstr "Terminar sessão"
 msgid "Sign out to confirm it's you"
 msgstr "Terminar sessão para confirmar que é você"
 
-#: apps/native/components/sign-in.tsx
-#: apps/web/src/components/magic-link-form.tsx
-msgid "Sign-in code"
-msgstr "Código de início de sessão"
-
 #: apps/web/src/components/onboarding/server-checklist.tsx
 msgid "Sign-in codes and invitations are sent by email."
 msgstr "Os códigos de início de sessão e os convites são enviados por email."
@@ -18929,8 +18945,9 @@ msgid "Sign-in with {displayName} did not complete. Try again or use an email li
 msgstr "O início de sessão com {displayName} não foi concluído. Tente novamente ou use uma ligação por email."
 
 #: apps/native/components/social-sign-in.tsx
-msgid "Sign-in with {name} did not finish. If it isn't connected to your account yet, sign in with an email link and connect it in Settings."
-msgstr "O início de sessão com {name} não terminou. Se ainda não estiver ligado à sua conta, inicie sessão com uma ligação por email e ligue-o nas Definições."
+#: apps/web/src/components/social-sign-in-buttons.tsx
+msgid "Sign-in with {name} did not complete. Try again or use your email."
+msgstr "O início de sessão com {name} não foi concluído. Tente novamente ou use o seu e-mail."
 
 #: apps/web/src/components/admin-onboarding-totals.tsx
 msgid "Sign-ups in the last"
@@ -19291,6 +19308,10 @@ msgstr "Inicie uma nova conversa para pedir orientação ao coach de IA."
 #: apps/web/src/routes/_auth/workouts.tsx
 msgid "Start a routine, or log a session with the + button."
 msgstr "Comece uma rotina ou registe uma sessão com o botão +."
+
+#: apps/native/components/sign-up.tsx
+msgid "Start again or request a new code"
+msgstr "Recomeçar ou pedir um novo código"
 
 #: apps/web/src/components/oauth-consent-view.tsx
 msgid "Start connecting again from the app."
@@ -20122,6 +20143,10 @@ msgstr "Modelo"
 msgid "Tennis"
 msgstr "Ténis"
 
+#: apps/web/src/components/sign-up-form.tsx
+msgid "Terms of service"
+msgstr "Termos de serviço"
+
 #. placeholder {0}: status.data.currentVersion
 #: apps/web/src/components/health-data-consent-status.tsx
 msgid "Terms version {0}."
@@ -20157,6 +20182,7 @@ msgid "That birth year is under 18. OpenValens personalisation is for adults onl
 msgstr "Esse ano de nascimento corresponde a menos de 18 anos. A personalização do OpenValens é só para adultos."
 
 #: apps/native/components/sign-in.tsx
+#: apps/web/src/components/magic-link-form.tsx
 msgid "That code did not work. Check it, or send a new email."
 msgstr "Esse código não funcionou. Verifique-o ou envie um novo email."
 
@@ -20171,10 +20197,6 @@ msgstr "Essa descrição é demasiado longa. Mantenha-a abaixo de 2000 caractere
 #: apps/native/components/direct-device-settings.tsx
 msgid "That device is no longer nearby. Search again."
 msgstr "Esse dispositivo já não está por perto. Procure de novo."
-
-#: apps/web/src/utils/sign-in-options.ts
-msgid "That email already has an account. Sign in with an email link, then connect {displayName} from Settings."
-msgstr "Esse email já tem uma conta. Inicie sessão com uma ligação por email e depois ligue {displayName} nas Definições."
 
 #: apps/native/components/sign-in.tsx
 #: apps/web/src/utils/code-sign-in.ts
@@ -21411,6 +21433,10 @@ msgstr "Para iniciar sessão, abra {url}."
 msgid "To speak, use your keyboard's dictation (microphone) key. This app never records or uploads audio."
 msgstr "Para falar, use a tecla de ditado (microfone) do teclado. Esta aplicação nunca grava nem carrega áudio."
 
+#: apps/native/components/sign-up.tsx
+msgid "To start a new registration, read each document and tick all three boxes."
+msgstr "Para iniciar um novo registo, leia cada documento e assinale as três caixas."
+
 #: apps/native/components/nutrition-selection-bar.tsx
 msgid "To today"
 msgstr "Para hoje"
@@ -21713,6 +21739,10 @@ msgstr "Experimente uma refeição recente"
 #: apps/web/src/routes/_auth/private-measurements.tsx
 msgid "Try again"
 msgstr "Tentar novamente"
+
+#: apps/web/src/utils/sign-in-options.ts
+msgid "Try again or sign in with an email link. You can connect {displayName} from Settings."
+msgstr "Tente novamente ou inicie sessão com uma ligação enviada por e-mail. Pode associar {displayName} nas Definições."
 
 #: apps/native/components/server-choice.tsx
 msgid "Try again. If it keeps failing, restart the app."
@@ -22304,6 +22334,11 @@ msgstr "Use uma fotografia JPEG ou PNG até 10 MB."
 msgid "Use a JPEG or PNG photo, or a PDF where offered, up to 10 MB."
 msgstr "Use uma fotografia JPEG ou PNG, ou um PDF quando disponível, até 10 MB."
 
+#: apps/native/components/sign-in.tsx
+#: apps/web/src/components/magic-link-form.tsx
+msgid "Use a pre-issued access code"
+msgstr "Usar um código de acesso emitido previamente"
+
 #: apps/native/app/server.tsx
 #: apps/native/components/server-choice.tsx
 msgid "Use an address such as https://health.example.org."
@@ -22328,6 +22363,10 @@ msgstr "Use no máximo 200 caracteres para o nome."
 #: apps/native/components/direct-device-settings.tsx
 msgid "Use existing"
 msgstr "Usar existente"
+
+#: apps/web/src/components/magic-link-form.tsx
+msgid "Use the access code issued to you separately from email sign-in."
+msgstr "Use o código de acesso que recebeu separadamente do e-mail de início de sessão."
 
 #: apps/web/src/components/food-draft-panel.tsx
 #: packages/api/src/presenters/food-logger-capture.ts
@@ -22760,6 +22799,11 @@ msgstr "As metas de água são valores diários geridos aqui."
 msgid "We could not load this invitation. It may have expired or been revoked."
 msgstr "Não foi possível carregar este convite. Pode ter expirado ou sido revogado."
 
+#: apps/native/components/sign-up.tsx
+#: apps/web/src/routes/signup.tsx
+msgid "We couldn't load all the required documents. Please try again before creating your account."
+msgstr "Não foi possível carregar todos os documentos obrigatórios. Tente novamente antes de criar a conta."
+
 #: apps/web/src/components/access-banner.tsx
 msgid "We couldn’t take your latest OpenValens Cloud payment. Update your payment method by {graceEnd} to keep adding and syncing records."
 msgstr "Não foi possível cobrar o seu último pagamento do OpenValens Cloud. Atualize o método de pagamento até {graceEnd} para continuar a adicionar e sincronizar registos."
@@ -22784,10 +22828,6 @@ msgstr "Não conseguimos cobrar o seu último pagamento. Atualize o método de p
 msgid "We couldn’t take your OpenValens Cloud payment"
 msgstr "Não conseguimos cobrar o seu pagamento do OpenValens Cloud"
 
-#: apps/native/components/sign-in.tsx
-msgid "We emailed a code and a sign-in link to {sentTo}. Both work for 10 minutes."
-msgstr "Enviámos um código e uma ligação de início de sessão para {sentTo}. Ambos são válidos durante 10 minutos."
-
 #. placeholder {0}: state.email
 #: apps/web/src/components/admission-form.tsx
 msgid "We emailed a one-time code to <0>{0}</0>. It expires in 10 minutes."
@@ -22797,21 +22837,20 @@ msgstr "Enviámos um código de utilização única para <0>{0}</0>. Expira dent
 msgid "We sent a link to<0/><1>{sentTo}</1>."
 msgstr "Enviámos uma ligação para<0/><1>{sentTo}</1>."
 
+#: apps/native/components/sign-in.tsx
 #: apps/native/components/sign-up.tsx
+#: apps/web/src/components/magic-link-form.tsx
+#: apps/web/src/components/sign-up-form.tsx
 msgid "We sent a new email."
 msgstr "Enviámos um novo email."
 
 #: apps/web/src/components/magic-link-form.tsx
-msgid "We sent a sign-in link to<0/><1>{sentTo}</1>."
-msgstr "Enviámos uma ligação de início de sessão para<0/><1>{sentTo}</1>."
+msgid "We'll email you a link and a code to sign in. No password needed."
+msgstr "Vamos enviar-lhe por e-mail uma ligação e um código para iniciar sessão. Não precisa de palavra-passe."
 
 #: apps/web/src/components/sign-up-form.tsx
 msgid "We'll email you a link to finish. No password needed."
 msgstr "Vamos enviar-lhe por email uma ligação para concluir. Não precisa de palavra-passe."
-
-#: apps/web/src/components/magic-link-form.tsx
-msgid "We'll email you a link to sign in. No password needed."
-msgstr "Vamos enviar-lhe por email uma ligação para iniciar sessão. Não precisa de palavra-passe."
 
 #: apps/native/app/(drawer)/settings/devices.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx

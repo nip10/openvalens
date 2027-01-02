@@ -137,7 +137,8 @@ describe("SignUpForm with Google and Apple (Issue #296)", () => {
         onSubmit={async () => {}}
       />,
     );
-    expect(html).toInclude("That email already has an account");
+    expect(html).not.toInclude("That email already has an account");
+    expect(html).toInclude("Try again or sign in with an email link");
     expect(html).toInclude('href="/login"');
   });
 });
