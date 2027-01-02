@@ -8,7 +8,7 @@ export type SocialProvider = "google" | "apple";
 export type SocialOutcome =
   /** Signed in (or connected). */
   | { kind: "ok" }
-  /** The person closed the sheet or the browser. Say nothing. */
+  /** The person closed the sheet or the browser. */
   | { kind: "canceled" }
   /** The identity has no account here (never created, never linked by email). */
   | { kind: "no-account" }

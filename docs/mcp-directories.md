@@ -35,7 +35,7 @@ intended-purpose statement.
 
 Every directory reviewer gets the store review account, the same one Apple and
 Google use ([store review account](store-review-account.md)): synthetic records,
-reset every night, signed in with the fixed code under **Have a sign-in code?**
+reset every night, signed in with the fixed code under **Use a pre-issued access code**
 (no emailed link, no second factor). The OAuth consent screen signs in on the
 web app, where the same link is shown. Give the reviewer:
 

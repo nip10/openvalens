@@ -2,11 +2,13 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
 /**
- * Sign-in with a code (the app store review account). The server answers a
+ * Sign-in with a pre-issued access code or an emailed sign-in code. The server answers a
  * wrong code, an email that cannot use a code, and the feature being off with
  * the same refusal, so the screen shows one generic message for all of them.
  */
 export const CODE_SIGN_IN_PATH = "/sign-in/review-code";
+
+export const EMAIL_CODE_SIGN_IN_PATH = "/sign-in/email-code";
 
 export type CodeSignInFetch = (
   path: string,
@@ -18,12 +20,16 @@ export type CodeSignInOutcome = "signed-in" | "refused" | "rate-limited";
 export async function signInWithCode(
   fetcher: CodeSignInFetch,
   input: { email: string; code: string },
+  kind: "pre-issued" | "email" = "pre-issued",
 ): Promise<CodeSignInOutcome> {
   try {
-    const { error } = await fetcher(CODE_SIGN_IN_PATH, {
-      method: "POST",
-      body: { email: input.email.trim(), code: input.code.trim() },
-    });
+    const { error } = await fetcher(
+      kind === "email" ? EMAIL_CODE_SIGN_IN_PATH : CODE_SIGN_IN_PATH,
+      {
+        method: "POST",
+        body: { email: input.email.trim(), code: input.code.trim() },
+      },
+    );
     if (!error) return "signed-in";
     return error.status === 429 ? "rate-limited" : "refused";
   } catch {

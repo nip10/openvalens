@@ -143,6 +143,23 @@ for (const locale of LOCALES) {
       expect(png[25]).toBe(2);
     });
 
+    test("leads with in-app Cloud creation and retains the alternate server choice", () => {
+      const [create, server] =
+        locale === "en-US"
+          ? ["Create an OpenValens Cloud account in the app.", "server you run yourself"]
+          : [
+              "Crie uma conta no OpenValens Cloud na aplicação.",
+              "servidor OpenValens gerido por si",
+            ];
+      for (const description of [apple(locale).description, play(locale, "full_description")]) {
+        expect(description.split("\n\n").slice(0, 2).join(" ")).toContain(create);
+        expect(description.indexOf(server)).toBeGreaterThan(description.indexOf(create));
+      }
+      for (const lead of [apple(locale).promoText, play(locale, "short_description")]) {
+        expect(lead).not.toMatch(/server|servidor/i);
+      }
+    });
+
     test("each store names its own health platform", () => {
       expect(apple(locale).description).toContain("Apple Health");
       expect(apple(locale).description).not.toContain("Health Connect");

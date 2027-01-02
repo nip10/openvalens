@@ -68,7 +68,9 @@ export async function renderMagicLinkEmail(
   const intro = i18n._(msg`You requested a secure sign-in link for ${appName}.`);
   const ignore = i18n._(msg`If you did not request this email, you can safely ignore it.`);
   const codeLabel = i18n._(msg`Your sign-in code`);
-  const codeHint = i18n._(msg`Enter this code in the app, or use the button below.`);
+  const codeHint = i18n._(
+    msg`Enter this code in the app or on the sign-in page, or use the button below.`,
+  );
   const bodyLines = code
     ? [intro, `${codeLabel}: ${code}`, codeHint, expiresLine, ignore]
     : [intro, i18n._(msg`Use the button below to continue.`), expiresLine, ignore];

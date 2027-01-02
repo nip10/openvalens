@@ -1,0 +1,44 @@
+# A store install on a dedicated, signed-out test phone. Run before opening
+# the app for the first time. No data reset, address entry or form submission.
+appId: com.openvalens.app
+name: Published Cloud launch
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible:
+      id: "cloud-sign-up"
+    timeout: 30000
+- takeScreenshot: store-launch
+- assertVisible:
+    id: "cloud-sign-in"
+- scrollUntilVisible:
+    element:
+      id: "own-server-toggle"
+- scrollUntilVisible:
+    element:
+      id: "cloud-sign-up"
+    direction: UP
+- tapOn:
+    id: "cloud-sign-up"
+- extendedWaitUntil:
+    visible:
+      id: "sign-up-email-input"
+    timeout: 30000
+- takeScreenshot: store-registration
+- scrollUntilVisible:
+    element:
+      id: "sign-up-submit"
+      enabled: false
+- scrollUntilVisible:
+    element:
+      id: "sign-up-back"
+- tapOn:
+    id: "sign-up-back"
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-email-input"
+    timeout: 30000
+- scrollUntilVisible:
+    element: ".*app\\.openvalens\\.com.*"
+- takeScreenshot: store-saved-cloud

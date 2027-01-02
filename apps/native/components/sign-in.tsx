@@ -231,7 +231,7 @@ function MagicLinkSignIn() {
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
-  // "Have a sign-in code?" — always offered, so it reveals nothing about which
+  // "Use a pre-issued access code" — always offered, so it reveals nothing about which
   // account may use one (only the app store review account can).
   const [codeMode, setCodeMode] = useState(false);
   const [code, setCode] = useState("");
@@ -251,7 +251,7 @@ function MagicLinkSignIn() {
       return;
     }
     if (codeMode && code.trim().length === 0) {
-      setError(t`Enter your sign-in code`);
+      setError(t`Enter your pre-issued access code`);
       return;
     }
     inFlight.current = true;
@@ -271,7 +271,11 @@ function MagicLinkSignIn() {
       }
       const result = await requestMagicLink(parsed.data);
       if (result.error) setError(sendFailed);
-      else setSentTo(parsed.data);
+      else {
+        if (sentTo) toast.show({ variant: "default", label: t`We sent a new email.` });
+        setEmailCode("");
+        setSentTo(parsed.data);
+      }
     } catch {
       setError(sendFailed);
     } finally {
@@ -339,11 +343,12 @@ function MagicLinkSignIn() {
             className="text-center font-sans text-base leading-relaxed text-ink-2"
           >
             <Trans>
-              We emailed a code and a sign-in link to {sentTo}. Both work for 10 minutes.
+              Open the latest sign-in email for {sentTo}. Use the link or enter the code within 10
+              minutes.
             </Trans>
           </Text>
           <TextField isInvalid={!!error}>
-            <Label>{t`Or enter the code from the email`}</Label>
+            <Label>{t`6-digit sign-in code`}</Label>
             <Input
               testID="sign-in-email-code-input"
               value={emailCode}
@@ -374,6 +379,14 @@ function MagicLinkSignIn() {
           <Text className="text-center font-sans text-sm text-ink-3">
             <Trans>The link only works for an existing account.</Trans>
           </Text>
+          <Button
+            variant="outline"
+            testID="sign-in-resend"
+            onPress={() => void submit()}
+            isDisabled={sending}
+          >
+            <Button.Label>{t`Send a new email`}</Button.Label>
+          </Button>
           <Button variant="ghost" onPress={() => void useDifferentEmail()} isDisabled={sending}>
             <Button.Label>
               <Trans>Use a different email</Trans>
@@ -388,6 +401,7 @@ function MagicLinkSignIn() {
             <Input
               testID="sign-in-email-input"
               value={email}
+              editable={!sending}
               onChangeText={setEmail}
               placeholder="email@example.com"
               keyboardType="email-address"
@@ -400,15 +414,15 @@ function MagicLinkSignIn() {
           </TextField>
           {codeMode ? (
             <TextField isInvalid={!!error}>
-              <Label>{t`Sign-in code`}</Label>
+              <Label>{t`Pre-issued access code`}</Label>
               <Input
                 testID="sign-in-code-input"
                 value={code}
                 onChangeText={setCode}
                 autoCapitalize="none"
                 autoCorrect={false}
-                autoComplete="one-time-code"
-                textContentType="oneTimeCode"
+                autoComplete="off"
+                textContentType="none"
                 returnKeyType="go"
                 onSubmitEditing={() => void submit()}
               />
@@ -445,7 +459,7 @@ function MagicLinkSignIn() {
               {codeMode ? (
                 <Trans>Email me a link instead</Trans>
               ) : (
-                <Trans>Have a sign-in code?</Trans>
+                <Trans>Use a pre-issued access code</Trans>
               )}
             </Button.Label>
           </Button>
