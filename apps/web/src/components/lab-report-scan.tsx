@@ -1,3 +1,4 @@
+import { reviewedReceipt, type ReportSetup } from "@openvalens/api/presenters/first-result";
 import type { MessageDescriptor } from "@lingui/core";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import {
@@ -102,7 +103,9 @@ export function LabReportScanDialog({
   markers,
   onSaved,
   onLogByHand,
+  setup,
 }: {
+  setup?: ReportSetup;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   markers: readonly Marker[];
@@ -173,6 +176,7 @@ export function LabReportScanDialog({
       {draft ? (
         <LabReportReview
           draft={draft}
+          setup={setup}
           markers={markers}
           onBack={() => setDraft(null)}
           onDone={() => {
@@ -277,7 +281,9 @@ export function LabReportReview({
   onBack,
   onDone,
   onSaved,
+  setup,
 }: {
+  setup?: ReportSetup;
   draft: ScanLabReportOutput;
   markers: readonly Marker[];
   onBack: () => void;
@@ -296,7 +302,11 @@ export function LabReportReview({
   const count = toSave.rows.length;
 
   const save = useMutation({
-    mutationFn: () => client.labs.saveReport({ rows: toSave.rows }),
+    mutationFn: () =>
+      client.labs.saveReport({
+        rows: toSave.rows,
+        ...(setup ? { firstRun: true, expectedScope: setup.scope } : {}),
+      }),
     onSuccess: (result) => {
       const done = new Set<string>();
       const notSaved: Record<string, SaveStatus> = {};
@@ -307,6 +317,12 @@ export function LabReportReview({
         else notSaved[id] = outcome.status;
       });
       if (Object.keys(notSaved).length === 0) {
+        const receipt = reviewedReceipt(
+          result,
+          toSave.rows,
+          rows.find((row) => row.id === toSave.ids[0])?.printedName ?? t`Lab result`,
+        );
+        if (setup && receipt) setup.onSaved(receipt);
         onDone();
         return;
       }

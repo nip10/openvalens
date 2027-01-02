@@ -10,6 +10,7 @@
 
 /** A JSON-serialisable payload ready for `healthRecord.ingestMetricSample`. */
 export type MetricSamplePayload = {
+  expectedScope?: string;
   metricCode: string;
   observedAt: string;
   valueNumeric?: number;

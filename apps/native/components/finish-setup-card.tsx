@@ -1,3 +1,4 @@
+import { RecordReceipt } from "@/components/onboarding/saved-record";
 import { useLingui } from "@lingui/react/macro";
 import { takeResult, type FirstResult as Result } from "@openvalens/api/presenters/first-result";
 import {
@@ -113,7 +114,9 @@ export function FirstResult() {
   useFocusEffect(
     useCallback(() => {
       const next = takeResult(client, session);
-      if (next) setResult(next);
+      if (next) {
+        setResult(next);
+      }
       return () => setResult(null);
     }, [client, session?.id, session?.activeOrganizationId]),
   );
@@ -141,21 +144,7 @@ export function FirstResult() {
             </Button>
           </>
         ) : (
-          <>
-            <Text className="font-sans text-sm text-ink-2">
-              {result.queued ? t`Saved on this device. Waiting to sync.` : t`Saved`} ·{" "}
-              {result.title}
-            </Text>
-            <Text className="font-display text-xl font-semibold text-ink">{result.value}</Text>
-            {result.when ? (
-              <Text className="font-sans text-sm text-ink-2">{result.when}</Text>
-            ) : null}
-            {!result.queued && (
-              <Button variant="outline" onPress={() => router.push(result.path)}>
-                <Button.Label>{t`View record`}</Button.Label>
-              </Button>
-            )}
-          </>
+          <RecordReceipt result={result} />
         )}
         <Button variant="ghost" onPress={() => setResult(null)}>
           <Button.Label>{t`Dismiss`}</Button.Label>

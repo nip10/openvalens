@@ -1,3 +1,6 @@
+import { createLabWriter, type LabFailure } from "@openvalens/api/presenters/save-entry";
+import { offlineScope } from "@openvalens/api/presenters/offline";
+import { authClient } from "@/lib/auth-client";
 import { labResult, type FirstResult } from "@openvalens/api/presenters/first-result";
 import { useLingui } from "@lingui/react/macro";
 import {
@@ -10,19 +13,17 @@ import {
 import { groupLabMarkersByPanel, LAB_PANEL_LABELS } from "@openvalens/api/presenters/labs";
 import {
   EMPTY_LAB_RANGE_FIELDS,
-  labRangePayload,
   parseLabRangeFields,
+  parseLabValue,
 } from "@openvalens/api/presenters/lab-range-input";
-import {
-  defaultObservedAt,
-  makeManualEntryHash,
-  parseManualEntryValue,
-} from "@openvalens/api/presenters/manual-entry";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { defaultObservedAt, localDateTimeToIso } from "@openvalens/api/presenters/manual-entry";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
-import { Button } from "heroui-native";
+import { Button, useToast } from "heroui-native";
+import { LabReportScanner } from "@/app/scan-lab-report";
+import { LAB_REPORT_COPY } from "@openvalens/api/presenters/lab-report-draft";
 import { X } from "lucide-react-native";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Platform, Pressable, Text, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -31,8 +32,8 @@ import { DISPLAY_MAX_FONT_SCALE, Icon, Sheet } from "@/components/bloom";
 import { DecimalHint } from "@/components/decimal-hint";
 import { LabRangeInputs } from "@/components/lab-range-inputs";
 import { SelectField } from "@/components/select-field";
-import { enqueueMetricSample, useCacheFirst } from "@/lib/offline/sync";
-import { orpc } from "@/utils/orpc";
+import { tryEnqueueMetric, useCacheFirst } from "@/lib/offline/sync";
+import { client, orpc } from "@/utils/orpc";
 import { useThemeColor } from "@/utils/theme";
 
 /** Choices that aren't marker or unit codes. */
@@ -61,11 +62,25 @@ export default function LogLabResultRoute() {
 export function LabResultForm({
   close,
   onSaved,
+  firstRun = false,
 }: {
+  firstRun?: boolean;
   close: () => void;
   onSaved?: (result: FirstResult) => void;
 }) {
   const { t, i18n } = useLingui();
+  const { data: session } = authClient.useSession();
+  const scope = offlineScope(session);
+  const [send] = useState(createLabWriter);
+  const [failure, setFailure] = useState<LabFailure | null>(null);
+  const [pending, setPending] = useState(false);
+  const sending = useRef(false);
+  const { toast } = useToast();
+  const [scan, setScan] = useState(false);
+  const provider = useQuery({
+    ...orpc.labs.reportScanProvider.queryOptions({ input: {} }),
+    enabled: firstRun,
+  });
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const placeholderColor = useThemeColor("ink-3");
@@ -111,69 +126,104 @@ export function LabResultForm({
     })),
   );
 
+  // A value and its report range belong to the selected marker and unit.
+  const clearReading = () => {
+    setRangeFields(EMPTY_LAB_RANGE_FIELDS);
+    setValue("");
+    setFailure(null);
+  };
   const pickCatalog = (code: string) => {
+    if (code !== catalogCode) clearReading();
     setCatalogCode(code);
-    const units = labMarkerCatalogEntry(code)?.units;
-    setUnitChoice(units?.length === 1 ? units[0] : "");
+    setUnitChoice("");
     setUnitText("");
   };
 
   const [value, setValue] = useState("");
   const [observedAt, setObservedAt] = useState(defaultObservedAt());
-  const field = { min: 0, max: 100_000 } as const;
-  const numeric = parseManualEntryValue(field, value, i18n.locale);
+  const numeric = parseLabValue(value, i18n.locale);
   const [rangeFields, setRangeFields] = useState(EMPTY_LAB_RANGE_FIELDS);
   const range = parseLabRangeFields(rangeFields, i18n.locale);
 
-  const done = () => {
-    void queryClient.invalidateQueries({ queryKey: orpc.labs.key() });
-    if (onSaved)
-      onSaved(
-        labResult(
+  const instant = localDateTimeToIso(observedAt);
+  const ready =
+    !!unit &&
+    !!instant &&
+    !!scope &&
+    numeric !== null &&
+    range.ok &&
+    (adding ? newMarkerReady : marker !== undefined);
+  const submit = async () => {
+    if (!ready || !scope || !instant || !unit || !range.ok || numeric === null || sending.current)
+      return;
+    sending.current = true;
+    setPending(true);
+    setFailure(null);
+    try {
+      const result = await send(
+        {
+          marker: marker
+            ? { kind: "existing", code: marker.code, unit }
+            : custom
+              ? { kind: "custom", name: customName.trim(), unit }
+              : { kind: "catalog", code: catalogCode, unit },
+          observedAt: instant,
+          value: numeric,
+          range: range.range,
+        },
+        {
+          api: client,
+          scope,
+          firstRun,
+          queue: (write) => write.type === "metric" && tryEnqueueMetric(write.input),
+        },
+      );
+      if (typeof result === "string") {
+        setFailure(result);
+        return;
+      }
+      void queryClient.invalidateQueries({ queryKey: orpc.labs.key() });
+      void queryClient.invalidateQueries({ queryKey: orpc.quickLog.key() });
+      const receipt = {
+        ...labResult(
           marker?.displayName ?? (entry ? i18n._(entry.name) : customName.trim()),
           value,
           unit,
           observedAt,
           rangeFields,
         ),
-      );
-    else close();
-  };
-  const save = useMutation(
-    orpc.healthRecord.ingestMetricSample.mutationOptions({
-      onSuccess: done,
-      // Offline: kept and sent later, like every manual entry.
-      onError: (error, variables) => enqueueMetricSample(variables, error),
-    }),
-  );
-  const addMarker = useMutation(orpc.labs.addMarker.mutationOptions());
-  const pending = save.isPending || addMarker.isPending;
-  const ready = numeric !== null && range.ok && (adding ? newMarkerReady : marker !== undefined);
-
-  const submit = async () => {
-    if (numeric === null || !ready || !range.ok) return;
-    let code = marker?.code;
-    if (adding) {
-      const added = await addMarker
-        .mutateAsync(
-          custom
-            ? { kind: "custom", name: customName.trim(), unit: newUnit }
-            : { kind: "catalog", code: catalogCode, unit: newUnit },
-        )
-        .catch(() => null);
-      if (!added) return;
-      code = added.code;
+        ...result,
+      };
+      if (onSaved) onSaved(receipt);
+      else {
+        if (result.queued)
+          toast.show({ variant: "success", label: t`Saved on this device. Waiting to sync.` });
+        close();
+      }
+    } finally {
+      sending.current = false;
+      setPending(false);
     }
-    if (!code) return;
-    save.mutate({
-      metricCode: code as never,
-      observedAt,
-      valueNumeric: numeric,
-      dedupeHash: makeManualEntryHash(code as never, observedAt, numeric),
-      ...(range.range ? { payload: labRangePayload(range.range) } : {}),
-    });
   };
-
+  const problem = !instant
+    ? t`Enter a valid date and time.`
+    : failure === "marker"
+      ? t`Could not add the marker.`
+      : failure === "unit"
+        ? t`This marker uses a different unit. Add a separate marker named with the report unit.`
+        : failure === "retry"
+          ? t`Could not confirm the save. Retry here to avoid a duplicate.`
+          : failure === "rejected"
+            ? t`The server rejected this reading. Check the entry and workspace access.`
+            : null;
+  if (scan && scope && onSaved)
+    return (
+      <LabReportScanner
+        close={() => setScan(false)}
+        logByHand={() => setScan(false)}
+        setup={{ scope, onSaved }}
+      />
+    );
   return (
     <View
       className="flex-1 bg-background"
@@ -207,6 +257,11 @@ export function LabResultForm({
         contentContainerClassName="gap-5 px-5 pb-8 pt-2"
         keyboardShouldPersistTaps="handled"
       >
+        {firstRun && provider.data?.available && (
+          <Button variant="outline" onPress={() => setScan(true)}>
+            <Button.Label>{i18n._(LAB_REPORT_COPY.action)}</Button.Label>
+          </Button>
+        )}
         {markers.length > 0 ? (
           <View className="gap-2">
             <Text className="font-sans text-sm text-ink-3">{t`Marker`}</Text>
@@ -215,7 +270,10 @@ export function LabResultForm({
               accessibilityLabel={t`Marker`}
               placeholder={t`Choose a marker`}
               value={markerCode || undefined}
-              onChange={setPicked}
+              onChange={(code) => {
+                if (code !== markerCode) clearReading();
+                setPicked(code);
+              }}
               options={[
                 ...markers.map((option) => ({
                   value: option.code,
@@ -266,7 +324,7 @@ export function LabResultForm({
                 />
               </View>
             ) : null}
-            {entry && entry.units.length > 1 ? (
+            {entry ? (
               <View className="gap-2">
                 <Text className="font-sans text-sm text-ink-3">{t`Unit on your report`}</Text>
                 <SelectField
@@ -274,7 +332,10 @@ export function LabResultForm({
                   accessibilityLabel={t`Unit on your report`}
                   placeholder={t`Choose a unit`}
                   value={unitChoice || undefined}
-                  onChange={setUnitChoice}
+                  onChange={(choice) => {
+                    if (choice !== unitChoice) clearReading();
+                    setUnitChoice(choice);
+                  }}
                   options={[
                     ...entry.units.map((option) => ({ value: option, label: option })),
                     { value: OTHER_UNIT, label: t`Another unit` },
@@ -292,7 +353,10 @@ export function LabResultForm({
                   accessibilityLabel={t`Unit as printed on your report`}
                   value={unitText}
                   maxLength={CUSTOM_LAB_MARKER_LIMITS.unit}
-                  onChangeText={setUnitText}
+                  onChangeText={(text) => {
+                    clearReading();
+                    setUnitText(text);
+                  }}
                   autoCapitalize="none"
                   className={INPUT_CLASS}
                 />
@@ -312,6 +376,7 @@ export function LabResultForm({
           </Text>
           <TextInput
             testID="lab-value-input"
+            editable={!!unit && !pending}
             accessibilityLabel={unit ? `${t`Value`} (${unit})` : t`Value`}
             value={value}
             onChangeText={setValue}
@@ -344,15 +409,14 @@ export function LabResultForm({
           <Text accessibilityRole="alert" className="font-sans text-sm text-destructive">
             {t`Value must be between 0 and 100,000.`}
           </Text>
-        ) : addMarker.isError ? (
+        ) : problem ? (
           <Text accessibilityRole="alert" className="font-sans text-sm text-destructive">
-            {t`Could not add the marker.`}
-          </Text>
-        ) : save.isError ? (
-          <Text accessibilityRole="alert" className="font-sans text-sm text-destructive">
-            {t`Could not save.`}
+            {problem}
           </Text>
         ) : null}
+        {unit && (
+          <Text className="font-sans text-sm text-ink-2">{t`Saving in ${unit}. If your report uses another unit, add a separate marker with that unit in its name.`}</Text>
+        )}
         <Button
           testID="lab-result-save"
           onPress={() => void submit()}

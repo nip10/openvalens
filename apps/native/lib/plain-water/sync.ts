@@ -1,3 +1,4 @@
+import { receiptStatusKey } from "@openvalens/api/presenters/first-result";
 import { useCallback, useLayoutEffect, useSyncExternalStore } from "react";
 import { offlineScope } from "@openvalens/api/presenters/offline";
 import { newClientMutationId } from "@openvalens/api/presenters/nutrition-diary";
@@ -37,7 +38,15 @@ const emit = () => {
   });
 };
 const sender = {
-  add: (input: Parameters<typeof client.plainWater.add>[0]) => client.plainWater.add(input),
+  add: async (input: Parameters<typeof client.plainWater.add>[0]) => {
+    const saved = await client.plainWater.add(input);
+    if (input.expectedScope && input.expectedScope === activeScope)
+      queryClient.setQueryData(
+        receiptStatusKey(input.expectedScope, input.clientMutationId),
+        saved.outcome === "conflict" ? "rejected" : { kind: "water", id: saved.entry.id },
+      );
+    return saved;
+  },
   change: (input: Parameters<typeof client.plainWater.change>[0]) =>
     client.plainWater.change(input),
   delete: (input: Parameters<typeof client.plainWater.delete>[0]) =>
@@ -72,7 +81,11 @@ async function sync(scope: string) {
       emit();
       if (result.sent) {
         try {
-          await queryClient.invalidateQueries({ queryKey: orpc.plainWater.key() });
+          await Promise.all(
+            [orpc.plainWater.key(), orpc.quickLog.key()].map((queryKey) =>
+              queryClient.invalidateQueries({ queryKey }),
+            ),
+          );
         } catch {
           // The queue is already drained; a read refresh can happen on the next event.
         }
@@ -98,6 +111,25 @@ function startSyncEvents() {
   AppState.addEventListener("change", (state) => {
     if (state === "active" && activeScope) void sync(activeScope);
   });
+}
+
+/** Read-only observer for Today, with no enqueue or sync side effects. */
+export function usePendingSetupWater() {
+  const { data } = authClient.useSession();
+  const scope = offlineScope(data);
+  useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => version,
+  );
+  return (
+    !!scope &&
+    readWaterQueueSnapshot(sqliteWaterStore, scope).items.some((item) =>
+      item.id.startsWith("first-"),
+    )
+  );
 }
 
 export type PlainWaterOutbox = {

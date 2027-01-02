@@ -60,6 +60,7 @@ export async function insertManualSleepSession(
     endAt: string;
     quality: number | null;
     dedupeHash: string;
+    firstRun?: boolean;
     aiApp?: { grantId: string; label: string };
   },
 ): Promise<{ id: number; created: boolean }> {
@@ -75,6 +76,7 @@ export async function insertManualSleepSession(
         endAt: input.endAt,
         entryMode: MANUAL_SLEEP_ENTRY_MODE,
         sourceApp: MANUAL_SLEEP_SOURCE_APP,
+        ...(input.firstRun ? { firstRun: true } : {}),
         ...(input.quality === null ? {} : { quality: input.quality }),
         ...(input.aiApp
           ? { aiApp: { grantId: input.aiApp.grantId, label: input.aiApp.label } }

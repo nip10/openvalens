@@ -1,3 +1,5 @@
+import { offlineScope } from "@openvalens/api/presenters/offline";
+import { saveSetupEntry } from "@openvalens/api/presenters/save-entry";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -35,10 +37,17 @@ import { Button } from "@openvalens/ui/components/button";
 import { Skeleton } from "@openvalens/ui/components/skeleton";
 import { Switch } from "@openvalens/ui/components/switch";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  LabReportScanDialog,
+  ScanLabReportButton,
+  useLabReportScanProvider,
+} from "@/components/lab-report-scan";
 import { AddReadingForm } from "@/components/add-reading-form";
 import { authClient } from "@/lib/auth-client";
 import { labMarkerName } from "@openvalens/api/presenters/lab-marker-catalog";
 import {
+  receiptForRecord,
+  type RecordResult,
   quickResult,
   stageResult,
   type FirstResult,
@@ -58,7 +67,6 @@ import {
   StepFrame,
 } from "@/components/onboarding/onboarding-steps";
 import { ErrorState, InfoTip } from "@/components/page";
-import { performQuickLogWrite } from "@/components/quick-log/perform-write";
 import { QuickForm } from "@/components/quick-log/quick-form";
 import { SettingsGroup, SettingsRow } from "@/components/settings-rows";
 import { AgeAndSexFields, answerValue, RadioGroup } from "@/components/wellness-profile-editor";
@@ -68,7 +76,7 @@ import { withBrowserTimeZone } from "@/utils/insight-time-zone";
 import { client, orpc } from "@/utils/orpc";
 import { useProductSettings } from "@/utils/product-settings";
 import { serverAddress } from "@/utils/server-address";
-import { enqueueMetricSample } from "@/utils/sync-engine";
+import { enqueueSetupWrite, useOutboxStatus } from "@/utils/sync-engine";
 import { useUpdateWellnessProfile } from "@/utils/wellness-profile";
 
 /**
@@ -92,7 +100,6 @@ const COPY = {
   save: msg`Save`,
   saved: msg`Saved: {what}`,
   savedOffline: msg`Saved on this device: {what}. It syncs when you are back online.`,
-  waterFailed: msg`Could not turn on water logging. Try again.`,
   connectFailed: msg`Could not start connecting. Try again.`,
 };
 
@@ -151,16 +158,24 @@ export function FirstLogStep({
   const kinds = firstLogKinds(context);
   const { data: session } = authClient.useSession();
   const [lab, setLab] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
+  const scanProvider = useLabReportScanProvider(!!progress && lab);
+  const [saved, setSaved] = useState<RecordResult | null>(null);
+  const scope = offlineScope(session);
+  const outbox = useOutboxStatus();
+  const firstRun = !!progress;
+  const recovery = useQuery({
+    ...orpc.quickLog.savedRecord.queryOptions({ input: { expectedScope: scope ?? "" } }),
+    enabled: firstRun && !!scope,
+    retry: 1,
+  });
   const markers = useQuery({
     ...orpc.labs.latest.queryOptions({ input: { recentLimit: 10 } }),
     enabled: lab,
   });
   const finish = (result: FirstResult) => {
     stageResult(queryClient, session?.session, result);
-    if (progress) {
-      if (result.kind === "record") setSaved(true);
-    }
+    if (firstRun && result.kind === "record") setSaved(result);
     onDone();
   };
 
@@ -170,16 +185,7 @@ export function FirstLogStep({
   const [mutationId, setMutationId] = useState(newClientMutationId);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [error, setError] = useState<MessageDescriptor | null>(null);
-
-  const turnOnWater = useMutation(
-    orpc.plainWater.updatePreferences.mutationOptions({
-      onSuccess: () => void queryClient.invalidateQueries({ queryKey: orpc.plainWater.key() }),
-    }),
-  );
-
   const open = (next: LogKind<FirstLogKindId>) => {
-    setError(null);
     setValues(quickFormDefaults(next, new Date(), { weightUnit }));
     setShowErrors(false);
     setFailed(false);
@@ -205,16 +211,15 @@ export function FirstLogStep({
     setSaving(true);
     setFailed(false);
     try {
-      setError(null);
-      if (turnsOnWater(kind.id, water.data?.enabled)) {
-        try {
-          await turnOnWater.mutateAsync({ enabled: true });
-        } catch {
-          setError(COPY.waterFailed);
-          return;
-        }
-      }
-      const result = await performQuickLogWrite(parsed.write, client, enqueueMetricSample);
+      if (!scope) throw new Error("Missing session");
+      const result = await saveSetupEntry(parsed.write, {
+        api: client,
+        scope,
+        firstRun,
+        id: mutationId,
+        enableLogging: turnsOnWater(kind.id, water.data?.enabled),
+        queue: enqueueSetupWrite,
+      });
       for (const key of [
         orpc.quickLog.key(),
         orpc.healthRecord.key(),
@@ -227,7 +232,7 @@ export function FirstLogStep({
       toast.success(
         i18n._({ ...(result.queued ? COPY.savedOffline : COPY.saved), values: { what } }),
       );
-      finish(quickResult(kind.id, what, values, result.queued));
+      finish({ ...quickResult(kind.id, what, values, result.queued), ...result });
     } catch {
       setFailed(true);
     } finally {
@@ -235,17 +240,49 @@ export function FirstLogStep({
     }
   };
 
-  if (saved)
+  const queued = outbox.firstPending;
+  const resumed =
+    firstRun && ((!kind && !lab) || saved?.queued) && recovery.data
+      ? receiptForRecord(recovery.data, i18n)
+      : null;
+  const receipt = saved?.queued && resumed ? resumed : (saved ?? resumed);
+  const local = receipt?.queued ?? queued;
+  if (receipt || (firstRun && queued && !kind && !lab))
     return (
       <StepFrame
         titleId={titleId}
         progress={progress}
-        title={<Trans>Entry saved</Trans>}
+        title={
+          local ? <Trans>Saved on this device. Waiting to sync.</Trans> : <Trans>Entry saved</Trans>
+        }
+        description={
+          receipt
+            ? [receipt.title, receipt.value, receipt.when].filter(Boolean).join(" · ")
+            : undefined
+        }
         busy={finishing}
-        onContinue={onDone}
+        onContinue={() => {
+          if (receipt) stageResult(queryClient, session?.session, receipt);
+          onDone();
+        }}
         continueLabel={<Trans>Go to Today</Trans>}
       />
     );
+  if (firstRun && !kind && !lab && scope && (recovery.isLoading || !outbox.setupLoaded))
+    return <Skeleton className="h-36 w-full rounded-3xl" />;
+  if (firstRun && !kind && !lab && !recovery.data && (recovery.isError || recovery.isPaused)) {
+    return (
+      <StepFrame
+        titleId={titleId}
+        progress={progress}
+        continueLabel={<Trans>Retry</Trans>}
+        onSkip={onDone}
+        skipLabel={<Trans>Explore Today</Trans>}
+        title={<Trans>Could not check for a saved entry.</Trans>}
+        onContinue={() => void recovery.refetch()}
+      />
+    );
+  }
   if (lab)
     return (
       <StepFrame
@@ -254,6 +291,22 @@ export function FirstLogStep({
         title={<Trans>Add a lab result</Trans>}
         onBack={() => setLab(false)}
       >
+        {firstRun && scope && scanProvider.data?.available && markers.data && (
+          <>
+            <ScanLabReportButton onClick={() => setScanOpen(true)} />
+            <LabReportScanDialog
+              open={scanOpen}
+              onOpenChange={setScanOpen}
+              markers={markers.data}
+              setup={{ scope, onSaved: finish }}
+              onLogByHand={() => setScanOpen(false)}
+              onSaved={() => {
+                void markers.refetch();
+                void recovery.refetch();
+              }}
+            />
+          </>
+        )}
         {markers.isPending ? (
           <Skeleton className="h-36 w-full rounded-3xl" />
         ) : markers.isError ? (
@@ -262,6 +315,7 @@ export function FirstLogStep({
           </Button>
         ) : (
           <AddReadingForm
+            firstRun={firstRun}
             markers={markers.data.map((marker) => ({
               ...marker,
               displayName: labMarkerName(i18n, marker),
@@ -300,7 +354,6 @@ export function FirstLogStep({
       skipLabel={<Trans>Explore Today</Trans>}
       onBack={kind ? undefined : onBack}
       busy={saving || finishing}
-      error={error ? i18n._(error) : undefined}
     >
       {!kind && (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -349,7 +402,7 @@ export function FirstLogStep({
         <FirstLogCards
           kinds={kinds}
           plainWaterEnabled={water.data?.enabled ?? null}
-          disabled={turnOnWater.isPending || finishing}
+          disabled={saving || finishing}
           onPick={(next) => void open(next)}
         />
       )}

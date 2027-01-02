@@ -34,6 +34,7 @@ export function useWellnessProfile() {
 export function useUpdateWellnessProfile(userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
+    networkMode: "always",
     mutationFn: (input: WellnessProfileUpdateInput) => client.profile.update(input),
     onSuccess: async (snapshot: WellnessProfileSnapshot) => {
       const queryKey = wellnessProfileQueryKey(userId);

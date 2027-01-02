@@ -94,6 +94,7 @@ export function useOnboardingProfile() {
   );
 
   const update = useMutation({
+    networkMode: "always",
     mutationFn: (patch: ProfilePatch) => writer.save(patch),
   });
 

@@ -1,3 +1,5 @@
+import { assertSaveScope } from "../saved-record";
+import { expectedScope } from "../contracts/saved-record";
 import { writeAuditLog } from "@openvalens/audit-security";
 import { serverI18n } from "@openvalens/i18n/server";
 import {
@@ -171,11 +173,13 @@ const addMarkerInput = z.discriminatedUnion("kind", [
       .max(60)
       .regex(/^[a-z0-9_]+$/),
     unit: unitShape,
+    expectedScope: expectedScope.optional(),
   }),
   z.strictObject({
     kind: z.literal("custom"),
     name: z.string().trim().min(1).max(CUSTOM_LAB_MARKER_LIMITS.name),
     unit: unitShape,
+    expectedScope: expectedScope.optional(),
   }),
 ]);
 
@@ -260,6 +264,7 @@ export const labsRouter = {
     .input(addMarkerInput)
     .output(addMarkerOutput)
     .handler(async ({ input, context }) => {
+      assertSaveScope(context.authz, input.expectedScope);
       let marker: { code: string; displayName: string; unit: string };
       if (input.kind === "catalog") {
         const entry = labMarkerCatalogEntry(input.code);
@@ -347,6 +352,7 @@ export const labsRouter = {
     .output(saveLabReportOutput)
     .handler(async ({ context, input }) => {
       const service = context.labReportDraftService ?? defaultReportService;
+      assertSaveScope(context.authz, input.expectedScope);
       return service.save(
         context.db,
         { organizationId: context.authz.activeOrganizationId, userId: context.authz.user.id },

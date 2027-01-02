@@ -185,6 +185,27 @@ describe.skipIf(!url)("ingest write seam real PostgreSQL schema", () => {
     expect(stored?.dedupeHash).toBe(sample.dedupeHash);
   });
 
+  test("replaying a lost manual response returns only the original author's identical row", async () => {
+    const payload = {
+      metricCode: "weight",
+      observedAt: "2026-10-15T10:00:00Z",
+      valueNumeric: 71.123,
+      dedupeHash: "manual-first-synthetic-nonce",
+      payload: { firstRun: true },
+    };
+    const write = { organizationId: "org-a", userId: "user-a", payload };
+    const results = await Promise.all([
+      repo.ingestMetricSample(write),
+      repo.ingestMetricSample(write),
+    ]);
+    expect(results[0]!.id).toBe(results[1]!.id);
+    expect(results.filter((result) => result.created)).toHaveLength(1);
+    await expect(
+      repo.ingestMetricSample({ ...write, payload: { ...payload, valueNumeric: 75 } }),
+    ).rejects.toThrow();
+    await expect(repo.ingestMetricSample({ ...write, userId: "user-b" })).rejects.toThrow();
+  });
+
   test("ingestMetricSample flags unit_mismatch when the declared unit contradicts the taxonomy", async () => {
     const sample = await repo.ingestMetricSample({
       organizationId: "org-a",
