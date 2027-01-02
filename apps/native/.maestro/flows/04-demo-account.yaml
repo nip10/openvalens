@@ -4,6 +4,9 @@ appId: com.openvalens.app
 name: 04 Demo account
 tags: [auth]
 ---
+# Start from the saved server. A server chosen in this process already opens
+# sign-in on remount and can mask the signed-out Training tab bug (#727).
+- stopApp
 - runFlow:
     file: ../subflows/switch-account.yaml
     env:
