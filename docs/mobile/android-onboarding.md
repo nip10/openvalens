@@ -4,7 +4,7 @@ On a fresh install, **Create a Cloud account** opens registration in one tap. **
 
 Tested on 2 January 2027 with OpenValens 1.5.3 (baseline `ffec1fb4` and the Cloud-first changes in this checkout), a Pixel 7 emulator running Android 16, and English in light mode. The local Cloud server captured outbound email for synthetic accounts. The app submitted the codes to the normal verification endpoints.
 
-> **Regression checks.** Android Back stays on the required eligibility screen. Back from the device catalog returns to Connect. The original build reached home on both paths. Both checks passed on the updated emulator build.
+> **Regression checks.** Android Back stays on the required eligibility screen. Back from the device catalog returns to the task choices. The original build reached home on both paths. Both checks passed on the updated emulator build.
 
 ## Cloud and local entry
 
@@ -50,9 +50,9 @@ Tap **Continue**. This saves the answer. Birth year, sex, region, goals and modu
 
 ### Device branch
 
-The following checks cover the revised flow. The emulator results above describe the earlier build.
+The three choices open separately. Selecting a route alone should never request access.
 
-- **Find a watch or ring** opens Bluetooth pairing. Keep the device nearby and awake. Search for **Amazfit Balance 2** to check the catalog. No health permission prompt should open. Android Back or **Choose another task** returns to the choices.
+- **Find a watch or ring** opens the catalog above the Bluetooth controls. Keep the device nearby and awake. Search for **Amazfit Balance 2**. Check that the input and the first match remain visible with the keyboard open. Searching the catalog alone should leave Bluetooth idle. Android Back or **Choose another task** returns to the choices.
 - **Import phone data** starts with no categories checked. Select **Sleep sessions and stages** alone and use **Review permissions and import** on Android or **Continue to Apple Health** on iOS. Check the system sheet. Existing grants can shorten or remove that sheet. Apple Health keeps read grants private.
 - **Link a supported account** lists the configured providers or explains that none is available. The browser handles authorisation. Sign in with the same account there.
 - **Explore Today** ends setup without requiring access. **Log manually** returns to the task choices.
@@ -69,9 +69,9 @@ Use a signed install and a clean phone in Safari and Chrome. Try a blocked link 
 
 ## Home screen
 
-Look for **Today**, a greeting and the date. The bottom bar shows Training, Today, Timeline, Log, Food and Body on a new account. A first save shows a one-time receipt above the tiles. A queued entry is labelled as waiting for sync. **View record** opens the relevant section. **Dismiss** clears the receipt. On relaunch the record remains and the receipt stays closed.
+Look for **Today**, a greeting and the date. The bottom bar shows Training, Today, Timeline, Log, Food and Body on a new account. A first save shows a one-time receipt above the tiles. A queued entry is labelled as waiting for sync. **View record** opens the saved entry in the receipt. Change the value, tap **Save correction** and check the matching tile. Phone sync receipts link to the timeline. **Dismiss** clears the receipt. On relaunch the record remains and the receipt stays closed.
 
-**Explore Today** offers **Add a record** and **Connect a device**. The six optional tools are in **Profile › Setup** on mobile and **Settings › Setup** on the web. Privacy choices, reminders and goals no longer contribute to a completion score.
+**Explore Today** offers **Add a record** and **Connect a device**. For a new member who can log, those actions return after relaunch until a record arrives or the member dismisses them. Return to Today after a phone sync to check the change. The six optional tools are in **Profile › Setup** on mobile and **Settings › Setup** on the web. Privacy choices, reminders and goals no longer contribute to a completion score.
 
 ## Other paths to check
 
@@ -84,6 +84,8 @@ Look for **Today**, a greeting and the date. The bottom bar shows Training, Toda
 
 ## Test references
 
-The updated Android run covered local email registration, code verification, the two Back checks, saving 70 kg, opening Body and a cold launch. Selecting sleep alone produced a sleep-only Android read sheet. Both refusal and a grant with an empty store kept manual logging available. The lab route showed 91 mg/dL and the entered 70–100 range on both Today and Labs. Opening Water and going back left logging off. The iOS simulator covered local registration, declining to state an age, entering and leaving Connect and exploring Today. Web registration through a locally captured link reached a manual lab save with its printed range. Original QA also covered invalid email, the three age answers, renewed consent and email code sign-in. Real delivery, external identity providers, physical device pairing and populated health stores still require separate testing.
+On the combined Android build, a fresh synthetic registration was interrupted at the code screen. Relaunching, entering the same address and choosing **I already have a sign-up code** completed verification with the original email. Reopening the app after the eligibility answer restored the task chooser. Flow 03 covered both Back checks, all three connection choices, searching with the keyboard open and logging 70 kg. **View record** opened that reading. A correction to 70.5 kg updated the tile and survived a cold launch without a second receipt. On the final build, a second pass through the standalone Connect tool confirmed that the keyboard leaves the search query, first match and **Find it nearby** action visible.
+
+Earlier local runs covered Body and the other branches. Selecting sleep alone produced a sleep-only Android read sheet. Both refusal and a grant with an empty store kept manual logging available. The lab route showed 91 mg/dL and the entered 70–100 range on both Today and Labs. Opening Water and going back left logging off. The iOS simulator covered local registration, declining to state an age, entering and leaving Connect and exploring Today. Web registration through a locally captured link reached a manual lab save with its printed range. Original QA also covered invalid email, the three age answers, renewed consent and email code sign-in. Real delivery, external identity providers, physical device pairing and populated health stores still require separate testing.
 
 See the [registration checks](../research/notes/cloud-onboarding/access-and-store-checks.md) for controlled inboxes, interruption recovery and store builds. The [Maestro setup](e2e.md) covers the test build, ports and synthetic accounts. The default stack runs email in dry-run mode. [Flow 01](../../apps/native/.maestro/flows/01-server-choice.yaml) checks both public Cloud forms without submitting any data, then switches to the local server. [Flow 02](../../apps/native/.maestro/flows/02-sign-up-and-sign-in.yaml) uses the helper to create the account, then signs in via a magic link. It does not exercise the sign-up code form. [Flow 03](../../apps/native/.maestro/flows/03-onboarding.yaml) covers the weight and device-search route. [Shared onboarding rules](../../packages/api/src/presenters/onboarding.ts) and the [Android and iOS screen controller](../../apps/native/app/onboarding/%5Bstep%5D.tsx) define when setup opens and how it ends.

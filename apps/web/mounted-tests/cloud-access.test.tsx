@@ -77,7 +77,11 @@ test.skipIf(!mounted)(
       expect(consent!.checked).toBe(false);
       expect(gated()).toEqual([true, true, true]);
       const links = screen.getAllByRole("link").filter((link) => link.hasAttribute("target"));
-      expect(links).toHaveLength(3);
+      expect(links).toHaveLength(4);
+      expect(links.filter((link) => link.getAttribute("href") === document.url)).toHaveLength(3);
+      expect(screen.getByRole("link", { name: "See current prices" }).getAttribute("href")).toBe(
+        "https://openvalens.com/#pricing",
+      );
       for (const link of links) {
         expect(link.closest("label")).toBeNull();
         link.addEventListener("click", (event) => event.preventDefault());
