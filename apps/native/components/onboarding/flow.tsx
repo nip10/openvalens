@@ -191,11 +191,13 @@ export function StepFrame({
   busy = false,
   error,
   onSkip,
+  backLabel,
   scrollRef,
   onBack,
 }: {
   step: StepNav["step"];
   title: ReactNode;
+  backLabel?: string;
   scrollRef?: React.Ref<ScrollView>;
   description?: ReactNode;
   info?: ReactNode;
@@ -285,7 +287,7 @@ export function StepFrame({
               ) : null}
               {onBack ? (
                 <Button variant="ghost" onPress={onBack} isDisabled={busy} testID="onboarding-back">
-                  <Button.Label>{i18n._(FIRST_RUN_BACK)}</Button.Label>
+                  <Button.Label>{backLabel ?? i18n._(FIRST_RUN_BACK)}</Button.Label>
                 </Button>
               ) : null}
             </View>

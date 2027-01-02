@@ -535,9 +535,7 @@ msgstr "{0} de sono"
 #. safety
 #. placeholder {0}: formatSteps(Math.round(figures.steps))
 #. placeholder {0}: formatSteps(day.steps)
-#. placeholder {0}: record.count
 #: apps/native/app/(drawer)/records/activity.tsx
-#: apps/native/components/onboarding/steps.tsx
 #: apps/web/src/components/timeline-day-figures.tsx
 msgid "{0} steps"
 msgstr "{0} passos"
@@ -2177,6 +2175,10 @@ msgstr "Calorias ativas"
 msgid "Active calories, 30 days"
 msgstr "Calorias ativas, 30 dias"
 
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Active energy"
+msgstr "Energia ativa"
+
 #: packages/api/src/presenters/activity-load.ts
 #: packages/api/src/presenters/reference-comparison.ts
 msgid "Active minutes"
@@ -3129,6 +3131,10 @@ msgstr "Versão da aplicação"
 msgid "Appearance"
 msgstr "Aspeto"
 
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Apple Health keeps read permissions private. An empty result can also mean there are no new records."
+msgstr "O Apple Health mantém as permissões de leitura privadas. Um resultado vazio também pode significar que não há registos novos."
+
 #: packages/api/src/presenters/tracker-feeds.ts
 msgid "Apple Health mindful minutes"
 msgstr "Minutos de atenção plena do Apple Health"
@@ -3766,6 +3772,7 @@ msgstr "Corpo e peso"
 msgid "Body composition"
 msgstr "Composição corporal"
 
+#: apps/native/components/onboarding/phone-import.tsx
 #: apps/web/src/routes/_auth/body.tsx
 #: packages/api/src/presenters/timeline.ts
 msgid "Body fat"
@@ -4029,6 +4036,7 @@ msgstr "Canadá"
 #: apps/native/app/(drawer)/supplements.tsx
 #: apps/native/app/(drawer)/trackers/[trackerId].tsx
 #: apps/native/app/(drawer)/workouts.tsx
+#: apps/native/app/phone.tsx
 #: apps/native/app/scan-lab-report.tsx
 #: apps/native/components/active-workout.tsx
 #: apps/native/components/ai-section.tsx
@@ -4270,6 +4278,10 @@ msgstr "Conversar sobre os seus registos"
 msgid "Check"
 msgstr "Verificar"
 
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Check access in your phone’s health app and try again."
+msgstr "Verifique o acesso na aplicação de saúde do telemóvel e tente novamente."
+
 #: packages/api/src/presenters/food-draft.ts
 msgid "Check each item, fix anything misheard, then find the matching food in your diary and confirm it there. Quantities you did not say stay empty."
 msgstr "Verifique cada item, corrija o que tiver sido mal ouvido e depois procure o alimento correspondente no seu diário e confirme-o aí. As quantidades que não indicou ficam vazias."
@@ -4419,6 +4431,7 @@ msgstr "A verificar..."
 #: apps/native/app/(drawer)/(tabs)/index.tsx
 #: apps/native/app/(drawer)/settings.tsx
 #: apps/native/components/health-sync-settings.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 #: apps/web/src/components/onboarding/server-checklist.tsx
 msgid "Checking…"
 msgstr "A verificar…"
@@ -4451,6 +4464,10 @@ msgstr "Valor do ponto de controlo ({0})"
 #: packages/api/src/presenters/body-map.ts
 msgid "Chest"
 msgstr "Peito"
+
+#: apps/web/src/components/onboarding/onboarding-steps.tsx
+msgid "Choose"
+msgstr "Escolher"
 
 #: apps/native/components/goal-editor.tsx
 msgid "Choose a catalog exercise."
@@ -4582,6 +4599,11 @@ msgstr "Escolha um exercício"
 msgid "Choose another file"
 msgstr "Escolher outro ficheiro"
 
+#: apps/native/components/onboarding/connect.tsx
+#: apps/web/src/components/onboarding/setup-steps.tsx
+msgid "Choose another task"
+msgstr "Escolher outra tarefa"
+
 #: apps/native/components/goal-editor.tsx
 #: apps/web/src/routes/_auth/-goal-editor.tsx
 msgid "Choose at least one weekday."
@@ -4676,13 +4698,13 @@ msgstr "Escolha o suplemento específico"
 msgid "Choose weekdays (Monday–Sunday)"
 msgstr "Escolha os dias da semana (segunda-feira a domingo)"
 
-#: apps/native/components/onboarding/steps.tsx
-msgid "Choose what OpenValens can read into your account. Change access any time in your phone settings."
-msgstr "Escolha os dados que o OpenValens pode ler para a sua conta. Pode alterar o acesso nas definições do telemóvel a qualquer momento."
-
 #: apps/web/src/routes/_auth/exports.tsx
 msgid "Choose what the export is for."
 msgstr "Escolha para que serve a exportação."
+
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Choose what to import now. Later syncs, including background sync, can read all enabled modules with phone access, including earlier grants. Manage modules and background sync in Settings."
+msgstr "Escolha o que importar agora. As sincronizações seguintes, incluindo as que decorrem em segundo plano, podem ler todos os módulos ativos com acesso no telemóvel, incluindo permissões anteriores. Faça a gestão dos módulos e da sincronização em segundo plano nas Definições."
 
 #: apps/web/src/routes/_auth/exports.tsx
 msgid "Choose what to include, a period and a format, then download."
@@ -4700,10 +4722,6 @@ msgstr "Escolha que tipos de perspetiva aparecem em cada canal."
 #: packages/api/src/recipe-import/service.ts
 msgid "Choose which recipe to continue with."
 msgstr "Escolha com que receita quer continuar."
-
-#: apps/native/components/onboarding/steps.tsx
-msgid "Choose your device"
-msgstr "Escolha o seu dispositivo"
 
 #: packages/api/src/presenters/preventive-care.ts
 msgid "Choose your region in your profile to see guidance from public-health authorities there. Without a region, no list is shown."
@@ -5030,12 +5048,16 @@ msgstr "Confirme o seu email para criar a sua conta OpenValens."
 #: apps/native/components/sign-in-methods.tsx
 #: apps/web/src/components/connect-search.tsx
 #: apps/web/src/components/oauth-consent-view.tsx
-#: apps/web/src/components/onboarding/onboarding-steps.tsx
 #: apps/web/src/components/sign-in-methods-section.tsx
 #: apps/web/src/components/telegram-channel.tsx
 #: apps/web/src/components/wearable-devices-view.tsx
 msgid "Connect"
 msgstr "Ligar"
+
+#. placeholder {0}: target.displayName
+#: apps/web/src/components/onboarding/onboarding-steps.tsx
+msgid "Connect {0}"
+msgstr "Ligar {0}"
 
 #: apps/web/src/components/oauth-consent-view.tsx
 msgid "Connect {appName} to OpenValens?"
@@ -5052,12 +5074,8 @@ msgstr "Ligue uma conversa do Telegram para receber lembretes diários."
 
 #: apps/native/components/onboarding/first-log.tsx
 #: apps/web/src/components/onboarding/setup-steps.tsx
-msgid "Connect a watch or phone"
-msgstr "Ligar um relógio ou telemóvel"
-
-#: apps/native/components/onboarding/steps.tsx
-msgid "Connect a watch or ring"
-msgstr "Ligar um relógio ou anel"
+msgid "Connect a watch, phone or account"
+msgstr "Ligar um relógio, telemóvel ou conta"
 
 #: apps/native/app/(drawer)/(tabs)/timeline.tsx
 msgid "Connect Health Connect or Apple Health in Settings to sync your data."
@@ -5083,7 +5101,8 @@ msgstr "Ligue a sua conta na aplicação web: Definições e, depois, Dispositiv
 msgid "Connect your account to sync it."
 msgstr "Ligue a sua conta para a sincronizar."
 
-#: apps/native/components/onboarding/steps.tsx
+#: apps/native/app/phone.tsx
+#: apps/native/components/onboarding/connect.tsx
 #: apps/web/src/components/onboarding/setup-steps.tsx
 #: packages/api/src/presenters/onboarding.ts
 msgid "Connect your data"
@@ -5282,15 +5301,19 @@ msgstr "Utilizado"
 #: apps/native/components/connect-search.tsx
 #: apps/native/components/health-sync-settings.tsx
 #: apps/native/components/onboarding/flow.tsx
-#: apps/native/components/onboarding/steps.tsx
 #: apps/web/src/components/admission-form.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
 msgid "Continue"
 msgstr "Continuar"
 
 #: apps/web/src/components/connect-search.tsx
+#: apps/web/src/components/phone-app-card.tsx
 msgid "Continue on your phone"
 msgstr "Continue no telemóvel"
+
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Continue to Apple Health"
+msgstr "Continuar para o Apple Health"
 
 #: apps/native/components/onboarding/steps.tsx
 msgid "Continue to my setup"
@@ -5318,6 +5341,10 @@ msgstr "Continuar com a Apple"
 #: apps/web/src/components/social-sign-in-buttons.tsx
 msgid "Continue with Google"
 msgstr "Continuar com o Google"
+
+#: apps/web/src/components/onboarding/setup-steps.tsx
+msgid "Continue with your device"
+msgstr "Continuar com o seu dispositivo"
 
 #: apps/native/app/(drawer)/coach/index.tsx
 #: apps/web/src/routes/_auth/coach/route.tsx
@@ -6743,6 +6770,10 @@ msgstr "Segredo do cron"
 msgid "Current"
 msgstr "Atual"
 
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Current access · {current}"
+msgstr "Acesso atual · {current}"
+
 #: apps/web/src/routes/_auth/cycle.tsx
 msgid "Current cycle"
 msgstr "Ciclo atual"
@@ -7431,10 +7462,6 @@ msgstr "Dispositivos diretos"
 msgid "Direction inferred from the start value."
 msgstr "Direção inferida a partir do valor inicial."
 
-#: apps/native/components/onboarding/steps.tsx
-msgid "Directly over Bluetooth, without its own app. Experimental."
-msgstr "Diretamente por Bluetooth, sem a aplicação do dispositivo. Experimental."
-
 #: apps/native/app/(drawer)/(tabs)/index.tsx
 msgid "Disabled"
 msgstr "Desativado"
@@ -7573,6 +7600,7 @@ msgid "Display unit"
 msgstr "Unidade de apresentação"
 
 #: apps/native/app/(drawer)/records/activity.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 #: apps/web/src/routes/_auth/records/activity.tsx
 #: packages/api/src/presenters/manual-entry.ts
 msgid "Distance"
@@ -8957,6 +8985,10 @@ msgstr "Encontrar um apoio à decisão (inventário de Ottawa de apoios à decis
 msgid "Find a food to match this ingredient"
 msgstr "Encontrar um alimento para associar a este ingrediente"
 
+#: packages/api/src/presenters/onboarding.ts
+msgid "Find a watch or ring"
+msgstr "Procurar um relógio ou anel"
+
 #: apps/web/src/components/food-draft-panel.tsx
 msgid "Find and log this food"
 msgstr "Procurar e registar este alimento"
@@ -9402,10 +9434,6 @@ msgstr "Suave"
 msgid "Get a quiet notification for new insights?"
 msgstr "Receber uma notificação discreta de novas perspetivas?"
 
-#: apps/web/src/components/phone-app-card.tsx
-msgid "Get the phone app"
-msgstr "Obtenha a aplicação para telemóvel"
-
 #: packages/api/src/presenters/lab-marker-catalog.ts
 msgctxt "lab marker"
 msgid "GGT"
@@ -9739,6 +9767,7 @@ msgid "heart rate"
 msgstr "frequência cardíaca"
 
 #: apps/native/app/(drawer)/(tabs)/index.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 #: apps/web/src/routes/_auth/dashboard.tsx
 #: apps/web/src/routes/_auth/records/vitals.tsx
 #: packages/api/src/presenters/cockpit.ts
@@ -9756,6 +9785,14 @@ msgstr "Leituras da frequência cardíaca"
 msgid "Heart rate variability"
 msgstr "Variabilidade da frequência cardíaca"
 
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Heart rate variability (RMSSD)"
+msgstr "Variabilidade da frequência cardíaca (RMSSD)"
+
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Heart rate variability (SDNN)"
+msgstr "Variabilidade da frequência cardíaca (SDNN)"
+
 #: packages/api/src/presenters/reference-comparison.ts
 msgid "Heart rate variability: no published table matches overnight device readings. You see your own trend only."
 msgstr "Variabilidade da frequência cardíaca: nenhuma tabela publicada corresponde a leituras noturnas de dispositivos. Vê apenas a sua própria tendência."
@@ -9763,10 +9800,6 @@ msgstr "Variabilidade da frequência cardíaca: nenhuma tabela publicada corresp
 #: packages/api/src/presenters/modules.ts
 msgid "Heart rate, HRV, blood pressure"
 msgstr "Frequência cardíaca, VFC, tensão arterial"
-
-#: apps/native/components/onboarding/steps.tsx
-msgid "Heart rate, resting rate, variability, oxygen saturation and breathing rate"
-msgstr "Frequência cardíaca, frequência em repouso, variabilidade, saturação de oxigénio e frequência respiratória"
 
 #: packages/api/src/presenters/activity-load.ts
 msgid "Heart-rate based load is not calculated in this version."
@@ -10328,6 +10361,10 @@ msgstr "Se não foi você, pode ignorar este email."
 msgid "If the button does not work, paste this link into your browser: {url}"
 msgstr "Se o botão não funcionar, cole esta ligação no seu navegador: {url}"
 
+#: apps/web/src/components/phone-app-card.tsx
+msgid "If the link doesn’t open, install the app or open it from your home screen."
+msgstr "Se a ligação não abrir, instale a aplicação ou abra-a no ecrã principal."
+
 #: apps/web/src/components/sign-up-form.tsx
 msgid "If this email already has an account, we sent a sign-in link instead."
 msgstr "Se este email já tiver conta, enviámos antes uma ligação para iniciar sessão."
@@ -10425,6 +10462,10 @@ msgstr "Importar uma receita"
 msgid "Import now"
 msgstr "Importar agora"
 
+#: packages/api/src/presenters/onboarding.ts
+msgid "Import phone data"
+msgstr "Importar dados do telemóvel"
+
 #: packages/api/src/presenters/recipe-draft.ts
 msgid "Import recipes from a web address"
 msgstr "Importar receitas a partir de um endereço web"
@@ -10450,6 +10491,13 @@ msgstr "1 nova entrada importada."
 #: packages/api/src/presenters/nutrition-templates.ts
 msgid "Imported recipe draft"
 msgstr "Rascunho da receita importada"
+
+#. placeholder {0}: counts.imported
+#. placeholder {1}: counts.waitingBatches
+#. placeholder {2}: counts.rejected
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Imported records · {0}. Waiting batches · {1}. Rejected records · {2}."
+msgstr "Registos importados · {0}. Lotes em espera · {1}. Registos rejeitados · {2}."
 
 #: apps/native/components/recipe-draft-editor.tsx
 #: apps/web/src/components/recipe-draft-editor.tsx
@@ -10969,6 +11017,10 @@ msgstr "Manter a outra versão"
 msgid "Keep your data on this phone"
 msgstr "Manter os seus dados neste telemóvel"
 
+#: apps/native/components/onboarding/connect.tsx
+msgid "Keep your device awake and nearby. Bluetooth support is experimental."
+msgstr "Mantenha o dispositivo ativo e por perto. O suporte para Bluetooth é experimental."
+
 #: apps/native/app/scan-lab-report.tsx
 #: apps/web/src/components/lab-report-scan.tsx
 msgid "Kept in {keptUnit}"
@@ -11160,6 +11212,13 @@ msgstr "Feito pela última vez: {date}"
 msgid "Last failure"
 msgstr "Última falha"
 
+#. placeholder {0}: formatTimestamp(last.lastImportAt)
+#. placeholder {0}: when(lastTime)
+#: apps/native/components/health-sync-settings.tsx
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Last import · {0}"
+msgstr "Última importação · {0}"
+
 #: apps/web/src/utils/food-display.ts
 msgid "Last logged {days, plural, one {# day ago} other {# days ago}}"
 msgstr "Registado pela última vez {days, plural, one {há # dia} other {há # dias}}"
@@ -11197,11 +11256,6 @@ msgstr "Última receção de {provider}: {when}"
 #: apps/native/components/health-sync-settings.tsx
 msgid "Last sync failed. Try again."
 msgstr "A última sincronização falhou. Tente novamente."
-
-#. placeholder {0}: formatTimestamp(last.lastSuccessAt)
-#: apps/native/components/health-sync-settings.tsx
-msgid "Last synced {0}"
-msgstr "Última sincronização: {0}"
 
 #: apps/native/app/(drawer)/settings/devices.tsx
 #: apps/web/src/components/wearable-devices-view.tsx
@@ -11245,6 +11299,10 @@ msgstr "Mais recente ({date}): {recent}."
 #: apps/web/src/routes/_auth/records/labs.tsx
 msgid "Latest {latestText}"
 msgstr "Mais recente {latestText}"
+
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Latest attempt"
+msgstr "Última tentativa"
 
 #: apps/web/src/routes/_auth/records/labs.tsx
 msgid "Latest draw · {when}"
@@ -11555,6 +11613,10 @@ msgstr "Mais leve do que nos seus dias habituais, por isso soma à prontidão."
 msgid "Linear progression"
 msgstr "Progressão linear"
 
+#: packages/api/src/presenters/onboarding.ts
+msgid "Link a supported account"
+msgstr "Ligar uma conta compatível"
+
 #: apps/native/components/trackers/tracker-phone-feed.tsx
 msgid "Link to this tracker"
 msgstr "Ligar a este acompanhamento"
@@ -11738,6 +11800,7 @@ msgstr "A carregar o seu espaço de trabalho…"
 #: apps/native/components/ai-section.tsx
 #: apps/native/components/insights-section.tsx
 #: apps/native/components/nutrition-trend-card.tsx
+#: apps/native/components/onboarding/connect.tsx
 #: apps/native/components/onboarding/steps.tsx
 #: apps/native/components/pain/pain-panel.tsx
 #: apps/native/components/phone-sync-status.tsx
@@ -11897,7 +11960,7 @@ msgstr "Registar alimento ({amount})"
 msgid "Log in the tracker"
 msgstr "Registar no acompanhamento"
 
-#: apps/native/components/onboarding/steps.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 msgid "Log manually"
 msgstr "Registar manualmente"
 
@@ -12988,10 +13051,6 @@ msgstr "Navegar na aplicação"
 msgid "Nearby device"
 msgstr "Dispositivo próximo"
 
-#: apps/native/components/onboarding/steps.tsx
-msgid "Nearby over Bluetooth, or an account: {accounts}."
-msgstr "Por perto, por Bluetooth, ou uma conta: {accounts}."
-
 #: apps/native/app/(drawer)/private-measurements.tsx
 #: apps/web/src/routes/_auth/private-measurements.tsx
 #: packages/api/src/presenters/pain-entry.ts
@@ -13248,9 +13307,9 @@ msgstr "Não"
 msgid "No {metric, select, sleep_duration {sleep} resting_heart_rate {resting heart rate} steps {step count} other {weight}} recorded since {date}"
 msgstr "Sem registos de {metric, select, sleep_duration {sono} resting_heart_rate {frequência cardíaca em repouso} steps {passos} other {peso}} desde {date}"
 
-#: apps/native/components/onboarding/steps.tsx
-msgid "No access granted. Check permissions in your phone settings or log manually."
-msgstr "Acesso não concedido. Verifique as permissões nas definições do telemóvel ou registe manualmente."
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "No access granted for this selection. Check Health Connect permissions and try again."
+msgstr "Não foi concedido acesso a esta seleção. Verifique as permissões do Health Connect e tente novamente."
 
 #: apps/web/src/utils/sign-in-options.ts
 msgid "No account is connected to that {displayName} account. Create an account, or sign in with an email link and connect {displayName} from Settings."
@@ -13267,6 +13326,11 @@ msgstr "Não há nenhuma conta ligada a essa conta {name}. Crie primeiro uma con
 #: apps/web/src/utils/sign-in-options.ts
 msgid "No account is connected to that sign-in. Ask your administrator for an invitation, or sign in with an email link and connect it from Settings."
 msgstr "Não há nenhuma conta ligada a esse início de sessão. Peça um convite ao seu administrador, ou inicie sessão com uma ligação por email e ligue-o nas Definições."
+
+#: apps/native/components/onboarding/connect.tsx
+#: apps/web/src/components/onboarding/onboarding-steps.tsx
+msgid "No accounts available here. Try importing from your phone."
+msgstr "Não há contas disponíveis aqui. Experimente importar a partir do telemóvel."
 
 #: packages/api/src/presenters/reference-comparison.ts
 msgid "No active minutes with a recorded intensity in the last 7 days."
@@ -13352,6 +13416,10 @@ msgstr "Sem comparação"
 #: apps/web/src/components/admin-settings-view.tsx
 msgid "No configuration keys reported."
 msgstr "Não foram comunicadas chaves de configuração."
+
+#: apps/native/components/health-sync-settings.tsx
+msgid "No confirmed import yet"
+msgstr "Ainda não há importações confirmadas"
 
 #: apps/native/app/(drawer)/coach/index.tsx
 #: apps/web/src/routes/_auth/coach/route.tsx
@@ -13575,9 +13643,9 @@ msgstr "Sem limite mensal"
 msgid "No name yet. The app shows your email."
 msgstr "Ainda sem nome. A aplicação mostra o seu email."
 
-#: apps/native/components/onboarding/steps.tsx
-msgid "No new records found. Check sharing in your device app, then try again or log manually."
-msgstr "Não há novos registos. Verifique a partilha na aplicação do dispositivo e tente novamente ou registe manualmente."
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "No new records found. Check for a recent entry in your health app and turn on sharing in the source app."
+msgstr "Não foram encontrados registos novos. Procure um registo recente na sua aplicação de saúde e ative a partilha na aplicação de origem."
 
 #: packages/api/src/presenters/score.ts
 msgid "No numbers recorded yet."
@@ -14661,6 +14729,10 @@ msgstr "Semanas anteriores"
 msgid "On"
 msgstr "Ligado"
 
+#: apps/web/src/components/phone-app-card.tsx
+msgid "On another device, scan this code with your phone’s camera."
+msgstr "Se estiver noutro dispositivo, leia este código com a câmara do telemóvel."
+
 #. safety
 #. safety
 #: apps/native/components/ai-section.tsx
@@ -14766,7 +14838,7 @@ msgstr "Só pode alterar resultados que guardou."
 msgid "Only sessions with a recorded intensity count; sessions without one are left out, not counted as zero."
 msgstr "Só contam as sessões com intensidade registada; as sessões sem intensidade ficam de fora, não contam como zero."
 
-#: apps/native/components/onboarding/steps.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 msgid "Only some of the data you chose is available."
 msgstr "Só estão disponíveis alguns dos dados que escolheu."
 
@@ -14836,9 +14908,21 @@ msgstr "Abrir outro servidor?"
 msgid "Open check-in"
 msgstr "Abrir balanço"
 
+#: apps/native/components/onboarding/connect.tsx
+msgid "Open Devices on the web"
+msgstr "Abrir Dispositivos na web"
+
 #: apps/web/src/routes/_auth/workouts.tsx
 msgid "Open Goals"
 msgstr "Abrir Metas"
+
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Open Health Connect in your phone settings and check app permissions."
+msgstr "Abra o Health Connect nas definições do telemóvel e verifique as permissões da aplicação."
+
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Open Health Connect settings"
+msgstr "Abrir as definições do Health Connect"
 
 #: packages/api/src/presenters/care-links.ts
 msgid "Open in Supplements"
@@ -14890,6 +14974,10 @@ msgstr "Na aplicação móvel, abra Definições e, depois, Dispositivos, e pesq
 #: apps/web/src/components/recipe-draft-editor.tsx
 msgid "Open source URL"
 msgstr "Abrir URL de origem"
+
+#: apps/web/src/components/phone-app-card.tsx
+msgid "Open the app"
+msgstr "Abrir a aplicação"
 
 #: apps/native/app/(drawer)/settings/telegram.tsx
 #: apps/web/src/components/telegram-channel.tsx
@@ -15162,6 +15250,10 @@ msgstr "proprietário"
 #: apps/web/src/components/invite-dialog.tsx
 msgid "Owner"
 msgstr "Proprietário"
+
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Oxygen saturation"
+msgstr "Saturação de oxigénio"
 
 #. Protein, one letter
 #: packages/api/src/presenters/nutrition-diary.ts
@@ -15880,6 +15972,10 @@ msgstr "Exercício anterior: {0}"
 msgid "Previous: {previousText}"
 msgstr "Anterior: {previousText}"
 
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Previously requested · {current}"
+msgstr "Acesso pedido anteriormente · {current}"
+
 #: apps/web/src/components/billing-plan-view.tsx
 msgid "Prices include VAT. Payment is handled by Stripe; you can cancel at any time."
 msgstr "Os preços incluem IVA. O pagamento é processado pelo Stripe; pode cancelar a qualquer momento."
@@ -16575,9 +16671,9 @@ msgstr "Sequências de registos"
 msgid "Records"
 msgstr "Registos"
 
-#: apps/native/components/onboarding/steps.tsx
-msgid "Records synced. Open Today to see your data."
-msgstr "Registos sincronizados. Abra Hoje para ver os seus dados."
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Records received from your phone."
+msgstr "Registos recebidos do telemóvel."
 
 #: packages/api/src/presenters/coach-settings.ts
 msgid "Recovery"
@@ -16937,6 +17033,10 @@ msgstr "reps, páginas, chávenas"
 msgid "Request a device or app"
 msgstr "Peça um dispositivo ou uma aplicação"
 
+#: apps/native/components/health-sync-settings.tsx
+msgid "Requested"
+msgstr "Pedido"
+
 #: apps/web/src/components/oauth-consent-view.tsx
 msgid "Requested by the app"
 msgstr "Pedido pela aplicação"
@@ -16959,6 +17059,7 @@ msgstr "Repor"
 msgid "Respiration"
 msgstr "Respiração"
 
+#: apps/native/components/onboarding/phone-import.tsx
 #: packages/api/src/presenters/connect-catalog.ts
 msgid "Respiratory rate"
 msgstr "Frequência respiratória"
@@ -17009,6 +17110,7 @@ msgstr "Temporizador de descanso concluído"
 msgid "Restart Cursor."
 msgstr "Reinicie o Cursor."
 
+#: apps/native/components/onboarding/phone-import.tsx
 #: apps/web/src/routes/_auth/dashboard.tsx
 #: apps/web/src/routes/_auth/records/vitals.tsx
 #: packages/api/src/presenters/connect-catalog.ts
@@ -17126,7 +17228,9 @@ msgstr "Versão anterior"
 #: apps/native/components/ai-section.tsx
 #: apps/native/components/analytics-consent-section.tsx
 #: apps/native/components/energy-estimate-card.tsx
+#: apps/native/components/onboarding/connect.tsx
 #: apps/native/components/onboarding/flow.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 #: apps/native/components/pain/pain-panel.tsx
 #: apps/native/components/phone-sync-status.tsx
 #: apps/native/components/server-compatibility-gate.tsx
@@ -17150,6 +17254,7 @@ msgstr "Versão anterior"
 #: apps/web/src/components/lab-marker-history.tsx
 #: apps/web/src/components/modules-settings.tsx
 #: apps/web/src/components/my-invitations-view.tsx
+#: apps/web/src/components/onboarding/onboarding-steps.tsx
 #: apps/web/src/components/onboarding/setup-steps.tsx
 #: apps/web/src/components/onboarding/welcome-flow.tsx
 #: apps/web/src/components/pain/pain-panel.tsx
@@ -17263,9 +17368,9 @@ msgstr "Rever antes de guardar"
 msgid "Review draft"
 msgstr "Rever rascunho"
 
-#: apps/native/components/onboarding/steps.tsx
-msgid "Review permissions"
-msgstr "Rever permissões"
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Review permissions and import"
+msgstr "Rever permissões e importar"
 
 #: packages/api/src/presenters/nutrition-templates.ts
 msgid "Review recipe"
@@ -18955,6 +19060,19 @@ msgstr "Iniciar sessão com email"
 msgid "Sign in with the matching email first, then return and enter the token again."
 msgstr "Inicie primeiro sessão com o email correspondente; depois volte e introduza novamente o token."
 
+#: apps/native/components/onboarding/connect.tsx
+msgid "Sign in with the same account on the web to link a service in Settings, then Devices."
+msgstr "Inicie sessão com a mesma conta na web para ligar um serviço em Definições e depois em Dispositivos."
+
+#: apps/native/app/phone.tsx
+#: apps/native/components/server-choice.tsx
+msgid "Sign in with the same account you used on the web at {cloudHost}."
+msgstr "Inicie sessão com a mesma conta que usou na web em {cloudHost}."
+
+#: apps/web/src/components/phone-app-card.tsx
+msgid "Sign in with the same account. Choose your task in Connect or open Settings, then Devices."
+msgstr "Inicie sessão com a mesma conta. Escolha a sua tarefa em Ligar ou abra Definições e depois Dispositivos."
+
 #: apps/native/app/(drawer)/settings.tsx
 #: apps/web/src/routes/_auth/settings/index.tsx
 msgid "Sign out"
@@ -19050,7 +19168,6 @@ msgstr "Site: {site}"
 
 #: apps/native/components/active-workout.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
-#: apps/web/src/components/onboarding/study.tsx
 msgid "Skip"
 msgstr "Saltar"
 
@@ -19075,6 +19192,7 @@ msgstr "sono"
 #: apps/native/app/(drawer)/_layout.tsx
 #: apps/native/app/(drawer)/(tabs)/index.tsx
 #: apps/native/app/(drawer)/records/sleep.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 #: apps/web/src/components/nav-links.ts
 #: apps/web/src/components/today-so-far.tsx
 #: apps/web/src/routes/_auth/dashboard.tsx
@@ -19139,7 +19257,7 @@ msgstr "Registos de sono"
 msgid "Sleep session"
 msgstr "Sessão de sono"
 
-#: apps/native/components/onboarding/steps.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 msgid "Sleep sessions and stages"
 msgstr "Sessões e fases do sono"
 
@@ -19185,6 +19303,11 @@ msgstr "Sódio"
 msgid "Some answers could not be saved. Check them and try again."
 msgstr "Não foi possível guardar algumas respostas. Verifique-as e tente novamente."
 
+#: apps/native/components/health-sync-settings.tsx
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Some batches are waiting for the server to process them."
+msgstr "Alguns lotes aguardam processamento no servidor."
+
 #. placeholder {0}: safety.records
 #. placeholder {1}: safety.drafts
 #: apps/native/components/change-server.tsx
@@ -19194,10 +19317,6 @@ msgstr "Ainda há alterações neste telemóvel ({0} registos por enviar e {1} r
 #: apps/native/components/change-server.tsx
 msgid "Some changes may not have reached {host} yet. Changing server signs you out and deletes them from this phone."
 msgstr "Algumas alterações podem ainda não ter chegado a {host}. Mudar de servidor termina a sessão e apaga-as deste telemóvel."
-
-#: apps/native/components/onboarding/steps.tsx
-msgid "Some data could not sync. Check your connection and try again."
-msgstr "Não foi possível sincronizar alguns dados. Verifique a ligação e tente novamente."
 
 #. safety
 #: packages/api/src/nutrition-observations.ts
@@ -19213,6 +19332,11 @@ msgstr "Algumas refeições registadas ocorreram até quatro horas antes ou depo
 #: packages/api/src/presenters/insights.ts
 msgid "Some logged meals were recorded within four hours before sleep starts in this {windowDays}-day window. This describes timing in your records only and does not establish a relationship between meal timing and sleep."
 msgstr "Algumas refeições foram registadas nas quatro horas anteriores ao início do sono, nesta janela de {windowDays} dias. Isto descreve apenas horários nos seus registos e não estabelece uma relação entre o horário das refeições e o sono."
+
+#: apps/native/components/health-sync-settings.tsx
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Some records were rejected. Check the source app."
+msgstr "Alguns registos foram rejeitados. Verifique a aplicação de origem."
 
 #: apps/native/components/complete-export-card.tsx
 #: apps/web/src/components/complete-export-card.tsx
@@ -19510,6 +19634,7 @@ msgstr "passos"
 
 #: apps/native/app/(drawer)/(tabs)/index.tsx
 #: apps/native/app/(drawer)/records/activity.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 #: apps/web/src/components/today-so-far.tsx
 #: apps/web/src/routes/_auth/dashboard.tsx
 #: apps/web/src/routes/_auth/records/activity.tsx
@@ -19526,10 +19651,6 @@ msgstr "Passos / dia ativo"
 #: apps/web/src/routes/_auth/records/activity.tsx
 msgid "Steps, 30 days"
 msgstr "Passos, 30 dias"
-
-#: apps/native/components/onboarding/steps.tsx
-msgid "Steps, distance, active energy and workouts"
-msgstr "Passos, distância, energia ativa e treinos"
 
 #: packages/api/src/presenters/modules.ts
 msgid "Steps, sessions, effort"
@@ -19848,6 +19969,7 @@ msgstr "A sincronização precisa de atenção"
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 #: apps/native/app/(drawer)/settings/devices.tsx
 #: apps/native/components/health-sync-settings.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 #: apps/web/src/components/wearable-devices-view.tsx
 #: packages/api/src/presenters/plain-water.ts
 msgid "Sync now"
@@ -19895,7 +20017,7 @@ msgid "Syncing ({pending})"
 msgstr "A sincronizar ({pending})"
 
 #: apps/native/components/health-sync-settings.tsx
-#: apps/native/components/onboarding/steps.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 msgid "Syncing…"
 msgstr "A sincronizar…"
 
@@ -20480,6 +20602,10 @@ msgstr "O dispositivo Huawei/Honor rejeitou a troca de autenticação. Volte a l
 msgid "The import failed. Nothing was saved."
 msgstr "A importação falhou. Nada foi guardado."
 
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "The import stopped. Check your connection and permissions, then try again."
+msgstr "A importação parou. Verifique a ligação e as permissões e tente novamente."
+
 #: apps/native/components/workout-exercise-tools.tsx
 msgid "The in-app countdown works without permission. Background alerts depend on your phone settings and are best-effort."
 msgstr "A contagem decrescente na aplicação funciona sem autorização. Os alertas em segundo plano dependem das definições do telemóvel e são fornecidos com os melhores esforços."
@@ -20597,10 +20723,6 @@ msgstr "A receita colada excede o tamanho máximo suportado."
 #: packages/api/src/presenters/recipe-draft.ts
 msgid "The pasted recipe input is invalid."
 msgstr "O conteúdo da receita colada não é válido."
-
-#: apps/web/src/components/phone-app-card.tsx
-msgid "The phone app brings in weight, steps, heart rate, sleep and workouts from Apple Health or Health Connect, and connects watches and rings. Install it, then scan this code with your phone's camera to open it on this server."
-msgstr "A aplicação para telemóvel traz peso, passos, frequência cardíaca, sono e treinos do Apple Health ou do Health Connect, e liga relógios e anéis. Instale-a e depois leia este código com a câmara do telemóvel para a abrir neste servidor."
 
 #: packages/api/src/presenters/onboarding.ts
 msgid "The phone app or a wearable account."
@@ -20796,6 +20918,11 @@ msgstr "Os relógios Bluetooth Clássico sincronizam os mesmos dados; a primeira
 #: apps/web/src/components/user-menu.tsx
 msgid "Theme"
 msgstr "Tema"
+
+#: apps/native/components/health-sync-settings.tsx
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "There is more to import. Sync again to continue."
+msgstr "Ainda há dados para importar. Volte a sincronizar para continuar."
 
 #: apps/web/src/components/magic-link-form.tsx
 msgid "There is no account for this email yet."
@@ -21028,6 +21155,10 @@ msgstr "Este modelo Huawei/Honor sincroniza por Bluetooth Clássico, que só fun
 #: apps/native/components/direct-device-settings.tsx
 msgid "This Huawei/Honor model syncs over Bluetooth Classic, which works on Android only."
 msgstr "Este modelo Huawei/Honor sincroniza por Bluetooth Clássico, que só funciona no Android."
+
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "This import does not ask for background or extended history access."
+msgstr "Esta importação não pede acesso em segundo plano nem ao histórico alargado."
 
 #. safety
 #: packages/api/src/presenters/ai-apps.ts
@@ -21364,6 +21495,10 @@ msgstr "Não foi possível abrir este treino. Tente novamente."
 msgid "This workspace"
 msgstr "Este espaço de trabalho"
 
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "This workspace is read-only. You can try again when access resumes."
+msgstr "Este espaço de trabalho é só de leitura. Pode tentar novamente quando recuperar o acesso."
+
 #: apps/native/components/cloud-access-notice.tsx
 msgid "This workspace's OpenValens Cloud access has ended. Its records are still here, and you can export them."
 msgstr "O acesso deste espaço de trabalho ao OpenValens Cloud terminou. Os registos continuam aqui e pode exportá-los."
@@ -21449,6 +21584,10 @@ msgstr "Título"
 #: apps/web/src/routes/_auth/exports.tsx
 msgid "To"
 msgstr "Até"
+
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "To change read access, open Apple Health and select OpenValens under your profile."
+msgstr "Para alterar o acesso de leitura, abra o Apple Health e selecione OpenValens no seu perfil."
 
 #: packages/integrations/telegram/src/webhook.ts
 msgid "To connect this chat, open Settings → Telegram in OpenValens and use the connect link there."
@@ -21780,7 +21919,7 @@ msgstr "Experimente uma refeição recente"
 #: apps/native/components/complete-export-card.tsx
 #: apps/native/components/exercise-library.tsx
 #: apps/native/components/health-data-consent-prompt.tsx
-#: apps/native/components/onboarding/steps.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 #: apps/native/components/progress-photos.tsx
 #: apps/native/components/workout-history.tsx
 #: apps/web/src/components/complete-export-card.tsx
@@ -21885,7 +22024,7 @@ msgstr "Desligar este email"
 msgid "Turn on"
 msgstr "Ativar"
 
-#: apps/native/components/onboarding/steps.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 msgid "Turn on a health module in your profile to sync data."
 msgstr "Ative um módulo de saúde no seu perfil para sincronizar dados."
 
@@ -22482,6 +22621,10 @@ msgstr "Usa o sono e os passos"
 msgid "Uses your sleep, activity, food and goals. Not medical advice."
 msgstr "Usa o seu sono, atividade, alimentação e objetivos. Não é aconselhamento médico."
 
+#: apps/native/app/phone.tsx
+msgid "Using the same account as on the web? Choose what to connect on this phone."
+msgstr "Está a usar a mesma conta que na web? Escolha o que pretende ligar neste telemóvel."
+
 #: packages/api/src/presenters/custom-foods.ts
 msgid "Usually {amount}"
 msgstr "Habitualmente {amount}"
@@ -22645,6 +22788,7 @@ msgid "View goals"
 msgstr "Ver objetivos"
 
 #: apps/native/components/finish-setup-card.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 #: apps/web/src/components/onboarding/finish-setup-card.tsx
 msgid "View record"
 msgstr "Ver registo"
@@ -22980,6 +23124,7 @@ msgstr "Pesagens · uma por dia"
 #: apps/native/app/(drawer)/(tabs)/body.tsx
 #: apps/native/app/(drawer)/(tabs)/index.tsx
 #: apps/native/app/(drawer)/private-measurements.tsx
+#: apps/native/components/onboarding/phone-import.tsx
 #: apps/web/src/routes/_auth/body.tsx
 #: apps/web/src/routes/_auth/dashboard.tsx
 #: apps/web/src/routes/_auth/private-measurements.tsx
@@ -23001,10 +23146,6 @@ msgstr "Peso ({0})"
 #: apps/web/src/routes/_auth/dashboard.tsx
 msgid "Weight ({unit})"
 msgstr "Peso ({unit})"
-
-#: apps/native/components/onboarding/steps.tsx
-msgid "Weight and body fat"
-msgstr "Peso e gordura corporal"
 
 #. placeholder {0}: units === "metric" ? "kg" : "lb"
 #: apps/web/src/components/workout-routine-exercise-editor.tsx
@@ -23283,6 +23424,7 @@ msgstr "Rotinas de treino"
 msgid "Workout type"
 msgstr "Tipo de treino"
 
+#: apps/native/components/onboarding/phone-import.tsx
 #: apps/web/src/components/nav-links.ts
 #: apps/web/src/routes/_auth/workouts.tsx
 #: packages/api/src/presenters/clinical-export.ts
@@ -23977,9 +24119,9 @@ msgstr "Os seus objetivos pessoais, separados dos planos de treino. Registos em 
 msgid "Your phone could not search for devices. Turn Bluetooth off and on, then try again."
 msgstr "O telemóvel não conseguiu procurar dispositivos. Desligue e volte a ligar o Bluetooth, depois tente de novo."
 
-#: apps/native/components/onboarding/steps.tsx
-msgid "Your phone's health app is unavailable. You can log manually or try again later."
-msgstr "A aplicação de saúde do seu telemóvel não está disponível. Pode registar manualmente ou tentar mais tarde."
+#: apps/native/components/onboarding/phone-import.tsx
+msgid "Your phone’s health service is unavailable. Check that it is installed and enabled."
+msgstr "O serviço de saúde do telemóvel não está disponível. Confirme se está instalado e ativo."
 
 #: apps/web/src/components/billing-plan-view.tsx
 msgid "Your plan"
@@ -24040,10 +24182,6 @@ msgstr "O seu registo de {title}"
 #: packages/api/src/presenters/ai-apps.ts
 msgid "Your records"
 msgstr "Os seus registos"
-
-#: apps/native/components/onboarding/steps.tsx
-msgid "Your records are waiting to be processed. Check your timeline later."
-msgstr "Os seus registos aguardam processamento. Consulte a cronologia mais tarde."
 
 #: packages/email/src/templates/billing.tsx
 msgid "Your records stay in your account, and you can export them at any time."

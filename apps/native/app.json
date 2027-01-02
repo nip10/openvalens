@@ -14,6 +14,7 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
+      "associatedDomains": ["applinks:openvalens.com"],
       "appleTeamId": "4ZVMAV8GNL"
     },
     "android": {
@@ -25,6 +26,17 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.openvalens.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            { "scheme": "https", "host": "openvalens.com", "path": "/phone" },
+            { "scheme": "https", "host": "openvalens.com", "path": "/pt/phone" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "permissions": [
         "android.permission.health.READ_STEPS",
         "android.permission.health.READ_HEART_RATE",

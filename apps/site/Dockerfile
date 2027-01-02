@@ -18,6 +18,7 @@ WORKDIR /app
 COPY . .
 RUN --mount=type=cache,target=/root/.bun/install/cache \
   bun install --frozen-lockfile --filter openvalens --filter site --ignore-scripts
+ARG PLAY_APP_SIGNING_SHA256
 RUN cd apps/site && bun scripts/build.ts dist \
   && awk '/^  [A-Za-z-]+: /{ line=$0; sub(/^  /, "", line); i=index(line, ": "); name=substr(line, 1, i-1); v=substr(line, i+2); gsub(/"/, "\\\"", v); printf "add_header %s \"%s\" always;\n", name, v }' dist/_headers > /app/security-headers.conf \
   && rm dist/_headers

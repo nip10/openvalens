@@ -33,33 +33,31 @@ tags: [onboarding]
 - takeScreenshot: 03-onboarding-2-tasks
 - tapOn:
     id: "first-task-connect"
-- scrollUntilVisible:
-    element:
-      id: "onboarding-connect-device"
-    visibilityPercentage: 100
-- tapOn:
-    id: "onboarding-connect-device"
-- extendedWaitUntil:
-    visible: "Devices"
-    timeout: 15000
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - back
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn: "Back"
 - assertVisible:
-    id: "onboarding-connect-device"
+    id: "onboarding-connect-bluetooth"
+- assertVisible:
+    id: "onboarding-connect-phone"
+- assertVisible:
+    id: "onboarding-connect-account"
 - assertNotVisible:
-    id: "tab-cockpit"
+    id: "phone-import"
+- tapOn:
+    id: "onboarding-connect-phone"
+- assertVisible:
+    id: "phone-import"
+- assertNotVisible:
+    id: "connect-search"
+- tapOn:
+    id: "onboarding-connect-account"
+- assertNotVisible:
+    id: "phone-import"
+- tapOn:
+    id: "onboarding-connect-bluetooth"
+- assertNotVisible:
+    id: "phone-import"
 - scrollUntilVisible:
     element:
       id: "connect-search"
-    direction: UP
 - tapOn:
     id: "connect-search"
 - inputText: "Amazfit Balance 2"
@@ -69,8 +67,19 @@ tags: [onboarding]
     timeout: 10000
 - runFlow: ../subflows/hide-keyboard.yaml
 - takeScreenshot: 03-onboarding-3-connect-search
-- tapOn:
-    id: "onboarding-back"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "onboarding-back"
+- assertNotVisible:
+    id: "tab-cockpit"
 - scrollUntilVisible:
     element:
       id: "first-log-weight"

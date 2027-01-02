@@ -86,6 +86,7 @@ export const mobileRouter = {
         const result = await ingestMobileBatch(context.db, {
           organizationId: context.authz.activeOrganizationId,
           batch: input,
+          expectedOwnerId: context.authz.user.id,
           traceId: context.correlationId,
           onApplyDeferred: ({ jobId, error }) =>
             logger.error("ingestion.batch.apply_deferred", {
@@ -96,6 +97,7 @@ export const mobileRouter = {
         });
         return {
           status: result.status,
+          ...(result.latest ? { latest: result.latest } : {}),
           rawArtifactId: result.rawArtifactId,
           accepted: result.accepted,
           duplicates: result.duplicates,

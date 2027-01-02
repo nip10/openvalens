@@ -175,6 +175,33 @@ describe.skipIf(!url)("HealthKit sleep ingestion on disposable PostgreSQL", () =
     await db.$client.end();
   });
 
+  test("the owning phone receives the actual session even after another page and a rejected segment", async () => {
+    const apply = (upserts: MobileHealthRecord[]) =>
+      ingestMobileBatch(db, {
+        organizationId: "org-a",
+        expectedOwnerId: "u1",
+        batch: batch(upserts),
+        traceId: "receipt",
+        now,
+      });
+    const first = await apply(firstHalf);
+    expect(first.latest).toEqual({
+      at: "2026-10-01T22:50:00.000Z",
+      endAt: "2026-10-02T01:10:00.000Z",
+    });
+    const mixed = [
+      ...secondHalf,
+      seg("bad", "awake", "2026-10-02T23:00:00.000Z", "2026-10-02T22:00:00.000Z"),
+    ];
+    const full = await apply(mixed);
+    expect(full.rejected).toBe(1);
+    expect(full.latest).toEqual({
+      at: "2026-10-01T22:50:00.000Z",
+      endAt: "2026-10-02T06:30:00.000Z",
+    });
+    expect((await apply(mixed)).latest).toBeUndefined();
+  });
+
   test("groups an uploaded night into one staged session with provenance", async () => {
     const result = await ingest(batch([...firstHalf, ...secondHalf]));
     expect(result).toMatchObject({ status: "applied", accepted: 1, duplicates: 0, rejected: 0 });

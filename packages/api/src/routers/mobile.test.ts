@@ -41,6 +41,7 @@ const ingestMobileBatch = mock(async (_db: unknown, _input: Record<string, unkno
   return {
     status: "applied" as const,
     jobId: 9,
+    latest: { at: "2026-10-01T07:00:00.000Z", value: 72.4, unit: "kg" },
     rawArtifactId: 42,
     accepted: 1,
     duplicates: 0,
@@ -154,10 +155,12 @@ test("ingestBatch passes the session org and correlation id, and audits the raw 
     rejected: 0,
     superseded: 0,
     targetId: "42",
+    latest: { at: "2026-10-01T07:00:00.000Z", value: 72.4, unit: "kg" },
   });
   expect(ingestMobileBatch.mock.calls[0]?.[1]).toMatchObject({
     organizationId: "org-a",
     traceId: "corr-1",
+    expectedOwnerId: "actor",
     batch: { deviceId: DEVICE, recordType: "weight" },
   });
   expect(audit.mock.calls[0]?.[0]).toMatchObject({

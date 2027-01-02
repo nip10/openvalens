@@ -1,3 +1,4 @@
+import { latestMobileReading, type MobileReading } from "./mobile-reading";
 import { createHash } from "node:crypto";
 import type { Database } from "@openvalens/db";
 import {
@@ -419,9 +420,9 @@ function isMobileBatchPayload(payload: unknown): payload is MobileIngestBatch {
  */
 export async function runMobileIngestBatchJob(
   db: Database,
-  input: { jobId: number; organizationId: string },
+  input: { jobId: number; organizationId: string; receiptFor?: string },
   now: () => Date = () => new Date(),
-): Promise<RunClaimedJobResult> {
+): Promise<RunClaimedJobResult & { latest?: MobileReading }> {
   return db.transaction(async (tx) => {
     const { organizationId } = input;
     await lockActivityPublication(tx, organizationId);
@@ -902,6 +903,14 @@ export async function runMobileIngestBatchJob(
       jobType: MOBILE_INGEST_JOB_TYPE,
       batchId,
       status: "succeeded",
+      // Only an inline phone request from the owning member gets a preview.
+      // Keep reading data out of background jobs, logs and direct-device replies.
+      ...(input.receiptFor &&
+      input.receiptFor === deviceOwnerId &&
+      batch.provider !== "direct_device" &&
+      batch.upserts.length > 0
+        ? { latest: latestMobileReading(inserted, superseded) }
+        : {}),
       counts: {
         acceptedCount: accepted,
         rejectedCount: totals.rejectedCount,
@@ -1106,6 +1115,7 @@ async function supersede(
 }
 
 export type IngestMobileBatchResult = {
+  latest?: MobileReading;
   status: "applied" | "queued" | "duplicate";
   jobId: number;
   rawArtifactId: number;
@@ -1154,22 +1164,26 @@ export async function ingestMobileBatch(
     if (input.batch.provider === "direct_device") {
       if (accepted.jobStatus === "failed")
         throwDirectDeviceTerminalError(accepted.terminalErrorCode);
-      if (accepted.jobStatus !== "succeeded")
-        return {
-          status: "queued",
-          ...base,
-          accepted: 0,
-          duplicates: 0,
-          rejected: 0,
-          superseded: 0,
-        };
+    }
+    if (accepted.jobStatus === "queued" || accepted.jobStatus === "running") {
+      return {
+        status: "queued",
+        ...base,
+        accepted: 0,
+        duplicates: 0,
+        rejected: 0,
+        superseded: 0,
+      };
     }
     return {
       status: "duplicate",
       ...base,
       accepted: 0,
-      duplicates: input.batch.upserts.length,
-      rejected: 0,
+      duplicates: accepted.jobStatus === "failed" ? 0 : input.batch.upserts.length,
+      rejected:
+        accepted.jobStatus === "failed"
+          ? input.batch.upserts.length + input.batch.deletions.length
+          : 0,
       superseded: 0,
     };
   }
@@ -1183,12 +1197,16 @@ export async function ingestMobileBatch(
     rejected: 0,
     superseded: 0,
   };
-  let result: RunClaimedJobResult;
+  let result: Awaited<ReturnType<typeof runMobileIngestBatchJob>>;
   try {
     const clock = input.now ? () => input.now! : undefined;
     result = await apply(
       db,
-      { jobId: accepted.jobId, organizationId: input.organizationId },
+      {
+        jobId: accepted.jobId,
+        organizationId: input.organizationId,
+        receiptFor: input.expectedOwnerId,
+      },
       clock,
     );
   } catch (error) {
@@ -1234,6 +1252,7 @@ export async function ingestMobileBatch(
   return {
     status: "applied",
     ...base,
+    ...(result.latest ? { latest: result.latest } : {}),
     accepted: result.counts.acceptedCount,
     duplicates: result.counts.duplicateCount ?? 0,
     rejected: result.counts.rejectedCount,

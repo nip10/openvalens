@@ -40,21 +40,32 @@ Tap **Continue**. This saves the answer. Birth year, sex, region, goals and modu
 
 **What would you like to do first?** opens a tool directly. The list depends on modules and role. **Back** from a form returns to the choices. **Back** from the choices revisits the eligibility answer. **Explore Today** ends setup without requiring a record, a device or a permission grant.
 
-| Task                     | Action                                                                                        | What to check                                                                                               |
-| ------------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Connect a watch or phone | Choose a category, search for your model or open **Choose your device**.                      | The permission sheet requires a separate action. The catalog returns to Connect.                            |
-| Add a lab result         | Select a marker or add one, enter the value, unit, time and optional printed reference range. | After Save, Today shows the result in the unit entered and the supplied range.                              |
-| Weight                   | Enter 70 kg, check the time and tap **Save**.                                                 | Today shows the value and time immediately. Open **View record** to see Body.                               |
-| Water                    | Enter the amount, unit and time.                                                              | Opening and backing out leaves the preference alone. Saving a valid amount enables water logging if needed. |
-| Last night's sleep       | Check bedtime and wake time. Quality is optional.                                             | Saving returns directly to Today with the entered times.                                                    |
+| Task                              | Action                                                                                        | What to check                                                                                               |
+| --------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Connect a watch, phone or account | Choose Bluetooth, phone import or account linking.                                            | Only phone import can ask for health read access.                                                           |
+| Add a lab result                  | Select a marker or add one, enter the value, unit, time and optional printed reference range. | After Save, Today shows the result in the unit entered and the supplied range.                              |
+| Weight                            | Enter 70 kg, check the time and tap **Save**.                                                 | Today shows the value and time immediately. Open **View record** to see Body.                               |
+| Water                             | Enter the amount, unit and time.                                                              | Opening and backing out leaves the preference alone. Saving a valid amount enables water logging if needed. |
+| Last night's sleep                | Check bedtime and wake time. Quality is optional.                                             | Saving returns directly to Today with the entered times.                                                    |
 
 ### Device branch
 
-Health Connect starts with no categories checked. Select sleep, activity, heart or body to enable **Review permissions**. The first request asks for read access to selected categories only. Background access and extended history are separate in Settings. On iOS the button says **Continue**. Apple Health does not reveal whether read access was denied.
+The following checks cover the revised flow. The emulator results above describe the earlier build.
 
-Try **Sleep sessions and stages** alone and inspect the operating system sheet. After denial or an empty sync, use **Log manually**, change phone permissions or retry. A granted permission alone does not count as a record. The sync distinguishes waiting for processing, no new records, partial access and failure. **Go to Today** ends setup.
+- **Find a watch or ring** opens Bluetooth pairing. Keep the device nearby and awake. Search for **Amazfit Balance 2** to check the catalog. No health permission prompt should open. Android Back or **Choose another task** returns to the choices.
+- **Import phone data** starts with no categories checked. Select **Sleep sessions and stages** alone and use **Review permissions and import** on Android or **Continue to Apple Health** on iOS. Check the system sheet. Existing grants can shorten or remove that sheet. Apple Health keeps read grants private.
+- **Link a supported account** lists the configured providers or explains that none is available. The browser handles authorisation. Sign in with the same account there.
+- **Explore Today** ends setup without requiring access. **Log manually** returns to the task choices.
 
-Search for **Amazfit Balance 2**. A result explains the model's connection path. **Choose your device** opens the catalog. Press Android Back, verify the Connect screen is still there, then press Back again to return to the task choices.
+The phone selection narrows this import only. Later syncs apply the enabled modules and the phone’s grants, including earlier grants. Background sync and extended history are separate choices in Settings. After a successful import, change the selection and refuse a request. The earlier reading and its import time belong under **Last import**. Check **Latest attempt** for the new outcome. Try a mixed batch and open **View record** to compare the accepted reading’s local time with its import time. A queued batch has no reading until the server applies it.
+
+For an empty store, check that the source app shares a recent record with the phone’s health service. Check system access and retry. The installed Android bridge, `react-native-health-connect` 4.1.3, uses `androidx.health.connect:connect-client:1.1.0` and exposes no Matchmaking feature probe or launch method. Keep manual search and the settings shortcut. Evaluate [Matchmaking](https://developer.android.com/health-and-fitness/health-connect/ui/matchmaking) only when a bridge and a supported device can confirm availability for a type with read access. Compare recovery to a real imported record against the existing steps, without adding a permission or a required screen.
+
+### Cloud handoff release checks
+
+The Cloud QR and phone link open `https://openvalens.com/phone` or `/pt/phone`. Both pages offer an app link, store links and a web exit. Neither sends analytics. To enable Android verification, set the repository variable `PLAY_APP_SIGNING_SHA256` to the public, colon-separated SHA-256 fingerprint of the Play app signing certificate. The site image build uses the same argument. An unset fingerprint produces an empty association list. Check the deployed `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association` against the signed releases. Rebuild the native apps to include the verified paths.
+
+Use a signed install and a clean phone in Safari and Chrome. Try a blocked link too. Verify that sign-in uses the same account, that an existing Cloud session can confirm the task, and that following the link while using a different server asks before switching. Self-hosted links continue to offer that server’s origin directly. Use synthetic accounts and no live submissions during local checks.
 
 ## Home screen
 

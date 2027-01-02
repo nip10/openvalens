@@ -21,7 +21,7 @@ import {
   type CodeSignInFetch,
 } from "@/lib/code-sign-in";
 import { cancelPendingMagicLink, requestMagicLink } from "@/lib/magic-link";
-import { serverLabel } from "@/lib/server/server-address";
+import { CLOUD_SERVER_URL, serverLabel } from "@/lib/server/server-address";
 import { probeServer } from "@/lib/server/server-meta";
 import { isServerLocked, useServer } from "@/lib/server/server-url";
 import { orpc } from "@/utils/orpc";
@@ -31,7 +31,7 @@ import { orpc } from "@/utils/orpc";
  * `/.well-known/openvalens` advertises. A server that cannot be reached or
  * does not match this app says so, with a way to retry or change server.
  */
-export function SignIn() {
+export function SignIn({ handoff = false }: { handoff?: boolean } = {}) {
   const { t } = useLingui();
   const server = useServer();
   const url = server.status === "set" ? server.url : null;
@@ -101,6 +101,7 @@ export function SignIn() {
   const anyMethod = methods.magicLink || methods.oidc || methods.google || methods.apple;
   return (
     <Sheet className="gap-4 p-6">
+      {methods.signUp && !handoff && url === CLOUD_SERVER_URL ? <CreateAccount prominent /> : null}
       {methods.magicLink ? <MagicLinkSignIn /> : <SignInHeading />}
       {methods.google || methods.apple ? (
         <SocialSignIn
@@ -115,8 +116,8 @@ export function SignIn() {
           <Trans>This server offers no sign-in method this app supports. Sign in on the web.</Trans>
         </Text>
       )}
-      {methods.signUp ? <CreateAccount /> : null}
-      <DemoSignIn />
+      {methods.signUp && url !== CLOUD_SERVER_URL ? <CreateAccount /> : null}
+      {!handoff && <DemoSignIn />}
       {footer}
     </Sheet>
   );
@@ -201,9 +202,13 @@ function OidcSignIn() {
  * the app's own sign-up screen: Apple Guideline 4 wants accounts created in
  * the app, never in the browser.
  */
-function CreateAccount() {
+function CreateAccount({ prominent = false }: { prominent?: boolean }) {
   return (
-    <Button variant="ghost" onPress={() => router.push("/sign-up")} testID="create-account">
+    <Button
+      variant={prominent ? "outline" : "ghost"}
+      onPress={() => router.push("/sign-up")}
+      testID="create-account"
+    >
       <Icon icon={UserPlus} size={18} color="ink-2" />
       <Button.Label>
         <Trans>Create an account</Trans>

@@ -127,39 +127,44 @@ describe("first run screens", () => {
     );
   });
 
-  test("connect: a QR code for the phone app and the operator's wearables", () => {
-    const html = render(
-      <ConnectBody
-        phoneLink={phoneAppLink("https://health.example.org")}
-        serverUrl="https://health.example.org"
-        providers={[
-          { provider: "oura", displayName: "Oura", status: "not_connected" },
-          { provider: "whoop", displayName: "WHOOP", status: "active" },
-        ]}
-        busyProvider={null}
-        onConnect={noop}
-      />,
-    );
-    expect(html).toContain('role="img"');
-    expect(html).toContain('<path d="M');
-    expect(html).toContain("https://health.example.org");
-    expect(html).toContain("play.google.com");
-    expect(html).toContain("Oura");
-    expect(html.match(/>Connect</g)?.length).toBe(1);
-    expect(html).toContain("What do you use?");
-  });
-
-  test("connect hides the wearables when the operator set none up", () => {
-    const html = render(
-      <ConnectBody
-        phoneLink="openvalens://server"
-        serverUrl="https://x"
-        providers={[]}
-        busyProvider={null}
-        onConnect={noop}
-      />,
-    );
-    expect(html).not.toContain("Wearable accounts");
+  test("connect expands only the chosen route and the app link works without scanning", () => {
+    const choose = (route: "phone" | "bluetooth" | "account" | null) =>
+      render(
+        <ConnectBody
+          initialRoute={route}
+          phoneLink={phoneAppLink("https://app.openvalens.com")}
+          serverUrl="https://app.openvalens.com"
+          providers={[
+            { provider: "oura", displayName: "Oura", status: "not_connected" },
+            { provider: "whoop", displayName: "WHOOP", status: "active" },
+          ]}
+          busyProvider={null}
+          onConnect={noop}
+        />,
+      );
+    const initial = choose(null);
+    expect(initial).toContain("Find a watch or ring");
+    expect(initial).toContain("Import phone data");
+    expect(initial).toContain("Link a supported account");
+    expect(initial).not.toContain("Wearable accounts");
+    expect(initial).not.toContain('role="img"');
+    const phone = choose("phone");
+    expect(phone).toContain('role="img"');
+    expect(phone).toContain('<path d="M');
+    expect(phone).toContain('href="https://openvalens.com/phone"');
+    expect(phone).toContain("Open the app");
+    expect(phone).toContain("Sign in with the same account");
+    expect(phone).toContain("play.google.com");
+    expect(phone).toContain("apps.apple.com");
+    expect(phone).not.toContain("What do you use?");
+    const device = choose("bluetooth");
+    expect(device).toContain("What do you use?");
+    expect(device).not.toContain("Wearable accounts");
+    const account = choose("account");
+    expect(account).not.toContain("Open the app");
+    expect(account).toContain("Oura");
+    expect(account).toContain(">Connect Oura<");
+    expect(account).not.toContain(">Connect WHOOP<");
   });
 
   test("the server address is absolute, without a trailing slash", () => {

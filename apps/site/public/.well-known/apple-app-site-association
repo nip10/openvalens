@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["4ZVMAV8GNL.com.openvalens.app"],
+        "components": [{ "/": "/phone" }, { "/": "/pt/phone" }]
+      }
+    ]
+  }
+}

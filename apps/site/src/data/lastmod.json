@@ -84,6 +84,10 @@
       "date": "2027-01-02",
       "sha256": "984759fbecb19ff87c0bf7127abb30c822a423cc14e93db1ade45ede7c5103a9"
     },
+    "apps/site/src/components/pages/PhonePage.astro": {
+      "date": "2027-01-02",
+      "sha256": "fc20142d175baf3f59e2149441fb3368ea80d4dfc4cbb869d2a6d9e136d89847"
+    },
     "apps/site/src/components/pages/SelfHostingPage.astro": {
       "date": "2026-12-11",
       "sha256": "1dadb7efc31d313a25e723764e16aa4b52ee2770729a6abaf9d747b9a12e3b20"
@@ -918,7 +922,7 @@
     },
     "apps/site/src/i18n/index.ts": {
       "date": "2027-01-02",
-      "sha256": "9bdc2c2f8017182ae7be93f9b3187f257e32ef396c8e576fa84abbcc57625c3c"
+      "sha256": "df66c38bfab76d0ebd4d895efb81967dcd04957a8059378aed69d24b4608fbf9"
     },
     "apps/site/src/i18n/lab-units.ts": {
       "date": "2026-12-19",
@@ -1136,6 +1140,10 @@
       "date": "2026-12-19",
       "sha256": "7250dc1654a3a6dbe322df778427c2c964c23a5aec0e7596fcb257a9a8d47730"
     },
+    "apps/site/src/pages/phone.astro": {
+      "date": "2027-01-02",
+      "sha256": "2439bc61205c7d484611b7ac67d3bac9abf4fe43f31e5760731cbe247a50c35b"
+    },
     "apps/site/src/pages/preventive-care/[region].astro": {
       "date": "2027-01-02",
       "sha256": "ff0ffc9475d6fa0682394ab8589e9283de94de12fd4e25a0dc62fc52024465b3"
@@ -1203,6 +1211,10 @@
     "apps/site/src/pages/pt/learn/index.astro": {
       "date": "2026-12-19",
       "sha256": "e3b2698e4408306c3bddaa071dcd89ac666cdc6547175c2bdb69b178b62577bc"
+    },
+    "apps/site/src/pages/pt/phone.astro": {
+      "date": "2027-01-02",
+      "sha256": "71af597a7eb27966884466ec97a53fab5cb688e01820f99139b32a8f93116837"
     },
     "apps/site/src/pages/pt/preventive-care/portugal.astro": {
       "date": "2027-01-02",
@@ -1530,7 +1542,7 @@
     },
     "docs/self-hosting/privacy.md": {
       "date": "2027-01-02",
-      "sha256": "411086fb7d8b0eeb5d68d2c124e6be88e001cc1b557c533bff31d5f7dce6f3a2"
+      "sha256": "c67c63da4a4d7c69a28dfb891c59ea52c308c1dc384a3083d8d81bb49cb82e56"
     },
     "docs/self-hosting/security.md": {
       "date": "2026-12-28",

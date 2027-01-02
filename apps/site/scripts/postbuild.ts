@@ -18,6 +18,7 @@
  *      match `site.ts`, the root `package.json`, the built pages and the page's
  *      visible text.
  */
+import { androidAssetLinks } from "./phone-links";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -484,6 +485,10 @@ export async function postbuild(dir: string, repoRoot = REPO_ROOT): Promise<Post
   const sitemap = sitemapEntries(pages, findings);
   await writeFile(join(dir, "sitemap.xml"), renderSitemap(sitemap));
   await writeFile(join(dir, "_headers"), renderHeaders(headerCsp(pages)));
+  await writeFile(
+    join(dir, ".well-known", "assetlinks.json"),
+    JSON.stringify(androidAssetLinks(process.env.PLAY_APP_SIGNING_SHA256)),
+  );
   const blocks = checkStructuredData(pages, findings);
   return { findings, sitemap, jsonLdBlocks: blocks };
 }

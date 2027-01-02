@@ -104,3 +104,13 @@ export function sourceForModules(source: HealthSource, profile: ModuleProfile): 
     },
   };
 }
+
+/** The choice narrows this import only. Later syncs follow enabled modules and OS access. */
+export function importScope(
+  profile: ModuleProfile,
+  selection?: readonly PersonModule[],
+): ModuleProfile {
+  if (!selection) return profile;
+  const enabled = profile?.enabledModules;
+  return { enabledModules: selection.filter((id) => !enabled || enabled.includes(id)) };
+}
