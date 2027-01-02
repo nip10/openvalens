@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import {
   formatKg,
   formatKgDelta,
+  latestScaleReading,
   summarizeDailyWeights,
   weightSourceLabel,
 } from "@openvalens/api/presenters/body";
@@ -11,7 +12,7 @@ import {
   makeManualEntryHash,
   parseManualEntryValue,
 } from "@openvalens/api/presenters/manual-entry";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "heroui-native";
 import { CalendarDays, Plus, Scale, TrendingDown, TrendingUp } from "lucide-react-native";
 import { RefreshControl, Text, TextInput, View } from "react-native";
@@ -130,8 +131,16 @@ export default function BodyScreen() {
     "body.dailyWeights",
     orpc.body.dailyWeights.queryOptions({ input: { limit: SERIES_DAYS } }),
   );
+  const timeline = useQuery({
+    ...orpc.body.getBodyCompositionTimeline.queryOptions({ input: { limit: 30 } }),
+    retry: false,
+  });
+  const reading = latestScaleReading(timeline.data?.compositionMarkers ?? [], i18n.locale);
   const summary = summarizeDailyWeights(daily.data ?? []);
-  const refetch = () => void daily.refetch();
+  const refetch = () => {
+    void daily.refetch();
+    void timeline.refetch();
+  };
 
   const weights = summary.series.map((point) => point.weightKg);
   const recent = [...summary.series].reverse().slice(0, 14);
@@ -141,7 +150,7 @@ export default function BodyScreen() {
       scrollViewProps={{
         refreshControl: (
           <RefreshControl
-            refreshing={daily.isRefetching}
+            refreshing={daily.isRefetching || timeline.isRefetching}
             onRefresh={refetch}
             tintColor={foreground}
           />
@@ -216,6 +225,42 @@ export default function BodyScreen() {
           </>
         )}
 
+        {reading ? (
+          <Section icon={Scale} tone="weight" title={t`Smart scale estimates`} sheet>
+            <View className="gap-3">
+              <Text className="font-sans text-sm text-ink-2">
+                {friendlyDate(i18n, reading.date)} · {formatKg(reading.weightKg, null, i18n.locale)}
+              </Text>
+              <View className="flex-row gap-2">
+                <Text className="flex-1 font-sans text-sm text-ink-3">{t`Measurement`}</Text>
+                {reading.hasScale && (
+                  <Text className="flex-1 text-right font-sans text-sm text-ink-3">{t`Scale`}</Text>
+                )}
+                {reading.hasOpenValens && (
+                  <Text className="flex-1 text-right font-sans text-sm text-ink-3">OpenValens</Text>
+                )}
+              </View>
+              {reading.rows.map((row) => (
+                <View key={row.label.id} className="flex-row gap-2">
+                  <Text className="flex-1 font-sans text-base text-ink">{i18n._(row.label)}</Text>
+                  {reading.hasScale && (
+                    <Text className="flex-1 text-right font-sans text-base text-ink">
+                      {row.scale}
+                    </Text>
+                  )}
+                  {reading.hasOpenValens && (
+                    <Text className="flex-1 text-right font-sans text-base text-ink">
+                      {row.openValens}
+                    </Text>
+                  )}
+                </View>
+              ))}
+              {!reading.hasOpenValens && (
+                <Text className="font-sans text-sm text-ink-3">{t`OpenValens estimate unavailable for this measurement.`}</Text>
+              )}
+            </View>
+          </Section>
+        ) : null}
         {daily.isError ? null : <AddWeightForm onSaved={refetch} />}
 
         {recent.length > 0 ? (

@@ -3,6 +3,7 @@ import {
   formatKg,
   evenAxisTicks,
   formatKgDelta,
+  latestScaleReading,
   summarizeDailyWeights,
   weightSourceLabel,
 } from "@openvalens/api/presenters/body";
@@ -280,9 +281,63 @@ function BodyPage() {
           )}
         </div>
 
-        <BodyCompositionCard settings={settings} />
+        <div className="grid min-w-0 content-start gap-8">
+          <ScaleEstimatesCard settings={settings} />
+          <BodyCompositionCard settings={settings} />
+        </div>
       </div>
     </Page>
+  );
+}
+
+function ScaleEstimatesCard({ settings }: { settings: Settings }) {
+  const { i18n } = useLingui();
+  const timeline = useQuery({
+    queryKey: ["body", "getBodyCompositionTimeline", 30],
+    queryFn: () => client.body.getBodyCompositionTimeline({ limit: 30 }),
+    retry: false,
+  });
+  const reading = latestScaleReading(timeline.data?.compositionMarkers ?? [], i18n.locale);
+  if (!reading) return null;
+  return (
+    <Section icon={Scale} tone="weight" title={<Trans>Smart scale estimates</Trans>}>
+      <div className="sheet grid gap-3 p-5">
+        <p className="text-sm text-ink-2">
+          {friendlyDate(i18n, reading.date)} · {formatKg(reading.weightKg, settings, i18n.locale)}
+        </p>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>
+                <Trans>Measurement</Trans>
+              </TableHead>
+              {reading.hasScale && (
+                <TableHead className="text-right">
+                  <Trans>Scale</Trans>
+                </TableHead>
+              )}
+              {reading.hasOpenValens && <TableHead className="text-right">OpenValens</TableHead>}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {reading.rows.map((row) => (
+              <TableRow key={row.label.id}>
+                <TableCell>{i18n._(row.label)}</TableCell>
+                {reading.hasScale && <TableCell className="num text-right">{row.scale}</TableCell>}
+                {reading.hasOpenValens && (
+                  <TableCell className="num text-right">{row.openValens}</TableCell>
+                )}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {!reading.hasOpenValens && (
+          <p className="text-sm text-ink-3">
+            <Trans>OpenValens estimate unavailable for this measurement.</Trans>
+          </p>
+        )}
+      </div>
+    </Section>
   );
 }
 

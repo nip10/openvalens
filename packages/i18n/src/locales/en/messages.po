@@ -3152,6 +3152,10 @@ msgstr "Apps that can read your records to answer your questions."
 msgid "Apps you approved by signing in from the app itself, such as claude.ai or ChatGPT. Each one reads only your own records in this workspace."
 msgstr "Apps you approved by signing in from the app itself, such as claude.ai or ChatGPT. Each one reads only your own records in this workspace."
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "Arboleaf CS10K check"
+msgstr "Arboleaf CS10K check"
+
 #: packages/api/src/presenters/custom-foods.ts
 #: packages/api/src/presenters/nutrition-templates.ts
 msgid "Archive"
@@ -3754,6 +3758,7 @@ msgid "Body composition"
 msgstr "Body composition"
 
 #: apps/web/src/routes/_auth/body.tsx
+#: packages/api/src/presenters/body.ts
 #: packages/api/src/presenters/timeline.ts
 msgid "Body fat"
 msgstr "Body fat"
@@ -3789,6 +3794,10 @@ msgstr "Body summary"
 #: packages/api/src/presenters/connect-catalog.ts
 msgid "Body temperature"
 msgstr "Body temperature"
+
+#: packages/api/src/presenters/body.ts
+msgid "Body water"
+msgstr "Body water"
 
 #: apps/native/components/workout-history.tsx
 #: apps/web/src/components/workout-history.tsx
@@ -4270,6 +4279,10 @@ msgstr "Check each result, then save. Nothing is saved yet."
 #: apps/web/src/routes/_auth/goals.index.tsx
 msgid "Check in"
 msgstr "Check in"
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "Check my CS10K"
+msgstr "Check my CS10K"
 
 #: apps/native/components/server-choice.tsx
 msgid "Check the address and your network, then try again."
@@ -6271,6 +6284,10 @@ msgstr "Could not save this goal. Check the details and try again."
 #: apps/web/src/components/progress-photos.tsx
 msgid "Could not save this photo. Use a JPEG or PNG up to 10 MB."
 msgstr "Could not save this photo. Use a JPEG or PNG up to 10 MB."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "Could not save this weigh-in on your phone. Check available storage and weigh again."
+msgstr "Could not save this weigh-in on your phone. Check available storage and weigh again."
 
 #: apps/native/components/active-workout.tsx
 msgid "Could not save workout"
@@ -10287,6 +10304,10 @@ msgstr "If that wasn’t you, you can ignore this email."
 msgid "If the button does not work, paste this link into your browser: {url}"
 msgstr "If the button does not work, paste this link into your browser: {url}"
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "If the label says Arboleaf CS10K, try this experimental check. It reads device information on this phone, then disconnects. No weigh-ins or profiles are sent."
+msgstr "If the label says Arboleaf CS10K, try this experimental check. It reads device information on this phone, then disconnects. No weigh-ins or profiles are sent."
+
 #: apps/web/src/components/sign-up-form.tsx
 msgid "If this email already has an account, we sent a sign-in link instead."
 msgstr "If this email already has an account, we sent a sign-in link instead."
@@ -12401,9 +12422,11 @@ msgstr "Meals and recorded workouts"
 msgid "Measured composition"
 msgstr "Measured composition"
 
+#: apps/native/app/(drawer)/(tabs)/body.tsx
 #: apps/native/app/(drawer)/body-map.tsx
 #: apps/native/app/(drawer)/private-measurements.tsx
 #: apps/web/src/routes/_auth/body-map.tsx
+#: apps/web/src/routes/_auth/body.tsx
 #: apps/web/src/routes/_auth/private-measurements.tsx
 #: packages/api/src/presenters/log-kinds.ts
 msgid "Measurement"
@@ -13312,6 +13335,10 @@ msgstr "No daily progress yet."
 #: apps/web/src/routes/_auth/goals.index.tsx
 msgid "No data yet"
 msgstr "No data yet"
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "No device information arrived. Close the scale’s app, wake the scale and try again."
+msgstr "No device information arrived. Close the scale’s app, wake the scale and try again."
 
 #: apps/native/app/(drawer)/body-map.tsx
 #: apps/web/src/routes/_auth/body-map.tsx
@@ -14887,6 +14914,11 @@ msgstr "OpenValens can't import from {name} yet. You can log meals in the meal d
 msgid "OpenValens Cloud"
 msgstr "OpenValens Cloud"
 
+#: apps/native/app/(drawer)/(tabs)/body.tsx
+#: apps/web/src/routes/_auth/body.tsx
+msgid "OpenValens estimate unavailable for this measurement."
+msgstr "OpenValens estimate unavailable for this measurement."
+
 #: apps/web/src/components/header.tsx
 msgid "OpenValens home"
 msgstr "OpenValens home"
@@ -16075,6 +16107,10 @@ msgstr "Push notifications are not available in this build of the app."
 #: packages/api/src/presenters/insights.ts
 msgid "Push notifications are not set up on this server."
 msgstr "Push notifications are not set up on this server."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "QN scale"
+msgstr "QN scale"
 
 #: apps/web/src/components/phone-app-card.tsx
 msgid "QR code that opens the phone app on this server"
@@ -17940,6 +17976,11 @@ msgstr "Say or type at least one food."
 msgid "Say or type what you had. You get a draft list of items to match to foods; nothing is logged until you confirm each one."
 msgstr "Say or type what you had. You get a draft list of items to match to foods; nothing is logged until you confirm each one."
 
+#: apps/native/app/(drawer)/(tabs)/body.tsx
+#: apps/web/src/routes/_auth/body.tsx
+msgid "Scale"
+msgstr "Scale"
+
 #: apps/native/app/(drawer)/body-map.tsx
 #: apps/web/src/routes/_auth/body-map.tsx
 msgid "Scan"
@@ -18514,6 +18555,10 @@ msgstr "Setup steps"
 msgid "Setup token"
 msgstr "Setup token"
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "Several brands use this Bluetooth name."
+msgstr "Several brands use this Bluetooth name."
+
 #: apps/native/components/trackers/tracker-editor.tsx
 #: apps/web/src/components/trackers/tracker-editor.tsx
 msgid "Several entries in a day"
@@ -19083,6 +19128,11 @@ msgstr "Slightly unpleasant"
 #: apps/web/src/routes/_auth/trackers.index.tsx
 msgid "Small things you track yourself: mood, sauna, dead hangs and more."
 msgstr "Small things you track yourself: mood, sauna, dead hangs and more."
+
+#: apps/native/app/(drawer)/(tabs)/body.tsx
+#: apps/web/src/routes/_auth/body.tsx
+msgid "Smart scale estimates"
+msgstr "Smart scale estimates"
 
 #: packages/api/src/presenters/nutrition-diary.ts
 msgid "Snack"
@@ -20237,6 +20287,10 @@ msgstr "The average window must be at least one day."
 msgid "The backup status could not be read."
 msgstr "The backup status could not be read."
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "The Bluetooth check failed. Keep the scale awake and try again."
+msgstr "The Bluetooth check failed. Keep the scale awake and try again."
+
 #: packages/api/src/presenters/drinks.ts
 msgid "The caffeine reference is for adults only, so it is not shown."
 msgstr "The caffeine reference is for adults only, so it is not shown."
@@ -20461,6 +20515,10 @@ msgstr "The minimum must not be more than the maximum."
 msgid "The mobile app already sends steps, heart rate, sleep, weight and workouts from Apple Health or Health Connect. Connect a vendor account here only for what the phone cannot carry, such as overnight HRV and the vendor's own scores."
 msgstr "The mobile app already sends steps, heart rate, sleep, weight and workouts from Apple Health or Health Connect. Connect a vendor account here only for what the phone cannot carry, such as overnight HRV and the vendor's own scores."
 
+#: apps/native/components/direct-device-settings.tsx
+msgid "The model and Bluetooth format disagree. Check the label underneath the scale."
+msgstr "The model and Bluetooth format disagree. Check the label underneath the scale."
+
 #: apps/web/src/components/oauth-consent-view.tsx
 msgid "The name is the app's own description and has not been checked."
 msgstr "The name is the app's own description and has not been checked."
@@ -20508,6 +20566,10 @@ msgstr "The pasted recipe input is invalid."
 #: apps/web/src/components/phone-app-card.tsx
 msgid "The phone app brings in weight, steps, heart rate, sleep and workouts from Apple Health or Health Connect, and connects watches and rings. Install it, then scan this code with your phone's camera to open it on this server."
 msgstr "The phone app brings in weight, steps, heart rate, sleep and workouts from Apple Health or Health Connect, and connects watches and rings. Install it, then scan this code with your phone's camera to open it on this server."
+
+#: packages/api/src/presenters/connect-catalog.ts
+msgid "The phone app can check the Bluetooth format. Wake your scale and choose “Check my CS10K” under QN scale. Weight sync is disabled."
+msgstr "The phone app can check the Bluetooth format. Wake your scale and choose “Check my CS10K” under QN scale. Weight sync is disabled."
 
 #: packages/api/src/presenters/onboarding.ts
 msgid "The phone app or a wearable account."
@@ -20576,6 +20638,14 @@ msgstr "The reference pulse was counted after about 4 minutes of sitting quietly
 #: apps/web/src/routes/_auth/-goal-editor.tsx
 msgid "The rolling window must be at least one day."
 msgstr "The rolling window must be at least one day."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "The scale reported a known QN format. Its model could not be confirmed."
+msgstr "The scale reported a known QN format. Its model could not be confirmed."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "The scale sent incomplete or damaged device information. Try again."
+msgstr "The scale sent incomplete or damaged device information. Try again."
 
 #: apps/native/app/(drawer)/(tabs)/nutrition.tsx
 msgid "The server did not accept this change ({errorCode}). It stays on this device until you retry or discard it."
@@ -21141,6 +21211,14 @@ msgstr "This removes only the intake record."
 #: packages/api/src/presenters/nutrition-templates.ts
 msgid "This saved item changed elsewhere. Review the server version before saving again."
 msgstr "This saved item changed elsewhere. Review the server version before saving again."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "This scale matches a known CS10K Bluetooth format. Weight sync is still experimental and disabled."
+msgstr "This scale matches a known CS10K Bluetooth format. Weight sync is still experimental and disabled."
+
+#: apps/native/components/direct-device-settings.tsx
+msgid "This scale uses a different Bluetooth format."
+msgstr "This scale uses a different Bluetooth format."
 
 #: apps/native/app/(drawer)/body-map.tsx
 #: apps/web/src/routes/_auth/body-map.tsx

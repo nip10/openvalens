@@ -16,6 +16,7 @@ import {
 import { sql, desc } from "drizzle-orm";
 
 import { orgId, user, member } from "./auth";
+import { metricSample } from "./health-record";
 
 // ─── DEXA / Body Composition ──────────────────────────────────
 
@@ -240,6 +241,7 @@ export const bodyCompEvent = pgTable(
   "body_comp_event",
   {
     id: serial("id").primaryKey(),
+    weightMetricSampleId: integer("weight_metric_sample_id"),
     organizationId: orgId(),
     userId: text("user_id")
       .notNull()
@@ -260,6 +262,14 @@ export const bodyCompEvent = pgTable(
   },
   (table) => ({
     bodyCompEventOrgIdx: index("body_comp_event_organization_id_idx").on(table.organizationId),
+    bodyCompEventWeightFk: foreignKey({
+      columns: [table.organizationId, table.weightMetricSampleId],
+      foreignColumns: [metricSample.organizationId, metricSample.id],
+      name: "body_comp_event_weight_sample_fk",
+    }).onDelete("cascade"),
+    bodyCompEventWeightUnique: uniqueIndex("body_comp_event_weight_sample_key")
+      .on(table.organizationId, table.weightMetricSampleId)
+      .where(sql`${table.weightMetricSampleId} is not null`),
     bodyCompEventOrgDateIdx: index("body_comp_event_organization_id_date_idx").on(
       table.organizationId,
       desc(table.date),

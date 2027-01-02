@@ -78,6 +78,20 @@ describe("search", () => {
 });
 
 describe("answers", () => {
+  test("Arboleaf CS10K searches lead only to the experimental Bluetooth check", () => {
+    for (const query of ["arboleaf", "CS10K", "Arboleaf CS-10K"]) {
+      const source = find(query, "check:arboleaf_cs10k");
+      expect(source).toMatchObject({ name: "Arboleaf CS10K", experimental: true });
+      for (const surface of ["ios", "android", "web"] as const) {
+        expect(connectAnswer(source, on(surface))).toMatchObject({
+          action: surface === "web" ? "phone_app" : "scan",
+          metrics: [],
+          connected: false,
+        });
+      }
+    }
+  });
+
   test("the phone's own health store asks for access until it is connected", () => {
     const apple = find("apple health", "apple_health");
     expect(connectAnswer(apple, on("ios")).action).toBe("health_access");

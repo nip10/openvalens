@@ -6,9 +6,34 @@ import {
   evenAxisTicks,
   formatKg,
   formatKgDelta,
+  latestScaleReading,
   summarizeDailyWeights,
   weightSourceLabel,
 } from "./body";
+
+test("scale comparison keeps a single reading, including unavailable estimates", () => {
+  const marker = {
+    date: "2026-03-10",
+    weightKg: 73,
+    estimates: { scale: { bodyFatPercent: 21.4, bodyWaterPercent: 55 }, openValens: null },
+  };
+  const both = {
+    ...marker,
+    date: "2026-03-09",
+    estimates: { ...marker.estimates, openValens: { bodyFatPercent: 22, bodyWaterPercent: 54.3 } },
+  };
+  expect(latestScaleReading([{ date: "2026-03-11", weightKg: 73 }], "en")).toBeNull();
+  const latest = latestScaleReading([marker, both], "pt-PT")!;
+  expect(latest.rows.map((r) => [r.scale, r.openValens])).toEqual([
+    ["21,4%", "—"],
+    ["55,0%", "—"],
+  ]);
+  expect(latest.hasOpenValens).toBe(false);
+  expect(latestScaleReading([both], "en")!.rows.map((r) => [r.scale, r.openValens])).toEqual([
+    ["21.4%", "22.0%"],
+    ["55.0%", "54.3%"],
+  ]);
+});
 
 describe("evenAxisTicks", () => {
   test("a round step with even gaps", () => {
