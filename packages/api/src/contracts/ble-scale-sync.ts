@@ -38,6 +38,15 @@ export const importBleScaleSyncInput = z.strictObject({
     .refine((rows) => new Set(rows.map((r) => r.measuredAt)).size === rows.length),
 });
 
+export const recordPhoneScaleInput = importBleScaleSyncInput.omit({ readings: true }).extend({
+  reading: scaleImportReading.pick({ weightKg: true, measuredAt: true }),
+});
+export const scaleBridgeOwnerInput = importBleScaleSyncInput.pick({ expectedContext: true });
+export const scaleBridgeConnectInput = importBleScaleSyncInput
+  .omit({ readings: true })
+  .extend({ includeComposition: z.boolean() });
+export const SCALE_BRIDGE_PATH = "/api/integrations/ble-scale-sync";
+
 export const importBleScaleSyncOutput = z.strictObject({
   imported: z.number().int().nonnegative(),
   duplicates: z.number().int().nonnegative(),

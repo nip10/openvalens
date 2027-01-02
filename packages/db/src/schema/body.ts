@@ -20,6 +20,30 @@ import { metricSample } from "./health-record";
 
 // ─── DEXA / Body Composition ──────────────────────────────────
 
+// A single write-only exporter credential per membership, rotated on replacement.
+export const scaleBridgeGrant = pgTable(
+  "scale_bridge_grant",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: text("organization_id").notNull(),
+    userId: text("user_id").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    timeZone: text("time_zone").notNull(),
+    includeComposition: boolean("include_composition").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId, t.userId],
+      foreignColumns: [member.organizationId, member.userId],
+      name: "scale_bridge_member_fk",
+    }).onDelete("cascade"),
+    uniqueIndex("scale_bridge_member_key").on(t.organizationId, t.userId),
+    uniqueIndex("scale_bridge_token_key").on(t.tokenHash),
+  ],
+);
+
 export const dexaScan = pgTable(
   "dexa_scan",
   {

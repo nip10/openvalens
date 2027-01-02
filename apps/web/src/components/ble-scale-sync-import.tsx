@@ -13,6 +13,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { FileUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { ScaleBridgeButton } from "./scale-bridge";
 import { FormDialog } from "@/components/form-dialog";
 import { authClient } from "@/lib/auth-client";
 import { client } from "@/utils/orpc";
@@ -38,6 +39,7 @@ function ScopedImport({ subject }: { subject: Subject }) {
   const [busy, setBusy] = useState(false);
   return (
     <>
+      <ScaleBridgeButton subject={subject} />
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         <FileUp aria-hidden="true" />
         <Trans>Import scale readings</Trans>

@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
+import { SCALE_CATALOG } from "./scale-catalog";
 import { DIRECT_DEVICE_MODELS } from "@openvalens/health-record/direct-device-models";
 
 import {
@@ -78,7 +79,27 @@ describe("search", () => {
 });
 
 describe("answers", () => {
-  test("Arboleaf CS10K searches lead only to the experimental Bluetooth check", () => {
+  test("all bridge families are searchable and the phone respects platform restrictions", () => {
+    for (const [id, [name, mode]] of Object.entries(SCALE_CATALOG)) {
+      const source = find(name, "scale:" + id);
+      expect(connectAnswer(source, on("web")).action).toBeNull();
+      expect(connectAnswer(source, on("android")).action).toBe("scan");
+      expect(connectAnswer(source, on("ios")).action).toBe(
+        mode === "paired_android" ? null : "scan",
+      );
+    }
+    for (const [term, id] of [
+      ["MIBFS", "miBody"],
+      ["S400", "s400"],
+      ["Fitindex", "qn"],
+      ["MorphoScan", "msc04"],
+      ["ES-WBE28", "renpho"],
+    ] as const) {
+      expect(find(term, "scale:" + id).kind).toBe("device");
+    }
+  });
+
+  test("Arboleaf CS10K searches show the experimental Bluetooth check and bridge instructions", () => {
     for (const query of ["arboleaf", "CS10K", "Arboleaf CS-10K"]) {
       const source = find(query, "check:arboleaf_cs10k");
       expect(source).toMatchObject({ name: "Arboleaf CS10K", experimental: true });

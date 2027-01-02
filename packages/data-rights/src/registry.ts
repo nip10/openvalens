@@ -73,6 +73,7 @@ export const DATA_RIGHTS_REGISTRY: Readonly<Record<string, TableEntry>> = Object
   user_ai_consent: { kind: "user" },
   dexa_scan: organization,
   dexa_regional: organization,
+  scale_bridge_grant: { kind: "user", redact: ["token_hash"] },
   weight_event: organization,
   daily_weight: organization,
   daily_weight_override: organization,

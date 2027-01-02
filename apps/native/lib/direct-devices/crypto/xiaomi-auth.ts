@@ -42,8 +42,13 @@ export type XiaomiAuthCrypto = {
   hmacSha256(key: Uint8Array, data: Uint8Array): Uint8Array;
   /** AES-128-CCM, 32-bit authentication tag, no AAD. Returns ciphertext || tag. */
   aesCcmEncrypt(key: Uint8Array, nonce: Uint8Array, plaintext: Uint8Array): Uint8Array;
-  /** AES-128-CCM, 32-bit authentication tag, no AAD. Accepts ciphertext || tag. */
-  aesCcmDecrypt(key: Uint8Array, nonce: Uint8Array, ciphertext: Uint8Array): Uint8Array;
+  /** AES-128-CCM, 32-bit authentication tag, optional AAD. Accepts ciphertext || tag. */
+  aesCcmDecrypt(
+    key: Uint8Array,
+    nonce: Uint8Array,
+    ciphertext: Uint8Array,
+    aad?: Uint8Array,
+  ): Uint8Array;
   /** AES-128-CTR. */
   aesCtrCrypt(key: Uint8Array, iv: Uint8Array, data: Uint8Array): Uint8Array;
 };
@@ -363,13 +368,13 @@ export async function loadXiaomiCrypto(): Promise<XiaomiAuthCrypto> {
       const body = concatBytes(cipher.update(plaintext), cipher.final());
       return concatBytes(body, cipher.getAuthTag());
     },
-    aesCcmDecrypt(key, nonce, ciphertext) {
+    aesCcmDecrypt(key, nonce, ciphertext, aad = new Uint8Array()) {
       if (ciphertext.length < 4) throw new Error("AUTH_CCM_TRUNCATED");
       const tag = ciphertext.slice(-4);
       const body = ciphertext.slice(0, -4);
       const decipher = native.createDecipheriv("aes-128-ccm", key, nonce, { authTagLength: 4 });
-      decipher.setAAD(new Uint8Array(0), { plaintextLength: body.length });
       decipher.setAuthTag(tag);
+      decipher.setAAD(aad, { plaintextLength: body.length });
       return concatBytes(decipher.update(body), decipher.final());
     },
     aesCtrCrypt(key, iv, data) {

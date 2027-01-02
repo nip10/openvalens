@@ -191,6 +191,7 @@ export const ACCOUNT_KEEP_TABLES: ReadonlySet<string> = new Set([
   "ai_app_entry",
   "ai_app_grant",
   "ai_app_key",
+  "scale_bridge_grant",
   "ai_app_write",
   "ai_usage_month",
   "analytics_consent",

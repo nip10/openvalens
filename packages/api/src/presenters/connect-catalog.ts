@@ -22,6 +22,7 @@ import {
   type DirectDeviceFamily,
 } from "@openvalens/health-record/direct-device-models";
 
+import { SCALE_CATALOG, type ScaleProtocol } from "./scale-catalog";
 import type { WearableConnectionStatus, WearableProviderId } from "./wearables";
 
 /** Which phone health stores an app can share with. */
@@ -229,6 +230,23 @@ function connectIndex(): readonly Indexed[] {
       },
       "smart scale cs 10k",
     ),
+    ...Object.entries(SCALE_CATALOG).map(([id, [name, mode]]) => {
+      const support = { level: "sync" as const };
+      return indexed(
+        {
+          kind: "device",
+          id: "scale:" + id,
+          name,
+          platforms: {
+            ios: mode === "paired_android" ? { level: "unavailable" } : support,
+            android: support,
+          },
+          metrics: ["weight"],
+          experimental: true,
+        },
+        "smart scale weight ble scale sync " + id,
+      );
+    }),
     ...DIRECT_DEVICE_MODELS.map((model) =>
       indexed(
         {
@@ -430,11 +448,29 @@ function deviceAnswer(
   source: Extract<ConnectSource, { kind: "device" }>,
   { surface }: ConnectContext,
 ): ConnectAnswer {
+  const bridge = msg`In Body on the web, choose “Sync a scale” to use BLE Scale Sync on a computer or Raspberry Pi.`;
+  if (source.id.startsWith("scale:")) {
+    const direct = surface !== "web" && source.platforms[surface].level === "sync";
+    const passive = SCALE_CATALOG[source.id.slice(6) as ScaleProtocol]?.[1] === "passive";
+    return {
+      ...BASE,
+      metrics: [METRIC_LABELS.weight],
+      text:
+        source.id === "scale:huawei"
+          ? msg`An Android phone can read a previously paired scale with your existing binding token. For iPhone or a new connection, use BLE Scale Sync.`
+          : passive
+            ? msg`“Read a scale” can listen for weights if this scale sends them on its own. Use BLE Scale Sync if the scale needs its startup sequence.`
+            : msg`For an experimental weight reading on your phone, open Devices and choose “Read a scale”. Review your weight before saving.`,
+      note: bridge,
+      action: direct ? "scan" : null,
+    };
+  }
   if (source.id === CS10K_CHECK)
     return {
       ...BASE,
       metrics: [],
-      text: msg`The phone app can check the Bluetooth format. Wake your scale and choose “Check my CS10K” under QN scale. Weight sync is disabled.`,
+      note: bridge,
+      text: msg`The phone app can check the Bluetooth format. Wake your scale and choose “Check my CS10K” under QN scale. For weight and estimates, use BLE Scale Sync.`,
       action: surface === "web" ? "phone_app" : "scan",
     };
   const { ios, android } = source.platforms;

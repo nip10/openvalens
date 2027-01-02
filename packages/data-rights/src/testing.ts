@@ -133,6 +133,7 @@ export async function seedEveryModule(db: Database, who: string): Promise<void> 
        insert into oauth_access_token (id, token, client_id, user_id, reference_id, refresh_id, resources, scopes, expires_at, created_at) select 'oat-${who}', 'seed-access-hash-${who}', 'oauth-client-${who}', '${user}', g.id::text, r.id, '{https://server.example.test/api/mcp}', '{records:read,offline_access}', now() + interval '1 hour', now() from grant_row g, refresh_row r`,
     `insert into wellness_profile (user_id, revision) values ('${user}', 1)`,
     // Weight and Health Connect
+    `insert into scale_bridge_grant (organization_id, user_id, token_hash, time_zone, include_composition) values ('${org}', '${user}', 'seed-scale-hash-${who}', 'Europe/Lisbon', false)`,
     `insert into weight_event (organization_id, user_id, date, measured_at, source, weight_kg, created_at) values ('${org}', '${user}', '2026-10-01', '2026-10-01T07:00', 'manual', 72, '2026-10-01')`,
     `insert into daily_weight (organization_id, user_id, date, source, weight_kg, resolved_from_event_id, created_at, updated_at) select '${org}', '${user}', '2026-10-01', 'manual', 72, id, '2026-10-01', '2026-10-01' from weight_event where organization_id = '${org}'`,
     `insert into health_connect_sync (organization_id, payload_version, started_at, started_at_ts, window_start, window_end, created_at) values ('${org}', '1', '2026-10-01', now(), '2026-09-30', '2026-10-01', '2026-10-01')`,

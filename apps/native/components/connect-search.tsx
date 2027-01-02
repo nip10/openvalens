@@ -29,7 +29,7 @@ export type ConnectSearchProps = {
   /** Ask this phone's health store for access, or open where that is done. */
   onHealthAccess: () => void;
   /** Go to the Bluetooth panel to look for a device nearby. */
-  onScan: () => void;
+  onScan: (scale?: boolean) => void;
 };
 
 /**
@@ -156,7 +156,7 @@ function ConnectResult({
               className="min-h-11"
               onPress={() => {
                 Keyboard.dismiss();
-                onScan();
+                onScan(source.id.startsWith("scale:"));
               }}
             >
               <Button.Label>{t`Find it nearby`}</Button.Label>

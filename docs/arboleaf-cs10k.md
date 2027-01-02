@@ -1,11 +1,17 @@
 # Arboleaf CS10K Bluetooth check
 
 OpenValens can check which QN format an Arboleaf CS10K advertises. We have
-only tested this with synthetic sessions. **CS10K weigh-ins are disabled.**
+only tested this with synthetic sessions. **The check never saves a weigh-in.**
 The check leaves saved device bindings, settings, profiles and history alone.
 
-Already running BLE Scale Sync? The [file import](ble-scale-sync.md) can
-bring existing weigh-ins into Body independently of the phone check.
+For CS10K weigh-ins, use [automatic bridge sync or file import](ble-scale-sync.md).
+The separate **Read a scale** action can receive live QN weight frames.
+Try it without a profile first. On extended firmware, **Use an existing QN
+profile** lets the phone send your profile and previous weight to a specific
+slot. Only do this if you know your own slot and numeric user key. It can
+update a profile on a shared scale. See the [QN setup guide](https://github.com/KristianP26/ble-scale-sync/blob/ad8cb8aed3b9d2250e37351f326bed61fa0103a7/docs/guide/scales/qn.md).
+Revisions requiring additional startup commands may time out. Composition,
+history and unattended uploads are unavailable in this foreground reader.
 
 ## Try it on a phone
 
@@ -63,12 +69,12 @@ uses its own BLE PLX transport, parser and synthetic fixtures.
   and additive checksum. Bit `20` in hex at offset 18 selects the dynamic
   layout when set and the fixed layout when clear. Ignore result packets.
 
-| Variant | iOS | Android | Live or historical upload |
+| Variant | iOS | Android | Upload from the read-only check |
 | --- | --- | --- | --- |
 | 134, fixed | Untested | Untested | Disabled |
 | 152, dynamic | Untested | Untested | Disabled |
 
-Before enabling a decoder, verify the specific hardware revision, pairing
+Before relying on the experimental reader, verify the specific hardware revision, pairing
 requirements, profile slot, units, ownership, stability and repeated results
 against the display. Exercise reconnects and stored records independently.
 A successful information check alone cannot establish those facts. Never
