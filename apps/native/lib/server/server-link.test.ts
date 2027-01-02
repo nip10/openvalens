@@ -13,6 +13,21 @@ import {
 const strict = { allowLocalHttp: false };
 
 describe("serverLinkAddress", () => {
+  test("Cloud links only carry a public destination and never accept a server override", () => {
+    const url = "https://app.openvalens.com";
+    for (const locale of ["en", "pt-PT"]) {
+      const link = phoneAppLink(url + "/private?token=redacted", locale);
+      expect(link).toBe("https://openvalens.com/" + (locale === "pt-PT" ? "pt/" : "") + "phone");
+      expect(serverLinkAddress(link)).toBe(url);
+      expect(serverLinkAddress(link + "?url=https://another.example")).toBeNull();
+    }
+    expect(serverLinkAddress("openvalens://phone")).toBe(url);
+    expect(serverLinkAddress("https://other.example/phone")).toBeNull();
+    expect(
+      serverLinkAddress(phoneAppLink("https://user:pass@host.test/private?token=secret")),
+    ).toBe("https://host.test");
+  });
+
   test("reads the address the web's QR code carries", () => {
     expect(serverLinkAddress(phoneAppLink("https://health.example.org/"))).toBe(
       "https://health.example.org",

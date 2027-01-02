@@ -55,6 +55,6 @@ const country = /\(([^)]+)\)$/.exec(entry.data.title)?.[1] ?? entry.data.title;
     { href: "/templates/doctor-visit-summary", label: "Doctor visit summary template" },
     { href: "/templates/blood-test-tracker", label: "Blood test tracker template" },
   ]}
-  cta={helpCta("preventive-care", region, signupUrl(`preventive-care-${region}`))}
+  cta={helpCta("preventive-care", region, signupUrl(`preventive-care-${region}`, "en"))}
   alternates={PT_TRANSLATIONS[region ?? ""]}
 />

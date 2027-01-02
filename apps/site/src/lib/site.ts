@@ -23,6 +23,9 @@ export const SIGN_IN_URL = `${APP_URL}/login`;
 export type CtaSection =
   | "header"
   | "hero"
+  | "devices"
+  | "compare"
+  | "ai-apps"
   | "pricing"
   | "faq"
   // The free tools: the lab unit converters (#618) and the health calculators (#630).
@@ -36,9 +39,9 @@ export type CtaSection =
   // The `/features` hub and pages (#621).
   | "features";
 
-/** The Cloud sign-up link for a call to action in `section`. */
-export function signupUrl(section: CtaSection): string {
-  return `${CLOUD_SIGNUP_URL}?src=site-${section}`;
+/** Preserve the site's chosen language separately from the static placement tag. */
+export function signupUrl(section: CtaSection, locale: Locale): string {
+  return `${CLOUD_SIGNUP_URL}?src=site-${section}&lang=${LOCALES[locale].hreflang}`;
 }
 
 /** The sign-in link for a call to action in `section` (the header's Sign in, #616). */
@@ -73,9 +76,18 @@ export const OG_IMAGE_ALT =
  * OpenValens Cloud prices, in euros with VAT included, as the home page states
  * them: `label` in English, `labelPt` on the pt-PT pages (decimal comma).
  */
+function cloudPrice(amount: string, period: "month" | "year") {
+  return {
+    amount,
+    label: `€${amount} / ${period}`,
+    labelPt: `€${amount.replace(".", ",")}/${period === "month" ? "mês" : "ano"}`,
+    billingDuration: period === "month" ? "P1M" : "P1Y",
+  };
+}
+
 export const CLOUD_PRICES = {
-  monthly: { amount: "7.99", label: "€7.99 / month", labelPt: "€7,99/mês", billingDuration: "P1M" },
-  yearly: { amount: "69", label: "€69 / year", labelPt: "€69/ano", billingDuration: "P1Y" },
+  monthly: cloudPrice("7.99", "month"),
+  yearly: cloudPrice("69", "year"),
 } as const;
 export const PRICE_CURRENCY = "EUR";
 

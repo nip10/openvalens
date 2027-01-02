@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
@@ -79,13 +79,19 @@ export default function SocialSignInButtons({
 }: SocialSignInButtonsProps) {
   const { t } = useLingui();
   const [busy, setBusy] = useState<SocialProvider | null>(null);
+  // Back from a provider can restore a cached page with the spinner still running.
+  useEffect(() => {
+    const restore = () => setBusy(null);
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
   if (!google && !apple) return null;
 
   const start = async (provider: SocialProvider, name: string) => {
     const additionalData = signUp ? signUp() : undefined;
     if (additionalData === null) return;
     setBusy(provider);
-    const failed = t`Could not start sign-in with ${name}. Please try again.`;
+    const failed = t`Sign-in with ${name} did not complete. Try again or use your email.`;
     try {
       const { error } = await authClient.signIn.social({
         provider,

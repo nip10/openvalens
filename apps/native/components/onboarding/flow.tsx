@@ -1,6 +1,7 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  FIRST_RUN_BACK,
   FIRST_RUN_STEP_TITLES,
   firstRunPosition,
   type FirstRunStep,
@@ -12,11 +13,15 @@ import {
 } from "@openvalens/api/presenters/wellness-profile";
 import type { WellnessProfileSnapshot } from "@openvalens/api/wellness-profile-contract";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { Button } from "heroui-native";
-import { type ReactNode, useMemo, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
-import { KeyboardStickyView } from "react-native-keyboard-controller";
+import { type ReactNode, useCallback, useMemo, useState } from "react";
+import { BackHandler, Text, View } from "react-native";
+import {
+  KeyboardAwareScrollView,
+  type KeyboardAwareScrollViewRef,
+  KeyboardStickyView,
+} from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ErrorState, Meter, Page, PageHeader, Sheet } from "@/components/bloom";
@@ -33,7 +38,7 @@ export function openFirstRun(route: OnboardingRoute) {
   router.push({ pathname: "/onboarding/[step]", params: { step: route } });
 }
 
-/** Opens one "Finish setting up" item on its own screen. */
+/** Opens one setup tool on its own screen. */
 export function openSetupItem(item: SetupItem) {
   router.push({ pathname: "/onboarding/setup/[item]", params: { item } });
 }
@@ -43,7 +48,7 @@ export function leaveOnboarding() {
   router.dismissTo("/(drawer)/(tabs)");
 }
 
-/** Back to wherever a card item was opened from (Today). */
+/** Return to the screen that opened this tool. */
 export function closeSetupItem() {
   if (router.canGoBack()) router.back();
   else leaveOnboarding();
@@ -93,6 +98,7 @@ export function useOnboardingProfile() {
   );
 
   const update = useMutation({
+    networkMode: "always",
     mutationFn: (patch: ProfilePatch) => writer.save(patch),
   });
 
@@ -161,9 +167,7 @@ export function OnboardingLoadError({ onRetry }: { onRetry: () => void }) {
 }
 
 /**
- * Where a screen sits and what its buttons do. In the first run `step` is
- * set ("Step N of 3") and Skip moves on; a "Finish setting up" item's screen
- * has no step, saves with "Save" and goes back to Today.
+ * The first run has two steps. Standalone tools have no progress meter.
  */
 export type StepNav = {
   step: FirstRunStep | "server" | null;
@@ -176,7 +180,7 @@ export type StepNav = {
 };
 
 /**
- * One screen: the progress bar and "Step 2 of 3" (first run only), the
+ * One screen: the progress bar and "Step 2 of 2" (first run only), the
  * screen's head and its content scroll; Continue (the one filled button),
  * Skip and Back stay at the bottom, within thumb reach, and above the keyboard.
  */
@@ -192,10 +196,17 @@ export function StepFrame({
   busy = false,
   error,
   onSkip,
+  backLabel,
+  scrollRef,
+  keyboardOffset = 150,
   onBack,
 }: {
   step: StepNav["step"];
   title: ReactNode;
+  backLabel?: string;
+  scrollRef?: React.RefObject<KeyboardAwareScrollViewRef | null>;
+  /** Space above the keyboard for the sticky actions and any inline suggestions. */
+  keyboardOffset?: number;
   description?: ReactNode;
   info?: ReactNode;
   children?: ReactNode;
@@ -210,6 +221,17 @@ export function StepFrame({
 }) {
   const { t, i18n } = useLingui();
   const insets = useSafeAreaInsets();
+  // Back from an inline form is the same as its visible Back button. The
+  // required check stays on screen, even during its profile write.
+  useFocusEffect(
+    useCallback(() => {
+      const listener = BackHandler.addEventListener("hardwareBackPress", () => {
+        if (!busy && onBack) onBack();
+        return !!onBack || !!busy || step === "start";
+      });
+      return () => listener.remove();
+    }, [busy, onBack, step]),
+  );
   const position = step && step !== "server" ? firstRunPosition(step) : null;
   const progress =
     position && step && step !== "server"
@@ -218,8 +240,10 @@ export function StepFrame({
 
   return (
     <Container isScrollable={false}>
-      <ScrollView
-        className="flex-1"
+      <KeyboardAwareScrollView
+        ref={scrollRef}
+        bottomOffset={keyboardOffset}
+        style={{ flex: 1 }}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: insets.top }}
@@ -251,7 +275,7 @@ export function StepFrame({
             </Text>
           ) : null}
         </Page>
-      </ScrollView>
+      </KeyboardAwareScrollView>
       <KeyboardStickyView offset={{ opened: insets.bottom }}>
         <View className="gap-1 border-t border-rule bg-background px-4 pb-2 pt-3">
           {onContinue ? (
@@ -267,12 +291,12 @@ export function StepFrame({
             <View className="flex-row flex-wrap items-center justify-center gap-2">
               {onSkip ? (
                 <Button variant="ghost" onPress={onSkip} isDisabled={busy} testID="onboarding-skip">
-                  <Button.Label>{t`Skip`}</Button.Label>
+                  <Button.Label>{t`Explore Today`}</Button.Label>
                 </Button>
               ) : null}
               {onBack ? (
                 <Button variant="ghost" onPress={onBack} isDisabled={busy} testID="onboarding-back">
-                  <Button.Label>{t`Back`}</Button.Label>
+                  <Button.Label>{backLabel ?? i18n._(FIRST_RUN_BACK)}</Button.Label>
                 </Button>
               ) : null}
             </View>

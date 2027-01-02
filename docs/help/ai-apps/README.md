@@ -34,9 +34,9 @@ From your watch or phone to an AI app, step by step:
 
 ## Before you start
 
-- **Your server address.** It ends in `/api/mcp`, for example
-  `https://openvalens.example.com/api/mcp`. Settings → Connected AI apps shows
-  yours under "How to connect an app".
+- **OpenValens Cloud.** Use `https://app.openvalens.com/api/mcp`. If you run
+  your own server, copy its address from Settings → Connected AI apps under
+  "How to connect an app".
 - **Is it turned on?** On OpenValens Cloud it is. On a self-hosted server the
   operator has to set `MCP_ENABLED=true`; until then the settings page is
   hidden. See [Connected AI apps for operators](../../ai-apps.md).

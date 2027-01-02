@@ -1,12 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { displayLabValue } from "@openvalens/api/presenters/clinical-units";
-import {
-  CUSTOM_LAB_MARKER_LIMITS,
-  customLabMarkerCode,
-  LAB_MARKER_CATALOG,
-  labMarkerCatalogEntry,
-  labMarkerName,
-} from "@openvalens/api/presenters/lab-marker-catalog";
+import { labMarkerName } from "@openvalens/api/presenters/lab-marker-catalog";
 import {
   displayLabRange,
   formatLabDate,
@@ -18,41 +12,17 @@ import {
   labRangePosition,
   type LabRangeDisplay,
 } from "@openvalens/api/presenters/labs";
-import {
-  EMPTY_LAB_RANGE_FIELDS,
-  labRangePayload,
-  parseLabRangeFields,
-} from "@openvalens/api/presenters/lab-range-input";
-import {
-  defaultObservedAt,
-  makeManualEntryHash,
-  parseManualEntryValue,
-} from "@openvalens/api/presenters/manual-entry";
+import { AddReadingForm } from "@/components/add-reading-form";
 import { Button } from "@openvalens/ui/components/button";
-import { Input } from "@openvalens/ui/components/input";
-import { Label } from "@openvalens/ui/components/label";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from "@openvalens/ui/components/select";
 import { Skeleton } from "@openvalens/ui/components/skeleton";
 import { cn } from "@openvalens/ui/lib/utils";
-import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { FlaskConical, TestTube } from "lucide-react";
 
 import { LabMarkerHistoryDialog } from "@/components/lab-marker-history";
 
-import { DecimalHint } from "@/components/decimal-hint";
 import { FormDialog } from "@/components/form-dialog";
-import { LabRangeInputs } from "@/components/lab-range-fields";
 import { EmptyState, ErrorState, Page, PageHeader, Section, StatusPill } from "@/components/page";
 import { useLogDialog } from "@/components/quick-log/log-launcher";
 import { SyncStatusBadge } from "@/components/sync-status-badge";
@@ -61,7 +31,7 @@ import { friendlyDate } from "@/utils/friendly";
 import { client, orpc } from "@/utils/orpc";
 import { useDisplayPreferences } from "@/lib/display-preferences";
 import { useProductSettings } from "@/utils/product-settings";
-import { enqueueMetricSample, useCacheFirst } from "@/utils/sync-engine";
+import { useCacheFirst } from "@/utils/sync-engine";
 import { ModuleHiddenNote } from "@/components/module-hidden-note";
 import { AiAppLabDrafts } from "@/components/ai-app-drafts";
 import {
@@ -84,308 +54,6 @@ type MarkerRow = {
   recentValues: { sampledAt: string; value: number }[];
   referenceRange?: Parameters<typeof displayLabRange>[1];
 };
-
-/** Select values that aren't marker or unit codes. */
-const ADD_MARKER = "__add";
-const CUSTOM_MARKER = "__custom";
-const OTHER_UNIT = "__other";
-
-/**
- * A lab result typed in by hand: the marker, the value in the marker's unit
- * and when it was taken. There is no default marker: a reading saved to the
- * wrong marker reads as a real result.
- *
- * A marker that isn't in the workspace yet (always the case for a first
- * result, #642) is added from the catalog or by name, with the unit printed
- * on the member's report. No unit is preselected when there is a choice:
- * the value is stored in the unit picked, as typed.
- *
- * The reference range printed on the report is optional (#640): low, high or
- * the range as printed, in the marker's unit, stored like an AI app's range
- * (`refRangeSource: "report"`).
- */
-export function AddReadingForm({
-  markers,
-  onSaved,
-}: {
-  markers: ReadonlyArray<Pick<MarkerRow, "code" | "displayName" | "unit">>;
-  onSaved: () => void;
-}) {
-  const { t, i18n } = useLingui();
-  const [markerCode, setMarkerCode] = useState(markers.length === 0 ? ADD_MARKER : "");
-  const adding = markerCode === ADD_MARKER;
-  const marker = adding ? undefined : markers.find((option) => option.code === markerCode);
-  const [value, setValue] = useState("");
-  const [observedAt, setObservedAt] = useState(defaultObservedAt);
-  const [rangeFields, setRangeFields] = useState(EMPTY_LAB_RANGE_FIELDS);
-
-  // The marker being added.
-  const [catalogCode, setCatalogCode] = useState("");
-  const [customName, setCustomName] = useState("");
-  const [unitChoice, setUnitChoice] = useState("");
-  const [unitText, setUnitText] = useState("");
-  const custom = catalogCode === CUSTOM_MARKER;
-  const entry = adding && !custom ? labMarkerCatalogEntry(catalogCode) : undefined;
-  const typedUnit = custom || unitChoice === OTHER_UNIT;
-  const newUnit = (typedUnit ? unitText : unitChoice).trim();
-  const newMarkerReady =
-    adding &&
-    (entry !== undefined || (custom && customLabMarkerCode(customName) !== null)) &&
-    newUnit.length > 0 &&
-    newUnit.length <= CUSTOM_LAB_MARKER_LIMITS.unit;
-  const unit = adding ? newUnit || null : (marker?.unit ?? null);
-
-  const have = new Set(markers.map((option) => option.code.replace(/^blood_marker_/, "")));
-  const catalogGroups = groupLabMarkersByPanel(
-    LAB_MARKER_CATALOG.filter((option) => !have.has(option.code)),
-  );
-
-  const pickCatalog = (code: string) => {
-    setCatalogCode(code);
-    const units = labMarkerCatalogEntry(code)?.units;
-    setUnitChoice(units?.length === 1 ? units[0] : "");
-    setUnitText("");
-  };
-
-  const reset = () => {
-    setValue("");
-    setObservedAt(defaultObservedAt());
-    setRangeFields(EMPTY_LAB_RANGE_FIELDS);
-  };
-
-  const save = useMutation(
-    orpc.healthRecord.ingestMetricSample.mutationOptions({
-      onSuccess: () => {
-        reset();
-        onSaved();
-      },
-      onError: (error, variables) => enqueueMetricSample(variables, error),
-    }),
-  );
-  const addMarker = useMutation(orpc.labs.addMarker.mutationOptions());
-
-  const field = { min: 0, max: 100_000 } as const;
-  const numeric = parseManualEntryValue(field, value, i18n.locale);
-  const pending = save.isPending || addMarker.isPending;
-  const range = parseLabRangeFields(rangeFields, i18n.locale);
-  const ready = numeric !== null && range.ok && (adding ? newMarkerReady : marker !== undefined);
-
-  const submit = async () => {
-    if (numeric === null || !ready || !range.ok) return;
-    let code = marker?.code;
-    if (adding) {
-      const added = await addMarker
-        .mutateAsync(
-          custom
-            ? { kind: "custom", name: customName.trim(), unit: newUnit }
-            : { kind: "catalog", code: catalogCode, unit: newUnit },
-        )
-        .catch(() => null);
-      if (!added) return;
-      code = added.code;
-    }
-    if (!code) return;
-    save.mutate({
-      metricCode: code as never,
-      observedAt,
-      valueNumeric: numeric,
-      dedupeHash: makeManualEntryHash(code as never, observedAt, numeric),
-      ...(range.range ? { payload: labRangePayload(range.range) } : {}),
-    });
-  };
-
-  return (
-    <form
-      className="grid gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void submit();
-      }}
-    >
-      {markers.length > 0 ? (
-        <div className="grid gap-2">
-          <Label className="text-sm font-medium">
-            <Trans>Marker</Trans>
-          </Label>
-          <Select value={markerCode} onValueChange={setMarkerCode}>
-            <SelectTrigger className="w-full" aria-label={t`Marker`}>
-              <SelectValue placeholder={t`Choose a marker`}>
-                {adding ? t`Add a marker` : marker?.displayName}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {markers.map((option) => (
-                <SelectItem key={option.code} value={option.code}>
-                  {option.displayName}
-                  {option.unit ? <span className="text-ink-3"> · {option.unit}</span> : null}
-                </SelectItem>
-              ))}
-              <SelectSeparator />
-              <SelectItem value={ADD_MARKER}>
-                <Trans>Add a marker…</Trans>
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      ) : null}
-
-      {adding ? (
-        <fieldset className="grid gap-4 rounded-xl border border-rule p-4">
-          <legend className="px-1 text-sm font-semibold text-ink">
-            <Trans>New marker</Trans>
-          </legend>
-          <div className="grid gap-2">
-            <Label className="text-sm font-medium">
-              <Trans>Marker</Trans>
-            </Label>
-            <Select value={catalogCode} onValueChange={pickCatalog}>
-              <SelectTrigger className="w-full" aria-label={t`New marker`}>
-                <SelectValue placeholder={t`Choose from the list`}>
-                  {custom ? t`Not listed` : entry ? i18n._(entry.name) : undefined}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {catalogGroups.map(({ panel, markers: options }) => (
-                  <SelectGroup key={panel}>
-                    <SelectLabel>{i18n._(LAB_PANEL_LABELS[panel])}</SelectLabel>
-                    {options.map((option) => (
-                      <SelectItem key={option.code} value={option.code}>
-                        {i18n._(option.name)}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                ))}
-                <SelectSeparator />
-                <SelectItem value={CUSTOM_MARKER}>
-                  <Trans>Not listed: type its name</Trans>
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          {custom ? (
-            <div className="grid gap-2">
-              <Label htmlFor="lab-marker-name" className="text-sm font-medium">
-                <Trans>Name as printed on your report</Trans>
-              </Label>
-              <Input
-                id="lab-marker-name"
-                value={customName}
-                maxLength={CUSTOM_LAB_MARKER_LIMITS.name}
-                onChange={(event) => setCustomName(event.target.value)}
-              />
-            </div>
-          ) : null}
-          {entry && entry.units.length > 1 ? (
-            <div className="grid gap-2">
-              <Label className="text-sm font-medium">
-                <Trans>Unit on your report</Trans>
-              </Label>
-              <Select value={unitChoice} onValueChange={setUnitChoice}>
-                <SelectTrigger className="w-full" aria-label={t`Unit on your report`}>
-                  <SelectValue placeholder={t`Choose a unit`}>
-                    {unitChoice === OTHER_UNIT ? t`Another unit` : unitChoice || undefined}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {entry.units.map((option) => (
-                    <SelectItem key={option} value={option}>
-                      {option}
-                    </SelectItem>
-                  ))}
-                  <SelectSeparator />
-                  <SelectItem value={OTHER_UNIT}>
-                    <Trans>Another unit</Trans>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          ) : null}
-          {custom || unitChoice === OTHER_UNIT ? (
-            <div className="grid gap-2">
-              <Label htmlFor="lab-marker-unit" className="text-sm font-medium">
-                <Trans>Unit as printed on your report</Trans>
-              </Label>
-              <Input
-                id="lab-marker-unit"
-                value={unitText}
-                maxLength={CUSTOM_LAB_MARKER_LIMITS.unit}
-                onChange={(event) => setUnitText(event.target.value)}
-              />
-            </div>
-          ) : null}
-          {catalogCode ? (
-            <p className="text-sm text-ink-3">
-              <Trans>
-                Results for this marker are kept in this unit, exactly as you type them.
-              </Trans>
-            </p>
-          ) : null}
-        </fieldset>
-      ) : null}
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="lab-value" className="text-sm font-medium">
-            <Trans>Value</Trans>
-          </Label>
-          <div className="flex items-center gap-2">
-            <Input
-              id="lab-value"
-              inputMode="decimal"
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-            />
-            {unit ? (
-              <span className="num shrink-0 text-sm text-ink-3">
-                <span className="sr-only">
-                  <Trans>Unit</Trans>:{" "}
-                </span>
-                {unit}
-              </span>
-            ) : null}
-          </div>
-          <DecimalHint value={value} />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="lab-observed-at" className="text-sm font-medium">
-            <Trans>Observed at</Trans>
-          </Label>
-          <Input
-            id="lab-observed-at"
-            type="datetime-local"
-            value={observedAt}
-            onChange={(event) => setObservedAt(event.target.value)}
-          />
-        </div>
-      </div>
-      <LabRangeInputs
-        id="lab-range"
-        value={rangeFields}
-        onChange={setRangeFields}
-        unit={unit}
-        error={range.ok ? null : range.error}
-      />
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={!ready || pending}>
-          {pending ? <Trans>Saving…</Trans> : <Trans>Save</Trans>}
-        </Button>
-        {numeric === null && value.length > 0 ? (
-          <span className="text-sm text-destructive">
-            <Trans>Value must be between 0 and 100,000.</Trans>
-          </span>
-        ) : addMarker.isError ? (
-          <span className="text-sm text-destructive">
-            <Trans>Could not add the marker.</Trans>
-          </span>
-        ) : save.isError ? (
-          <span className="text-sm text-destructive">
-            <Trans>Could not save.</Trans>
-          </span>
-        ) : null}
-      </div>
-    </form>
-  );
-}
 
 /** The form in a dialog, opened from the "+" (`useLogDialog`). */
 function LabResultDialog({
@@ -594,7 +262,12 @@ function drawDay(iso: string | null): string {
 }
 
 function LabsPage() {
-  const markers = useCacheFirst("labs.latest", () => client.labs.latest({ recentLimit: 10 }));
+  const markers = useCacheFirst(
+    "labs.latest",
+    () => client.labs.latest({ recentLimit: 10 }),
+    undefined,
+    orpc.labs.key(),
+  );
   const settingsQuery = useProductSettings();
   const settings = settingsQuery.data;
   const { labUnits } = useDisplayPreferences();

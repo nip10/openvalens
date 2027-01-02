@@ -29,7 +29,16 @@ describe("SignUpForm", () => {
       />,
     );
     expect(html).toInclude("Create your account");
+    expect(html).toInclude("Try OpenValens Cloud free for 30 days.");
+    expect(html).toInclude("No card needed.");
+    expect(html).toInclude("No automatic charge.");
+    expect(html).toInclude("You can still read and export your records.");
+    expect(html).toInclude('href="https://openvalens.com/#pricing"');
+    expect(html).toInclude('rel="noopener noreferrer"');
     expect(html).toInclude('type="email"');
+    expect(html).toInclude('aria-label="Language"');
+    expect(html).toInclude('lang="pt-PT"');
+    expect(html).toInclude('lang="en"');
     expect(html).toInclude('type="checkbox"');
     expect(html).toInclude('href="https://legal.test/terms"');
     expect(html).toInclude('href="https://legal.test/privacy"');
@@ -132,7 +141,8 @@ describe("SignUpForm with Google and Apple (Issue #296)", () => {
         onSubmit={async () => {}}
       />,
     );
-    expect(html).toInclude("That email already has an account");
+    expect(html).not.toInclude("That email already has an account");
+    expect(html).toInclude("Try again or sign in with an email link");
     expect(html).toInclude('href="/login"');
   });
 });

@@ -1,6 +1,6 @@
 # How we describe OpenValens
 
-**Applies to:** every place OpenValens is described · Last updated: 2026-12-11
+**Applies to:** every place OpenValens is described · Last updated: 2027-01-02
 
 One description of OpenValens, used word for word everywhere (#580). AI answer
 engines and directories build their picture of a product from every place that
@@ -48,7 +48,7 @@ MCP server's `serverInfo.description`.
 
 <!-- brand:one-liner -->
 
-Labs, sleep, workouts, food and your watch, in one private health record. OpenValens is open source, hosted in the EU or on your own server.
+Labs, sleep, workouts, food and your watch, in one private health record. Use OpenValens Cloud on your phone and the web. Hosted in the EU.
 
 <!-- /brand:one-liner -->
 
@@ -59,7 +59,7 @@ connectors, ChatGPT apps, Glama, mcp.so) and anywhere a paragraph fits.
 
 <!-- brand:description -->
 
-OpenValens is an open-source (AGPL) private health record for labs, sleep, workouts, food and body measurements. Use OpenValens Cloud, hosted in the EU, or self-host it with Docker. The iPhone, Android and web apps share one record; the phone apps sync 310+ wearables over Bluetooth without the maker's cloud. AI apps connect over MCP, only if you turn it on.
+Connect a supported watch over Bluetooth or add a lab result and see it on your phone and the web. OpenValens Cloud handles backups and updates. You can export your data at any time. OpenValens is open source (AGPL), and you choose whether to connect AI apps.
 
 <!-- /brand:description -->
 
@@ -75,7 +75,7 @@ Análises, sono, treinos, refeições e o seu relógio num registo de saúde pri
 
 <!-- brand:one-liner-pt -->
 
-Análises, sono, treinos, refeições e o seu relógio num registo de saúde privado. O OpenValens é de código aberto, alojado na UE ou no seu próprio servidor.
+Análises, sono, treinos, refeições e o seu relógio num registo de saúde privado. Use o OpenValens Cloud no telemóvel e na web. Alojado na UE.
 
 <!-- /brand:one-liner-pt -->
 

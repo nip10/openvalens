@@ -44,6 +44,12 @@ describe("procedure classification", () => {
     expect(unclassified).toEqual([]);
   });
 
+  test("read-only members can see Today and the saved record but cannot correct it", () => {
+    expect(PROCEDURE_ACCESS["timeline.today"]).toBe("read");
+    expect(PROCEDURE_ACCESS["quickLog.savedRecord"]).toBe("read");
+    expect(PROCEDURE_ACCESS["quickLog.correctRecord"]).toBe("write");
+  });
+
   test("personal goals and supplement intake have explicit read/write classes", () => {
     expect(
       Object.fromEntries([

@@ -36,7 +36,7 @@ if (location.hostname === ANALYTICS_HOST && !objects) {
     disable_surveys: true,
     disable_external_dependency_loading: true,
     advanced_disable_flags: true,
-    before_send: (event) => (event ? withoutQuery(event) : null),
+    before_send: (event) => (event ? withoutQuery(event, location.pathname) : null),
   });
 
   document.addEventListener("click", (click) => {

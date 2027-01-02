@@ -1,3 +1,5 @@
+import { assertSaveScope } from "../saved-record";
+import { expectedScope } from "../contracts/saved-record";
 import { writeAuditLog, type AuditEventType } from "@openvalens/audit-security";
 import { AuthzHttpError, requirePermission } from "@openvalens/auth/authz/guard";
 import {
@@ -136,6 +138,8 @@ const coachContextShape: z.ZodType<SleepCoachContext> = z.object({
 const MANUAL_SESSIONS_MAX_DAYS = 365;
 
 const logManualSessionInput = z.strictObject({
+  firstRun: z.literal(true).optional(),
+  expectedScope: expectedScope.optional(),
   startAt: z.string().datetime({ offset: true }),
   endAt: z.string().datetime({ offset: true }),
   quality: z.number().int().min(SLEEP_QUALITY_MIN).max(SLEEP_QUALITY_MAX).nullish(),
@@ -290,6 +294,7 @@ export const sleepRouter = {
     .input(logManualSessionInput)
     .output(manualSessionWriteOutput)
     .handler(async ({ input, context }) => {
+      assertSaveScope(context.authz, input.expectedScope);
       const checked = checkManualSleepWindow(input.startAt, input.endAt);
       if (!checked.ok) throw raiseApiError("INVALID_INPUT", `Sleep window: ${checked.error}.`);
       const organizationId = context.authz.activeOrganizationId;
@@ -300,6 +305,7 @@ export const sleepRouter = {
         startAt: checked.window.startAt,
         endAt: checked.window.endAt,
         quality: input.quality ?? null,
+        firstRun: input.firstRun,
         dedupeHash: manualSleepDedupeHash(userId, checked.window),
       });
       if (created)

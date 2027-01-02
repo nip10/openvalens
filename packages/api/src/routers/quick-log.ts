@@ -1,3 +1,6 @@
+import { z } from "zod";
+import { savedRecordInput, savedRecord, correctRecordInput } from "../contracts/saved-record";
+import { assertSaveScope, correctRecord, loadSavedRecord } from "../saved-record";
 import { requirePermission } from "@openvalens/auth/authz/guard";
 import { readNutritionTargetSettings } from "@openvalens/nutrition";
 
@@ -7,7 +10,12 @@ import {
   supplementsDueInput,
   supplementsDueOutput,
 } from "../contracts/quick-log";
-import { permissionedProcedure, validateInput } from "../index";
+import {
+  permissionedProcedure,
+  validateInput,
+  tenantScopedProcedure,
+  raiseApiError,
+} from "../index";
 import {
   buildRecentLogEntries,
   countRecentKinds,
@@ -25,6 +33,31 @@ import {
  * plainWater.add, supplementIntake.create, sleep.logManualSession, …).
  */
 export const quickLogRouter = {
+  savedRecord: permissionedProcedure({ resource: "records", action: "read" })
+    .use(validateInput(savedRecordInput))
+    .input(savedRecordInput)
+    .output(savedRecord.nullable())
+    .handler(({ input, context }) =>
+      loadSavedRecord(context.db, assertSaveScope(context.authz, input.expectedScope), input.ref),
+    ),
+  correctRecord: tenantScopedProcedure({
+    resource: "records",
+    action: "write",
+    auditAction: "RECORD_UPDATED",
+    targetType: "manual_record",
+  })
+    .use(validateInput(correctRecordInput))
+    .input(correctRecordInput)
+    .output(z.object({ targetId: z.string() }))
+    .handler(async ({ input, context }) => {
+      const row = await correctRecord(
+        context.db,
+        assertSaveScope(context.authz, input.expectedScope),
+        input,
+      );
+      if (!row) throw raiseApiError("CONFLICT", "This entry changed or is no longer available.");
+      return { targetId: String(row.id) };
+    }),
   /**
    * The member's last distinct typed-in entries (metrics, blood pressure,
    * water, supplement intakes, drink presets), newest first, to repeat with

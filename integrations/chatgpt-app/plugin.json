@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "openvalens",
   "version": "1.0.0",
-  "description": "Labs, sleep, workouts, food and your watch, in one private health record. OpenValens is open source, hosted in the EU or on your own server.",
+  "description": "Labs, sleep, workouts, food and your watch, in one private health record. Use OpenValens Cloud on your phone and the web. Hosted in the EU.",
   "author": {
     "name": "Radix Catch, Lda.",
     "email": "hello@openvalens.com",

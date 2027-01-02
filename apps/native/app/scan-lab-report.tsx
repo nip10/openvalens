@@ -1,3 +1,4 @@
+import { reviewedReceipt, type ReportSetup } from "@openvalens/api/presenters/first-result";
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import type {
@@ -63,12 +64,23 @@ type SaveStatus = Exclude<SaveLabReportOutput["results"][number]["status"], "sav
  * the app has no document picker.
  */
 export default function ScanLabReportRoute() {
-  const { t, i18n } = useLingui();
   const router = useRouter();
+  const close = () => (router.canGoBack() ? router.back() : router.replace("/records/labs"));
+  return <LabReportScanner close={close} logByHand={() => router.replace("/log-lab-result")} />;
+}
+
+export function LabReportScanner({
+  close,
+  logByHand,
+  setup,
+}: {
+  close: () => void;
+  logByHand: () => void;
+  setup?: ReportSetup;
+}) {
+  const { t, i18n } = useLingui();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/records/labs"));
-  const logByHand = () => router.replace("/log-lab-result");
 
   const provider = useQuery(orpc.labs.reportScanProvider.queryOptions({ input: {} }));
   const latest = useCacheFirst(
@@ -111,7 +123,11 @@ export default function ScanLabReportRoute() {
 
   const toSave = labReportRowsToSave(rows, i18n.locale);
   const save = useMutation({
-    mutationFn: () => client.labs.saveReport({ rows: toSave.rows }),
+    mutationFn: () =>
+      client.labs.saveReport({
+        rows: toSave.rows,
+        ...(setup ? { firstRun: true, expectedScope: setup.scope } : {}),
+      }),
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: orpc.labs.key() });
       const done = new Set<string>();
@@ -123,6 +139,12 @@ export default function ScanLabReportRoute() {
         else notSaved[id] = outcome.status;
       });
       if (Object.keys(notSaved).length === 0) {
+        const receipt = reviewedReceipt(
+          result,
+          toSave.rows,
+          rows.find((row) => row.id === toSave.ids[0])?.printedName ?? t`Lab result`,
+        );
+        if (setup && receipt) setup.onSaved(receipt);
         close();
         return;
       }

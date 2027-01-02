@@ -1,7 +1,9 @@
+import { pastFirstWeek } from "@openvalens/api/presenters/first-result";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { formatSteps, summarizeDailyActivity } from "@openvalens/api/presenters/activity";
 import { formatKg, formatKgDelta, summarizeDailyWeights } from "@openvalens/api/presenters/body";
+import { deviceTimeZone } from "@openvalens/api/presenters/nutrition-diary";
 import {
   buildCockpitBlocks,
   COCKPIT_SLEEP_WINDOW_DAYS,
@@ -45,9 +47,8 @@ import { Container } from "@/components/container";
 import { InsightsSection } from "@/components/insights-section";
 import { useModules } from "@/lib/modules/use-modules";
 import { ListRow } from "@/components/list-row";
-import { FinishSetupCard } from "@/components/finish-setup-card";
+import { FirstResult } from "@/components/finish-setup-card";
 import { WhatsNewCard } from "@/components/whats-new-card";
-import { GetStartedCard } from "@/components/get-started-card";
 import { CloudAccessNotice } from "@/components/cloud-access-notice";
 import { authClient } from "@/lib/auth-client";
 import { friendlyDate, pillTone } from "@/utils/friendly";
@@ -86,7 +87,11 @@ function pairs<T>(items: readonly T[]): T[][] {
   return rows;
 }
 
-export default function CockpitScreen() {
+export default function CockpitRoute() {
+  return <CockpitScreen />;
+}
+
+function CockpitScreen() {
   const queryClient = useQueryClient();
   const { t, i18n } = useLingui();
   const readiness = useHealthReadiness();
@@ -97,7 +102,9 @@ export default function CockpitScreen() {
   const foreground = useThemeColor("foreground");
 
   const weight = useQuery(
-    orpc.body.dailyWeights.queryOptions({ input: { limit: WEIGHT_TREND_DAYS } }),
+    orpc.body.displayWeights.queryOptions({
+      input: { limit: WEIGHT_TREND_DAYS, timeZone: deviceTimeZone() },
+    }),
   );
   const sleep = useQuery(
     orpc.sleep.summary.queryOptions({ input: { days: COCKPIT_SLEEP_WINDOW_DAYS } }),
@@ -109,9 +116,7 @@ export default function CockpitScreen() {
 
   const snapshot: CockpitSnapshot = useMemo(
     () => ({
-      weight: weight.data?.[0]
-        ? { date: weight.data[0].date, weightKg: weight.data[0].weightKg }
-        : null,
+      weight: weight.data?.[0] ?? null,
       sleep: sleep.data?.lastNight
         ? {
             date: sleep.data.lastNight.date,
@@ -168,6 +173,7 @@ export default function CockpitScreen() {
 
   const onRefresh = () => {
     void queryClient.invalidateQueries({ queryKey: orpc.health.readiness.key() });
+    void queryClient.invalidateQueries({ queryKey: orpc.timeline.today.key() });
     void weight.refetch();
     void sleep.refetch();
     void activity.refetch();
@@ -177,7 +183,7 @@ export default function CockpitScreen() {
   // Onboarding stage 1: tiles of hidden modules are left out (all show while
   // the profile loads). The queries stay, so turning a module on is instant.
   const tiles = [
-    modules.isEnabled("sleep") ? (
+    modules.isEnabled("sleep") && sleepRow ? (
       <StatTile
         key="sleep"
         icon={Moon}
@@ -201,19 +207,21 @@ export default function CockpitScreen() {
         note={sleepRow ? undefined : t`Shows after a night with your watch or health app`}
       />
     ) : null,
-    modules.isEnabled("activity") ? (
+    modules.isEnabled("activity") && activityRow?.steps != null ? (
       <StatTile
         key="activity"
         icon={Footprints}
         tone="steps"
         label={t`Steps`}
         href="/records/activity"
-        value={blocks[2]?.primary ?? "—"}
+        value={activityRow?.steps == null ? "—" : (blocks[2]?.primary ?? "—")}
         meter={
-          activityRow && usualSteps ? { value: (activityRow.steps ?? 0) / usualSteps } : undefined
+          activityRow?.steps != null && usualSteps
+            ? { value: activityRow.steps / usualSteps }
+            : undefined
         }
         note={
-          activityRow
+          activityRow?.steps != null
             ? usualSteps
               ? t`Your usual: ${formatSteps(Math.round(usualSteps))}`
               : friendlyDate(i18n, activityRow.date)
@@ -221,7 +229,7 @@ export default function CockpitScreen() {
         }
       />
     ) : null,
-    modules.isEnabled("heart") ? (
+    modules.isEnabled("heart") && snapshot.vitals?.heartRateAvgBpm != null ? (
       <StatTile
         key="heart"
         icon={HeartPulse}
@@ -230,13 +238,13 @@ export default function CockpitScreen() {
         href="/records/vitals"
         value={blocks[3]?.primary ?? "—"}
         note={
-          snapshot.vitals
+          snapshot.vitals?.heartRateAvgBpm != null
             ? t`Average, ${friendlyDate(i18n, snapshot.vitals.date)}`
             : t`Shows once your heart rate syncs`
         }
       />
     ) : null,
-    modules.isEnabled("body") ? (
+    modules.isEnabled("body") && snapshot.weight ? (
       <StatTile
         key="body"
         icon={Scale}
@@ -296,17 +304,8 @@ export default function CockpitScreen() {
           }
         />
 
-        <FinishSetupCard />
-
-        <WhatsNewCard />
-
-        <GetStartedCard
-          hasWeight={weight.isSuccess ? weight.data.length > 0 : weight.isError ? false : null}
-          hasDeviceData={
-            sleep.isPending || activity.isPending || vitals.isPending
-              ? null
-              : Boolean(snapshot.sleep || snapshot.activity || snapshot.vitals)
-          }
+        <FirstResult
+          key={JSON.stringify([session?.session.id, session?.session.activeOrganizationId])}
         />
 
         <CloudAccessNotice />
@@ -325,7 +324,12 @@ export default function CockpitScreen() {
           </View>
         ) : null}
 
-        {weightSummary.latest && modules.isEnabled("body") ? (
+        {pastFirstWeek(session?.user.createdAt) ? <WhatsNewCard /> : null}
+
+        {weightSummary.latest &&
+        weightSummary.series.length > 1 &&
+        modules.isEnabled("body") &&
+        snapshot.weight ? (
           <Section
             icon={TrendingUp}
             tone="weight"

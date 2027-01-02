@@ -18,10 +18,7 @@ import { ErrorState, Page } from "@/components/page";
 import { orpc } from "@/utils/orpc";
 import { useWellnessProfile } from "@/utils/wellness-profile";
 
-/**
- * Onboarding (#444) — one "Finish setting up" item on its own screen. Saving
- * or going back returns to Today, where the card ticks the item off.
- */
+/** Individual setup tools can also be opened from Settings. */
 export const Route = createFileRoute("/_auth/setup/$item")({
   beforeLoad: ({ params }) => {
     if (!isSetupItem(params.item)) throw redirect({ to: "/dashboard" });

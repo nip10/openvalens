@@ -13,7 +13,7 @@
 import { CALCULATORS, calculatorPath } from "./calculators";
 import { CLOUD_MCP_URL } from "./mcpReference";
 import { markdownPath } from "./pageMarkdown";
-import { CLOUD_PRICES, GITHUB_URL, SITE_URL } from "./site";
+import { CLOUD_PRICES, CLOUD_SIGNUP_URL, GITHUB_URL, SITE_URL } from "./site";
 
 /** What the files need from a built, indexable page. */
 export type LlmsPage = {
@@ -50,6 +50,11 @@ export const LLMS_SECTIONS: readonly Section[] = [
     title: "Product",
     entries: [
       { page: "/" },
+      {
+        title: "Start a free trial of OpenValens Cloud",
+        url: CLOUD_SIGNUP_URL,
+        description: "Hosted in the EU. 30 days free with no card.",
+      },
       {
         title: "Pricing",
         url: `${SITE_URL}/#pricing`,
@@ -267,7 +272,7 @@ export function buildLlmsTxt(
  * it tells an agent what the links are.
  */
 export const LLMS_ABOUT =
-  "OpenValens keeps labs, sleep, workouts, food and body measurements in one record, on OpenValens Cloud (hosted in the EU) or on your own server with Docker. The iPhone and Android apps sync watches over Bluetooth without the maker's cloud, and AI apps such as Claude or ChatGPT can use the record over MCP only if you connect them. Each link below is the Markdown copy of a page on openvalens.com, with the same content as the page.";
+  "OpenValens Cloud keeps labs, sleep, workouts, food and body measurements in one record, hosted in the EU. New accounts get 30 days free without a card. The iPhone and Android apps sync watches over Bluetooth without the maker's cloud, and AI apps such as Claude or ChatGPT can use the record over MCP only if you connect them. Each link below is the Markdown copy of a page on openvalens.com, with the same content as the page.";
 
 /** `/llms-full.txt`: the listed guide and reference pages' Markdown, in llms.txt order. */
 export function buildLlmsFullTxt(

@@ -562,12 +562,8 @@ function HelioPanel({
             }
           />
         ))}
-        {controller && !busy ? (
-          <Button
-            variant="outline"
-            onPress={() => run(() => controller.createBinding())}
-            isDisabled={!snapshot.connectedDeviceId || !connected}
-          >
+        {controller && !busy && snapshot.connectedDeviceId && connected ? (
+          <Button variant="outline" onPress={() => run(() => controller.createBinding())}>
             <Button.Label>{t`Save connected device as new binding`}</Button.Label>
           </Button>
         ) : null}
@@ -802,9 +798,14 @@ function HelioPanel({
             <Button.Label>{t`Retry upload`}</Button.Label>
           </Button>
         ) : null}
-        <Text accessibilityLiveRegion="polite" className="font-sans text-sm text-ink-2">
-          {t`Captured minutes: ${snapshot.capturedMinutes} · Pending: ${snapshot.pendingEnvelopes} · Accepted: ${snapshot.acceptedEnvelopes} · Queued for processing: ${snapshot.queuedEnvelopes}`}
-        </Text>
+        {snapshot.capturedMinutes > 0 ||
+        snapshot.pendingEnvelopes > 0 ||
+        snapshot.acceptedEnvelopes > 0 ||
+        snapshot.queuedEnvelopes > 0 ? (
+          <Text accessibilityLiveRegion="polite" className="font-sans text-sm text-ink-2">
+            {t`Captured minutes: ${snapshot.capturedMinutes} · Pending: ${snapshot.pendingEnvelopes} · Accepted: ${snapshot.acceptedEnvelopes} · Queued for processing: ${snapshot.queuedEnvelopes}`}
+          </Text>
+        ) : null}
         {snapshot.blockedIdentityEnvelopes > 0 ? (
           <Text className="font-sans text-sm text-ink-3">
             {t`${snapshot.blockedIdentityEnvelopes} older capture(s) lack device identity and are being held back. Confirming a binding will not release them; a new sync can capture steps again.`}

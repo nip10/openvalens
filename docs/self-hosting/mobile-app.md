@@ -1,6 +1,6 @@
 # Connecting the mobile app
 
-**Applies to:** OpenValens 1.6.0 · Last updated: 2026-12-22
+**Applies to:** OpenValens 1.7.0 · Last updated: 2026-12-22
 
 The OpenValens app from the App Store and Google Play connects to any
 OpenValens server, not only to OpenValens Cloud. You do not need to build the
@@ -9,11 +9,10 @@ of this page.
 
 ## Connect the store app to your server
 
-On first launch, before signing in, the app asks where the account is:
-
-- **OpenValens Cloud**, the hosted service (`https://app.openvalens.com`);
-- **My own server**: enter your instance's public origin, for example
-  `https://health.example.org`.
+On first launch, tap **Use another server** below the OpenValens Cloud
+buttons. Enter your instance's public origin, for example
+`https://health.example.org`, then tap **Connect**. If you already have
+a Cloud account, the **Sign in** button connects to `https://app.openvalens.com`.
 
 The app reduces what you type to an origin (it adds `https://` when no scheme
 is given, and drops any path, query or trailing slash), then checks the server

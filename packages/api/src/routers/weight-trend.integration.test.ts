@@ -6,6 +6,7 @@ import { createDb, sql, type Database } from "@openvalens/db";
 import { RPCHandler } from "@orpc/server/fetch";
 
 import type { Context } from "../context";
+import type { DailyWeightLike } from "../presenters/body";
 import type { WeightTrendOutput } from "../contracts/weight-trend";
 import { receiveScaleMeasurement } from "../scale-bridge";
 import { appRouter } from "./index";
@@ -427,6 +428,23 @@ describe.skipIf(!url)("body.weightTrend over HTTP against disposable PostgreSQL"
     ]);
   });
 
+  test("displayed weights respect weight access, workspace, time zone and row limit (#702)", async () => {
+    const input = { timeZone: "UTC", limit: 2 };
+    expect((await call("displayWeights", input, "user-r")).status).toBe(403);
+    expect((await call("displayWeights", input, "anonymous")).status).toBe(401);
+    for (const invalid of [
+      { userId: "user-b" },
+      { organizationId: "org-b" },
+      { limit: 91 },
+      { timeZone: "Unknown/Zone" },
+    ]) {
+      expect((await call("displayWeights", { ...input, ...invalid })).status).toBe(400);
+    }
+    expect((await call<DailyWeightLike[]>("displayWeights", input, "user-b")).body).toEqual([
+      { date: "2026-03-03", weightKg: 72, source: "auto" },
+    ]);
+  });
+
   test("permission denial, missing session and tenant overrides", async () => {
     const denied = await trend("2026-03-01", "2026-03-06", "user-r");
     expect(denied.status).toBe(403);
@@ -479,6 +497,16 @@ describe.skipIf(!url)("body.weightTrend over HTTP against disposable PostgreSQL"
       ["metric_sample", "weight_event", "body_comp_event"].map(count),
     );
     expect(after.map((n, i) => n - before[i]!)).toEqual([3, 3, 1]);
+    // Today and Body must show the imported local dates and retain the manual override.
+    const displayed = await call<DailyWeightLike[]>("displayWeights", {
+      timeZone: request.timeZone,
+      limit: 3,
+    });
+    expect(displayed.body).toEqual([
+      { date: "2026-03-09", weightKg: 80.54, source: "auto" },
+      { date: "2026-03-08", weightKg: 80.32, source: "auto" },
+      { date: "2026-03-05", weightKg: 79.4, source: "override" },
+    ]);
     const series = await trend("2026-03-05", "2026-03-09");
     expect(
       series.body.points.map((row) => [row.date, row.observedKg, row.manualCorrection]),

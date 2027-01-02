@@ -101,12 +101,12 @@ describe("MagicLinkForm Google and Apple (Issue #296)", () => {
 });
 
 describe("MagicLinkForm sign-in code", () => {
-  test("always offers 'Have a sign-in code?', with the code field hidden until asked", () => {
+  test("always offers 'Use a pre-issued access code', with the code field hidden until asked", () => {
     for (const html of [
       renderToStaticMarkup(<MagicLinkForm />),
       renderToStaticMarkup(<MagicLinkForm signUpAvailable google apple />),
     ]) {
-      expect(html).toInclude("Have a sign-in code?");
+      expect(html).toInclude("Use a pre-issued access code");
       expect(html).not.toInclude("Sign-in code<");
       expect(html).not.toInclude('name="code"');
     }

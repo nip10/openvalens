@@ -97,7 +97,13 @@ export function SocialSignInButtons({
   const report = (outcome: SocialOutcome, name: string) => {
     switch (outcome.kind) {
       case "ok":
+        return;
       case "canceled":
+      case "incomplete":
+        toast.show({
+          variant: "default",
+          label: t`Sign-in with ${name} did not complete. Try again or use your email.`,
+        });
         return;
       case "no-account":
         toast.show({
@@ -109,16 +115,10 @@ export function SocialSignInButtons({
               : t`No account is connected to that ${name} account. Ask your administrator for an invitation, or sign in with an email link and connect ${name} in Settings.`,
         });
         return;
-      case "incomplete":
-        toast.show({
-          variant: "default",
-          label: t`Sign-in with ${name} did not finish. If it isn't connected to your account yet, sign in with an email link and connect it in Settings.`,
-        });
-        return;
       default:
         toast.show({
           variant: "danger",
-          label: t`Could not sign in with ${name}. Please try again.`,
+          label: t`Sign-in with ${name} did not complete. Try again or use your email.`,
         });
     }
   };
@@ -134,6 +134,8 @@ export function SocialSignInButtons({
           ? await signInWithAppleSheet(accepted)
           : await signInInBrowser(provider, accepted);
       report(outcome, provider === "google" ? "Google" : "Apple");
+    } catch {
+      report({ kind: "failed" }, provider === "google" ? "Google" : "Apple");
     } finally {
       setBusy(null);
     }

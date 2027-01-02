@@ -10,10 +10,12 @@ import {
   getWeightTrend,
   listAllDexaScans,
   listCanonicalDailyWeights,
+  listDisplayWeights,
   listDexaRegionals,
   listLegacyCheckins,
   WeightTrendInputError,
 } from "@openvalens/body";
+import { isValidTimeZone } from "@openvalens/nutrition";
 import { z } from "zod";
 import { importBleScaleSync } from "@openvalens/ingestion/ble-scale-sync";
 import {
@@ -53,6 +55,12 @@ function bridgeOwner(
 const boundedLimit = z.number().int().min(1).max(10);
 const readInput = z.object({ limit: boundedLimit.optional() });
 const dailyInput = z.object({ limit: z.number().int().min(1).max(90).optional() });
+
+const displayInput = dailyInput
+  .extend({
+    timeZone: z.string().min(1).max(64).refine(isValidTimeZone),
+  })
+  .strict();
 
 // The legacy endpoint accepts finite numeric values or non-empty numeric strings.
 const measurement = z
@@ -181,6 +189,19 @@ export const bodyRouter = {
         context.db,
         context.authz.activeOrganizationId,
         context.authz.user.id,
+        input.limit ?? 90,
+      ),
+    ),
+
+  displayWeights: permissionedProcedure({ resource: "weight", action: "read" })
+    .use(validateInput(displayInput))
+    .input(displayInput)
+    .output(z.array(canonical.pick({ date: true, weightKg: true, source: true })))
+    .handler(({ input, context }) =>
+      listDisplayWeights(
+        context.db,
+        { organizationId: context.authz.activeOrganizationId, userId: context.authz.user.id },
+        input.timeZone,
         input.limit ?? 90,
       ),
     ),

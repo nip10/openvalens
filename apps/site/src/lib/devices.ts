@@ -30,7 +30,8 @@ export const STATUS_LABELS: Readonly<Record<DeviceSupportStatus, string>> = {
 };
 
 export const STATUS_DESCRIPTIONS: Readonly<Record<DeviceSupportStatus, string>> = {
-  supported: "Records from this model sync to the OpenValens app over Bluetooth.",
+  supported:
+    "The app implements Bluetooth sync. Check the model table for phone limits and separate hardware tests.",
   experimental:
     "It may not work yet. The note says why: no records sync from it yet, Pebble sync is new, or Gadgetbridge, whose protocol work OpenValens builds on, marks it experimental.",
 };
@@ -280,6 +281,7 @@ export function registeredBrands(): Set<string> {
  */
 export const DEVICE_DATA_FILES = [
   "packages/health-record/src/device-support-status.ts",
+  "apps/site/src/lib/device-evidence.ts",
   "packages/health-record/src/direct-device-models.ts",
   "packages/health-record/src/device-platform-support.ts",
   "packages/health-record/src/device-capabilities.ts",

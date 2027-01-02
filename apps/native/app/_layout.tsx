@@ -4,13 +4,14 @@ import "@/global.css";
 import { useLingui } from "@lingui/react/macro";
 import { QueryClientProvider } from "@tanstack/react-query";
 import * as Linking from "expo-linking";
-import { Stack } from "expo-router";
+import { router, Stack, useRootNavigationState } from "expo-router";
 import { HeroUINativeProvider, useToast } from "heroui-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { Fragment, useEffect, useRef, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { CONTROL_MAX_FONT_SCALE } from "@/components/bloom";
+import { FirstRunGate } from "@/components/finish-setup-card";
 import { BloomFonts, DISPLAY_FONT } from "@/components/fonts";
 import { LocaleSync } from "@/components/locale-sync";
 import {
@@ -32,7 +33,9 @@ import { initErrorReporting } from "@/lib/error-reporting";
 // Defines the background sync task on every launch, including headless ones.
 import "@/lib/health-sync/scheduler";
 import { acceptMagicLinkUrl, MagicLinkNoAccountError } from "@/lib/magic-link";
+import { CLOUD_SERVER_URL } from "@/lib/server/server-address";
 import { useServer } from "@/lib/server/server-url";
+import { switchServer } from "@/lib/server/switch-server";
 import { queryClient } from "@/utils/orpc";
 
 // Issue #54 — optional, PHI-scrubbed error reporting; off without a DSN.
@@ -87,18 +90,41 @@ function MagicLinkLifecycle() {
  */
 function ServerGate({ children }: { children: ReactNode }) {
   const server = useServer();
+  const pendingSignUp = useRef(false);
   if (server.status === "loading") return null;
-  if (server.status === "unset") return <ServerChoice />;
+  if (server.status === "unset") {
+    return (
+      <ServerChoice
+        onChoose={async (url, destination) => {
+          pendingSignUp.current = destination === "sign-up";
+          await switchServer(url);
+        }}
+      />
+    );
+  }
   return (
     <ServerCompatibilityGate key={server.url} url={server.url}>
       <Fragment key={server.url}>
         <ServerRuntime>
           <DirectDeviceSessionObserver serverUrl={server.url} />
           {children}
+          {server.url === CLOUD_SERVER_URL && <OpenCloudSignUp pending={pendingSignUp} />}
         </ServerRuntime>
       </Fragment>
     </ServerCompatibilityGate>
   );
+}
+
+// The picker runs before the navigator exists. Consume this tap only after
+// the server check and stack mount. Pushing keeps Sign in underneath for Back.
+function OpenCloudSignUp({ pending }: { pending: RefObject<boolean> }) {
+  const ready = Boolean(useRootNavigationState()?.key);
+  useEffect(() => {
+    if (!ready || !pending.current) return;
+    pending.current = false;
+    router.push("/sign-up");
+  }, [pending, ready]);
+  return null;
 }
 
 /** Headless authority observer lives inside the server gate and follows auth-session installs. */
@@ -125,7 +151,16 @@ function DirectDeviceSessionObserver({ serverUrl }: { serverUrl: string }) {
 function StackLayout() {
   const { t } = useLingui();
   return (
-    <Stack screenOptions={{ headerTitleStyle: { fontFamily: DISPLAY_FONT } }}>
+    <Stack
+      screenOptions={{ headerTitleStyle: { fontFamily: DISPLAY_FONT } }}
+      screenLayout={({ route, children }) =>
+        ["onboarding", "sign-up", "server", "+not-found"].includes(route.name) ? (
+          <>{children}</>
+        ) : (
+          <FirstRunGate>{children}</FirstRunGate>
+        )
+      }
+    >
       <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
       <Stack.Screen
         name="log-food"
@@ -142,7 +177,7 @@ function StackLayout() {
         name="check-in"
         options={{ headerShown: false, presentation: "fullScreenModal" }}
       />
-      <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+      <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
       <Stack.Screen name="sign-up" options={{ headerShown: false }} />
       <Stack.Screen name="modal" options={{ title: t`Modal`, presentation: "modal" }} />
     </Stack>

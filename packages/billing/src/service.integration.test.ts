@@ -432,6 +432,49 @@ describe.skipIf(!url)("billing against disposable PostgreSQL", () => {
     expect(sent.filter((m) => m.templateName === "billing-subscription_canceled")).toHaveLength(1);
   });
 
+  test("only a positive live subscription invoice counts, preserving first payment on replay", async () => {
+    const { userId, customer, subscription } = await subscribedOwner("payment-proof@example.com");
+    const trial = await row(userId);
+    expect(Date.parse(String(trial?.initial_trial_ends_at))).toBeGreaterThan(Date.now());
+    expect(trial?.first_paid_at).toBeNull();
+    const send = async (
+      time: number,
+      amount: number,
+      live: boolean,
+      sub = subscription.id,
+      id = `evt_test_${++eventSeq}`,
+    ) => {
+      const fixture = JSON.parse(
+        stripeEventPayload({
+          id,
+          type: "invoice.payment_succeeded",
+          object: {
+            object: "invoice",
+            customer,
+            status: "paid",
+            amount_paid: amount,
+            status_transitions: { paid_at: time },
+            parent: { subscription_details: { subscription: sub } },
+          },
+        }),
+      );
+      const payload = JSON.stringify({ ...fixture, livemode: live });
+      const signature = await signStripeTestPayload(payload, WEBHOOK_SECRET);
+      return billing.handleWebhook({ rawBody: new TextEncoder().encode(payload), signature });
+    };
+    const t = Math.floor(Date.now() / 1000) + 2;
+    await send(t, 0, true);
+    await send(t, 799, false);
+    await send(t, 799, true, "sub_unrelated");
+    expect((await row(userId))?.first_paid_at).toBeNull();
+    await send(t + 30, 799, true);
+    await send(t, 799, true, subscription.id, "evt_positive");
+    expect((await send(t, 799, true, subscription.id, "evt_positive")).outcome).toBe("duplicate");
+    await send(t + 60, 799, true);
+    expect(Date.parse(String((await row(userId))?.first_paid_at))).toBe(t * 1000);
+    expect(sent).toHaveLength(0);
+  });
+
   test("payment failed → past_due with an email; invoice.paid → active again", async () => {
     const { userId, customer, subscription } = await subscribedOwner("pastdue@example.com");
     fake.update(subscription.id, { status: "past_due" });

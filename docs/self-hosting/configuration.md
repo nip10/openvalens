@@ -1,6 +1,6 @@
 # Configuration
 
-**Applies to:** OpenValens 1.6.0 · Last updated: 2026-12-22
+**Applies to:** OpenValens 1.7.0 · Last updated: 2026-12-22
 
 A self-hosted instance is configured in three places:
 

@@ -15,6 +15,7 @@
 import { render, type CollectionEntry } from "astro:content";
 
 import BaseLayout from "../layouts/BaseLayout.astro";
+import CloudTrial from "./CloudTrial.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
 import SiteFooter from "./SiteFooter.astro";
 import SiteHeader from "./SiteHeader.astro";
@@ -80,6 +81,12 @@ const applies = locale === "pt" ? "Aplica-se ao OpenValens" : "Applies to OpenVa
         <a href={`${GITHUB_URL}/blob/main/${sourceFile}`}>{source}</a>
       </p>
       <slot name="before" />
+      {
+        (entry.collection === "aiApps" || entry.collection === "aiAppGuides" ||
+          (entry.collection === "ptPages" && entry.id === "ai-apps")) && (
+          <CloudTrial locale={locale} section="ai-apps" />
+        )
+      }
       <div class="doc-body">
         <Content />
       </div>

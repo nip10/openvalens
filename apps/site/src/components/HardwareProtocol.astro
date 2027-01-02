@@ -1,0 +1,43 @@
+---
+import { evidenceSummary } from "../lib/device-evidence";
+import { HARDWARE_REPORT_URL } from "../lib/device-pages";
+import type { Locale } from "../lib/site";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const pt = locale === "pt";
+const { combinations, successes, attempts } = evidenceSummary();
+---
+<section class="prose hardware-protocol" aria-labelledby="verification">
+  <h2 id="verification">{pt ? "Testes em equipamento real" : "Tests on real hardware"}</h2>
+  <p>
+    {attempts === 0
+      ? pt ? "Ainda não há testes revistos. A lista indica o que a aplicação permite fazer." : "No reviewed tests yet. The list describes what the app implements."
+      : pt ? `Combinações verificadas de dispositivo e telemóvel: ${combinations}. Primeiras sincronizações bem-sucedidas: ${successes} em ${attempts} tentativas revistas.`
+        : `Verified device and phone combinations: ${combinations}. Successful first syncs: ${successes} in ${attempts} reviewed attempts.`}
+  </p>
+  <details>
+    <summary>{pt ? "Como testar e comunicar um resultado" : "How to test and share a result"}</summary>
+    {pt ? (
+      <>
+        <p>Procuramos testes de relógios Huawei e de pulseiras Xiaomi em ambos os sistemas e do Garmin Edge no Android. A participação é opcional.</p>
+        <ol>
+          <li>Use um dispositivo de teste com um único registo fictício de um tipo compatível. Anote a data, o modelo, o firmware, o modelo do telemóvel, o sistema e a versão da aplicação.</li>
+          <li>Numa conta de teste vazia, desligue as outras fontes de dados e siga os passos do modelo. Registe se conseguiu emparelhar e se o primeiro registo apareceu. Uma ligação por si só é insuficiente.</li>
+          <li>Volte a abrir a aplicação e confirme que o registo aparece uma única vez. Indique apenas o tipo de registo, o resultado de cada passo e eventuais limitações.</li>
+        </ol>
+        <p>O <a href={HARDWARE_REPORT_URL} hreflang="en">formulário no GitHub (em inglês)</a> é público. Pode comunicar êxitos e falhas. Omita dados de saúde, valores, identificadores de conta, números de série, endereços MAC, chaves, PINs, imagens e ficheiros de registo. Só publicamos notas após revisão, para a combinação testada.</p>
+      </>
+    ) : (
+      <>
+        <p>We welcome optional tests of Huawei watches and Xiaomi bands on either phone platform and Garmin Edge on Android.</p>
+        <ol>
+          <li>Use a test device with a single fabricated record of a supported type. Note the date, model, firmware, phone model, OS and app version.</li>
+          <li>In an empty test account, turn off other data sources and follow the model’s setup steps. Record whether pairing worked and whether the first record appeared. Connecting alone doesn’t count.</li>
+          <li>Reopen the app and check the record appears exactly once. Report only the record type, whether each step worked and any limits.</li>
+        </ol>
+        <p>The <a href={HARDWARE_REPORT_URL}>GitHub hardware report</a> is public. Successes and failures are useful. Omit health data, values, account identifiers, serial numbers, MAC addresses, keys, PINs, screenshots and logs. We publish reviewed notes only for the combination tested.</p>
+      </>
+    )}
+  </details>
+</section>

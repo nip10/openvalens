@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { expectedScope } from "./saved-record";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const zone = z.string().min(1).max(64);
@@ -27,6 +28,8 @@ export const plainWaterPreferenceInput = z
     message: "At least one preference must be updated",
   });
 export const plainWaterAddInput = z.strictObject({
+  expectedScope: expectedScope.optional(),
+  enableLogging: z.literal(true).optional(),
   quantity,
   unit: waterUnit,
   observedAt: z.string().datetime({ offset: true }),
@@ -35,6 +38,7 @@ export const plainWaterAddInput = z.strictObject({
 });
 export const plainWaterChangeInput = z
   .strictObject({
+    expectedScope: expectedScope.optional(),
     id: z.number().int().positive().safe(),
     clientMutationId: mutationId,
     expectedRevision: z.number().int().positive().safe(),

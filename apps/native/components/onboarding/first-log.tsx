@@ -1,35 +1,49 @@
-import type { MessageDescriptor } from "@lingui/core";
+import { offlineScope } from "@openvalens/api/presenters/offline";
+import { saveSetupEntry } from "@openvalens/api/presenters/save-entry";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import {
+  receiptForRecord,
+  type RecordResult,
+  quickResult,
+  stageResult,
+  type FirstResult,
+} from "@openvalens/api/presenters/first-result";
 import { logKindPermissionCheck, type LogKind } from "@openvalens/api/presenters/log-kinds";
 import { deviceTimeZone, newClientMutationId } from "@openvalens/api/presenters/nutrition-diary";
 import {
   FIRST_LOG_CARD_COPY,
   FIRST_LOG_WATER_NOTE,
   firstLogKinds,
+  canLogLab,
   turnsOnWater,
   type FirstLogKindId,
 } from "@openvalens/api/presenters/onboarding";
 import { buildQuickLogWrite, quickFormDefaults } from "@openvalens/api/presenters/quick-log";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useFocusEffect } from "expo-router";
 import { useToast } from "heroui-native";
-import { BedDouble, Droplet, Scale, type LucideIcon } from "lucide-react-native";
-import { useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
-
-import { Sheet, ToneIcon, type Tone } from "@/components/bloom";
-import { QuickForm } from "@/components/quick-log/quick-form";
 import {
-  discardQueuedSupplementIntake,
-  enqueueMetricSample,
-  enqueueSupplementIntake,
-} from "@/lib/offline/sync";
+  BedDouble,
+  Droplet,
+  Scale,
+  Watch,
+  FlaskConical,
+  type LucideIcon,
+} from "lucide-react-native";
+import { useCallback, useMemo, useState } from "react";
+import { BackHandler, Pressable, Text, View } from "react-native";
+
+import { authClient } from "@/lib/auth-client";
+import { LabResultForm } from "@/app/log-lab-result";
+import { ListCard, Sheet, ToneIcon, type Tone } from "@/components/bloom";
+import { QuickForm } from "@/components/quick-log/quick-form";
+import { tryEnqueueMetric, useOutboxStatus } from "@/lib/offline/sync";
 import { usePlainWaterOutbox } from "@/lib/plain-water/sync";
-import { performPickerWrite, type PickerOffline } from "@/lib/quick-log/perform-write";
 import { client, orpc } from "@/utils/orpc";
 
 import type { OnboardingProfileFlow, StepNav } from "./flow";
-import { StepFrame } from "./flow";
+import { openFirstRun, StepFrame, OnboardingLoading } from "./flow";
 
 const CARD_ICON: Record<FirstLogKindId, { icon: LucideIcon; tone: Tone }> = {
   weight: { icon: Scale, tone: "weight" },
@@ -40,17 +54,9 @@ const CARD_ICON: Record<FirstLogKindId, { icon: LucideIcon; tone: Tone }> = {
 const COPY = {
   saved: msg`Saved: {what}`,
   savedOffline: msg`Saved on this device: {what}. It syncs when you are back online.`,
-  waterOn: msg`Water logging is on.`,
-  waterFailed: msg`Could not turn on water logging. Try again.`,
 };
 
-/**
- * Screen 2 (and the "Log your first entry" item): Weight, Water or Last
- * night's sleep as three large cards, then that kind's quick form, the same
- * `QuickForm` and write path as the "+" log picker (#440). A weight or water
- * that cannot reach the server waits in the device's queues. Choosing Water
- * first turns plain water on.
- */
+/** One task, using the same write paths as the regular forms. */
 export function FirstLogStep({
   flow,
   nav,
@@ -69,10 +75,37 @@ export function FirstLogStep({
   const waterOutbox = usePlainWaterOutbox();
   const products = useQuery(orpc.adminSettings.productSettings.queryOptions({ input: {} }));
   const weightUnit = products.data?.units === "imperial" ? "lb" : "kg";
-  const kinds = firstLogKinds({
+  const context = {
     enabledModules: flow.snapshot.enabledModules,
     can: logKindPermissionCheck(me.data?.role),
+  };
+  const kinds = firstLogKinds(context);
+  const { data: session } = authClient.useSession();
+  const [lab, setLab] = useState(false);
+  const [saved, setSaved] = useState<RecordResult | null>(null);
+  const scope = offlineScope(session);
+  const outbox = useOutboxStatus();
+  const firstRun = !!nav.step;
+  const recovery = useQuery({
+    ...orpc.quickLog.savedRecord.queryOptions({ input: { expectedScope: scope ?? "" } }),
+    enabled: firstRun && !!scope,
+    retry: 1,
   });
+  const finish = (result: FirstResult) => {
+    stageResult(queryClient, session?.session, result);
+    if (firstRun && result.kind === "record") setSaved(result);
+    nav.onDone();
+  };
+  useFocusEffect(
+    useCallback(() => {
+      if (!lab || saved) return;
+      const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+        setLab(false);
+        return true;
+      });
+      return () => sub.remove();
+    }, [lab, saved]),
+  );
 
   const [kind, setKind] = useState<LogKind<FirstLogKindId> | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -80,33 +113,7 @@ export function FirstLogStep({
   const [mutationId, setMutationId] = useState(newClientMutationId);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [error, setError] = useState<MessageDescriptor | null>(null);
-
-  const turnOnWater = useMutation(
-    orpc.plainWater.updatePreferences.mutationOptions({
-      onSuccess: () => void queryClient.invalidateQueries({ queryKey: orpc.plainWater.key() }),
-    }),
-  );
-
-  const offline: PickerOffline = {
-    enqueueMetric: enqueueMetricSample,
-    enqueueWater: (input) => waterOutbox.enqueue({ kind: "add", input })?.id ?? null,
-    discardWater: (id) => waterOutbox.discard(id),
-    enqueueSupplement: enqueueSupplementIntake,
-    discardSupplement: discardQueuedSupplementIntake,
-  };
-
-  const open = async (next: LogKind<FirstLogKindId>) => {
-    setError(null);
-    if (turnsOnWater(next.id, water.data?.enabled)) {
-      try {
-        await turnOnWater.mutateAsync({ enabled: true });
-        toast.show({ variant: "success", label: i18n._(COPY.waterOn) });
-      } catch {
-        setError(COPY.waterFailed);
-        return;
-      }
-    }
+  const open = (next: LogKind<FirstLogKindId>) => {
     setValues(quickFormDefaults(next, new Date(), { weightUnit }));
     setShowErrors(false);
     setFailed(false);
@@ -132,7 +139,18 @@ export function FirstLogStep({
     setSaving(true);
     setFailed(false);
     try {
-      const result = await performPickerWrite(parsed.write, client, offline);
+      if (!scope) throw new Error("Missing session");
+      const result = await saveSetupEntry(parsed.write, {
+        api: client,
+        scope,
+        firstRun,
+        id: mutationId,
+        enableLogging: turnsOnWater(kind.id, water.data?.enabled),
+        queue: (write) =>
+          write.type === "water"
+            ? !!waterOutbox.enqueue({ kind: "add", input: write.input })
+            : tryEnqueueMetric(write.input),
+      });
       for (const key of [
         orpc.quickLog.key(),
         orpc.healthRecord.key(),
@@ -142,11 +160,12 @@ export function FirstLogStep({
       ])
         void queryClient.invalidateQueries({ queryKey: key });
       const what = i18n._(kind.label);
-      toast.show({
-        variant: "success",
-        label: i18n._({ ...(result.queued ? COPY.savedOffline : COPY.saved), values: { what } }),
-      });
-      nav.onDone();
+      if (!nav.step || result.queued)
+        toast.show({
+          variant: "success",
+          label: i18n._({ ...(result.queued ? COPY.savedOffline : COPY.saved), values: { what } }),
+        });
+      finish({ ...quickResult(kind.id, what, values, result.queued), ...result });
     } catch {
       setFailed(true);
     } finally {
@@ -154,29 +173,107 @@ export function FirstLogStep({
     }
   };
 
+  // Once the entry exists, a retry can only repeat the setup write.
+  const queued =
+    outbox.firstPending || waterOutbox.items.some((item) => item.id.startsWith("first-"));
+  const resumed =
+    firstRun && ((!kind && !lab) || saved?.queued) && recovery.data
+      ? receiptForRecord(recovery.data, i18n)
+      : null;
+  const receipt = saved?.queued && resumed ? resumed : (saved ?? resumed);
+  const local = receipt?.queued ?? queued;
+  if (receipt || (firstRun && queued && !kind && !lab))
+    return (
+      <StepFrame
+        step={nav.step}
+        title={
+          local ? <Trans>Saved on this device. Waiting to sync.</Trans> : <Trans>Entry saved</Trans>
+        }
+        description={
+          receipt
+            ? [receipt.title, receipt.value, receipt.when].filter(Boolean).join(" · ")
+            : undefined
+        }
+        busy={flow.saving}
+        error={flow.error}
+        onContinue={() => {
+          if (receipt) stageResult(queryClient, session?.session, receipt);
+          nav.onDone();
+        }}
+        continueLabel={t`Go to Today`}
+      />
+    );
+  if (firstRun && !kind && !lab && scope && recovery.isLoading) return <OnboardingLoading />;
+  if (firstRun && !kind && !lab && !recovery.data && (recovery.isError || recovery.isPaused)) {
+    return (
+      <StepFrame
+        step={nav.step}
+        continueLabel={t`Retry`}
+        onSkip={nav.onSkip}
+        title={<Trans>Could not check for a saved entry.</Trans>}
+        onContinue={() => void recovery.refetch()}
+      />
+    );
+  }
+  if (lab)
+    return <LabResultForm firstRun={firstRun} close={() => setLab(false)} onSaved={finish} />;
   return (
     <StepFrame
       step={nav.step}
-      title={<Trans>Log your first entry</Trans>}
-      description={
-        <Trans>Pick one to try it. It takes a few seconds, and you can change it later.</Trans>
+      title={
+        kind ? (
+          i18n._(kind.label)
+        ) : nav.step ? (
+          <Trans>What would you like to do first?</Trans>
+        ) : (
+          <Trans>Add a record</Trans>
+        )
       }
-      // Until a card is chosen there is nothing to save: Skip (first run) or Back.
+      description={
+        kind ? (
+          turnsOnWater(kind.id, water.data?.enabled) ? (
+            i18n._(FIRST_LOG_WATER_NOTE)
+          ) : undefined
+        ) : nav.step ? (
+          <Trans>Choose one task or explore Today. You can do the rest later.</Trans>
+        ) : undefined
+      }
       continueLabel={t`Save`}
       onContinue={kind ? () => void submit() : undefined}
-      busy={saving}
-      error={error}
-      onSkip={kind ? undefined : nav.onSkip}
+      busy={saving || flow.saving}
+      error={flow.error}
+      onSkip={
+        kind || !nav.onSkip
+          ? undefined
+          : () => {
+              stageResult(queryClient, session?.session, { kind: "explore" });
+              nav.onSkip?.();
+            }
+      }
       onBack={kind ? () => setKind(null) : nav.onBack}
     >
+      {!kind && nav.step && (
+        <ListCard
+          icon={Watch}
+          tone="signal"
+          title={t`Connect a watch, phone or account`}
+          subtitle={t`Find your device or choose what to sync.`}
+          testID="first-task-connect"
+          onPress={() => openFirstRun("connect")}
+        />
+      )}
+      {!kind && !me.isPending && canLogLab(context) && (
+        <ListCard
+          icon={FlaskConical}
+          tone="sleep"
+          title={t`Add a lab result`}
+          subtitle={t`Enter a marker, value and unit from your report.`}
+          testID="first-task-lab"
+          onPress={() => setLab(true)}
+        />
+      )}
       {kind && parsed ? (
         <Sheet className="gap-5 p-4">
-          <View className="flex-row items-center gap-3">
-            <ToneIcon icon={CARD_ICON[kind.id].icon} tone={CARD_ICON[kind.id].tone} size="sm" />
-            <Text className="font-display text-lg font-semibold text-ink">
-              {i18n._(kind.label)}
-            </Text>
-          </View>
           {/* The picker's form; Save is the screen's own button at the bottom. */}
           <QuickForm
             kind={kind}
@@ -193,7 +290,7 @@ export function FirstLogStep({
         </Sheet>
       ) : me.isPending ? (
         <Sheet className="h-36" />
-      ) : kinds.length === 0 ? (
+      ) : kinds.length === 0 && !canLogLab(context) ? (
         <Sheet>
           <Text className="font-sans text-sm leading-relaxed text-ink-2">
             <Trans>
@@ -208,7 +305,7 @@ export function FirstLogStep({
             <Pressable
               key={card.id}
               onPress={() => void open(card)}
-              disabled={turnOnWater.isPending}
+              disabled={saving}
               accessibilityRole="button"
               testID={`first-log-${card.id}`}
               className="active:opacity-80"

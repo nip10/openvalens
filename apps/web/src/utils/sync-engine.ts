@@ -1,3 +1,4 @@
+import { receiptStatusKey } from "@openvalens/api/presenters/first-result";
 import {
   CACHE_TTL_MS,
   SYNC_INTERVAL_MS,
@@ -21,7 +22,18 @@ import {
   readOutbox,
   writeCache,
 } from "./offline-cache";
-import { orpc, queryClient } from "./orpc";
+import { client, orpc, queryClient } from "./orpc";
+import {
+  isFirstWrite,
+  sendSetupWrite,
+  type SetupWrite,
+} from "@openvalens/api/presenters/save-entry";
+import {
+  acknowledgeSetupWrite,
+  clearSetupWrites,
+  keepSetupWrite,
+  pendingSetupWrites,
+} from "./setup-outbox";
 
 /**
  * Web sync engine (Issue #43). Drains the manual-entry outbox through
@@ -36,7 +48,10 @@ import { orpc, queryClient } from "./orpc";
 
 export type OutboxState = "online" | "offline" | "syncing";
 
+let setupRows: Awaited<ReturnType<typeof pendingSetupWrites>> = [];
 export type OutboxStatus = {
+  firstPending: boolean;
+  setupLoaded: boolean;
   pending: number;
   state: OutboxState;
 };
@@ -48,7 +63,8 @@ let currentScope: string | null = null;
 let syncing = false;
 let started = false;
 let interval: number | null = null;
-let snapshot: OutboxStatus = { pending: 0, state: "online" };
+let setupLoaded = false;
+let snapshot: OutboxStatus = { pending: 0, state: "online", firstPending: false, setupLoaded };
 const listeners = new Set<() => void>();
 
 function isOffline(): boolean {
@@ -58,7 +74,12 @@ function isOffline(): boolean {
 function computeStatus(): OutboxStatus {
   const pending = currentScope ? readOutbox(currentScope).length : 0;
   const state: OutboxState = syncing ? "syncing" : isOffline() ? "offline" : "online";
-  return { pending, state };
+  return {
+    pending: pending + setupRows.length,
+    state,
+    firstPending: setupRows.some((row) => isFirstWrite(row.write)),
+    setupLoaded,
+  };
 }
 
 function emit(): void {
@@ -73,6 +94,55 @@ function subscribe(listener: () => void): () => void {
 
 function getSnapshot(): OutboxStatus {
   return snapshot;
+}
+
+async function refreshSetupQueue(scope: string) {
+  try {
+    const rows = await pendingSetupWrites(scope);
+    if (scope === currentScope) setupRows = rows;
+  } catch {
+    // Browsers without IndexedDB keep the form open on a network failure.
+  } finally {
+    if (scope === currentScope) {
+      setupLoaded = true;
+      emit();
+    }
+  }
+}
+
+export async function enqueueSetupWrite(write: SetupWrite) {
+  const scope = write.input.expectedScope;
+  if (scope !== currentScope || !(await keepSetupWrite(write, () => scope === currentScope)))
+    return false;
+  await refreshSetupQueue(scope);
+  void drainOutbox();
+  return scope === currentScope;
+}
+
+async function drainSetupQueue(scope: string) {
+  await refreshSetupQueue(scope);
+  for (const { write, id } of setupRows) {
+    if (currentScope !== scope || write.input.expectedScope !== scope) break;
+    let ref;
+    try {
+      ref = await sendSetupWrite(write, client);
+    } catch (error) {
+      if (!isPermanentSyncError(error)) break;
+    }
+    if (scope !== currentScope) break;
+    queryClient.setQueryData(receiptStatusKey(scope, id), ref ?? "rejected");
+    await acknowledgeSetupWrite(scope, id);
+    if (scope !== currentScope) break;
+    for (const queryKey of [
+      orpc.quickLog.key(),
+      orpc.healthRecord.key(),
+      orpc.body.key(),
+      orpc.labs.key(),
+      orpc.plainWater.key(),
+    ])
+      void queryClient.invalidateQueries({ queryKey });
+    await refreshSetupQueue(scope);
+  }
 }
 
 function messageOf(error: unknown): string {
@@ -91,6 +161,8 @@ export async function drainOutbox(): Promise<void> {
   syncing = true;
   emit();
   try {
+    await drainSetupQueue(scope).catch(() => undefined);
+    if (scope !== currentScope) return;
     let queued: OutboxEntry | null = popOutbox(scope);
     while (queued) {
       if (currentScope !== scope) {
@@ -149,6 +221,10 @@ export async function prepareOfflineSignOut(): Promise<void> {
     drainOutbox(),
     new Promise<void>((resolve) => setTimeout(resolve, SIGN_OUT_SYNC_TIMEOUT_MS)),
   ]);
+  currentScope = null;
+  setupRows = [];
+  setupLoaded = false;
+  await clearSetupWrites().catch(() => undefined);
   clearOfflineData();
   // The wellness profile (#98) is never persisted offline; drop the in-memory
   // copy too so the next account on this tab cannot see it.
@@ -189,19 +265,27 @@ function useOfflineScope(): string | null {
   useEffect(() => {
     if (currentScope === scope) return;
     currentScope = scope;
+    setupRows = [];
+    setupLoaded = false;
     emit();
-    if (scope) void drainOutbox();
+    if (scope) {
+      void refreshSetupQueue(scope);
+      void drainOutbox();
+    }
   }, [scope]);
   return scope;
 }
 
 /** Live outbox status: pending write count plus the engine state. */
 export function useOutboxStatus(): OutboxStatus {
-  useOfflineScope();
+  const scope = useOfflineScope();
   useEffect(() => {
     startSyncEngine();
   }, []);
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const status = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return scope === currentScope
+    ? status
+    : { ...status, pending: 0, firstPending: false, setupLoaded: false };
 }
 
 /**
@@ -214,12 +298,14 @@ export function useCacheFirst<T>(
   queryKey: string,
   queryFn: () => Promise<T>,
   ttlMs: number = CACHE_TTL_MS,
+  // A mutation invalidating its oRPC family should refresh cached views too.
+  queryKeyPrefix: readonly unknown[] = [],
 ): UseQueryResult<T, Error> {
   const scope = useOfflineScope();
   const cached = useMemo(() => (scope ? readCache<T>(scope, queryKey) : null), [scope, queryKey]);
 
   return useQuery<T, Error>({
-    queryKey: ["offline-cache", scope, queryKey],
+    queryKey: [...queryKeyPrefix, "offline-cache", scope, queryKey],
     queryFn: async () => {
       try {
         const data = await queryFn();

@@ -23,6 +23,7 @@ import {
   type Claim,
   type Research,
 } from "./comparisonResearch";
+import { cloudOffer } from "../i18n";
 import { deviceFigures } from "./devices";
 
 export type FaqEntry = { question: string; answer: string };
@@ -75,8 +76,10 @@ export type ComparisonCopy = {
 export type Comparison = ComparisonCopy & { research: Research };
 
 /** The OpenValens facts several pages share, so they are worded once. */
+const offer = cloudOffer("en");
+const CLOUD_COST = `OpenValens Cloud · ${offer.trial} ${offer.prices} if you subscribe, VAT included. Self-hosting is optional. The software is free and you pay for hosting.`;
 const OPEN_SOURCE =
-  "Open source under AGPL-3.0-or-later. You can host it yourself with Docker Compose, and OpenValens Cloud runs the same code.";
+  "OpenValens Cloud runs the open-source app (AGPL-3.0-or-later). Self-hosting is optional.";
 const CLOUD_HOSTING =
   "OpenValens Cloud runs on netcup servers in Nuremberg, Germany. Self-hosted instances send no telemetry, and the apps carry no tracking or advertising SDKs.";
 const WHOLE_RECORD =
@@ -89,13 +92,13 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     slug: "garmin-connect",
     title: "Garmin Connect alternative: OpenValens vs Garmin Connect",
     description:
-      "Sync supported Garmin watches without a Garmin account and keep the data in Germany or on your own server. A sourced, dated comparison with Garmin Connect.",
+      "Sync supported Garmin watches without a Garmin account and keep the data on OpenValens Cloud in Germany. A sourced, dated comparison with Garmin Connect.",
     h1: "OpenValens vs Garmin Connect",
     shortName: "Garmin Connect",
     hubSummary:
       "Garmin's free app, with its training metrics and coaching, against Garmin data synced over Bluetooth into a record you control.",
     answer:
-      "Choose Garmin Connect if you want Garmin's training metrics, coaching plans, maps and every watch feature; the core app is free. Choose OpenValens if you want supported Garmin watches synced over Bluetooth without a Garmin account, with the data on OpenValens Cloud in Germany or on your own server, next to labs, food and other records.",
+      "Choose Garmin Connect if you want Garmin's training metrics, coaching plans, maps and every watch feature; the core app is free. Choose OpenValens if you want supported Garmin watches synced over Bluetooth without a Garmin account, with the data on OpenValens Cloud in Germany, next to labs, food and other records.",
     different: [
       "Supported Garmin watches sync straight over Bluetooth, with no Garmin account and no Garmin Connect app. Check your model in the [device list](/devices#garmin).",
       OPEN_SOURCE,
@@ -108,7 +111,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
       exportText:
         "Garmin's privacy policy says you can export your data from the Account Management Center, and single activities download from the Garmin Connect website as FIT, TCX or GPX.",
       intoOpenValens: [
-        "Pair a supported watch with the OpenValens app, and new readings sync straight to your OpenValens server.",
+        "Pair a supported watch with the OpenValens app, and new readings sync straight to OpenValens Cloud.",
         "Or keep Garmin Connect: it writes activity and wellness data to Apple Health and Health Connect, and the OpenValens app reads both.",
       ],
     },
@@ -156,7 +159,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     hubSummary:
       "The Amazfit companion app against Amazfit and Mi Band data synced without it, into an open-source record.",
     answer:
-      "Choose Zepp for the full Amazfit experience: setup, firmware updates, watch faces, maps and Amazfit's own scores, free at its core. Choose OpenValens if you want supported Amazfit and older Mi Band models synced without the Zepp app, into an open-source record on Cloud in Germany or on your own server.",
+      "Choose Zepp for the full Amazfit experience: setup, firmware updates, watch faces, maps and Amazfit's own scores, free at its core. Choose OpenValens if you want supported Amazfit and older Mi Band models synced without the Zepp app, into an open-source record on OpenValens Cloud in Germany.",
     different: [
       "Supported Amazfit (Zepp OS) and older Amazfit and Mi Band models sync straight over Bluetooth, with no Zepp app. Some need a pairing key you fetch once from the maker's account. Check your model in the [device list](/devices#zepp_os).",
       "Apps for iPhone and Android. Gadgetbridge, the open-source Android app OpenValens's Bluetooth support builds on, has no iPhone app.",
@@ -169,7 +172,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
       exportText:
         "Zepp says EU users can access and retrieve their data in the app or by email request, and lists GPX, TCX, FIT and CSV as formats.",
       intoOpenValens: [
-        "Pair a supported model with the OpenValens app, and new readings sync straight to your OpenValens server.",
+        "Pair a supported model with the OpenValens app, and new readings sync straight to OpenValens Cloud.",
         "Or keep Zepp: it links to Apple Health and writes to Health Connect, and the OpenValens app reads both.",
       ],
     },
@@ -217,7 +220,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     hubSummary:
       "Huawei's companion app and Health+ against Huawei and Honor data synced into an open-source record.",
     answer:
-      "Choose Huawei Health if you want every Huawei watch feature, guided workouts and Health+ content; the core app is free and keeps data on the phone unless you turn on cloud sync. Choose OpenValens if you want supported Huawei and Honor wearables synced without the Huawei Health app, into a record on Cloud in Germany or on your own server.",
+      "Choose Huawei Health if you want every Huawei watch feature, guided workouts and Health+ content; the core app is free and keeps data on the phone unless you turn on cloud sync. Choose OpenValens if you want supported Huawei and Honor wearables synced without the Huawei Health app, into a record on OpenValens Cloud in Germany.",
     different: [
       "Supported Huawei and Honor models sync straight over Bluetooth, with no HUAWEI ID. Some can finish pairing only on Android. Check your model in the [device list](/devices#huawei).",
       "The Android app is on Google Play, so you don't need Huawei AppGallery.",
@@ -230,7 +233,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
       exportText:
         "Huawei's privacy statement says you can request a copy of your data, in a machine-readable format, from the HUAWEI ID privacy centre.",
       intoOpenValens: [
-        "Pair a supported model with the OpenValens app, and new readings sync straight to your OpenValens server.",
+        "Pair a supported model with the OpenValens app, and new readings sync straight to OpenValens Cloud.",
         "Or keep Huawei Health: with your consent it shares fitness and sleep data to Apple Health and Health Connect, and the OpenValens app reads both.",
       ],
     },
@@ -274,15 +277,15 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     slug: "gadgetbridge",
     title: "Gadgetbridge and OpenValens: how they work together",
     description:
-      "Gadgetbridge runs your watch on Android with no maker app; OpenValens adds an iPhone app and a long-term record on a server. How the two fit together.",
+      "Gadgetbridge runs your watch on Android with no maker app; OpenValens adds an iPhone app and a long-term record on OpenValens Cloud. How the two fit together.",
     h1: "Gadgetbridge and OpenValens",
     shortName: "Gadgetbridge",
     hubSummary:
       "Not a rival: the open-source Android app OpenValens's Bluetooth support builds on, and how to use the two together.",
     answer:
-      "Use Gadgetbridge on Android when you want your watch to work without the maker's app, with everything kept on the phone; it is free, needs no account, and OpenValens's Bluetooth support builds on its work. Use OpenValens when you want a long-term record on a server, an iPhone app or web access. On Android the two work together.",
+      "Use Gadgetbridge on Android when you want your watch to work without the maker's app, with everything kept on the phone; it is free, needs no account, and OpenValens's Bluetooth support builds on its work. Use OpenValens when you want a long-term record on OpenValens Cloud, an iPhone app or web access. On Android the two work together.",
     different: [
-      "A record on a server, OpenValens Cloud or your own, that you open from the web app, iPhone and Android.",
+      "A record on OpenValens Cloud that you can open on the web, iPhone and Android.",
       "An iPhone app: it syncs supported models over Bluetooth, using protocol work that builds on Gadgetbridge's.",
       WHOLE_RECORD,
       "Family workspaces, so a household can keep its records in one place.",
@@ -292,7 +295,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
       exportText:
         "Gadgetbridge makes a full ZIP backup (database, GPX tracks, preferences), and exports its SQLite database and GPX and FIT files, also on a schedule.",
       intoOpenValens: [
-        "Use both: let Gadgetbridge run the watch and write its data to Health Connect, and let the OpenValens Android app read Health Connect into your OpenValens server.",
+        "Use both: let Gadgetbridge run the watch and write its data to Health Connect, and let the OpenValens Android app read Health Connect into OpenValens Cloud.",
         "On iPhone, pair a supported model with the OpenValens app directly.",
       ],
     },
@@ -312,7 +315,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
       {
         question: "Can Gadgetbridge sync to a server?",
         answer:
-          "Not by itself: the main app has no network permission and keeps your data on the phone. An optional Internet Helper add-on uploads to the self-hostable Endurain and Wanderer. For a long-term record, let Gadgetbridge write to Health Connect and the OpenValens Android app read it into your OpenValens server.",
+          "Not by itself: the main app has no network permission and keeps your data on the phone. An optional Internet Helper add-on uploads to the self-hostable Endurain and Wanderer. For a long-term record, let Gadgetbridge write to Health Connect and the OpenValens Android app read it into OpenValens Cloud.",
       },
       {
         question: "Does OpenValens replace Gadgetbridge?",
@@ -394,7 +397,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     hubSummary:
       "The detailed nutrient tracker against a food diary inside an open-source health record.",
     answer:
-      "Choose Cronometer if detailed nutrition tracking is the goal: up to 95 nutrients against a curated database of over 1 million foods, with a free Basic tier. Choose OpenValens if you want your food diary next to lab results, sleep, workouts and wearables in one open-source record, hosted in the EU or on your own server.",
+      "Choose Cronometer if detailed nutrition tracking is the goal: up to 95 nutrients against a curated database of over 1 million foods, with a free Basic tier. Choose OpenValens if you want your food diary next to lab results, sleep, workouts and wearables in one record on OpenValens Cloud, hosted in the EU.",
     different: [
       "The food diary is part of your whole record, next to lab results, vitals, sleep, workouts and wearables.",
       "Hosted on OpenValens Cloud in Nuremberg, Germany, or on your own server.",
@@ -453,7 +456,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     hubSummary:
       "Correlations across health and everyday services against custom trackers in a wider health record.",
     answer:
-      "Choose Exist if you want automatic correlations between mood, habits, sleep, activity and non-health data such as productivity, music and weather. Choose OpenValens if you want custom trackers inside a wider open-source health record with labs, clinical records, food and direct wearable sync, on Cloud in Germany or self-hosted.",
+      "Choose Exist if you want automatic correlations between mood, habits, sleep, activity and non-health data such as productivity, music and weather. Choose OpenValens if you want custom trackers inside a wider open-source health record with labs, clinical records, food and direct wearable sync, on OpenValens Cloud in Germany.",
     different: [
       "Custom trackers (a number, a 1–5 scale, yes/no or a duration) sit next to labs, clinical records, food, sleep and workouts.",
       "Supported wearables sync straight over Bluetooth, without the maker's app or account.",
@@ -505,11 +508,11 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     slug: "bearable",
     title: "Bearable alternative: OpenValens vs Bearable",
     description:
-      "Custom trackers next to labs, food and wearable data in an open-source record, with a web app and self-hosting. A sourced, dated comparison with Bearable.",
+      "Custom trackers next to labs, food and wearable data on OpenValens Cloud, on your phone and the web. A sourced, dated comparison with Bearable.",
     h1: "OpenValens vs Bearable",
     shortName: "Bearable",
     hubSummary:
-      "Quick symptom and mood logging with correlations against custom trackers in a wider record you can self-host.",
+      "Quick symptom and mood logging with correlations against custom trackers in one record on OpenValens Cloud.",
     answer:
       "Choose Bearable for quick daily symptom, mood and energy logging with correlation reports, with a free tier for unlimited tracking. Choose OpenValens if you want custom trackers alongside labs, clinical records, food and wearable data in one open-source record with a web app, which you can also host yourself.",
     different: [
@@ -563,7 +566,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     slug: "fasten-health",
     title: "Fasten Health alternative: OpenValens vs Fasten OnPrem (archived)",
     description:
-      "Fasten OnPrem's repository was archived in July 2026. OpenValens is a maintained, self-hostable health record with phone apps. A sourced, dated comparison.",
+      "Fasten OnPrem's repository was archived in July 2026. OpenValens Cloud is a maintained health record with phone apps. A sourced, dated comparison.",
     h1: "OpenValens vs Fasten OnPrem",
     shortName: "Fasten OnPrem",
     hubSummary:
@@ -574,7 +577,7 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
       "Maintained: OpenValens Cloud and the web, iPhone and Android apps are live and get regular releases (see the [changelog](/changelog)).",
       "iPhone and Android apps that read Apple Health and Health Connect and sync supported wearables over Bluetooth.",
       "Labs marker by marker with the lab's range, clinical records, food, sleep, workouts, cycle, supplements and custom trackers, for you or a family workspace.",
-      "Host it yourself, or use OpenValens Cloud in Nuremberg, Germany.",
+      "OpenValens Cloud is hosted in Nuremberg, Germany. You can also host the software yourself.",
     ],
     switching: {
       exportClaim: "Getting records in",
@@ -621,16 +624,16 @@ export const COMPARISON_COPY: readonly ComparisonCopy[] = [
     slug: "oura-whoop",
     title: "Oura or WHOOP without a subscription? What OpenValens can and can't do",
     description:
-      "OpenValens doesn't replace the Oura or WHOOP subscription. It can hold their data in your record, or sync a Colmi ring with no fee. Sourced and dated.",
+      "OpenValens doesn't replace the Oura or WHOOP subscription. OpenValens Cloud can keep their data alongside your other records. Sourced and dated.",
     h1: "Oura, WHOOP and OpenValens",
     shortName: "Oura and WHOOP",
     verb: "are",
     hubSummary:
       "Why OpenValens doesn't replace the Oura or WHOOP subscription, and the narrower no-fee option it does offer.",
     answer:
-      "OpenValens doesn't remove the Oura or WHOOP subscription: WHOOP stops collecting data when the membership ends, and on Gen3 and later Oura rings the API and Apple Health sync need a membership. If you keep paying, OpenValens can hold their numbers next to labs, food and workouts. If you want a ring with no ongoing fee, a supported Colmi ring syncs straight into a self-hosted OpenValens, with simpler hardware and no Oura- or WHOOP-style scores.",
+      "OpenValens doesn't remove the Oura or WHOOP subscription: WHOOP stops collecting data when the membership ends, and on Gen3 and later Oura rings the API and Apple Health sync need a membership. If you keep paying, OpenValens Cloud can hold their numbers next to labs, food and workouts. A supported Colmi ring can sync directly instead, with simpler hardware and no Oura- or WHOOP-style scores.",
     different: [
-      "Self-hosted OpenValens has no subscription at all; OpenValens Cloud is €7.99/month or €69/year.",
+      CLOUD_COST,
       "Supported Colmi smart rings sync straight over Bluetooth, with no maker app and no maker account; check the [device list](/devices#colmi_ring).",
       "Oura or WHOOP data can sit next to labs, food, workouts and other devices: through Apple Health or Health Connect, or on a self-hosted server through the Oura and WHOOP adapters with your own developer app.",
       OPEN_SOURCE,
@@ -738,6 +741,19 @@ export function comparisons(research = readAllResearch(repoRoot(), deviceFigures
   );
   if (missing.length > 0) throw new Error(`research without a page: ${missing.join(", ")}`);
   return pages;
+}
+
+/** Show the current public offer alongside the dated competitor research. */
+export function openValensClaim(claim: Claim): string {
+  switch (claim.attribute) {
+    case "Price":
+    case "Subscription price":
+      return CLOUD_COST;
+    case "Self-hosting":
+      return "Optional. The software is free. You provide the server, backups and upgrades.";
+    default:
+      return claim.ours;
+  }
 }
 
 /** The export guides of a page that exist in the repository (`docs/help/export`, #590). */

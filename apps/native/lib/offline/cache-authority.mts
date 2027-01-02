@@ -41,8 +41,28 @@ mock.module("react-native", () => ({
 mock.module("@/lib/auth-client", () => ({
   authClient: { useSession: () => ({ data: session }) },
 }));
+const attempt = deferred<void>();
+const acknowledgements: unknown[] = [];
+let sends = 0;
+const family = { key: () => ["synthetic"] };
 mock.module("@/utils/orpc", () => ({
-  client: { healthRecord: { ingestMetricSample: async () => undefined } },
+  client: {
+    healthRecord: {
+      ingestMetricSample: async () => {
+        sends++;
+        if (sends === 1) {
+          await attempt.promise;
+          throw new Error("offline");
+        }
+        return { id: 42 };
+      },
+    },
+  },
+  orpc: { quickLog: family, healthRecord: family, body: family, labs: family },
+  queryClient: {
+    invalidateQueries: () => Promise.resolve(),
+    setQueryData: (key: unknown, value: unknown) => acknowledgements.push([key, value]),
+  },
 }));
 
 let useCacheFirst: typeof import("./sync").useCacheFirst;
@@ -154,4 +174,38 @@ describe("cache write authority across sign-out", () => {
       value: "fresh-a3",
     });
   });
+});
+
+test("a first reading stays durable through an interrupted send and is acknowledged only on replay", async () => {
+  const { readOutbox } = await import("./cache");
+  const { tryEnqueueMetric, drainOutbox, isMetricOutboxBusy } = await import("./sync");
+  const scope = "queued:org-a";
+  session = makeSession("queued", "queued-session");
+  useOfflineScope();
+  const reading = {
+    expectedScope: scope,
+    metricCode: "blood_marker_synthetic",
+    observedAt: "2026-03-15T10:00:00Z",
+    valueNumeric: 1.75,
+    dedupeHash: "manual-test",
+    payload: { unit: "test", firstRun: true },
+  };
+  expect(tryEnqueueMetric({ ...reading, expectedScope: "another:org-a" })).toBe(false);
+  expect(tryEnqueueMetric(reading)).toBe(true);
+  expect(isMetricOutboxBusy()).toBe(true);
+  expect(readOutbox(scope)[0]?.payload).toEqual(reading);
+  expect(readOutbox("another:org-a")).toHaveLength(0);
+  attempt.resolve();
+  await Bun.sleep(0);
+  expect(isMetricOutboxBusy()).toBe(false);
+  expect(readOutbox(scope)[0]?.payload).toEqual(reading);
+  expect(acknowledgements).toHaveLength(0);
+  await drainOutbox();
+  expect(sends).toBe(2);
+  expect(readOutbox(scope)).toHaveLength(0);
+  expect(acknowledgements).toEqual([
+    [["setup-save-status", scope, "manual-test"], { kind: "lab", id: 42 }],
+  ]);
+  await prepareOfflineSignOut();
+  expect(tryEnqueueMetric(reading)).toBe(false);
 });

@@ -73,7 +73,7 @@ Fazem trabalhos diferentes:
 | --------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
 | Telemóveis                  | Android                                                                                    | iPhone e Android                                                                    |
 | O que faz com o dispositivo | Acompanhamento completo: notificações, música, alarmes, definições, firmware e mostradores | Sincroniza registos (passos, frequência cardíaca, sono e outros) para o seu registo |
-| Para onde vão os dados      | Ficam no telemóvel                                                                         | O seu servidor OpenValens (Cloud ou alojamento próprio)                             |
+| Para onde vão os dados      | Ficam no telemóvel                                                                         | OpenValens Cloud ou o seu servidor                                                  |
 | Lista de dispositivos       | Centenas de aparelhos                                                                      | Menos: veja [a lista de dispositivos](/pt/devices)                                  |
 
 ## Que famílias sincronizam no iPhone

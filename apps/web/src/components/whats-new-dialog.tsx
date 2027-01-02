@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { pastFirstWeek } from "@openvalens/api/presenters/first-result";
 import type { WhatsNewCard } from "@openvalens/api/whats-new";
 import { Button } from "@openvalens/ui/components/button";
 import {
@@ -50,6 +51,7 @@ export function WhatsNewDialog() {
     !!card &&
     closedVersion !== card.version &&
     pathname !== "/settings/whats-new" &&
+    pastFirstWeek(session?.user?.createdAt) &&
     shouldOfferWhatsNew(card, session?.user?.createdAt);
   if (!card) return null;
   const close = () => {

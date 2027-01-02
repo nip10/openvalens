@@ -18,6 +18,7 @@ import { defineConfig } from "astro/config";
 import type { AstroIntegration } from "astro";
 
 import { postbuild } from "./scripts/postbuild";
+import { answerActionsPlugin, learnPricesPlugin } from "./src/lib/answer-actions";
 import { docsMarkdownPlugin } from "./src/lib/docs-markdown";
 import { helpPagesMdastPlugin, helpTablesHastPlugin } from "./src/lib/helpMarkdown";
 import {
@@ -97,8 +98,8 @@ export default defineConfig({
     // and the help pages in docs/help (#590). Site links, no Markdown H1,
     // scrolling tables. Each plugin returns nothing for files outside its folders.
     processor: satteri({
-      mdastPlugins: [docsMarkdownPlugin, helpPagesMdastPlugin],
-      hastPlugins: [helpTablesHastPlugin],
+      mdastPlugins: [docsMarkdownPlugin, helpPagesMdastPlugin, learnPricesPlugin],
+      hastPlugins: [helpTablesHastPlugin, answerActionsPlugin],
     }),
   },
   integrations: [react(), siteFiles()],

@@ -90,7 +90,7 @@ older Fitbit-login export, are in our [Fitbit export guide](/export/fitbit).
 
 OpenValens is an open-source personal health record. It keeps lab results,
 sleep, workouts, food, body measurements and vitals in one record, on
-OpenValens Cloud in the EU (€7.99 a month or €69 a year after a 30-day trial)
+OpenValens Cloud in the EU ({{cloud-price}} after a 30-day trial)
 or on your own server. What it can and can't do for a Fitbit user, as of
 December 2026:
 

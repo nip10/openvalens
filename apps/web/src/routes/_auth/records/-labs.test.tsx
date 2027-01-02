@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 // has no web env unless an earlier file set one up.
 mock.module("@/env", () => ({ ENV: { VITE_SERVER_URL: "https://health.example/" } }));
 
-const { AddReadingForm } = await import("./labs");
+const { AddReadingForm } = await import("@/components/add-reading-form");
 
 const MARKERS = [
   { code: "vitamin_d", displayName: "Vitamin D", unit: "ng/mL" },

@@ -17,9 +17,11 @@ import type {
 import { Button } from "@openvalens/ui/components/button";
 import { Skeleton } from "@openvalens/ui/components/skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { stageResult } from "@openvalens/api/presenters/first-result";
+import { authClient } from "@/lib/auth-client";
 import { AgeBody, ConsentBody, StepFrame } from "@/components/onboarding/onboarding-steps";
 import { ServerChecklist } from "@/components/onboarding/server-checklist";
 import { ConnectStep, FirstLogStep } from "@/components/onboarding/setup-steps";
@@ -27,6 +29,7 @@ import { ErrorState, Page } from "@/components/page";
 import { adminAccessQueryOptions } from "@/utils/admin-settings";
 import { needsHealthConsent, type HealthConsentStatus } from "@/utils/health-consent";
 import { healthConsentStatusQueryOptions } from "@/utils/onboarding-data";
+import { dismissDevicePrompt } from "@/utils/registration-task";
 import { client } from "@/utils/orpc";
 import { useUpdateWellnessProfile, useWellnessProfile } from "@/utils/wellness-profile";
 
@@ -35,12 +38,7 @@ const COPY = {
   goToToday: msg`Go to Today`,
 };
 
-/**
- * Onboarding (#444) — the web first run at `/welcome`, three screens:
- * age check plus health-data consent (required), the first log, and connect.
- * Each screen saves as the person goes; leaving part-way loses nothing, and
- * everything else waits on Today's "Finish setting up" card.
- */
+/** Check eligibility, then offer a single optional first task. */
 export function WelcomeFlow() {
   const profile = useWellnessProfile();
   const consent = useQuery({
@@ -48,14 +46,14 @@ export function WelcomeFlow() {
     enabled: !!profile.userId,
   });
   const { t } = useLingui();
-  if (profile.isPending || (consent.isPending && !!profile.userId)) {
+  if (!profile.userId || profile.isLoading || consent.isLoading) {
     return (
       <Page>
         <Skeleton className="h-96 w-full rounded-3xl" />
       </Page>
     );
   }
-  if (profile.isError || !profile.data || consent.isError) {
+  if (!profile.data || !consent.data) {
     return (
       <Page width="narrow">
         <ErrorState
@@ -96,6 +94,9 @@ function WelcomeFlowLoaded({
   reload: () => Promise<unknown>;
 }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const queryClient = useQueryClient();
+  const { data: session } = authClient.useSession();
   const { i18n } = useLingui();
   const update = useUpdateWellnessProfile(userId);
   const access = useQuery({ ...adminAccessQueryOptions(userId), enabled: !!userId });
@@ -107,6 +108,7 @@ function WelcomeFlowLoaded({
     firstRun: snapshot.setupStatus === null,
   }));
   const [step, setStep] = useState<FirstRunStep>(initial.step);
+  const [device, setDevice] = useState(false);
   const [checklistDone, setChecklistDone] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState<MessageDescriptor | null>(null);
@@ -137,7 +139,8 @@ function WelcomeFlowLoaded({
       if (snapshot.setupStatus === null || snapshot.setupStatus === "in_progress") {
         await update.mutateAsync({ expectedRevision: snapshot.revision, setupStatus: "completed" });
       }
-      await navigate({ to: "/dashboard" });
+      dismissDevicePrompt();
+      if (pathname === "/welcome") await navigate({ to: "/dashboard", replace: true });
     } catch (e) {
       const described = describeProfileSaveError(e);
       if (described.kind === "conflict") await reload();
@@ -169,7 +172,12 @@ function WelcomeFlowLoaded({
       <FirstLogStep
         snapshot={snapshot}
         progress={progress("first_log")}
-        onDone={() => go(nextFirstRunStep("first_log"))}
+        onDone={() => void finish()}
+        finishing={finishing}
+        onConnect={(resume) => {
+          setDevice(resume);
+          go("connect");
+        }}
         onBack={() => go(previousFirstRunStep("first_log"))}
       />
     );
@@ -178,8 +186,12 @@ function WelcomeFlowLoaded({
       <div className="grid gap-3">
         <ConnectStep
           progress={progress("connect")}
+          device={device}
           doneLabel={COPY.goToToday}
-          onDone={() => void finish()}
+          onDone={() => {
+            stageResult(queryClient, session?.session, { kind: "explore" });
+            void finish();
+          }}
           onBack={finishing ? undefined : () => go(previousFirstRunStep("connect"))}
         />
         {error ? (
@@ -194,6 +206,11 @@ function WelcomeFlowLoaded({
   return (
     <Page width="narrow" className="max-w-3xl">
       {body}
+      {step === "first_log" && error && (
+        <p role="alert" className="text-sm text-destructive">
+          {i18n._(error)}
+        </p>
+      )}
     </Page>
   );
 }

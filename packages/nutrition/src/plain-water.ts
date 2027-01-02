@@ -21,6 +21,8 @@ import type { NutritionScope } from "./repository";
 
 export type WaterUnit = "ml" | "l" | "fl_oz";
 export type WaterInput = {
+  /** Explicit opt-in on the setup form, committed with the drink. */
+  enableLogging?: true;
   quantity: number;
   unit: WaterUnit;
   observedAt: Date;
@@ -190,14 +192,29 @@ export function createPlainWaterDiary(db: Database) {
     async add(scope: NutritionScope, input: WaterInput): Promise<WaterMutationOutcome> {
       const value = normalize(input);
       const id = assertMutationId(input.clientMutationId);
-      const fingerprint = canonicalFingerprint({ kind: "add", value });
+      const fingerprint = canonicalFingerprint({
+        kind: "add",
+        value,
+        enableLogging: input.enableLogging,
+      });
       return db.transaction(async (tx) => {
         await lockMutation(tx, scope, id);
         const previous = await replay<WaterMutationOutcome>(tx, scope, id, "add", fingerprint);
         if (previous)
           return previous.outcome === "conflict" ? previous : { ...previous, outcome: "replayed" };
         await lockGoalOwner(tx, scope);
-        requireEnabled(await isEnabled(tx, scope));
+        // Replay precedes opt-in, so retrying a confirmed drink cannot
+        // override a later opt-out. Leave a personal goal untouched.
+        const enabled = await isEnabled(tx, scope);
+        if (!enabled && input.enableLogging === true) {
+          await tx
+            .insert(plainWaterPreference)
+            .values({ ...scope, enabled: true })
+            .onConflictDoUpdate({
+              target: [plainWaterPreference.organizationId, plainWaterPreference.userId],
+              set: { enabled: true, updatedAt: new Date() },
+            });
+        } else requireEnabled(enabled);
         const [entry] = await tx
           .insert(plainWaterEntry)
           .values({ ...scope, ...value, clientMutationId: id })

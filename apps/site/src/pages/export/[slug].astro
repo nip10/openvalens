@@ -55,6 +55,6 @@ const alternates = PT_EXPORT_GUIDES[slug] ? { en: path, pt: `/pt${path}` } : {};
     { name: exportGuideName(entry.data.title), path },
   ]}
   related={exportGuideRelated(slug, hasPageRoute("/devices/[brand]"))}
-  cta={helpCta("export", slug, signupUrl(`export-${slug}`))}
+  cta={helpCta("export", slug, signupUrl(`export-${slug}`, "en"))}
   alternates={alternates}
 />

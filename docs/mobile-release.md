@@ -96,7 +96,7 @@ bunx eas-cli submit --profile production --platform android --latest
 ```
 
 Local builds without EAS still work for development: `bunx expo run:ios`,
-then choose "My own server" and enter `http://localhost:3000` (or lock the
+then choose "Use another server" and enter `http://localhost:3000` (or lock the
 build with `EXPO_PUBLIC_SERVER_URL=http://localhost:3000 bunx expo run:ios`). The `ios/`
 and `android/` folders this generates are not committed.
 

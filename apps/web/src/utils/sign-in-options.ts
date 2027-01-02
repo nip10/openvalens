@@ -86,7 +86,7 @@ export function socialSignUpErrorMessage(
   displayName: string,
 ): MessageDescriptor {
   if (code === "account_not_linked") {
-    return msg`That email already has an account. Sign in with an email link, then connect ${displayName} from Settings.`;
+    return msg`Try again or sign in with an email link. You can connect ${displayName} from Settings.`;
   }
   return msg`Could not create an account with ${displayName}. Try again or use your email.`;
 }

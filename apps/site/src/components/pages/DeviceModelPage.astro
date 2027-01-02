@@ -13,13 +13,15 @@
  * The build fails when a generated page has no facts of its own.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import RecordExample from "../RecordExample.astro";
+import CloudTrial from "../CloudTrial.astro";
 import Breadcrumbs from "../Breadcrumbs.astro";
 import PlatformCards from "../PlatformCards.astro";
 import SiteFooter from "../SiteFooter.astro";
 import SiteHeader from "../SiteHeader.astro";
 import { devices as en } from "../../i18n/en/devices";
 import { devices as pt } from "../../i18n/pt-PT/devices";
-import { formatDate } from "../../i18n";
+import { formatDate, localHref } from "../../i18n";
 import { deviceCatalogDate } from "../../lib/devices";
 import {
   DEVICE_PAGE_FILES,
@@ -30,6 +32,7 @@ import {
   upstreamStatus,
   type ModelPage,
 } from "../../lib/device-pages";
+import { isGarminEdge } from "../../../../../packages/health-record/src/device-platform-support";
 import { articlePath } from "../../lib/learn";
 import { learnEntries } from "../../lib/learnEntries";
 import { pageSourceFile } from "../../lib/pages";
@@ -77,11 +80,28 @@ const trail = [
   { name: label, path: hub },
   { name: page.name, path: t.modelPath(model) },
 ];
+const isPt = locale === "pt";
+const edge = isGarminEdge(model);
+const androidOnly = model.platforms.ios.level !== "sync";
+const answer = edge
+  ? isPt ? "As voltas gravadas podem sincronizar como treinos no Android." : "Recorded rides can sync as workouts on Android."
+  : t.modelAnswer(model);
+const records = t.metricLabels(deviceMetrics(model)).join(" · ");
 const platformLine = (platform: "ios" | "android") => {
   const support = model.platforms[platform];
-  if (support.level === "sync") return support.caveat ? t.ui.seeLimit : t.ui.recordsSync;
-  return support.level === "connection_only" ? t.ui.connectionOnly : t.levelLabels[support.level];
+  if (support.level === "connection_only") {
+    if (edge) return isPt
+      ? "O iPhone pode verificar a ligação, mas não sincroniza os treinos deste Edge."
+      : "iPhone can check the connection, but can’t sync workouts from this Edge.";
+    return t.ui.connectionOnly;
+  }
+  if (support.level !== "sync") return t.levelLabels[support.level];
+  if (support.caveat) return facts.find((fact) => fact.kind === "ios_caveat")!.text;
+  return records;
 };
+const verdict = androidOnly
+  ? isPt ? "Ligue este modelo no Android e veja os registos também na web." : "Connect on Android and see your records on the web too."
+  : isPt ? "Consulte os registos no telemóvel e na web após a sincronização." : "After syncing, see your records on your phone and the web.";
 ---
 
 <BaseLayout
@@ -95,31 +115,20 @@ const platformLine = (platform: "ios" | "android") => {
   <main id="top" class="wrap legal devices device-page">
     <Breadcrumbs trail={trail} />
     <div class="prose">
-      <p class="eyebrow">{label}</p>
       <h1>{heading}</h1>
-      <p class="lede">{t.modelAnswer(model)}</p>
-      {
-        statuses.size === 1 && (
-          <p class="model-status">
-            <span class={`status status-${model.support.status}`}>
-              {t.list.statusLabels[model.support.status]}
-            </span>{" "}
-            {t.list.statusDescriptions[model.support.status]}
-          </p>
-        )
-      }
+      <p class="lede">{answer}</p>
+      {statuses.has("experimental") && (
+        <p class="model-status">
+          <span class="status status-experimental">{t.list.statusLabels.experimental}</span>
+          {isPt ? "Verifique a versão do modelo nos limites abaixo." : "Check the model variant in the limits below."}
+        </p>
+      )}
     </div>
 
-    <section aria-labelledby="what-syncs">
-      <h2 id="what-syncs">{t.ui.whatSyncs}</h2>
-      <ul class="metric-chips">
-        {t.metricLabels(deviceMetrics(model)).map((metric) => <li>{metric}</li>)}
-      </ul>
-    </section>
-
     <section aria-labelledby="iphone-android">
-      <h2 id="iphone-android">{t.ui.iphoneAndroid}</h2>
+      <h2 id="iphone-android" class="visually-hidden">{t.ui.iphoneAndroid}</h2>
       <PlatformCards
+        models={page.models}
         locale={locale}
         cards={(["ios", "android"] as const).map((platform) => ({
           platform,
@@ -130,11 +139,19 @@ const platformLine = (platform: "ios" | "android") => {
       />
     </section>
 
+    <CloudTrial locale={locale} section="devices" verdict={verdict}>
+      {edge && <RecordExample locale={locale} kind="ride" section="devices" />}
+    </CloudTrial>
+
     <section aria-labelledby="limits">
       <h2 id="limits">{t.ui.goodToKnow}</h2>
       <ul class="plain-list model-facts">
         {facts.map((fact) => <li data-fact={fact.kind}>{fact.text}</li>)}
-        <li>{page.models.length > 1 ? t.ui.untriedMany : t.ui.untried}</li>
+        <li>
+          <a href={localHref("/devices#verification", locale)}>
+            {isPt ? "Como testar e comunicar a primeira sincronização" : "How to test and report your first sync"}
+          </a>
+        </li>
       </ul>
     </section>
 

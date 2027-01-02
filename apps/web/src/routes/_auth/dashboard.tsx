@@ -2,6 +2,7 @@ import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { formatSteps, summarizeDailyActivity } from "@openvalens/api/presenters/activity";
 import { formatKg, formatKgDelta, summarizeDailyWeights } from "@openvalens/api/presenters/body";
+import { deviceTimeZone } from "@openvalens/api/presenters/nutrition-diary";
 import { kgToLb } from "@openvalens/api/presenters/product-formatting";
 import { COCKPIT_SLEEP_WINDOW_DAYS } from "@openvalens/api/presenters/cockpit";
 import {
@@ -26,7 +27,8 @@ import { InsightsSection, ReadinessSummary } from "@/components/insights-section
 import { ErrorState, Figure, Page, PageHeader, Section, StatTile } from "@/components/page";
 import { ProductSettingsStatus } from "@/components/product-settings-status";
 import { TodaySoFar } from "@/components/today-so-far";
-import { FinishSetupCard } from "@/components/onboarding/finish-setup-card";
+import { OnboardingStudy } from "@/components/onboarding/study";
+import { FirstResultCard, useTodayRecord } from "@/components/onboarding/finish-setup-card";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/utils/orpc";
 import { friendlyDate, pillTone } from "@/utils/friendly";
@@ -60,8 +62,13 @@ function greeting(hour: number) {
 }
 
 function DashboardPage() {
+  const { isEnabled } = useEnabledModules();
+  const record = useTodayRecord();
+  const hideEmptySections = record.isSuccess && record.data?.hasRecords === false;
   const weight = useQuery(
-    orpc.body.dailyWeights.queryOptions({ input: { limit: WEIGHT_TREND_DAYS } }),
+    orpc.body.displayWeights.queryOptions({
+      input: { limit: WEIGHT_TREND_DAYS, timeZone: deviceTimeZone() },
+    }),
   );
   const sleep = useQuery(
     orpc.sleep.summary.queryOptions({ input: { days: COCKPIT_SLEEP_WINDOW_DAYS } }),
@@ -74,15 +81,16 @@ function DashboardPage() {
   const { t, i18n } = useLingui();
   // Onboarding stage 1: tiles of hidden modules are left out (all show until
   // the person chooses, or while the profile loads).
-  const { isEnabled } = useEnabledModules();
 
   const isPending = weight.isPending || sleep.isPending || activity.isPending || vitals.isPending;
   const isError = weight.isError || sleep.isError || activity.isError || vitals.isError;
 
-  const weightRow = weight.data?.[0];
-  const weightSummary = summarizeDailyWeights(weight.data ?? []);
+  const weights = weight.data ?? [];
+  const weightRow = weights[0];
+  const weightSummary = summarizeDailyWeights(weights);
   const sleepRow = sleep.data?.lastNight;
-  const activityRow = activity.data?.at(-1);
+  const lastActivity = activity.data?.at(-1);
+  const activityRow = lastActivity?.steps != null ? lastActivity : undefined;
   // "Usual" steps: the same seven-day average the Activity screen shows.
   const usualSteps = activity.data
     ? summarizeDailyActivity(activity.data).sevenDayAverageSteps || null
@@ -103,10 +111,20 @@ function DashboardPage() {
     <Page>
       <PageHeader title={firstName ? `${hello}, ${firstName}` : hello} description={today} />
 
+      <FirstResultCard today={record} />
+
       {/* dashboard#12: what today holds so far, with "Log…" and the full timeline. */}
       <TodaySoFar isEnabled={isEnabled} imperial={settings?.units === "imperial"} />
 
       <ProductSettingsStatus />
+      {session && record.isSuccess && record.data && (
+        <OnboardingStudy
+          email={session.user.email}
+          scope={JSON.stringify([session.session.id, session.session.activeOrganizationId])}
+          hasRecords={record.data.hasRecords}
+          synced={!!record.data.latest}
+        />
+      )}
 
       {/* The one dominant tier (#dashboard-0): today's figures and readiness. */}
       {isPending ? (
@@ -123,7 +141,7 @@ function DashboardPage() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-            {isEnabled("sleep") ? (
+            {isEnabled("sleep") && sleepRow ? (
               <StatTile
                 className={TILE}
                 icon={Moon}
@@ -147,7 +165,7 @@ function DashboardPage() {
                 note={sleepRow ? undefined : t`No reading yet`}
               />
             ) : null}
-            {isEnabled("activity") ? (
+            {isEnabled("activity") && activityRow ? (
               <StatTile
                 className={TILE}
                 icon={Footprints}
@@ -169,7 +187,7 @@ function DashboardPage() {
                 }
               />
             ) : null}
-            {isEnabled("heart") ? (
+            {isEnabled("heart") && (resting.latest || vitalsRow?.heartRate.avgBpm != null) ? (
               resting.latest ? (
                 // Resting heart rate, the figure people follow (#dashboard-10).
                 <StatTile
@@ -205,7 +223,7 @@ function DashboardPage() {
                 />
               )
             ) : null}
-            {isEnabled("body") ? (
+            {isEnabled("body") && weightRow ? (
               <StatTile
                 className={TILE}
                 icon={Scale}
@@ -225,19 +243,17 @@ function DashboardPage() {
           </div>
         </>
       )}
-      <ReadinessSummary />
+      {!hideEmptySections && <ReadinessSummary />}
 
-      <FinishSetupCard />
-
-      {!isPending && !isError && isEnabled("body") ? (
+      {!isPending && !isError && isEnabled("body") && weights.length > 1 ? (
         <WeightTrend
-          rows={weight.data ?? []}
+          rows={weights}
           settings={settings}
           emptyLabel={t`No weight logged in the last ${WEIGHT_TREND_DAYS} days.`}
         />
       ) : null}
 
-      <InsightsSection />
+      {!hideEmptySections && <InsightsSection />}
     </Page>
   );
 }
@@ -256,7 +272,7 @@ function WeightTrend({
   settings,
   emptyLabel,
 }: {
-  rows: WeightRow[];
+  rows: readonly WeightRow[];
   settings: Settings;
   emptyLabel: string;
 }) {

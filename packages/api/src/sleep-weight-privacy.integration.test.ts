@@ -437,6 +437,57 @@ describe.skipIf(!url)("sleep and weight are private per member (#509)", () => {
     expect(listed[0].possibleDuplicate).toBe(false);
   });
 
+  test("Today and Body show the member’s newer quick-log weight alongside their daily weight (#702)", async () => {
+    for (const [user, kg] of [
+      ["user-a", A_KG],
+      ["user-b", B_KG],
+    ] as const) {
+      expect(await call("body/displayWeights", { limit: 90, timeZone: "UTC" }, user)).toEqual([
+        { date: dateOf(1), weightKg: kg, source: "manual" },
+        { date: dateOf(2), weightKg: kg, source: "override" },
+      ]);
+    }
+  });
+
+  test("five newer drinks cannot push a weight out of Today (#702)", async () => {
+    await call("plainWater/updatePreferences", { enabled: true });
+    const first = { date: dateOf(1), weightKg: A_KG, source: "manual" };
+    for (let i = 0; i < 5; i++) {
+      await call("plainWater/add", {
+        quantity: 250 + i,
+        unit: "ml",
+        observedAt: at(1, 8 + i).toISOString(),
+        timeZone: "UTC",
+        clientMutationId: `weight-display-water-${i}`,
+      });
+      if (i < 3) continue;
+      const recent = await call("quickLog/recents", {});
+      expect(recent.entries.some((e: { kind: string }) => e.kind === "weight")).toBe(i === 3);
+      expect(await call("body/displayWeights", { limit: 1, timeZone: "UTC" })).toEqual([first]);
+    }
+  });
+
+  test("manual history survives day 31 and respects local dates and daily overrides (#702)", async () => {
+    for (const [daysAgo, hour, kg] of [
+      [31, 1, 73],
+      [31, 2, 74],
+      [2, 15, 75],
+    ] as const) {
+      await call("healthRecord/ingestMetricSample", {
+        metricCode: "weight",
+        observedAt: at(daysAgo, hour).toISOString(),
+        valueNumeric: kg,
+      });
+    }
+    const rows = await call("body/displayWeights", { timeZone: "America/New_York" });
+    expect(rows).toEqual([
+      { date: dateOf(1), weightKg: A_KG, source: "manual" },
+      { date: dateOf(2), weightKg: A_KG, source: "override" },
+      { date: dateOf(32), weightKg: 74, source: "manual" },
+    ]);
+    expect(await call("body/dailyWeights", { limit: 90 })).toHaveLength(1);
+  });
+
   test("body screen: check-ins, daily weights, latest weight, composition and history", async () => {
     for (const [user, view, own, other, ownFat, otherFat] of [
       ["user-a", "a", A_KG, B_KG, A_FAT, B_FAT],
@@ -623,5 +674,127 @@ describe.skipIf(!url)("sleep and weight are private per member (#509)", () => {
       own: [B_KG, B_FAT, B_SLEEP],
       other: [A_KG, A_FAT, A_SLEEP, LEGACY_KG],
     });
+  });
+
+  test("interrupted setup resumes only its owner's entry and corrects one of two same-day readings", async () => {
+    const expectedScope = "user-a:org-a";
+    const read = (id?: number) =>
+      call("quickLog/savedRecord", {
+        expectedScope,
+        ...(id ? { ref: { kind: "weight", id } } : {}),
+      });
+    expect(await read()).toBeNull();
+    const input = {
+      expectedScope,
+      metricCode: "weight",
+      observedAt: at(1, 18).toISOString(),
+      valueNumeric: 72,
+      dedupeHash: "manual-first-synthetic",
+      payload: { firstRun: true },
+    };
+    const first = await call("healthRecord/ingestMetricSample", input);
+    expect(await read()).toMatchObject({ kind: "weight", id: first.id, value: 72 });
+    expect((await call("healthRecord/ingestMetricSample", input)).id).toBe(first.id);
+    await expect(call("healthRecord/ingestMetricSample", input, "user-b")).rejects.toThrow();
+    const other = await call("healthRecord/ingestMetricSample", {
+      ...input,
+      payload: {},
+      observedAt: at(1, 17).toISOString(),
+      valueNumeric: 75,
+      dedupeHash: "manual-other-synthetic",
+    });
+    expect(await read()).toMatchObject({ id: first.id });
+    const correction = { expectedScope, kind: "weight", id: first.id, previous: 72, value: 74 };
+    expect(
+      await call(
+        "quickLog/savedRecord",
+        { expectedScope: "user-b:org-a", ref: { kind: "weight", id: first.id } },
+        "user-b",
+      ),
+    ).toBeNull();
+    await expect(
+      call("quickLog/correctRecord", { ...correction, expectedScope: "user-b:org-a" }, "user-b"),
+    ).rejects.toThrow();
+    await call("quickLog/correctRecord", correction);
+    await expect(call("quickLog/correctRecord", { ...correction, value: 79 })).rejects.toThrow();
+    expect(await read(first.id)).toMatchObject({ id: first.id, value: 74 });
+    expect(await read(other.id)).toMatchObject({ id: other.id, value: 75 });
+    expect(await call("body/displayWeights", { limit: 1, timeZone: "UTC" })).toEqual([
+      { date: dateOf(1), weightKg: 74, source: "manual" },
+    ]);
+  });
+
+  test("lab replay preserves the printed unit, one bound and instant; targeted sleep and water receipts stay scoped", async () => {
+    const expectedScope = "user-b:org-a";
+    const read = (kind: string, id: number) =>
+      call("quickLog/savedRecord", { expectedScope, ref: { kind, id } }, "user-b");
+    const marker = await call(
+      "labs/addMarker",
+      { kind: "custom", unit: "μmol/L", name: "Synthetic marker", expectedScope },
+      "user-b",
+    );
+    const sample = {
+      expectedScope,
+      metricCode: marker.code,
+      observedAt: at(1, 10).toISOString(),
+      valueNumeric: 5.25,
+      dedupeHash: "manual-synthetic-lab",
+      payload: {
+        firstRun: true,
+        unit: "μmol/L",
+        refRangeSource: "report",
+        refRangeLow: null,
+        refRangeHigh: 7,
+        refRangeText: null,
+      },
+    };
+    const lab = await call("healthRecord/ingestMetricSample", sample, "user-b");
+    expect((await call("healthRecord/ingestMetricSample", sample, "user-b")).id).toBe(lab.id);
+    expect(await read("lab", lab.id)).toMatchObject({
+      unit: "μmol/L",
+      at: sample.observedAt,
+      range: { low: null, high: 7 },
+    });
+    await expect(
+      call(
+        "healthRecord/ingestMetricSample",
+        { ...sample, payload: { unit: "mg/dL" }, dedupeHash: "manual-mismatched" },
+        "user-b",
+      ),
+    ).rejects.toThrow();
+    const sleep = {
+      expectedScope,
+      firstRun: true,
+      startAt: at(8, 21).toISOString(),
+      endAt: at(7, 6).toISOString(),
+    };
+    const night = await call("sleep/logManualSession", sleep, "user-b");
+    expect(await read("sleep", night.id)).toMatchObject({ at: sleep.startAt, endAt: sleep.endAt });
+    await call(
+      "quickLog/correctRecord",
+      {
+        kind: "sleep",
+        id: night.id,
+        expectedScope,
+        previous: sleep.startAt,
+        previousEnd: sleep.endAt,
+        startAt: sleep.startAt,
+        endAt: at(7, 7).toISOString(),
+      },
+      "user-b",
+    );
+    expect(await read("sleep", night.id)).toMatchObject({ endAt: at(7, 7).toISOString() });
+    const drink = {
+      expectedScope,
+      quantity: 225,
+      unit: "ml",
+      timeZone: "UTC",
+      observedAt: at(1, 8).toISOString(),
+      clientMutationId: "first-test-drink",
+      enableLogging: true,
+    };
+    const saved = await call("plainWater/add", drink, "user-b");
+    expect(await read("water", saved.entry.id)).toMatchObject({ value: 225, revision: 1 });
+    expect((await call("plainWater/add", drink, "user-b")).outcome).toEqual("replayed");
   });
 });

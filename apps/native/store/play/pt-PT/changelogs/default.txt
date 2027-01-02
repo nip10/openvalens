@@ -1,1 +1,6 @@
-• O menu já se fecha quando abre uma página. Em alguns telemóveis podia ficar aberto por cima dela
+Novidades do OpenValens 1.7.0
+
+• Crie uma conta no OpenValens Cloud no primeiro ecrã. Se fechar a aplicação, pode concluir o registo com o código que recebeu por e-mail.
+• Comece por registar um resultado de análises, o peso, a água ou o sono. Pode também explorar Hoje e fazer o primeiro registo mais tarde.
+• Escolha como ligar um relógio, importar dados do telemóvel ou associar uma conta.
+• Abra o primeiro registo em Hoje para o verificar ou corrigir.

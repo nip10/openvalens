@@ -1,10 +1,22 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@openvalens/ui/components/button";
-import { Outlet, createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { firstRunAccess } from "@openvalens/api/presenters/onboarding";
+import {
+  Navigate,
+  Outlet,
+  createFileRoute,
+  redirect,
+  useLocation,
+  useRouter,
+} from "@tanstack/react-router";
 
 import { AccessBanner } from "@/components/access-banner";
 import { HealthDataConsentPrompt } from "@/components/health-data-consent-prompt";
 import { LocaleSync } from "@/components/locale-sync";
+import { WelcomeFlow } from "@/components/onboarding/welcome-flow";
+import { adminAccessQueryOptions } from "@/utils/admin-settings";
+import { useWellnessProfile } from "@/utils/wellness-profile";
 import { ErrorState, Page } from "@/components/page";
 import { authClient } from "@/lib/auth-client";
 import { BootstrapError, bootstrapSession } from "@/utils/session-bootstrap";
@@ -37,12 +49,36 @@ export const Route = createFileRoute("/_auth")({
 });
 
 function AuthLayout() {
+  const { pathname } = useLocation();
+  const { data } = authClient.useSession();
+  const profile = useWellnessProfile();
+  const access = firstRunAccess(profile.data, {
+    failed: profile.isError,
+    paused: profile.isPaused,
+  });
+  const sessionKey = JSON.stringify([data?.session.id, data?.session.activeOrganizationId]);
+  // Keep the intended route (including any invitation) in the router. No
+  // second URL, redirect parameter, or account-independent pending task.
+  const checklistLink = pathname === "/admin/settings" || pathname === "/admin/invitations";
+  const admin = useQuery({
+    ...adminAccessQueryOptions(profile.userId),
+    enabled: !!profile.userId && checklistLink,
+  });
+  if (access !== "ready" && !(checklistLink && admin.data?.isInstanceAdmin)) {
+    return (
+      <>
+        <LocaleSync />
+        <WelcomeFlow key={sessionKey} />
+      </>
+    );
+  }
+  if (pathname === "/welcome") return <Navigate to="/dashboard" replace />;
   return (
     <>
       <LocaleSync />
       <AccessBanner />
       <HealthDataConsentPrompt />
-      <Outlet />
+      <Outlet key={sessionKey} />
     </>
   );
 }

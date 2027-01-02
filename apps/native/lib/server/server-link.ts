@@ -4,7 +4,7 @@
  * fills in that address for the person to confirm: the app never switches
  * servers from a link by itself. Kept free of Expo imports so it is tested.
  */
-import { normalizeServerAddress, type NormalizedAddress } from "./server-address";
+import { CLOUD_SERVER_URL, normalizeServerAddress, type NormalizedAddress } from "./server-address";
 
 /**
  * The server address a link carries, as typed (not yet checked), or `null`
@@ -13,6 +13,12 @@ import { normalizeServerAddress, type NormalizedAddress } from "./server-address
  */
 export function serverLinkAddress(link: string | null | undefined): string | null {
   if (!link) return null;
+  if (
+    link === "https://openvalens.com/phone" ||
+    link === "https://openvalens.com/pt/phone" ||
+    link === "openvalens://phone"
+  )
+    return CLOUD_SERVER_URL;
   const match = /^[a-z][a-z0-9+.-]*:\/\/(.*)$/i.exec(link.trim());
   if (!match) return null;
   let rest = match[1] ?? "";

@@ -38,6 +38,7 @@ import {
   CrossTenantReferenceError,
   ensureSampleHasValue,
   inspectSampleQuality,
+  IngestValidationError,
   materializeMetricSample,
   resolveCanonicalMetricCode,
   type IngestMetricDefinitionInput,
@@ -710,7 +711,11 @@ export function createHealthRecordRepository(db: Database) {
       });
       const findDefinition = () =>
         db
-          .select({ id: metricDefinition.id, code: metricDefinition.code })
+          .select({
+            id: metricDefinition.id,
+            code: metricDefinition.code,
+            unit: metricDefinition.unit,
+          })
           .from(metricDefinition)
           .where(
             and(
@@ -762,25 +767,72 @@ export function createHealthRecordRepository(db: Database) {
           ? { aiApp: { grantId: input.aiApp.grantId, label: input.aiApp.label } }
           : {}),
       };
-      const [inserted] = await db
-        .insert(metricSample)
-        .values({
-          organizationId: materialised.organizationId,
-          // A weigh-in, body-composition or sleep reading is the member's own (#509).
-          userId: isMemberPrivateMetric(resolved.canonicalMetricCode) ? input.userId : null,
-          metricDefinitionId: materialised.metricDefinitionId,
-          dataSourceId: materialised.dataSourceId,
-          sampledAt: materialised.sampledAt,
-          numericValue: materialised.numericValue,
-          textValue: materialised.textValue,
-          unit: materialised.unit,
-          externalSampleId: materialised.externalSampleId,
-          dedupeHash: materialised.dedupeHash,
-          metadataJson: materialised.metadataJson,
-        })
-        .returning();
+      const manual =
+        !input.aiApp &&
+        materialised.dataSourceId === null &&
+        materialised.dedupeHash.startsWith("manual-");
+      // A stale marker picker cannot silently relabel a value after a
+      // concurrent marker creation. Existing clients may omit the unit.
+      if (
+        manual &&
+        resolved.isBloodMarkerFamily &&
+        input.payload.payload?.unit !== undefined &&
+        input.payload.payload.unit !== definition.unit
+      ) {
+        throw new IngestValidationError("unit_mismatch", "Lab marker unit does not match.");
+      }
+      const insert = db.insert(metricSample).values({
+        organizationId: materialised.organizationId,
+        // A weigh-in, body-composition or sleep reading is the member's own (#509).
+        userId: isMemberPrivateMetric(resolved.canonicalMetricCode) ? input.userId : null,
+        metricDefinitionId: materialised.metricDefinitionId,
+        dataSourceId: materialised.dataSourceId,
+        sampledAt: materialised.sampledAt,
+        numericValue: materialised.numericValue,
+        textValue: materialised.textValue,
+        unit: materialised.unit,
+        externalSampleId: materialised.externalSampleId,
+        dedupeHash: materialised.dedupeHash,
+        metadataJson: materialised.metadataJson,
+      });
+      const [created] = await (
+        manual
+          ? insert.onConflictDoNothing({
+              target: [metricSample.organizationId, metricSample.dedupeHash],
+            })
+          : insert
+      ).returning();
+      let inserted = created;
+      if (!inserted && manual) {
+        // A lost response can replay a write. Match the complete original
+        // sample (including the server-stamped author and report bounds).
+        [inserted] = await db
+          .select()
+          .from(metricSample)
+          .where(
+            and(
+              eq(metricSample.organizationId, input.organizationId),
+              eq(metricSample.dedupeHash, materialised.dedupeHash),
+              eq(metricSample.metricDefinitionId, definition.id),
+              eq(metricSample.sampledAt, materialised.sampledAt),
+              isNull(metricSample.supersededAt),
+              isNull(metricSample.dataSourceId),
+              sql`${metricSample.numericValue} IS NOT DISTINCT FROM ${materialised.numericValue}::real`,
+              sql`${metricSample.textValue} IS NOT DISTINCT FROM ${materialised.textValue}::text`,
+              sql`${metricSample.externalSampleId} IS NOT DISTINCT FROM ${materialised.externalSampleId}::text`,
+              sql`${metricSample.metadataJson} = ${JSON.stringify(materialised.metadataJson)}::jsonb`,
+            ),
+          )
+          .limit(1);
+        if (!inserted)
+          throw new IngestValidationError(
+            "write_conflict",
+            "This write identifier is already in use.",
+          );
+      }
       if (!inserted) throw new Error("metric_sample insert returned no row.");
       return {
+        created: !!created,
         id: inserted.id,
         organizationId: inserted.organizationId,
         metricDefinitionId: inserted.metricDefinitionId,

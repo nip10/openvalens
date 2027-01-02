@@ -1,3 +1,4 @@
+import { assertSaveScope } from "../saved-record";
 import {
   createPlainWaterDiary,
   NutritionError,
@@ -145,6 +146,7 @@ export const plainWaterRouter = {
     .output(plainWaterMutationOutput)
     .handler(({ input, context }) =>
       run(async () => {
+        assertSaveScope(context.authz, input.expectedScope);
         const result = await diary(context).add(scopeOf(context), {
           ...input,
           observedAt: new Date(input.observedAt),
@@ -163,6 +165,7 @@ export const plainWaterRouter = {
     .output(plainWaterMutationOutput)
     .handler(({ input, context }) =>
       run(async () => {
+        assertSaveScope(context.authz, input.expectedScope);
         const result = await diary(context).change(scopeOf(context), {
           id: input.id,
           clientMutationId: input.clientMutationId,

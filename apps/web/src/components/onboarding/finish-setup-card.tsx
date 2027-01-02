@@ -1,222 +1,152 @@
-import type { MessageDescriptor } from "@lingui/core";
-import { msg } from "@lingui/core/macro";
+import { RecordReceipt } from "@/components/onboarding/saved-record";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
-import { accessStateQueryOptions } from "@/components/access-banner";
+import { todaySyncLabel } from "@openvalens/api/presenters/timeline";
 import {
-  canRestoreSetupCard,
-  isSetupItemDone,
-  SETUP_ITEM_COPY,
-  SETUP_ITEMS,
-  setupProgress,
-  shouldShowSetupCard,
-  type OnboardingFacts,
-  type OnboardingProfile,
-} from "@openvalens/api/presenters/onboarding";
-import { describeProfileSaveError } from "@openvalens/api/presenters/wellness-profile";
+  offerFirstRecord,
+  takeResult,
+  type FirstResult,
+} from "@openvalens/api/presenters/first-result";
+import { SETUP_ITEMS, SETUP_ITEM_COPY } from "@openvalens/api/presenters/onboarding";
 import { Button } from "@openvalens/ui/components/button";
-import { cn } from "@openvalens/ui/lib/utils";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, ChevronRight, Sprout } from "lucide-react";
-import { useId, useState } from "react";
-import { toast } from "sonner";
+import { useEffect, useState } from "react";
 
 import { SetupItemLink } from "@/components/onboarding/onboarding-steps";
-import { Meter, ToneIcon } from "@/components/page";
-import { SettingsGroup, SettingsRow } from "@/components/settings-rows";
-import { useOnboardingFacts } from "@/utils/onboarding-data";
-import { useUpdateWellnessProfile, useWellnessProfile } from "@/utils/wellness-profile";
+import { accessStateQueryOptions } from "@/components/access-banner";
+import { authClient } from "@/lib/auth-client";
+import { orpc } from "@/utils/orpc";
+import { useOutboxStatus } from "@/utils/sync-engine";
+import { useWellnessProfile, useUpdateWellnessProfile } from "@/utils/wellness-profile";
 
-/**
- * Onboarding (#444) — "Finish setting up" on Today: everything the first run
- * left out (the first log and connect if skipped, modules, basics, one goal,
- * privacy), each opening its own screen. Shows until every item has an answer
- * or it is dismissed (`setupStatus: skipped`); Settings brings it back.
- */
-const COPY = {
-  dismissed: msg`Hidden. Bring it back any time in Settings › Profile.`,
-};
+export function useTodayRecord() {
+  const { data } = authClient.useSession();
+  const session = data?.session;
+  const outbox = useOutboxStatus();
+  const today = useQuery({
+    ...orpc.timeline.today.queryOptions({ input: {} }),
+    queryKey: [...orpc.timeline.today.key(), session?.id, session?.activeOrganizationId],
+    enabled: !!session && outbox.state === "online",
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: "always",
+    refetchOnReconnect: "always",
+  });
+  const { refetch } = today;
+  useEffect(() => {
+    if (!session || outbox.state !== "online") return;
+    const refresh = () => void refetch({ cancelRefetch: false });
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [refetch, session, outbox.state]);
+  return today;
+}
 
-export function FinishSetupCard() {
+export function FirstResultCard({ today }: { today: ReturnType<typeof useTodayRecord> }) {
   const access = useQuery(accessStateQueryOptions());
   const { i18n } = useLingui();
   const profile = useWellnessProfile();
-  const maybe = !!profile.data && profile.data.setupStatus !== "skipped";
-  const facts = useOnboardingFacts(maybe);
   const update = useUpdateWellnessProfile(profile.userId);
-  const [error, setError] = useState<MessageDescriptor | null>(null);
-  if (!profile.data || !maybe || access.data?.demo) return null;
-  const snapshot = profile.data;
-  return (
-    <FinishSetupCardView
-      snapshot={snapshot}
-      facts={facts}
-      dismissing={update.isPending}
-      error={error}
-      onDismiss={() => {
-        setError(null);
-        update.mutate(
-          { expectedRevision: snapshot.revision, setupStatus: "skipped" },
-          {
-            onSuccess: () => toast(i18n._(COPY.dismissed)),
-            onError: (e) => {
-              const described = describeProfileSaveError(e);
-              if (described.kind === "conflict") void profile.refetch();
-              setError(described.message);
-            },
-          },
-        );
-      }}
-    />
-  );
-}
-
-export function FinishSetupCardView({
-  snapshot,
-  facts,
-  dismissing,
-  error,
-  onDismiss,
-}: {
-  snapshot: OnboardingProfile;
-  facts: OnboardingFacts;
-  dismissing: boolean;
-  error: MessageDescriptor | null;
-  onDismiss: () => void;
-}) {
-  const { t, i18n } = useLingui();
-  const [open, setOpen] = useState(false);
-  const listId = useId();
-  if (!shouldShowSetupCard(snapshot, facts)) return null;
-  const { done, total } = setupProgress(snapshot, facts);
-  const next = SETUP_ITEMS.find((item) => !isSetupItemDone(item, snapshot, facts));
-  // One row (#dashboard-5): the count, the next step and a way to see them all.
-  return (
-    <section aria-labelledby="finish-setup-title" className="sheet grid gap-2 px-4 py-2.5">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <ToneIcon icon={Sprout} tone="signal" size="sm" />
-        <h2
-          id="finish-setup-title"
-          className="font-body text-base leading-tight font-semibold text-ink"
-        >
-          <Trans>
-            Finish setting up, {done} of {total}
-          </Trans>
-        </h2>
-        <Meter
-          value={done / total}
-          tone="signal"
-          label={t`${done} of ${total} setup steps done`}
-          className="hidden w-24 sm:block"
-        />
-        {next ? (
-          <Link
-            to="/setup/$item"
-            params={{ item: next }}
-            className="inline-flex min-h-9 items-center gap-0.5 rounded-full px-1 text-sm font-medium text-ink no-underline hover:text-signal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            {i18n._(SETUP_ITEM_COPY[next].title)}
-            <ChevronRight className="size-4" aria-hidden="true" />
-          </Link>
-        ) : null}
-        <div className="ml-auto flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-expanded={open}
-            aria-controls={listId}
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open ? <Trans>Hide steps</Trans> : <Trans>All steps</Trans>}
-            <ChevronDown
-              className={cn(
-                "size-4 transition-transform duration-[var(--dur-short)] motion-reduce:transition-none",
-                open && "rotate-180",
-              )}
-              aria-hidden="true"
-            />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-ink-3"
-            disabled={dismissing}
-            onClick={onDismiss}
-          >
-            <Trans>Dismiss</Trans>
-          </Button>
+  const outbox = useOutboxStatus();
+  const client = useQueryClient();
+  const { data } = authClient.useSession();
+  const session = data?.session;
+  const [receipt, setResult] = useState<{
+    value: FirstResult;
+    session: string;
+    org?: string | null;
+  } | null>(null);
+  const staged =
+    session && session.id === receipt?.session && session.activeOrganizationId === receipt.org
+      ? receipt.value
+      : null;
+  useEffect(() => {
+    const next = takeResult(client, session);
+    if (next && session)
+      setResult({ value: next, session: session.id, org: session.activeOrganizationId });
+  }, [client, session]);
+  const result =
+    staged?.kind === "record"
+      ? staged
+      : access.isSuccess &&
+          access.data.level === "full" &&
+          !access.data.demo &&
+          today.data?.mayAdd &&
+          profile.isSuccess &&
+          offerFirstRecord(profile.data.setupStatus, today, outbox)
+        ? { kind: "explore" as const }
+        : null;
+  if (!result) {
+    const latest = today.isSuccess && today.data?.latest && todaySyncLabel(today.data.latest, i18n);
+    return latest ? (
+      <section aria-live="polite" className="sheet flex flex-wrap items-center gap-4 p-5">
+        <div className="mr-auto grid gap-1">
+          <p className="text-sm text-ink-2">
+            {latest.source} · {latest.time}
+          </p>
+          <h2 className="font-display text-xl font-medium">{latest.title}</h2>
         </div>
-      </div>
-      <ul
-        id={listId}
-        hidden={!open}
-        className="grid gap-1 pb-1 sm:grid-cols-2"
-        aria-label={t`Setup steps`}
-      >
-        {SETUP_ITEMS.map((item) => (
-          <li key={item}>
-            <SetupItemLink
-              item={item}
-              title={i18n._(SETUP_ITEM_COPY[item].title)}
-              description={i18n._(SETUP_ITEM_COPY[item].description)}
-              done={isSetupItemDone(item, snapshot, facts)}
-            />
-          </li>
-        ))}
-      </ul>
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {i18n._(error)}
+        <Link to="/records/timeline" className="font-medium underline">
+          <Trans>View timeline</Trans>
+        </Link>
+      </section>
+    ) : null;
+  }
+  const dismiss = () => {
+    if (result.kind === "explore" && profile.data) {
+      update.mutate(
+        { expectedRevision: profile.data.revision, setupStatus: "skipped" },
+        { onError: () => void profile.refetch() },
+      );
+    } else setResult(null);
+  };
+  return (
+    <section
+      aria-live="polite"
+      className="flex flex-wrap items-center gap-4 rounded-3xl border border-rule bg-card p-5"
+    >
+      {result.kind === "explore" ? (
+        <>
+          <h2 className="mr-auto font-display text-xl font-medium">
+            <Trans>Add your first record</Trans>
+          </h2>
+          <Link to="/setup/$item" params={{ item: "first_log" }} className="font-medium underline">
+            <Trans>Add a record</Trans>
+          </Link>
+          <Link to="/setup/$item" params={{ item: "connect" }} className="font-medium underline">
+            <Trans>Connect a device</Trans>
+          </Link>
+        </>
+      ) : (
+        <RecordReceipt result={result} />
+      )}
+      {update.isError && (
+        <p role="alert">
+          <Trans>Could not save. Try again.</Trans>
         </p>
-      ) : null}
+      )}
+      <Button variant="ghost" disabled={update.isPending} onClick={dismiss}>
+        <Trans>Dismiss</Trans>
+      </Button>
     </section>
   );
 }
 
-/** Settings: bring back a dismissed "Finish setting up" card (#444). */
 export function SetupCardSetting() {
   const { i18n } = useLingui();
-  const profile = useWellnessProfile();
-  const update = useUpdateWellnessProfile(profile.userId);
-  const [error, setError] = useState<MessageDescriptor | null>(null);
-  if (!profile.data || !canRestoreSetupCard(profile.data)) return null;
-  const snapshot = profile.data;
   return (
-    <SettingsGroup>
-      <SettingsRow
-        icon={Sprout}
-        label={<Trans>Finish setting up</Trans>}
-        description={
-          error ? (
-            <span role="alert" className="text-destructive">
-              {i18n._(error)}
-            </span>
-          ) : (
-            <Trans>The card on Today with the setup steps you skipped.</Trans>
-          )
-        }
-      >
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={update.isPending}
-          onClick={() => {
-            setError(null);
-            update.mutate(
-              { expectedRevision: snapshot.revision, setupStatus: "completed" },
-              {
-                onError: (e) => {
-                  const described = describeProfileSaveError(e);
-                  if (described.kind === "conflict") void profile.refetch();
-                  setError(described.message);
-                },
-              },
-            );
-          }}
-        >
-          <Trans>Show on Today</Trans>
-        </Button>
-      </SettingsRow>
-    </SettingsGroup>
+    <details className="rounded-2xl border border-rule p-4">
+      <summary className="cursor-pointer font-medium">
+        <Trans>Setup</Trans>
+      </summary>
+      {SETUP_ITEMS.map((item) => (
+        <SetupItemLink
+          key={item}
+          item={item}
+          title={i18n._(SETUP_ITEM_COPY[item].title)}
+          description={i18n._(SETUP_ITEM_COPY[item].description)}
+        />
+      ))}
+    </details>
   );
 }

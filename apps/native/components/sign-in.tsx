@@ -21,7 +21,7 @@ import {
   type CodeSignInFetch,
 } from "@/lib/code-sign-in";
 import { cancelPendingMagicLink, requestMagicLink } from "@/lib/magic-link";
-import { serverLabel } from "@/lib/server/server-address";
+import { CLOUD_SERVER_URL, serverLabel } from "@/lib/server/server-address";
 import { probeServer } from "@/lib/server/server-meta";
 import { isServerLocked, useServer } from "@/lib/server/server-url";
 import { orpc } from "@/utils/orpc";
@@ -31,7 +31,7 @@ import { orpc } from "@/utils/orpc";
  * `/.well-known/openvalens` advertises. A server that cannot be reached or
  * does not match this app says so, with a way to retry or change server.
  */
-export function SignIn() {
+export function SignIn({ handoff = false }: { handoff?: boolean } = {}) {
   const { t } = useLingui();
   const server = useServer();
   const url = server.status === "set" ? server.url : null;
@@ -101,6 +101,7 @@ export function SignIn() {
   const anyMethod = methods.magicLink || methods.oidc || methods.google || methods.apple;
   return (
     <Sheet className="gap-4 p-6">
+      {methods.signUp && !handoff && url === CLOUD_SERVER_URL ? <CreateAccount prominent /> : null}
       {methods.magicLink ? <MagicLinkSignIn /> : <SignInHeading />}
       {methods.google || methods.apple ? (
         <SocialSignIn
@@ -115,8 +116,8 @@ export function SignIn() {
           <Trans>This server offers no sign-in method this app supports. Sign in on the web.</Trans>
         </Text>
       )}
-      {methods.signUp ? <CreateAccount /> : null}
-      <DemoSignIn />
+      {methods.signUp && url !== CLOUD_SERVER_URL ? <CreateAccount /> : null}
+      {!handoff && <DemoSignIn />}
       {footer}
     </Sheet>
   );
@@ -201,9 +202,13 @@ function OidcSignIn() {
  * the app's own sign-up screen: Apple Guideline 4 wants accounts created in
  * the app, never in the browser.
  */
-function CreateAccount() {
+function CreateAccount({ prominent = false }: { prominent?: boolean }) {
   return (
-    <Button variant="ghost" onPress={() => router.push("/sign-up")} testID="create-account">
+    <Button
+      variant={prominent ? "outline" : "ghost"}
+      onPress={() => router.push("/sign-up")}
+      testID="create-account"
+    >
       <Icon icon={UserPlus} size={18} color="ink-2" />
       <Button.Label>
         <Trans>Create an account</Trans>
@@ -226,7 +231,7 @@ function MagicLinkSignIn() {
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
-  // "Have a sign-in code?" — always offered, so it reveals nothing about which
+  // "Use a pre-issued access code" — always offered, so it reveals nothing about which
   // account may use one (only the app store review account can).
   const [codeMode, setCodeMode] = useState(false);
   const [code, setCode] = useState("");
@@ -246,7 +251,7 @@ function MagicLinkSignIn() {
       return;
     }
     if (codeMode && code.trim().length === 0) {
-      setError(t`Enter your sign-in code`);
+      setError(t`Enter your pre-issued access code`);
       return;
     }
     inFlight.current = true;
@@ -266,7 +271,11 @@ function MagicLinkSignIn() {
       }
       const result = await requestMagicLink(parsed.data);
       if (result.error) setError(sendFailed);
-      else setSentTo(parsed.data);
+      else {
+        if (sentTo) toast.show({ variant: "default", label: t`We sent a new email.` });
+        setEmailCode("");
+        setSentTo(parsed.data);
+      }
     } catch {
       setError(sendFailed);
     } finally {
@@ -334,11 +343,12 @@ function MagicLinkSignIn() {
             className="text-center font-sans text-base leading-relaxed text-ink-2"
           >
             <Trans>
-              We emailed a code and a sign-in link to {sentTo}. Both work for 10 minutes.
+              Open the latest sign-in email for {sentTo}. Use the link or enter the code within 10
+              minutes.
             </Trans>
           </Text>
           <TextField isInvalid={!!error}>
-            <Label>{t`Or enter the code from the email`}</Label>
+            <Label>{t`6-digit sign-in code`}</Label>
             <Input
               testID="sign-in-email-code-input"
               value={emailCode}
@@ -369,6 +379,14 @@ function MagicLinkSignIn() {
           <Text className="text-center font-sans text-sm text-ink-3">
             <Trans>The link only works for an existing account.</Trans>
           </Text>
+          <Button
+            variant="outline"
+            testID="sign-in-resend"
+            onPress={() => void submit()}
+            isDisabled={sending}
+          >
+            <Button.Label>{t`Send a new email`}</Button.Label>
+          </Button>
           <Button variant="ghost" onPress={() => void useDifferentEmail()} isDisabled={sending}>
             <Button.Label>
               <Trans>Use a different email</Trans>
@@ -383,6 +401,7 @@ function MagicLinkSignIn() {
             <Input
               testID="sign-in-email-input"
               value={email}
+              editable={!sending}
               onChangeText={setEmail}
               placeholder="email@example.com"
               keyboardType="email-address"
@@ -395,15 +414,15 @@ function MagicLinkSignIn() {
           </TextField>
           {codeMode ? (
             <TextField isInvalid={!!error}>
-              <Label>{t`Sign-in code`}</Label>
+              <Label>{t`Pre-issued access code`}</Label>
               <Input
                 testID="sign-in-code-input"
                 value={code}
                 onChangeText={setCode}
                 autoCapitalize="none"
                 autoCorrect={false}
-                autoComplete="one-time-code"
-                textContentType="oneTimeCode"
+                autoComplete="off"
+                textContentType="none"
                 returnKeyType="go"
                 onSubmitEditing={() => void submit()}
               />
@@ -440,7 +459,7 @@ function MagicLinkSignIn() {
               {codeMode ? (
                 <Trans>Email me a link instead</Trans>
               ) : (
-                <Trans>Have a sign-in code?</Trans>
+                <Trans>Use a pre-issued access code</Trans>
               )}
             </Button.Label>
           </Button>

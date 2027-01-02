@@ -1,6 +1,6 @@
 # Privacy and data rights
 
-**Applies to:** OpenValens 1.6.0 · Last updated: 2026-12-22
+**Applies to:** OpenValens 1.7.0 · Last updated: 2026-12-22
 
 This page is for operators. It describes where a self-hosted instance keeps
 data, what the app lets people do with their own data, and the gaps you need
@@ -97,23 +97,44 @@ beyond identifiers.
 ## Onboarding totals
 
 **Administration › Configuration** (`/admin/settings`, instance administrators only)
-shows how new accounts get started (#444). Of the accounts created in the
-last 30, 90 or 365 days, it gives the share, with the count behind it, that:
+shows how new accounts get started. The cohort covers the last 30, 90 or
+365 days and excludes the migration placeholder, demo role, reserved test
+addresses (example.com, example.net, example.org, localhost and the .test,
+.invalid and .example suffixes) and accounts with a saved analytics opt-out.
+Use a reserved address or explicitly opt out every QA and review account. The server computes totals on demand from existing
+records. It sends no events or health data to external analytics services.
 
-- saved a first entry within 10 minutes, 1 day and 7 days of creating the
-  account;
-- saved any entry on days 2–7 (from 24 hours to 7 days after sign-up).
+- **Finished setup** includes Explore and explicit skips even when the account
+  has no records. Each other figure is computed independently.
+- **First entry** counts a manual save before 10 minutes, 24 hours or 168 hours.
+  Entries include metric samples and lab results saved by the member, water,
+  meals, supplement intakes, manual sleep, workouts, pain, manual cycle
+  periods, the member's own tracker entries and private body measurements.
+  The server excludes delegated AI writes identified by the AI tag or entry
+  ledger. A draft the member re-enters manually can still count. A queued
+  entry counts when accepted by the server, once. This measures a recorded
+  action and cannot establish the exact time someone reopened the app.
+- **Activation** counts each account once for a retained entry or an imported
+  metric sample, health event or cycle period in the first 24 hours. Save time determines
+  inclusion, even when a lab draw or night of sleep was earlier. The page
+  also shows the fractions with a manual lab save and with an import. A device
+  connection, permission grant or queued batch alone contributes nothing.
+  Device samples and events require a source tied to the account in the
+  same workspace. Cycle imports use the member on the imported period.
+  A shared record alone gives other workspace members no credit.
+- **Return after activation** counts a further entry from hour 24 up to
+  hour 168 among activated accounts with seven complete days of follow-up.
+  Automatic syncs never count toward return. The separate **Any entry on
+  days 2–7** figure includes people making their first entry late.
+- **First paid invoice** applies to new Cloud trials with a recorded original
+  deadline and seven complete days after it. The earliest verified positive
+  live subscription payment must precede that cutoff. Trial starts, test
+  events, free invoices and Checkout sessions contribute no payments.
+  A 30-day window cannot cover a 30-day trial plus seven days. Use 90 or 365
+  days after verifying webhook coverage as described in [billing](../billing.md).
+- **Retention of records matters.** Deleted or superseded records no longer
+  count. Totals can change as a result.
 
-The server works these out when the page is opened, from timestamps already
-in the database: when each account was created and when each entry was saved.
-Nothing is tracked, no events are recorded, nothing is sent anywhere, and the
-optional analytics ([docs/analytics.md](../analytics.md)) is not involved.
-
-- **An entry** is something the person typed in, or saved through a connected
-  AI app: a metric without a data source (weight, blood pressure, …), water, a
-  food diary entry, a supplement intake, a manual sleep, a workout, pain, a
-  manual cycle period or a private body measurement. Phone, watch and wearable
-  data never counts. A deleted entry no longer counts.
 - **Each figure counts only the accounts old enough for it.** The 10-minute
   figure leaves out accounts created less than 10 minutes ago, the 1-day figure
   those under a day old, and the 7-day and days 2–7 figures those under 7 days

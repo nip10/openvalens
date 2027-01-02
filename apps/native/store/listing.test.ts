@@ -14,6 +14,7 @@ import {
   BANNED_TERMS,
   BANNED_TERMS_PT,
 } from "../../site/scripts/wording-rules";
+import appConfig from "../app.json";
 import storeConfig from "../store.config.json";
 
 const LOCALES = ["en-US", "pt-PT"] as const;
@@ -88,6 +89,14 @@ for (const locale of LOCALES) {
       expect(a.releaseNotes.length).toBeLessThanOrEqual(4000);
     });
 
+    test("both stores describe the current app version", () => {
+      for (const notes of [apple(locale).releaseNotes, play(locale, "changelogs/default")]) {
+        const [heading, ...body] = notes.split("\n");
+        expect(heading?.match(/\b\d+\.\d+\.\d+\b/)?.[0]).toBe(appConfig.expo.version);
+        expect(body.join("").trim().length).toBeGreaterThan(0);
+      }
+    });
+
     test("fits the Google Play limits", () => {
       expect(play(locale, "title").length).toBeLessThanOrEqual(30);
       expect(play(locale, "short_description").length).toBeLessThanOrEqual(80);
@@ -141,6 +150,23 @@ for (const locale of LOCALES) {
       expect(png.readUInt32BE(16)).toBe(1024);
       expect(png.readUInt32BE(20)).toBe(500);
       expect(png[25]).toBe(2);
+    });
+
+    test("leads with in-app Cloud creation and retains the alternate server choice", () => {
+      const [create, server] =
+        locale === "en-US"
+          ? ["Create an OpenValens Cloud account in the app.", "server you run yourself"]
+          : [
+              "Crie uma conta no OpenValens Cloud na aplicação.",
+              "servidor OpenValens gerido por si",
+            ];
+      for (const description of [apple(locale).description, play(locale, "full_description")]) {
+        expect(description.split("\n\n").slice(0, 2).join(" ")).toContain(create);
+        expect(description.indexOf(server)).toBeGreaterThan(description.indexOf(create));
+      }
+      for (const lead of [apple(locale).promoText, play(locale, "short_description")]) {
+        expect(lead).not.toMatch(/server|servidor/i);
+      }
     });
 
     test("each store names its own health platform", () => {

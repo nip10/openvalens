@@ -15,7 +15,7 @@ tags: [auth]
 # On a slow CI emulator the launcher can freeze while it starts, and its
 # "Pixel Launcher isn't responding" dialog covers the app: choose Wait.
 - extendedWaitUntil:
-    visible: "Where is your account\\?|Wait"
+    visible: "Create a Cloud account|Wait"
     timeout: 60000
 - runFlow:
     when:
@@ -24,7 +24,7 @@ tags: [auth]
     commands:
       - tapOn: "Wait"
 - extendedWaitUntil:
-    visible: "Where is your account?"
+    visible: "Create a Cloud account"
     timeout: 60000
 - takeScreenshot: 01-server-choice
 
@@ -73,11 +73,32 @@ tags: [auth]
     visible: ".*is not an OpenValens server"
     timeout: 20000
 
-# OpenValens Cloud: one tap, then back to the choice without signing in
+# Public Cloud forms only. Never submit an email to the live service.
 - scrollUntilVisible:
-    element: "Use OpenValens Cloud"
+    element:
+      id: "cloud-sign-up"
     direction: UP
-- tapOn: "Use OpenValens Cloud"
+- tapOn:
+    id: "cloud-sign-up"
+- extendedWaitUntil:
+    visible:
+      id: "sign-up-email-input"
+    timeout: 30000
+- takeScreenshot: 01-cloud-sign-up
+- scrollUntilVisible:
+    element:
+      id: "sign-up-back"
+- tapOn:
+    id: "sign-up-back"
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-email-input"
+    timeout: 30000
+- runFlow: ../subflows/change-server.yaml
+
+# The separate sign-in action still opens Cloud login directly.
+- tapOn:
+    id: "cloud-sign-in"
 - extendedWaitUntil:
     visible:
       id: "sign-in-email-input"

@@ -3,7 +3,6 @@ import {
   FIRST_RUN_STEPS,
   firstRunResumeStep,
   isStartDone,
-  needsFirstRun,
   nextFirstRunStep,
   previousFirstRunStep,
   type FirstRunStep,
@@ -25,11 +24,7 @@ import { SYNCED_TYPES } from "@/lib/health-sync/record-types";
 
 /**
  * Onboarding (#444) — the mobile first run, one screen per step, on the
- * shared rules in `@openvalens/api/presenters/onboarding` (the same three
- * screens as the web's `/welcome`):
- *   1. `start` — the age check plus health-data consent (no Skip);
- *   2. `first_log` — Weight, Water or Last night's sleep, or Skip;
- *   3. `connect` — Apple Health or Health Connect, then a watch or ring.
+ * shared rules in @openvalens/api/presenters/onboarding.
  *
  * Pure (no React Native, storage or RPC) so `bun test` checks the routing,
  * the guard, where the flow opens and which phone permissions are asked.
@@ -51,9 +46,9 @@ export function previousRoute(route: OnboardingRoute): FirstRunStep | null {
   return route === SERVER_STEP ? null : previousFirstRunStep(route);
 }
 
-/** Screen 1 (and the admin's checklist, which asks nothing) has no Skip. */
+/** Only the chooser offers Explore Today. Connect has a dedicated finish button. */
 export function canSkip(route: OnboardingRoute): boolean {
-  return route !== "start" && route !== SERVER_STEP;
+  return route === "first_log";
 }
 
 type Facts = Pick<OnboardingFacts, "consentNeeded">;
@@ -73,7 +68,7 @@ export function guardRoute(
 
 /**
  * Where the first run opens: the admin's server checklist on a new account,
- * then screen 1 until it is answered, then the first log.
+ * then screen 1 until it is answered, then the task chooser.
  */
 export function firstRunEntry(
   profile: Pick<OnboardingProfile, "setupStatus" | "eligibility">,
@@ -84,22 +79,7 @@ export function firstRunEntry(
   return firstRunResumeStep(profile, facts);
 }
 
-/**
- * Whether Today opens the first run by itself (Today only, so deep links are
- * never taken over), at most once while Today stays open: the shared
- * `needsFirstRun` rule. A first run that is over (`completed`, or the card
- * dismissed) never opens again.
- */
-export function shouldOpenFirstRun(
-  profile: Parameters<typeof needsFirstRun>[0] | undefined,
-  facts: Facts,
-  alreadyOpened: boolean,
-): boolean {
-  if (!profile || alreadyOpened) return false;
-  return needsFirstRun(profile, facts);
-}
-
-// ─── Modules (a "Finish setting up" item) ──────────────────────
+// ─── Module settings ──────────────────────
 
 /** The module cards' starting choice: the stored one, else the focus defaults. */
 export function initialModuleChoice(
@@ -127,10 +107,7 @@ export function modulesAfterFocusChange(
 export type HealthPlatform = "ios" | "android";
 
 /**
- * The phone health permissions the connect screen asks for: only the
- * modules' data types (every module until the person chooses, so weight,
- * steps, heart rate and other vitals, sleep and workouts). Matches what `requestHealthAccess`
- * sends for the same profile; an empty list = nothing to ask.
+ * Only the selected categories can trigger a read permission request.
  */
 export function healthPermissionsForChoice(
   platform: HealthPlatform,
@@ -148,7 +125,12 @@ export function healthPermissionsForChoice(
   );
 }
 
-export type HealthPermissionOutcome = "granted" | "denied" | "unavailable" | "nothing_to_ask";
+export type HealthPermissionOutcome =
+  | "granted"
+  | "partial"
+  | "denied"
+  | "unavailable"
+  | "nothing_to_ask";
 
 /** How the permission sheet went, for the note under the button. */
 export function healthPermissionOutcome(
@@ -157,5 +139,7 @@ export function healthPermissionOutcome(
 ): HealthPermissionOutcome {
   if (asked.length === 0) return "nothing_to_ask";
   if (!access || !access.available) return "unavailable";
-  return access.grantedTypes.length > 0 ? "granted" : "denied";
+  // Both lists use internal record types. Other existing grants cannot satisfy this request.
+  const count = asked.filter((type) => access.grantedTypes.includes(type)).length;
+  return count === 0 ? "denied" : count === asked.length ? "granted" : "partial";
 }

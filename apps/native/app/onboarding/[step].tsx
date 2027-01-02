@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { useEffect, useRef } from "react";
+import { Redirect, router, useLocalSearchParams, useFocusEffect, useNavigation } from "expo-router";
+import { useCallback, useEffect, useRef } from "react";
 
 import {
   leaveOnboarding,
@@ -13,6 +13,8 @@ import {
 } from "@/components/onboarding/flow";
 import { FirstLogStep } from "@/components/onboarding/first-log";
 import { ConnectStep, ServerStep, StartStep } from "@/components/onboarding/steps";
+import { needsFirstRun } from "@openvalens/api/presenters/onboarding";
+import { authClient } from "@/lib/auth-client";
 import { needsHealthConsent } from "@/lib/health-consent";
 import {
   canSkip,
@@ -22,12 +24,16 @@ import {
   previousRoute,
 } from "@/lib/onboarding/steps";
 
-/**
- * Onboarding (#444) — one screen of the first run: before you start (age
- * check and health-data consent), the first log, connect. Later screens wait
- * for screen 1's answers; an unknown step opens screen 1.
- */
+/** Unanswered eligibility and consent take precedence over a requested task. */
 export default function OnboardingStepScreen() {
+  const { data, isPending } = authClient.useSession();
+  if (isPending && !data) return <OnboardingLoading />;
+  return (
+    <StepForSession key={JSON.stringify([data?.session.id, data?.session.activeOrganizationId])} />
+  );
+}
+
+function StepForSession() {
   const params = useLocalSearchParams<{ step?: string }>();
   const requested = isOnboardingRoute(params.step) ? params.step : "start";
   const flow = useOnboardingProfile();
@@ -35,19 +41,33 @@ export default function OnboardingStepScreen() {
   const { t } = useLingui();
   const { snapshot, userId } = flow;
 
+  const root = useNavigation("/");
+  const completed = !!snapshot && !needsFirstRun(snapshot);
+  // A single pop on the parent drops the entire nested setup stack. This
+  // also handles a stale tab after someone completed setup on another device.
+  useFocusEffect(
+    useCallback(() => {
+      if (!completed) return;
+      const state = root.getState();
+      if (state && state.index > 0 && state.routes[state.index - 1]?.name !== "sign-up")
+        root.goBack();
+      else leaveOnboarding();
+    }, [completed, root]),
+  );
+
   // Opening the first run marks it as seen, so it opens by itself only once.
   // It goes through the flow's writes, so Continue waits for it.
   const marked = useRef(false);
   const { markStarted } = flow;
   useEffect(() => {
-    if (marked.current || !snapshot || snapshot.setupStatus !== null) return;
+    if (completed || marked.current || !snapshot || snapshot.setupStatus !== null) return;
     marked.current = true;
     markStarted();
-  }, [snapshot, markStarted]);
+  }, [completed, snapshot, markStarted]);
 
   if (!userId) return <Redirect href="/" />;
-  if (flow.profile.isPending || consent.isLoading) return <OnboardingLoading />;
-  if (flow.profile.isError || !snapshot || consent.isError) {
+  if (completed || flow.profile.isLoading || consent.isLoading) return <OnboardingLoading />;
+  if (!snapshot || !consent.data) {
     return (
       <OnboardingLoadError
         onRetry={() => {
@@ -64,21 +84,15 @@ export default function OnboardingStepScreen() {
     return <Redirect href={{ pathname: "/onboarding/[step]", params: { step } }} />;
   }
 
-  /** The first run is over: record it and open Today. */
-  const finish = async () => {
-    if (snapshot.setupStatus === null || snapshot.setupStatus === "in_progress") {
-      if (!(await flow.save({ setupStatus: "completed" }))) return;
-    }
-    leaveOnboarding();
-  };
+  // Only the confirmed snapshot above releases the original destination.
+  const finish = () => flow.save({ setupStatus: "completed" });
   const next = nextRoute(step);
   const previous = previousRoute(step);
   const goNext = () => (next ? openFirstRun(next) : void finish());
   const nav: StepNav = {
     step,
     onDone: goNext,
-    // The last screen's main button already ends the first run.
-    onSkip: canSkip(step) && next ? goNext : undefined,
+    onSkip: canSkip(step) ? goNext : undefined,
     onBack: previous
       ? () => router.dismissTo({ pathname: "/onboarding/[step]", params: { step: previous } })
       : undefined,

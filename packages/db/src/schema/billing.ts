@@ -58,6 +58,10 @@ export const subscription = pgTable(
     status: text("status").notNull(),
     priceId: text("price_id"),
     trialEndsAt: timestamp("trial_ends_at", { withTimezone: true, mode: "date" }).notNull(),
+    /** Fixed cohort cutoff. Null for pre-measurement trials and accounts without a trial. */
+    initialTrialEndsAt: timestamp("initial_trial_ends_at", { withTimezone: true, mode: "date" }),
+    /** Earliest verified positive live subscription payment. Never inferred from status. */
+    firstPaidAt: timestamp("first_paid_at", { withTimezone: true, mode: "date" }),
     currentPeriodEnd: timestamp("current_period_end", { withTimezone: true, mode: "date" }),
     cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
     /** When the "trial ends in 3 days" email was claimed (sent once). */

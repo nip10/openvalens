@@ -4,6 +4,7 @@
  * hero and multi-column article grid.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import CloudTrial from "../CloudTrial.astro";
 import Breadcrumbs from "../Breadcrumbs.astro";
 import LastUpdated from "../LastUpdated.astro";
 import LearnList from "../LearnList.astro";
@@ -70,6 +71,7 @@ const trail = [
       <h2 id="articles">{t.articles}</h2>
       <LearnList articles={shown} locale={locale} />
     </section>
+    <CloudTrial locale={locale} section="learn" />
   </main>
   <SiteFooter />
 </BaseLayout>

@@ -62,7 +62,7 @@ describe("apps/web/index.html", () => {
 
   test("describes the product the same way as the website", () => {
     expect(html).toContain(
-      'content="OpenValens is an open-source, private health record for labs, sleep, workouts, food and your watch. Hosted in the EU or on your own server."',
+      'content="Labs, sleep, workouts, food and your watch, in one private health record. Use OpenValens Cloud on your phone and the web. Hosted in the EU."',
     );
   });
 });

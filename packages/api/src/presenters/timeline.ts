@@ -115,6 +115,25 @@ type MetricCopy = { label: MessageDescriptor; unit?: MessageDescriptor };
  * code. Lab markers are not here: their names stay as stored (reference text
  * stays in English until reviewed).
  */
+/** A compact, localised phone receipt without raw identifiers or measurements. */
+export function todaySyncLabel(row: { code: string; provider: string; at: string }, i18n: I18n) {
+  const source = Object.hasOwn(PLATFORM_NAMES, row.provider)
+    ? PLATFORM_NAMES[row.provider]
+    : undefined;
+  const label =
+    row.code === "sleep_session"
+      ? msg`Sleep`
+      : row.code === "workout"
+        ? msg`Workout`
+        : METRIC_COPY[row.code]?.label;
+  if (!source || !label) return null;
+  const time = new Intl.DateTimeFormat(i18n.locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(row.at));
+  return { title: i18n._(label), source, time };
+}
+
 const METRIC_COPY: Record<string, MetricCopy> = {
   heart_rate: MANUAL_ENTRY_FIELDS.heart_rate,
   resting_heart_rate: MANUAL_ENTRY_FIELDS.resting_heart_rate,

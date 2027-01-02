@@ -90,7 +90,7 @@ const DRAWER_GROUPS: readonly { label: MessageDescriptor; items: readonly Drawer
   {
     label: msg`Today`,
     items: [
-      { label: msg`Cockpit`, href: "/(drawer)/(tabs)", icon: LayoutDashboard },
+      { label: msg`Today`, href: "/(drawer)/(tabs)", icon: LayoutDashboard },
       { label: msg`Coach`, href: "/coach", icon: MessageCircle },
       { label: msg`Scores`, href: "/scores", icon: Gauge },
       { label: msg`Preventive care`, href: "/preventive-care", icon: ShieldCheck },
@@ -312,7 +312,7 @@ function DrawerLayout() {
         : pathname.startsWith("/exercise/")
           ? "/exercise-library"
           : pathname;
-  const headerTitle = _(HEADER_TITLES[titleKey] ?? msg`Cockpit`);
+  const headerTitle = _(HEADER_TITLES[titleKey] ?? msg`Today`);
 
   return (
     <View className="flex-1">

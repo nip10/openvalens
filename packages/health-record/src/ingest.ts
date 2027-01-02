@@ -434,6 +434,8 @@ export class IngestValidationError extends Error {
     | "invalid_metric_code"
     | "missing_value"
     | "invalid_date"
+    | "unit_mismatch"
+    | "write_conflict"
     | "unsupported_value_type";
   constructor(reason: IngestValidationError["reason"], message: string) {
     super(message);

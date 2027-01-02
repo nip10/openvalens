@@ -7,7 +7,6 @@ import {
   type ScaleFile,
 } from "@openvalens/api/presenters/ble-scale-sync";
 import { deviceTimeZone } from "@openvalens/api/presenters/nutrition-diary";
-import { offlineScope } from "@openvalens/api/presenters/offline";
 import { Button } from "@openvalens/ui/components/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { FileUp } from "lucide-react";
@@ -16,7 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { ScaleBridgeButton } from "./scale-bridge";
 import { FormDialog } from "@/components/form-dialog";
 import { authClient } from "@/lib/auth-client";
-import { client } from "@/utils/orpc";
+import { client, orpc } from "@/utils/orpc";
 
 type Subject = { userId: string; organizationId: string };
 const pageSize = 50;
@@ -176,11 +175,9 @@ function ImportForm({
       if (active.current) {
         setBusy(false);
         void qc.invalidateQueries({ queryKey: ["body"] });
-        const scope = offlineScope({
-          user: { id: subject.userId },
-          session: { activeOrganizationId: subject.organizationId },
-        });
-        void qc.invalidateQueries({ queryKey: ["offline-cache", scope, "body.dailyWeights"] });
+        // Body caches weights by account and timezone under the same prefix as Today.
+        void qc.invalidateQueries({ queryKey: orpc.body.displayWeights.key() });
+        void qc.invalidateQueries({ queryKey: orpc.timeline.today.key() });
       }
     }
   };

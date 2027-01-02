@@ -1,5 +1,5 @@
 # Types ADDRESS into "My own server" and submits it with the keyboard's Go key.
-# Opens the form first when it is still behind "Use my own server".
+# Opens the form first when it is still behind "Use another server".
 appId: com.openvalens.app
 ---
 - runFlow:

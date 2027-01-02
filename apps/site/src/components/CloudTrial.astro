@@ -1,0 +1,41 @@
+---
+import TrialTerms from "./TrialTerms.astro";
+import { UI } from "../i18n";
+import { signupUrl, type Locale } from "../lib/site";
+
+interface Props {
+  locale: Locale;
+  /** Already covered the general benefits in a compatibility verdict. */
+  verdict?: string;
+  checkModels?: boolean;
+  section: "devices" | "compare" | "ai-apps" | "learn";
+}
+
+const { locale, section, verdict, checkModels } = Astro.props;
+const pt = locale === "pt";
+const benefit = {
+  devices: pt
+    ? "Ligue um dispositivo compatível na aplicação e consulte os registos no telemóvel e na web."
+    : "Connect a supported device in the app and see your records on your phone and the web.",
+  compare: pt
+    ? "Reúna análises, treinos e sono num só registo, sem instalar um servidor."
+    : "Keep labs, workouts and sleep in one record. We run the server for you.",
+  "ai-apps": pt
+    ? "Escolha que dados a sua aplicação de IA pode ler. Pode revogar o acesso a qualquer momento."
+    : "Choose what your AI app can read. You can revoke access at any time.",
+  learn: pt
+    ? "Guarde análises, sono e treinos no mesmo registo, no telemóvel e na web."
+    : "Keep labs, sleep and workouts in the same record on your phone and the web.",
+};
+---
+
+<aside class="cloud-trial" aria-label="OpenValens Cloud">
+  <div>
+    <strong>OpenValens Cloud</strong>
+    <p>{verdict ?? benefit[section]}</p>
+    {checkModels && <a class="check-models" href="#models">{pt ? "Verificar o meu modelo" : "Check my model"}</a>}
+  </div>
+  <a class="button primary" href={signupUrl(section, locale)}>{UI[locale].trial}</a>
+  <TrialTerms locale={locale} />
+  <slot />
+</aside>

@@ -22,6 +22,10 @@ const totals: AdminOnboardingTotalsOutput = {
     { id: "first_entry_10m", eligible: 8, reached: 4, share: 0.5, suppressed: false },
     { id: "first_entry_1d", eligible: 7, reached: 4, share: 0.571, suppressed: false },
     { id: "first_entry_7d", eligible: 4, reached: null, share: null, suppressed: true },
+    { id: "activated_1d", eligible: 7, reached: 6, share: 0.857, suppressed: false },
+    { id: "first_lab_1d", eligible: 7, reached: 1, share: 0.143, suppressed: false },
+    { id: "first_import_1d", eligible: 7, reached: 2, share: 0.286, suppressed: false },
+    { id: "returned_days_2_7", eligible: 5, reached: 2, share: 0.4, suppressed: false },
     { id: "active_days_2_7", eligible: 4, reached: null, share: null, suppressed: true },
   ],
 };
@@ -38,6 +42,9 @@ describe("AdminOnboardingTotals (#444)", () => {
     expect(html).toContain("(4 of 8 accounts)");
     expect(html).toContain("57%");
     expect(html).toContain("Any entry on days 2–7");
+    expect(html).toContain("Entry or import within 24 hours");
+    expect(html).toContain("Activated accounts logging again on days 2–7");
+    expect(html).toContain("Automatic imports never count as returns.");
   });
 
   test("a suppressed figure shows no count or share", () => {

@@ -17,10 +17,16 @@ function counts(eligible: number, reached: number): OnboardingCounts {
   const row = { eligible, reached };
   return {
     signUps: eligible,
+    setup_finished: row,
+    first_paid: row,
     first_entry_10m: row,
     first_entry_1d: row,
     first_entry_7d: row,
     active_days_2_7: row,
+    first_lab_1d: row,
+    first_import_1d: row,
+    activated_1d: row,
+    returned_days_2_7: row,
   };
 }
 

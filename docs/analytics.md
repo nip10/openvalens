@@ -134,7 +134,81 @@ How to read it:
 
 ### Sign-ups by website link
 
-`src` counts the people who reached `/signup` from each website link. Whether
-they finished signing up is not linked to `src`: website visits and accounts have
-separate ids on purpose. `signed_up` and the onboarding totals in **Admin ›
+`src` labels requests to `/signup` from website links. Reloads and retries
+can repeat a request. The website and app use separate identifiers. The
+`signed_up` event requires recent authenticated activity. For account
+creation use the instance's actual account cohort under **Admin ›
 Settings** count sign-ups.
+
+### Weekly Cloud acquisition review
+
+Use the same seven complete UTC days for each source. Keep all inputs and
+outputs in an approved private directory. Only aggregate site activity goes
+into the first table. No medical terms, raw page names, tokens, identities,
+emails or app content belong in this report.
+
+1. Run `bun scripts/cloud-acquisition.ts query 2026-12-26` with the desired
+   start date. Run the resulting read-only HogQL in the **website** project
+   with matching filters. Save just the pipe-separated header and rows in
+   `site.psv`. Each row has an event page and a session entry page. The two
+   tables count the same events, weighted by event volume. A placement such
+   as `header` conveys neither page. Every valid export must reconcile to
+   the window total. Keep missing families in the unknown bucket.
+2. Collect aggregate search impressions and organic clicks from Search Console,
+   listing views and first installs separately from Play Console and App Store
+   Connect, and new Cloud accounts from the instance. Use the same exclusions
+   as [onboarding totals](self-hosting/privacy.md#onboarding-totals). Keep a
+   combined count under `all` when platform or language is unavailable.
+   Mark the release under test. Split periods with different releases.
+3. For each release, use aggregate crash-free sessions and total sessions
+   from the error tracker. Count launch failures before the first screen,
+   registration request failures, verification failures and first save
+   failures separately. A failure belongs to its earliest failing operation.
+   Ignore explicit cancellations, offline queue acknowledgements and retries
+   of the same error. Avoid downloading messages, traces, URLs and payloads.
+   If a group cannot be classified safely, leave it unavailable.
+4. Save the aggregate rows as `totals.json`. Use an empty array if no
+   additional sources are available. Missing fields are unavailable. A zero
+   means the source was checked and reported zero. This synthetic example
+   shows the accepted keys.
+
+```json
+[
+  {
+    "platform": "all",
+    "language": "all",
+    "release": "unknown",
+    "searchImpressions": 500,
+    "organicClicks": 31,
+    "cloudAccounts": 9
+  },
+  {
+    "platform": "android",
+    "language": "pt",
+    "release": "1.5.3",
+    "listingViews": 12,
+    "firstInstalls": 4,
+    "sessions": 24,
+    "crashFreeSessions": 23,
+    "launchErrors": 1,
+    "registrationErrors": null,
+    "verificationErrors": 0,
+    "firstSaveErrors": 0
+  }
+]
+```
+
+5. Run the report locally. The optional final argument is a complete web
+   **app** nginx log for that week. Omit it if incomplete. Omit the site
+   file or use `-` when that source is missing.
+
+```sh
+bun scripts/cloud-acquisition.ts report 2026-12-26 "$private/totals.json" "$private/site.psv" "$private/app.log" > "$private/review.md"
+```
+
+Compare matching platform, language and release windows only. Investigate
+new service failures first. Check reach when impressions and installs fall.
+Check the relevant page or listing when exposure holds but actions fall.
+Check admission when requests arrive but creation falls. Never turn these
+separate populations into a user-level conversion rate. Measure activation,
+deliberate return and first payment exclusively inside the instance.

@@ -16,6 +16,7 @@ import Breadcrumbs from "../Breadcrumbs.astro";
 import HealthCalculator from "../HealthCalculator";
 import LastUpdated from "../LastUpdated.astro";
 import SiteFooter from "../SiteFooter.astro";
+import RecordExample from "../RecordExample.astro";
 import SiteHeader from "../SiteHeader.astro";
 import { calculators as en } from "../../i18n/en/calculators";
 import { calculators as pt } from "../../i18n/pt-PT/calculators";
@@ -106,6 +107,10 @@ const STRINGS_FILE =
         <HealthCalculator client:visible calculator={calc.id} intl={intl} text={t.island} />
         <noscript><p class="note">{t.ui.noscript}</p></noscript>
       </section>
+
+      {calc.id === "homa-ir" && (
+        <RecordExample locale={locale} kind="lab" section="tools" />
+      )}
 
       <section aria-labelledby="formula">
         <h2 id="formula">{t.ui.formula}</h2>
@@ -250,7 +255,7 @@ const STRINGS_FILE =
         <h2 id="keep-it">{t.ui.cta.heading}</h2>
         <p>{t.ui.cta.text}</p>
         <div class="actions">
-          <a class="button primary" href={signupUrl("tools")}>{t.ui.cta.trial}</a>
+          <a class="button primary" href={signupUrl("tools", locale)}>{t.ui.cta.trial}</a>
           <a class="button" href={demoUrl("tools")}>{t.ui.cta.demo}</a>
         </div>
       </section>

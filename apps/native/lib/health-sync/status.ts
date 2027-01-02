@@ -1,22 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import type { DrainSummary } from "./drain";
+import { EMPTY, nextSyncStatus, type HealthSyncStatus } from "./run-status";
 
-/** Last-run summary for the UI. Stable codes only, never error messages. */
-export type HealthSyncStatus = {
-  lastRunAt: string | null;
-  lastSuccessAt: string | null;
-  lastErrorCode: string | null;
-  types: DrainSummary["types"];
-};
-
+export type { HealthSyncStatus };
 const STATUS_KEY = "openvalens.health-sync.status";
-const EMPTY: HealthSyncStatus = {
-  lastRunAt: null,
-  lastSuccessAt: null,
-  lastErrorCode: null,
-  types: {},
-};
 
 export async function getHealthSyncStatus(): Promise<HealthSyncStatus> {
   try {
@@ -31,20 +19,11 @@ export async function recordHealthSyncRun(
   at: Date,
   summary: DrainSummary | null,
   errorCode: string | null,
+  counts = { imported: 0, rejected: 0, waitingBatches: 0 },
 ) {
   const previous = await getHealthSyncStatus();
-  const typeError =
-    summary && Object.values(summary.types).find((type) => type?.status === "error");
-  const code = errorCode ?? summary?.fatalErrorCode ?? typeError?.errorCode ?? null;
-  await AsyncStorage.setItem(
-    STATUS_KEY,
-    JSON.stringify({
-      lastRunAt: at.toISOString(),
-      lastSuccessAt: code ? previous.lastSuccessAt : at.toISOString(),
-      lastErrorCode: code,
-      types: summary?.types ?? previous.types,
-    } satisfies HealthSyncStatus),
-  );
+  const next = nextSyncStatus(previous, at, summary, errorCode, counts);
+  await AsyncStorage.setItem(STATUS_KEY, JSON.stringify(next));
 }
 
 export async function clearHealthSyncStatus(): Promise<void> {

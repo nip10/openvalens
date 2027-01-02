@@ -1,6 +1,6 @@
 ---
 title: "Alternativas ao Mi Fitness para pulseiras e relógios Xiaomi"
-description: "Aplicações para uma Xiaomi Smart Band ou um relógio Redmi em vez do Mi Fitness, em dezembro de 2026: Gadgetbridge, Notify, Zepp Life e OpenValens."
+description: "Compare o Gadgetbridge, o Notify, o Zepp Life e o OpenValens para pulseiras Xiaomi no Android e no iPhone."
 updated: 2026-12-19
 reviewed: OpenValens team
 category: devices
@@ -36,23 +36,20 @@ faq:
     a: "Para a Smart Band 8 e posteriores, na prática sim. O guia do Gadgetbridge diz que estas pulseiras precisam de uma chave criada quando a pulseira é emparelhada no Mi Fitness, e que ainda não há forma de a gerar localmente."
 ---
 
-O Mi Fitness é a aplicação da Xiaomi para as Smart Band atuais e para os
-relógios Redmi e Xiaomi, no Android e no iPhone. As alternativas dependem de
-duas coisas: o seu telemóvel e a idade da sua pulseira. No Android há opções
-reais, de código aberto e não só. No iPhone há poucas. Para quase todas as
-pulseiras, continua a precisar da aplicação da Xiaomi uma vez, para criar a
-chave que as outras aplicações usam. Esta página compara as opções a partir
-das próprias páginas e das fichas nas lojas, verificadas a 19 de dezembro de 2026.
+No Android, o Gadgetbridge substitui o Mi Fitness em muitas pulseiras Xiaomi.
+No iPhone e no Android, o OpenValens pode sincronizar **apenas passos** de
+modelos Smart Band 8, 9 e 10 compatíveis. Precisa da chave do Mi Fitness uma
+vez. Mantenha o Mi Fitness para alarmes e atualizações de firmware.
 
 ## A comparação
 
-| Aplicação                                                                                      | Telemóveis      | Código aberto  | Modelos Xiaomi                                                            | Além de sincronizar registos                                                                          | Preço                                                                  | Última versão            |
-| ---------------------------------------------------------------------------------------------- | --------------- | -------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------ |
-| [Mi Fitness](https://play.google.com/store/apps/details?id=com.xiaomi.wearable)                | Android, iPhone | Não            | Relógios e pulseiras Xiaomi e Redmi                                       | A aplicação completa do fabricante; escreve no Health Connect                                         | Gratuita                                                               | 3.60.0i, 5/11 (Play)     |
-| [Zepp Life](https://play.google.com/store/apps/details?id=com.xiaomi.hm.health)                | Android, iPhone | Não            | Mi Band 7 e anteriores, balanças Mi                                       | A aplicação do fabricante para essas pulseiras                                                        | Gratuita                                                               | 6.17.1, 8/12 (Play)      |
-| [Gadgetbridge](https://gadgetbridge.org/gadgets/wearables/xiaomi/)                             | Android         | Sim (AGPL-3.0) | Mi Band 1 a 7, Smart Band 8, 9, 10 e outras, relógios Redmi               | Feito para substituir a aplicação do fabricante; funções variam por modelo; escreve no Health Connect | Gratuita                                                               | 2026.11.1, 7/11          |
-| [Notify for Xiaomi/Mi Band 8-11](https://play.google.com/store/apps/details?id=com.mc.xiaomi1) | Android         | Não            | Smart Band 8 a 11, Mi Band 7 Pro, Redmi Watch 2 a 6, Xiaomi Watch S1 a S3 | Funções próprias; Health Connect, Strava, exportação GPX e TCX                                        | Gratuita, com compras na aplicação (0,49 a 5,49 dólares cada)          | 24.3.0, 15/12            |
-| [OpenValens](/pt/devices/xiaomi)                                                               | Android, iPhone | Sim (AGPL-3.0) | Mi Band 2 a 7, Smart Band 8, 9, 10, Redmi Watch 5, 6 e outros             | Nenhuma: só sincroniza registos                                                                       | Gratuito no seu servidor; Cloud a €7,99/mês após 30 dias experimentais | 1.3.0, 11/12 (App Store) |
+| Aplicação                                                                                      | Telemóveis      | Código aberto  | Modelos Xiaomi                                                            | Além de sincronizar registos                                                                          | Preço                                                                                                                         | Última versão            |
+| ---------------------------------------------------------------------------------------------- | --------------- | -------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| [Mi Fitness](https://play.google.com/store/apps/details?id=com.xiaomi.wearable)                | Android, iPhone | Não            | Relógios e pulseiras Xiaomi e Redmi                                       | A aplicação completa do fabricante; escreve no Health Connect                                         | Gratuita                                                                                                                      | 3.60.0i, 5/11 (Play)     |
+| [Zepp Life](https://play.google.com/store/apps/details?id=com.xiaomi.hm.health)                | Android, iPhone | Não            | Mi Band 7 e anteriores, balanças Mi                                       | A aplicação do fabricante para essas pulseiras                                                        | Gratuita                                                                                                                      | 6.17.1, 8/12 (Play)      |
+| [Gadgetbridge](https://gadgetbridge.org/gadgets/wearables/xiaomi/)                             | Android         | Sim (AGPL-3.0) | Mi Band 1 a 7, Smart Band 8, 9, 10 e outras, relógios Redmi               | Feito para substituir a aplicação do fabricante; funções variam por modelo; escreve no Health Connect | Gratuita                                                                                                                      | 2026.11.1, 7/11          |
+| [Notify for Xiaomi/Mi Band 8-11](https://play.google.com/store/apps/details?id=com.mc.xiaomi1) | Android         | Não            | Smart Band 8 a 11, Mi Band 7 Pro, Redmi Watch 2 a 6, Xiaomi Watch S1 a S3 | Funções próprias; Health Connect, Strava, exportação GPX e TCX                                        | Gratuita, com compras na aplicação (0,49 a 5,49 dólares cada)                                                                 | 24.3.0, 15/12            |
+| [OpenValens](/pt/devices/xiaomi)                                                               | Android, iPhone | Sim (AGPL-3.0) | Mi Band 2 a 7, Smart Band 8, 9, 10, Redmi Watch 5, 6 e outros             | Nenhuma: só sincroniza registos                                                                       | Cloud {{cloud-price}} após 30 dias grátis. No [servidor próprio](/pt/self-hosting) o software é gratuito e paga o alojamento. | 1.3.0, 11/12 (App Store) |
 
 As datas são de 2026, do Google Play, do Codeberg e da App Store. A
 OneZeroBit, que faz o Notify, tem também uma aplicação separada, "Notify for

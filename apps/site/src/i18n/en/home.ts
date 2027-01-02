@@ -3,7 +3,8 @@
  * that hold links or emphasis are HTML; everything else is plain text. The
  * pt-PT table (`../pt-PT/home.ts`) has the same shape.
  */
-import { GITHUB_URL } from "../../lib/site";
+import { GITHUB_URL, CLOUD_PRICES } from "../../lib/site";
+import { cloudOffer } from "../index";
 
 /** Figures the copy states, counted at build time (`lib/devices.ts`). */
 export type HomeFigures = {
@@ -18,15 +19,17 @@ export type HomeFigures = {
   garminIos: number;
 };
 
+const offer = cloudOffer("en");
+
 export const home = {
   title: "OpenValens, your private health record",
   description:
-    "Labs, sleep, workouts, food and your watch, in one private health record. OpenValens is open source, hosted in the EU or on your own server.",
+    "Labs, sleep, workouts, food and your watch, in one private health record. Use OpenValens Cloud on your phone and the web. Hosted in the EU.",
   hero: {
     eyebrow: "Open-source health record",
     title: "Your whole health record, on your terms.",
     subtitle:
-      "Labs, sleep, workouts, food and your watch in one private record. Hosted in the EU, or on your own server.",
+      "Labs, sleep, workouts, food and your watch in one private record. OpenValens Cloud is hosted in the EU.",
     trial: "Start free trial",
     demo: "Try the demo",
     note: "30 days free, no card required.",
@@ -48,7 +51,7 @@ export const home = {
     title: "What makes OpenValens different from a closed health app?",
     /** What OpenValens is, in one paragraph (#583): the definition search and AI answers quote. */
     answer:
-      "OpenValens is an open-source (AGPL) private health record for labs, sleep, workouts, food and body measurements, for people who want their health data in one place they control. Use OpenValens Cloud, hosted in the EU, or self-host it with Docker. The iPhone and Android apps sync Garmin, Huawei, Amazfit and other watches over Bluetooth, without the maker’s cloud. AI apps such as Claude or ChatGPT can use it only if you connect them.",
+      "OpenValens is an open-source (AGPL) private health record for labs, sleep, workouts, food and body measurements, for people who want their health data in one place they control. OpenValens Cloud is hosted in the EU and includes backups and updates. The iPhone and Android apps sync Garmin, Huawei, Amazfit and other watches over Bluetooth, without the maker’s cloud. AI apps such as Claude or ChatGPT can use it only if you connect them.",
     /**
      * In the order of the icons in the component: code, watch, flask, speech
      * bubble. Each card ends on its footer (the note, then the link); the last
@@ -66,7 +69,7 @@ export const home = {
       {
         title: "Your devices, without their cloud",
         paragraphs: [
-          "Many Garmin and Amazfit watches, Huawei bands, and rings, scales and heart-rate straps sync straight to the OpenValens app over Bluetooth. Your records go to your OpenValens server, not to the maker’s.",
+          "Many Garmin and Amazfit watches, Huawei bands, and rings, scales and heart-rate straps sync straight to the OpenValens app over Bluetooth. OpenValens Cloud keeps the records in the EU.",
         ],
         note: "Some watches need a pairing key from the maker’s account, once.",
         link: { href: "#devices", label: "About devices", arrow: "↓" },
@@ -81,7 +84,7 @@ export const home = {
       {
         title: "Your own AI",
         paragraphs: [
-          "Ask Coach about your own records and what changed in them. On your own server, run it on Anthropic or any OpenAI-compatible service, including a model on your own machine. Cloud includes it, with a monthly cap.",
+          "Ask Coach about your own records and what changed in them. Cloud includes Coach, with a monthly cap.",
           "Or connect your own AI app, such as claude.ai, ChatGPT, Claude Code or another MCP client. It reads your records and, if you allow it, adds entries, such as meal drafts you confirm.",
           "Each connection is opt-in: you choose what it may read and add, and you can revoke it at any time. Cycle data and progress photos are never shared.",
         ],
@@ -149,9 +152,9 @@ export const home = {
   pricing: {
     eyebrow: "Simple pricing",
     title: "How much does OpenValens cost?",
-    text: "One Cloud plan: €7.99/month or €69/year, once your 30-day trial ends. Self-hosting stays free.",
-    monthly: { amount: "€7.99", per: " / month" },
-    yearly: { amount: "€69", per: " / year" },
+    text: `OpenValens Cloud · ${offer.trial} ${offer.prices} ${offer.end}`,
+    monthly: { amount: `€${CLOUD_PRICES.monthly.amount}`, per: " / month" },
+    yearly: { amount: `€${CLOUD_PRICES.yearly.amount}`, per: " / year" },
     vat: "VAT included",
     includes: [
       "30-day free trial, no card required",
@@ -163,7 +166,7 @@ export const home = {
     button: "Start free trial",
     apps: {
       title: "The app for iPhone and Android",
-      text: "Sign in to Cloud or to your own server from the same app.",
+      text: "Create an OpenValens Cloud account or sign in from the app.",
       label: "Mobile apps",
       appStore: "Download on the App Store",
       googlePlay: "Get it on Google Play",
@@ -191,7 +194,7 @@ export const home = {
         id: "faq-free",
         question: "Is OpenValens free?",
         paragraphs: [
-          `The software is free: run it on your own server and you pay only for your hosting. OpenValens Cloud, where we run the server for you, costs €7.99 a month or €69 a year, VAT included, after a 30-day free trial with no card required. Members the owner invites to a workspace don’t pay. <a class="text-link" href="${signup}">Start free trial</a>`,
+          `OpenValens Cloud · ${offer.trial} ${offer.prices} ${offer.end} Prices include VAT. For optional self-hosting, the software is free and you pay for hosting. Members the owner invites to a workspace don’t pay. <a class="text-link" href="${signup}">Start free trial</a>`,
         ],
       },
       {

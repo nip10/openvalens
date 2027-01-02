@@ -66,7 +66,7 @@ The two do different jobs:
 | ----------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | Phones                        | Android                                                                          | iPhone and Android                                                 |
 | What it does with your device | Full companion: notifications, music, alarms, settings, firmware and watch faces | Syncs records (steps, heart rate, sleep and more) into your record |
-| Where the data goes           | Stays on the phone                                                               | Your OpenValens server (Cloud or self-hosted)                      |
+| Where the data goes           | Stays on the phone                                                               | OpenValens Cloud or your own server                                |
 | Device list                   | Hundreds of gadgets                                                              | Fewer: see [the device list](/devices)                             |
 
 ## Which families sync on iPhone
@@ -124,7 +124,7 @@ Health Connect on the phone, and "no data is sent to external servers"
 through it, as its
 [Health Connect page](https://gadgetbridge.org/basics/integrations/health-connect/)
 puts it. The OpenValens Android app reads Health Connect, so those records can
-reach your OpenValens server without OpenValens talking to the watch at all.
+reach OpenValens Cloud without OpenValens talking to the watch at all.
 
 ## How to start on iPhone
 

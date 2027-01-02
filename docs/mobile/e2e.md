@@ -23,9 +23,9 @@ path of the Maestro artifacts and the path of the screenshot folder.
 
 | Flow                               | What it checks                                                                                       |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| 01 Server choice                   | Empty, invalid, plain-HTTP, unreachable and non-OpenValens addresses; Cloud in one tap; own server   |
+| 01 Server choice                   | Cloud registration and sign-in, address validation and the local server                              |
 | 02 Sign-up and sign-in             | "Create an account" opens its own sign-up; a new Cloud account; email validation; magic-link sign-in |
-| 03 Onboarding                      | Age check, focus and modules, data sources, basics, a goal, privacy, then the dashboard              |
+| 03 Onboarding                      | Check required eligibility, return from Devices, search, save a weight and verify the Today receipt. |
 | 04 Demo account                    | Signs in the seeded demo account the next flows use                                                  |
 | 04b Navigation                     | Every tab, every drawer screen and the screens without a drawer item load without an error           |
 | 05 Food and water                  | Search and one-tap log, quick add, the barcode entry point, plain water, "Describe a meal"           |
@@ -41,6 +41,10 @@ path of the Maestro artifacts and the path of the screenshot folder.
 | 13 Export and delete account       | JSON bundle and per-domain export; "Delete everything" with the typed confirmation                   |
 | 14 Tap budgets                     | A recent food in ≤ 3 taps and a new food in ≤ 5 taps from launch (#271), on a catalog fixture        |
 | Screenshot tour (×4)               | Every screen, the sign-in and server-choice screens and each onboarding step, per language × theme   |
+
+The [Android onboarding walkthrough](android-onboarding.md) covers the screens
+from launch to Today, including the sign-up code, optional paths and checks
+for returning users.
 
 The barcode scanner needs a camera and is only opened as far as its entry
 point. Google and Apple sign-in are shown but never tapped (they need the real

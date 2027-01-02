@@ -24,6 +24,7 @@ export function metadataFor(ref: string, acceptanceReference?: string): Record<s
 export type ProviderEvent = {
   id: string;
   type: string;
+  payment?: { subscriptionId: string; paidAt: Date };
   /** Stripe customer the event is about, when it names one. */
   customerId: string | null;
   /** The opaque reference from `client_reference_id` or `metadata.ov_ref`. */

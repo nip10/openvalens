@@ -103,7 +103,7 @@ import {
 } from "./postbuild";
 import { buildLlmsTxt, LLMS_ABOUT, LLMS_SECTIONS } from "../src/lib/llmsTxt";
 import { FOOTER_LINKS, footerLinks, HEADER_LINKS, headerLinks } from "../src/lib/nav";
-import { hasTranslation, localHref, TRANSLATED_PAGES } from "../src/i18n";
+import { cloudOffer, hasTranslation, localHref, TRANSLATED_PAGES } from "../src/i18n";
 import { markdownPath, pageMarkdown } from "../src/lib/pageMarkdown";
 import {
   articleAlternates,
@@ -526,12 +526,118 @@ describe("legal and support pages", () => {
   });
 });
 
+describe("Cloud decisions in English and Portuguese (#713–715, #717)", () => {
+  for (const locale of ["en", "pt"] as const) {
+    const pt = locale === "pt";
+    const prefix = pt ? "pt/" : "";
+    const built = (page: string) => html(`${prefix}${page}.html`);
+    const main = async (page: string) =>
+      (await built(page)).split("<main")[1]!.split("</main>")[0]!;
+    const offer = cloudOffer(locale);
+    test(`${locale} offer and recovery cover the first decision`, async () => {
+      const home = await html(pt ? "pt.html" : "index.html");
+      const intro = home.slice(home.indexOf("home-trial-note"), home.indexOf("home-mock-hero"));
+      expect(intro).toContain(offer.trial);
+      expect(intro).toContain(`href="#pricing">${offer.prices}</a>`);
+      expect(intro).toContain(offer.end);
+      const support = await main("support");
+      const steps = pt
+        ? [
+            "Criar conta na Cloud",
+            "uma hora",
+            "dez minutos",
+            "Usar outro email",
+            "Mudar de servidor",
+            "Versões anteriores",
+          ]
+        : [
+            "Create a Cloud account",
+            "one hour",
+            "ten minutes",
+            "Use a different email",
+            "Change server",
+            "Older app versions",
+          ];
+      let previous = -1;
+      for (const label of steps) {
+        const pos = support.indexOf(label);
+        expect(pos, label).toBeGreaterThan(previous);
+        previous = pos;
+      }
+      expect(support).not.toContain("/signup?");
+    });
+
+    test(`${locale} Edge differentiates connection checks from workout sync before signup`, async () => {
+      const markup = await main("devices/garmin/edge-explore");
+      const ios = markup.slice(
+        markup.indexOf('data-platform="ios"'),
+        markup.indexOf('data-platform="android"'),
+      );
+      expect(ios).toContain('data-level="connection_only"');
+      expect(ios).toContain(pt ? "não sincroniza os treinos" : "can’t sync workouts");
+      expect(ios).toContain(`href="/${prefix}features/import-and-export"`);
+      expect(ios).not.toContain("/signup?");
+      const beforeTrial = markup.slice(
+        markup.indexOf('data-platform="android"'),
+        markup.indexOf("/signup?"),
+      );
+      expect(beforeTrial).toContain(pt ? "Treinos" : "Workouts");
+      expect(beforeTrial).toContain('class="device-evidence"');
+      expect(beforeTrial).toContain("Android");
+      expect(markup).toContain(offer.prices);
+      const hub = await main("devices/huawei");
+      expect(hub.slice(0, hub.indexOf("/signup?"))).toContain("Bluetooth Classic");
+      expect(hub).toContain('href="#models"');
+      expect(hub).toContain('class="device-evidence"');
+      const protocol = await main("devices");
+      expect(protocol).toContain('id="verification"');
+      expect(protocol).toContain(pt ? "números de série" : "serial numbers");
+    });
+
+    test(`${locale} Learn answers precede compatibility, trial and the detailed guide`, async () => {
+      const page = await main(
+        `learn/devices/${pt ? "alternativas-mi-fitness" : "mi-fitness-alternatives"}`,
+      );
+      const action = page.indexOf('class="answer-action"');
+      const key = page.indexOf(pt ? "chave do Mi Fitness" : "pairing key from Mi Fitness");
+      expect(key).toBeGreaterThan(0);
+      expect(action).toBeGreaterThan(key);
+      expect(page.indexOf(`href="/${prefix}devices/xiaomi#models"`)).toBeLessThan(
+        page.indexOf("/signup?"),
+      );
+      expect(page.indexOf("/signup?")).toBeLessThan(page.indexOf("<table"));
+      expect(page).toContain(`Cloud ${offer.prices}`);
+      expect(page).not.toContain("{{cloud-price}}");
+    });
+
+    test(`${locale} contextual examples use fixed destinations and send no results`, async () => {
+      for (const [page, section] of [
+        ["tools/homa-ir-calculator", "tools"],
+        ["tools/lab-units/glucose", "tools"],
+        ["export/mi-fitness", "export-mi-fitness"],
+        ["devices/garmin/edge-explore", "devices"],
+      ] as const) {
+        const markup = await main(page);
+        const example = /<details class="record-example">([\s\S]*?)<\/details>/.exec(markup)?.[1];
+        expect(example, page).toBeDefined();
+        expect(example).toMatch(pt ? /fictício/ : /Synthetic/);
+        expect(example).toContain(`href="${signupUrl(section, locale).replace("&", "&amp;")}"`);
+        expect(example).not.toMatch(/<input|<form|<script/);
+        if (section === "tools")
+          expect(markup.indexOf("record-example")).toBeGreaterThan(
+            markup.indexOf("lab-calculator"),
+          );
+      }
+    });
+  }
+});
+
 describe("Cloud sign-up (#309)", () => {
   test("Start free trial links to sign-up and no pre-launch copy is left", async () => {
     const markup = await html();
     const text = await pageText();
     expect(markup).toContain(
-      `<a class="button primary" href="${CLOUD_SIGNUP_URL}?src=site-hero">Start free trial</a>`,
+      `<a class="button primary" href="${CLOUD_SIGNUP_URL}?src=site-hero&amp;lang=en">Start free trial</a>`,
     );
     expect(text).toContain("30 days free");
     for (const prelaunch of [
@@ -556,7 +662,12 @@ describe("Cloud sign-up (#309)", () => {
       for (const [, href] of markup.matchAll(/href="([^"]*)"/g)) {
         const url = href!.replaceAll("&amp;", "&");
         if (!url.startsWith(`${APP_URL}/signup`) && !url.startsWith(`${APP_URL}/login`)) continue;
-        const src = new URL(url).searchParams.get("src");
+        const { pathname, searchParams } = new URL(url);
+        if (pathname === "/signup") {
+          const pt = page === "pt.html" || page.startsWith("pt/");
+          expect(searchParams.get("lang"), page).toBe(pt ? "pt-PT" : "en");
+        }
+        const src = searchParams.get("src");
         expect({ page, url, src: /^site-[a-z-]+$/.test(src ?? "") }).toEqual({
           page,
           url,
@@ -567,7 +678,7 @@ describe("Cloud sign-up (#309)", () => {
     }
     for (const section of ["header", "hero", "pricing"] as const) {
       expect(sources).toContain(`site-${section}`);
-      expect(signupUrl(section)).toBe(`${CLOUD_SIGNUP_URL}?src=site-${section}`);
+      expect(signupUrl(section, "en")).toBe(`${CLOUD_SIGNUP_URL}?src=site-${section}&lang=en`);
     }
     // The header's Sign in (#616).
     expect(signInUrl("header")).toBe(`${APP_URL}/login?src=site-header`);
@@ -2152,7 +2263,7 @@ describe("help pages from docs/help (#590)", () => {
       const slug = doc.route.split("/").at(-1)!;
       const section =
         doc.route === "/export" ? "export-index" : doc.route.slice(1).replace("/", "-");
-      expect(markup).toContain(`href="${CLOUD_SIGNUP_URL}?src=site-${section}"`);
+      expect(markup).toContain(`href="${CLOUD_SIGNUP_URL}?src=site-${section}&amp;lang=en"`);
       if (doc.route.startsWith("/export/")) {
         expect({ slug, honest: text.includes("can’t import") }).toEqual({ slug, honest: true });
       }
@@ -2389,7 +2500,16 @@ describe("/compare pages (#589)", () => {
         expect(row).toContain(`href="${attr(claim.source)}"`);
         expect(row).toContain(`<time datetime="${claim.checked}">`);
         expect(textOf(row)).toContain(textOf(claim.theirs).trim().slice(0, 60));
-        expect(textOf(row)).toContain(textOf(claim.ours).trim().slice(0, 60));
+        if (claim.attribute === "Price" || claim.attribute === "Subscription price") {
+          expect(textOf(row)).toContain(
+            `OpenValens Cloud · ${cloudOffer("en").trial} ${cloudOffer("en").prices}`,
+          );
+          expect(textOf(row)).toContain("The software is free and you pay for hosting.");
+        } else if (claim.attribute === "Self-hosting") {
+          expect(textOf(row)).toContain("Optional. The software is free. You provide the server");
+        } else {
+          expect(textOf(row)).toContain(textOf(claim.ours).trim().slice(0, 60));
+        }
       }
     }
   });
@@ -2511,21 +2631,39 @@ describe("/compare pages (#589)", () => {
   });
 });
 
+test("the public phone handoff offers an installed app link, both stores and a web exit", async () => {
+  for (const file of ["phone.html", "pt/phone.html"]) {
+    const body = await html(file);
+    expect(body).toContain('href="openvalens://phone"');
+    expect(body).toContain('href="https://apps.apple.com/app/openvalens/id6829515766"');
+    expect(body).toContain(
+      'href="https://play.google.com/store/apps/details?id=com.openvalens.app"',
+    );
+    expect(body).toContain('href="https://app.openvalens.com"');
+    expect(body).toContain('content="noindex"');
+  }
+  const apple = JSON.parse(
+    await readFile(join(outDir, ".well-known/apple-app-site-association"), "utf8"),
+  );
+  expect(apple.applinks.details[0].components).toEqual([{ "/": "/phone" }, { "/": "/pt/phone" }]);
+});
+
 describe("health export viewer (#596)", () => {
   const page = "tools/health-export-viewer.html";
 
-  test("only the viewer's page allows WebAssembly and refuses every connection", async () => {
+  test("the app handoff is offline and only the viewer allows WebAssembly", async () => {
     for (const built of await builtPages(outDir)) {
       const csp = /<meta http-equiv="content-security-policy" content="([^"]+)"/.exec(
         built.html,
       )![1]!;
+      const offline = [page, "phone.html", "pt/phone.html"].includes(built.file);
       expect({ file: built.file, connect: /connect-src [^;]+/.exec(csp)?.[0] }).toEqual({
         file: built.file,
-        connect: built.file === page ? "connect-src 'none'" : "connect-src 'self'",
+        connect: offline ? "connect-src 'none'" : "connect-src 'self'",
       });
       expect({ file: built.file, analytics: built.html.includes("/_astro/Analytics") }).toEqual({
         file: built.file,
-        analytics: built.file !== page,
+        analytics: !offline,
       });
       expect({ file: built.file, wasm: csp.includes("'wasm-unsafe-eval'") }).toEqual({
         file: built.file,
@@ -2689,6 +2827,8 @@ describe("/learn (#617)", () => {
       expect(markup).toContain('id="related"');
       expect(markup).toContain(`href="${learnPath(article.locale, article.category)}"`);
       expect(markup).toContain("https://app.openvalens.com/signup?src=site-learn");
+      expect(markup, article.slug).toMatch(/<\/p>\s*<aside class="answer-action">/);
+      expect(markup, article.slug).not.toContain("{{cloud-price}}");
       expect(markup).toContain("https://app.openvalens.com/login?demo=true&amp;src=site-learn");
       const note =
         article.locale === "pt"
@@ -2877,7 +3017,7 @@ describe("lab unit converters (#618)", () => {
   test("the call to action names its place, and the hub is linked from every footer and the viewer", async () => {
     for (const locale of LOCALES_BUILT) {
       const markup = await html(fileOf(labUnitPath(LAB_MARKERS[0]!, locale)));
-      expect(markup).toContain(`href="${signupUrl("tools")}"`);
+      expect(markup).toContain(`href="${signupUrl("tools", locale).replace("&", "&amp;")}"`);
       expect(markup).toContain(`href="${demoUrl("tools").replace("&", "&amp;")}"`);
       const footer = markup.slice(markup.lastIndexOf("<footer"));
       expect(footer).toContain(`href="${labUnitsHubPath(locale)}"`);
@@ -3083,7 +3223,7 @@ describe("health calculators (#630)", () => {
   test("the call to action names its place, and the hub is in every footer", async () => {
     for (const locale of LOCALES_BUILT) {
       const markup = await html(fileOf(calculatorPath(CALCULATORS[0]!, locale)));
-      expect(markup).toContain(`href="${signupUrl("tools")}"`);
+      expect(markup).toContain(`href="${signupUrl("tools", locale).replace("&", "&amp;")}"`);
       expect(markup).toContain(`href="${demoUrl("tools").replace("&", "&amp;")}"`);
       const footer = (await html(locale === "pt" ? "pt.html" : "index.html")).slice(
         (await html(locale === "pt" ? "pt.html" : "index.html")).lastIndexOf("<footer"),
@@ -3209,7 +3349,7 @@ describe("/features (#621)", () => {
           });
         }
         expect(visibleText(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(markup)?.[1] ?? "")).toBe(text.h1);
-        expect(markup).toContain(`href="${signupUrl("features")}"`);
+        expect(markup).toContain(`href="${signupUrl("features", locale).replace("&", "&amp;")}"`);
         const blocks = blocksOf(markup);
         const types = blocks.map((block) => block["@type"]);
         expect(types.filter((type) => type === "WebPage")).toHaveLength(1);
@@ -3331,6 +3471,24 @@ describe("site navigation", () => {
     }
   });
 
+  test("device, comparison, AI and Learn pages offer Cloud sign-up in the page body", async () => {
+    const sections = ["devices", "compare", "ai-apps", "learn"] as const;
+    const pages = await builtPages(outDir);
+    for (const section of sections) {
+      const family = pages.filter(({ file }) =>
+        new RegExp(`^(pt/)?${section}(/|\\.html$)`).test(file),
+      );
+      expect(family.length).toBeGreaterThan(0);
+      for (const page of family) {
+        const main = /<main\b[^>]*>([\s\S]*?)<\/main>/.exec(page.html)?.[1];
+        expect(main, page.file).toContain(
+          `href="${signupUrl(section, localeOfRoute(page.path)).replace("&", "&amp;")}"`,
+        );
+        expect(main, page.file).toContain("OpenValens Cloud");
+      }
+    }
+  });
+
   test("every header has Sign in and Start free trial beside the menu (#616)", async () => {
     for (const page of await builtPages(outDir)) {
       const header = /<header class="wrap site-header">([\s\S]*?)<\/header>/.exec(page.html)?.[1];
@@ -3343,7 +3501,9 @@ describe("site navigation", () => {
       });
       expect({
         page: page.file,
-        trial: header?.includes(`href="${CLOUD_SIGNUP_URL}?src=site-header"`),
+        trial: header?.includes(
+          `href="${signupUrl("header", localeOfRoute(page.path)).replace("&", "&amp;")}"`,
+        ),
       }).toEqual({
         page: page.file,
         trial: true,

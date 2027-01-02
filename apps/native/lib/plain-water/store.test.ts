@@ -80,6 +80,38 @@ const sender = (send: () => Promise<void>) => ({
 });
 
 describe("plain-water SQLite adapter", () => {
+  test("interrupted setup restores the same drink, opt-in and workspace before replay", async () => {
+    const db = new FakeSqlite();
+    const scope = "first:org";
+    const op = operation("first-synthetic");
+    if (op.kind !== "add") throw new Error("Expected an add");
+    op.input.expectedScope = scope;
+    op.input.enableLogging = true;
+    enqueue(createSqliteWaterStore(db), scope, op);
+    enqueue(createSqliteWaterStore(db), scope, op);
+    const reopened = createSqliteWaterStore(db);
+    expect(reopened.list(scope).map((item) => item.op)).toEqual([op]);
+    expect(reopened.list("another:org")).toEqual([]);
+    const offline = sender(async () => {
+      throw new Error("offline");
+    });
+    expect((await drain(reopened, offline, scope)).sent).toBe(0);
+    expect(
+      createSqliteWaterStore(db)
+        .list(scope)
+        .map((item) => item.op),
+    ).toEqual([op]);
+    expect(
+      (
+        await drain(
+          reopened,
+          sender(async () => {}),
+          scope,
+        )
+      ).sent,
+    ).toBe(1);
+    expect(reopened.list(scope)).toHaveLength(0);
+  });
   test("isolates persisted rows by user and organization scope", () => {
     const db = new FakeSqlite();
     const store = createSqliteWaterStore(db);

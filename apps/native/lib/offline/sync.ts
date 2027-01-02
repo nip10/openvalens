@@ -1,3 +1,4 @@
+import { receiptStatusKey } from "@openvalens/api/presenters/first-result";
 import {
   CACHE_TTL_MS,
   SYNC_INTERVAL_MS,
@@ -15,11 +16,10 @@ import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 
 import { authClient } from "@/lib/auth-client";
-import { client } from "@/utils/orpc";
+import { client, orpc, queryClient } from "@/utils/orpc";
 
 import {
   clearOfflineData,
-  popOutbox,
   pushOutbox,
   readCache,
   readOutbox,
@@ -55,6 +55,7 @@ import {
 export type OutboxState = "online" | "offline" | "syncing";
 
 export type OutboxStatus = {
+  firstPending: boolean;
   pending: number;
   state: OutboxState;
 };
@@ -75,16 +76,23 @@ type OfflineWriteMetadata = {
 const offlineWriteTickets = new WeakMap<object, OfflineWriteMetadata>();
 let online = true;
 let syncing = false;
+let sending: string | null = null;
 let started = false;
 let interval: ReturnType<typeof setInterval> | null = null;
-let snapshot: OutboxStatus = { pending: 0, state: "online" };
+let snapshot: OutboxStatus = { pending: 0, state: "online", firstPending: false };
 let queuedIntakes: readonly SupplementIntakePayload[] = [];
 const listeners = new Set<() => void>();
 
 function emit(): void {
   const entries = currentScope ? readOutbox(currentScope) : [];
   const state: OutboxState = syncing ? "syncing" : online ? "online" : "offline";
-  snapshot = { pending: entries.length, state };
+  snapshot = {
+    pending: entries.length,
+    state,
+    firstPending: entries.some(
+      ({ payload }) => "metricCode" in payload && payload.payload?.firstRun === true,
+    ),
+  };
   const intakes = queuedSupplementIntakes(entries.map((entry) => entry.payload));
   // A new array only when the list changed, so subscribers re-render only then.
   if (
@@ -172,22 +180,36 @@ export async function drainOutbox(): Promise<void> {
   syncing = true;
   try {
     emit();
-    let queued: OutboxEntry<QueuedWrite> | null = popOutbox(scope);
-    while (queued) {
-      if (currentScope !== scope) {
-        pushOutbox(queued);
-        break;
-      }
+    // Keep the durable row until acknowledgement, including while the
+    // process is suspended or killed during the request.
+    while (currentScope === scope) {
+      const queued: OutboxEntry<QueuedWrite> | undefined = readOutbox(scope)[0];
+      if (!queued) break;
+      sending = queued.dedupeHash;
+      let id: number | undefined;
       try {
-        await sendQueuedWrite(queued.payload, client);
+        id = await sendQueuedWrite(queued.payload, client);
       } catch (error) {
-        if (!isDroppedQueuedWriteError(queued.payload, error)) {
-          pushOutbox({ ...queued, lastError: messageOf(error) });
-          break;
-        }
-        // Rejected as invalid: the row was already popped, so dropping it is a no-op.
+        if (!isDroppedQueuedWriteError(queued.payload, error)) break;
+      } finally {
+        sending = null;
       }
-      queued = popOutbox(scope);
+      if (scope !== currentScope) break;
+      removeOutboxEntry(scope, queued.dedupeHash, queued.savedAt);
+      if ("metricCode" in queued.payload && queued.payload.expectedScope === scope) {
+        queryClient.setQueryData(
+          receiptStatusKey(scope, queued.dedupeHash),
+          id ? { kind: queued.payload.metricCode === "weight" ? "weight" : "lab", id } : "rejected",
+        );
+      }
+      if ("metricCode" in queued.payload)
+        for (const queryKey of [
+          orpc.quickLog.key(),
+          orpc.healthRecord.key(),
+          orpc.body.key(),
+          orpc.labs.key(),
+        ])
+          void queryClient.invalidateQueries({ queryKey });
     }
   } finally {
     syncing = false;
@@ -195,7 +217,7 @@ export async function drainOutbox(): Promise<void> {
   }
 }
 
-/** True while a metric row may be between dequeue and transport settlement. */
+/** True while queued writes are being delivered and acknowledged. */
 export function isMetricOutboxBusy(): boolean {
   return syncing;
 }
@@ -212,13 +234,22 @@ export function syncNow(): Promise<void> {
  * only fail again; nothing is queued while signed out.
  */
 export function enqueueMetricSample(payload: MetricSamplePayload, error?: unknown): void {
+  tryEnqueueMetric(payload, error);
+}
+export function tryEnqueueMetric(payload: MetricSamplePayload, error?: unknown): boolean {
   const scope = currentScope;
-  if (!scope) return;
+  if (
+    !scope ||
+    (payload.expectedScope && scope !== payload.expectedScope) ||
+    !currentSessionId ||
+    revokedSessionIds.has(currentSessionId)
+  )
+    return false;
   if (
     error !== undefined &&
     (isPermanentSyncError(error) || isAuthSyncError(error) || isAccessReadOnlySyncError(error))
   )
-    return;
+    return false;
   const dedupeHash = payload.dedupeHash ?? queueKey(payload.metricCode, payload.observedAt);
   pushOutbox({
     scope,
@@ -229,6 +260,7 @@ export function enqueueMetricSample(payload: MetricSamplePayload, error?: unknow
   });
   emit();
   void drainOutbox();
+  return true;
 }
 
 /**
@@ -263,7 +295,7 @@ export function enqueueSupplementIntake(
  */
 export function discardQueuedSupplementIntake(queueKey: string): boolean {
   const scope = currentScope;
-  if (!scope) return false;
+  if (!scope || sending === queueKey) return false;
   const removed = removeOutboxEntry(scope, queueKey);
   if (removed) emit();
   return removed;
@@ -376,11 +408,12 @@ export function useOfflineScope(): string | null {
 
 /** Live outbox status: pending write count plus the engine state. */
 export function useOutboxStatus(): OutboxStatus {
-  useOfflineScope();
+  const scope = useOfflineScope();
   useEffect(() => {
     startSyncEngine();
   }, []);
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const status = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return scope === currentScope ? status : { ...status, pending: 0, firstPending: false };
 }
 
 type CacheFirstQueryOptions<T> = {

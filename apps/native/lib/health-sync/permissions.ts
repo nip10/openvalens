@@ -32,7 +32,7 @@ export type HealthAccess = {
 };
 
 /** Types that can sync on this platform, for the modules that are on. */
-export function syncableTypes(profile?: ModuleProfile): string[] {
+export function syncableTypes(profile?: ModuleProfile) {
   return Platform.OS === "ios"
     ? syncableRecordTypes(HEALTHKIT_SYNCED_TYPES, profile)
     : syncableRecordTypes(SYNCED_TYPES, profile);
@@ -89,7 +89,10 @@ export async function getHealthAccess(): Promise<HealthAccess> {
  * of the enabled modules; returns the resulting access. With no health module
  * on there is nothing to ask for, so no sheet is shown.
  */
-export async function requestHealthAccess(profile?: ModuleProfile): Promise<HealthAccess> {
+export async function requestHealthAccess(
+  profile?: ModuleProfile,
+  { extended = true } = {},
+): Promise<HealthAccess> {
   if (Platform.OS === "ios") {
     const hk = await import("@kingstinct/react-native-healthkit");
     const toRead = healthKitReadTypesForModules(HEALTHKIT_SYNCED_TYPES, profile);
@@ -105,11 +108,12 @@ export async function requestHealthAccess(profile?: ModuleProfile): Promise<Heal
   await hc.initialize();
   // Only what is not granted yet (#655): after an update adds data types, the
   // sheet lists just the new ones. Declining them leaves the rest syncing.
-  const wanted: Parameters<typeof hc.requestPermission>[0] = [
-    ...permissions,
-    { accessType: "read", recordType: "BackgroundAccessPermission" },
-    { accessType: "read", recordType: "ReadHealthDataHistory" },
-  ];
+  const wanted: Parameters<typeof hc.requestPermission>[0] = [...permissions];
+  if (extended)
+    wanted.push(
+      { accessType: "read", recordType: "BackgroundAccessPermission" },
+      { accessType: "read", recordType: "ReadHealthDataHistory" },
+    );
   const missing = ungrantedPermissions(wanted, await hc.getGrantedPermissions());
   if (missing.length > 0) await hc.requestPermission(missing);
   return getHealthAccess();

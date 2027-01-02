@@ -31,8 +31,10 @@ export async function startTrial(
   const days = input.trialDays ?? TRIAL_DAYS;
   if (!Number.isInteger(days) || days < 0 || days > 366) throw new Error("Invalid trial length.");
   await tx.execute(
-    sql`insert into "subscription" ("id", "user_id", "customer_ref", "status", "trial_ends_at", "created_at", "updated_at")
-      values (${crypto.randomUUID()}, ${input.userId}, ${newCustomerRef()}, 'trialing', clock_timestamp() + make_interval(days => ${days}::int), clock_timestamp(), clock_timestamp())
+    sql`insert into "subscription" ("id", "user_id", "customer_ref", "status", "trial_ends_at", "initial_trial_ends_at", "created_at", "updated_at")
+      values (${crypto.randomUUID()}, ${input.userId}, ${newCustomerRef()}, 'trialing',
+        statement_timestamp() + make_interval(days => ${days}::int),
+        statement_timestamp() + make_interval(days => ${days}::int), statement_timestamp(), statement_timestamp())
       on conflict ("user_id") do nothing`,
   );
 }

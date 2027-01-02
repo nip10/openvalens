@@ -32,12 +32,15 @@ export function supplementIntakeQueueKey(clientMutationId: string): string {
 }
 
 /** Sends one queued write through its own procedure. */
-export async function sendQueuedWrite(payload: QueuedWrite, api: QueuedWriteApi): Promise<void> {
+export async function sendQueuedWrite(
+  payload: QueuedWrite,
+  api: QueuedWriteApi,
+): Promise<number | undefined> {
   if (isQueuedSupplementIntake(payload)) {
     await api.supplementIntake.create(payload.input);
     return;
   }
-  await api.healthRecord.ingestMetricSample(payload);
+  return (await api.healthRecord.ingestMetricSample(payload)).id;
 }
 
 /**

@@ -233,7 +233,15 @@ export const ingestBatchInput = z
 
 export type IngestBatchInput = z.infer<typeof ingestBatchInput>;
 
+/** An optional in-memory receipt from the inline apply. No raw identifiers. */
+const mobileReading = z.union([
+  z.object({ at: isoUtc, endAt: isoUtc }),
+  z.object({ at: isoUtc, value: z.number(), unit: z.string() }),
+]);
+export type MobileReading = z.infer<typeof mobileReading>;
+
 export const ingestBatchOutput = z.object({
+  latest: mobileReading.optional(),
   /**
    * `applied`: stored and written. `queued`: stored, written later by the cron.
    * `duplicate`: this exact batch was already accepted. In all three cases the

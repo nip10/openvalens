@@ -2,7 +2,7 @@
   "expo": {
     "name": "OpenValens",
     "slug": "openvalens",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "openvalens",
@@ -14,6 +14,7 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
+      "associatedDomains": ["applinks:openvalens.com"],
       "appleTeamId": "4ZVMAV8GNL"
     },
     "android": {
@@ -25,6 +26,17 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.openvalens.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            { "scheme": "https", "host": "openvalens.com", "path": "/phone" },
+            { "scheme": "https", "host": "openvalens.com", "path": "/pt/phone" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "permissions": [
         "android.permission.health.READ_STEPS",
         "android.permission.health.READ_HEART_RATE",

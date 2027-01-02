@@ -6,13 +6,14 @@ import {
   summarizeDailyWeights,
   weightSourceLabel,
 } from "@openvalens/api/presenters/body";
+import { deviceTimeZone } from "@openvalens/api/presenters/nutrition-diary";
 import {
   defaultObservedAt,
   MANUAL_ENTRY_FIELDS,
   makeManualEntryHash,
   parseManualEntryValue,
 } from "@openvalens/api/presenters/manual-entry";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "heroui-native";
 import { CalendarDays, Plus, Scale, TrendingDown, TrendingUp } from "lucide-react-native";
 import { RefreshControl, Text, TextInput, View } from "react-native";
@@ -45,9 +46,10 @@ const SERIES_DAYS = 90;
 const INPUT_CLASS =
   "min-h-11 rounded-xl border border-rule-2 bg-sheet px-3 font-sans text-base text-ink";
 
-function AddWeightForm({ onSaved }: { onSaved: () => void }) {
+function AddWeightForm() {
   const stacked = useStackedLayout();
   const field = MANUAL_ENTRY_FIELDS.weight;
+  const queryClient = useQueryClient();
   const { t, i18n } = useLingui();
   const placeholder = useThemeColor("ink-3");
   const unit = i18n._(field.unit);
@@ -59,7 +61,8 @@ function AddWeightForm({ onSaved }: { onSaved: () => void }) {
       onSuccess: () => {
         setValue("");
         setObservedAt(defaultObservedAt());
-        onSaved();
+        void queryClient.invalidateQueries({ queryKey: orpc.body.displayWeights.key() });
+        void queryClient.invalidateQueries({ queryKey: orpc.quickLog.recents.key() });
       },
       onError: (error, variables) => enqueueMetricSample(variables, error),
     }),
@@ -127,9 +130,10 @@ export default function BodyScreen() {
   const foreground = useThemeColor("foreground");
   const { t, i18n } = useLingui();
 
+  const timeZone = deviceTimeZone();
   const daily = useCacheFirst(
-    "body.dailyWeights",
-    orpc.body.dailyWeights.queryOptions({ input: { limit: SERIES_DAYS } }),
+    `body.displayWeights:${timeZone}`,
+    orpc.body.displayWeights.queryOptions({ input: { limit: SERIES_DAYS, timeZone } }),
   );
   const scope = useOfflineScope();
   const timelineOptions = orpc.body.getBodyCompositionTimeline.queryOptions({
@@ -142,7 +146,8 @@ export default function BodyScreen() {
     retry: false,
   });
   const reading = latestScaleReading(timeline.data?.compositionMarkers ?? [], i18n.locale);
-  const summary = summarizeDailyWeights(daily.data ?? []);
+  const rows = daily.data ?? [];
+  const summary = summarizeDailyWeights(rows);
   const refetch = () => {
     void daily.refetch();
     void timeline.refetch();
@@ -214,20 +219,22 @@ export default function BodyScreen() {
               </TileRow>
             </View>
 
-            <Section icon={TrendingUp} tone="weight" title={t`Last 90 days`}>
-              <Sheet>
-                <TrendChart
-                  tone="weight"
-                  data={summary.series.map((point) => ({
-                    value: point.weightKg,
-                    label: friendlyDate(i18n, point.date),
-                  }))}
-                  minValue={Math.floor(Math.min(...weights) - 1)}
-                  maxValue={Math.ceil(Math.max(...weights) + 1)}
-                  formatYLabel={(label) => String(Math.round(Number(label)))}
-                />
-              </Sheet>
-            </Section>
+            {weights.length > 1 && (
+              <Section icon={TrendingUp} tone="weight" title={t`Last 90 days`}>
+                <Sheet>
+                  <TrendChart
+                    tone="weight"
+                    data={summary.series.map((point) => ({
+                      value: point.weightKg,
+                      label: friendlyDate(i18n, point.date),
+                    }))}
+                    minValue={Math.floor(Math.min(...weights) - 1)}
+                    maxValue={Math.ceil(Math.max(...weights) + 1)}
+                    formatYLabel={(label) => String(Math.round(Number(label)))}
+                  />
+                </Sheet>
+              </Section>
+            )}
           </>
         )}
 
@@ -269,13 +276,13 @@ export default function BodyScreen() {
             </View>
           </Section>
         ) : null}
-        {daily.isError ? null : <AddWeightForm onSaved={refetch} />}
+        {daily.isError ? null : <AddWeightForm />}
 
         {recent.length > 0 ? (
           <Details summary={t`All readings`}>
             <Sheet className="px-4 py-1">
               {recent.map((point, index) => {
-                const source = daily.data?.find((row) => row.date === point.date)?.source ?? "";
+                const source = rows.find((row) => row.date === point.date)?.source ?? "";
                 return (
                   <View
                     key={point.date}

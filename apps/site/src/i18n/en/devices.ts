@@ -65,7 +65,6 @@ export type DeviceText = {
       iphone: string;
       pairing: string;
       note: string;
-      report: string;
     };
     credits: string;
   };
@@ -123,10 +122,6 @@ export type DeviceText = {
     modelReport: string;
     allDevices: string;
     goodToKnow: string;
-    untried: string;
-    untriedMany: string;
-    recordsSync: string;
-    seeLimit: string;
     connectionOnly: string;
     backTo: (label: string) => string;
     onGadgetbridge: (name: string) => string;
@@ -153,13 +148,12 @@ export const devices: DeviceText = {
     familiesList: "Device families",
     intro: ({ android, ios }) => ({
       paragraphs: [
-        "The OpenValens app talks to these watches, rings, scales and sensors directly over Bluetooth. It never asks for your account with the device’s maker, and your records go to your OpenValens server, not to theirs. What syncs depends on the device: steps, heart rate, sleep, weight or workouts. The app shows what a device sends once you connect it.",
+        "The OpenValens app talks to these watches, rings, scales and sensors directly over Bluetooth. It never asks for your account with the device’s maker, and saves your records to OpenValens Cloud unless you choose another server. What syncs depends on the device: steps, heart rate, sleep, weight or workouts. The app shows what a device sends once you connect it.",
       ],
       iphone: `All ${android} Supported models sync with the Android app; ${ios} of them also sync with the iPhone app. The Garmin Edge bike computers use Bluetooth Classic, which only the Android app has, so on iPhone the app can only check their connection. Some Huawei and Honor watches can finish pairing only on Android.`,
       pairing:
         "Some Amazfit, Xiaomi and Fossil watches need their pairing key, which you get once from the maker’s account. The app links to a guide when it asks for one.",
       note: "Direct Bluetooth support is new, so some models are still experimental; each one’s note says why. The list is generated from the app’s code.",
-      report: `A model doesn’t sync as it should? Open a <a href="${HARDWARE_REPORT}">hardware report</a> on GitHub with the model, firmware, phone, app version and what synced. Leave out health data, PINs and MAC addresses.`,
     }),
     credits:
       'Most of these protocols are ported from <a href="https://gadgetbridge.org/">Gadgetbridge</a>, the free and open-source app for wearables. Brand and model names belong to their owners; OpenValens is not affiliated with them.',
@@ -208,7 +202,7 @@ export const devices: DeviceText = {
       note: "Note",
     },
     legend:
-      "Supported: records sync. Experimental: it may not work yet, and the note says why. Direct Bluetooth support is new, so not every model has been tried on real hardware.",
+      "Supported means sync is implemented. Experimental models may fail. Hardware checks are listed by phone.",
     questions: "Questions",
     familyModels: (label) => `${label} models`,
     credit:
@@ -216,15 +210,10 @@ export const devices: DeviceText = {
     creditPages: "Its pages for these devices:",
     owners: "Brand and model names belong to their owners; OpenValens is not affiliated with them.",
     lastUpdated: "Last updated",
-    hubReport: `A model doesn’t sync as it should? Open a <a href="${HARDWARE_REPORT}">hardware report</a>.`,
+    hubReport: `Share a success or failure in a <a href="${HARDWARE_REPORT}">hardware report</a>.`,
     modelReport: `It doesn’t sync as it should? Open a <a href="${HARDWARE_REPORT}">hardware report</a>.`,
     allDevices: "All supported devices",
     goodToKnow: "Good to know",
-    untried: "Direct Bluetooth support is new: this model hasn’t been tried on real hardware yet.",
-    untriedMany:
-      "Direct Bluetooth support is new: these models haven’t been tried on real hardware yet.",
-    recordsSync: "Records sync.",
-    seeLimit: "See the limit below.",
     connectionOnly: "The app checks the connection; no records sync.",
     backTo: (label) => `Back to ${label}`,
     onGadgetbridge: (name) => `The ${name} on Gadgetbridge`,

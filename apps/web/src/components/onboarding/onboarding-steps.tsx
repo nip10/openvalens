@@ -10,6 +10,11 @@ import {
   type PersonModule,
 } from "@openvalens/api/presenters/modules";
 import {
+  CONNECTION_LABELS,
+  CONNECTION_ROUTES,
+  type ConnectionRoute,
+  FIRST_RUN_AGE,
+  FIRST_RUN_BACK,
   FIRST_LOG_CARD_COPY,
   FIRST_LOG_WATER_NOTE,
   turnsOnWater,
@@ -34,7 +39,7 @@ import { Button } from "@openvalens/ui/components/button";
 import { cn } from "@openvalens/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { Check, ChevronRight, Info, Target, Watch } from "lucide-react";
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { ConnectSearch } from "@/components/connect-search";
 import { MODULE_ICON_COMPONENTS } from "@/components/module-icons";
@@ -52,11 +57,7 @@ import { answerValue, RadioGroup } from "@/components/wellness-profile-editor";
 const LINK =
   "font-medium text-ink underline decoration-signal underline-offset-[0.15em] hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-/**
- * The frame of one screen: "Step N of 3" in the first run (no counter on a
- * "Finish setting up" screen), the content and the buttons. Skip shows only
- * when `onSkip` is given, so a required screen simply leaves it out.
- */
+/** Only the first run has a step counter. Explore Today is optional. */
 export function StepFrame({
   titleId,
   progress,
@@ -69,6 +70,7 @@ export function StepFrame({
   onContinue,
   onSkip,
   skipLabel,
+  backLabel,
   onBack,
   error,
 }: {
@@ -83,10 +85,11 @@ export function StepFrame({
   onContinue?: () => void;
   onSkip?: () => void;
   skipLabel?: ReactNode;
+  backLabel?: ReactNode;
   onBack?: () => void;
   error?: ReactNode;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   return (
     <section
       aria-labelledby={titleId}
@@ -132,7 +135,7 @@ export function StepFrame({
           ) : null}
           {onBack ? (
             <Button variant="ghost" onClick={onBack} disabled={busy}>
-              <Trans>Back</Trans>
+              {backLabel ?? i18n._(FIRST_RUN_BACK)}
             </Button>
           ) : null}
         </div>
@@ -150,16 +153,15 @@ export function AgeBody({
   onChange: (answer: EligibilityAnswer) => void;
 }) {
   const { i18n } = useLingui();
-  const copy = WELLNESS_FIELD_COPY.eligibility;
   const notAdult =
     value.state === "declined" || (value.state === "recorded" && value.value === "under_18");
   return (
     <div className="grid gap-4">
       <fieldset className="grid min-w-0 gap-2">
         <legend className="mb-2 flex items-center gap-1.5 font-display font-medium text-ink">
-          {copy.question}
+          {i18n._(FIRST_RUN_AGE.question)}
           <InfoTip>
-            <p>{copy.purpose}</p>
+            <p>{i18n._(FIRST_RUN_AGE.purpose)}</p>
           </InfoTip>
         </legend>
         <RadioGroup
@@ -181,7 +183,7 @@ export function AgeBody({
           }
         />
       </fieldset>
-      {notAdult ? <Note>{copy.limits}</Note> : null}
+      {notAdult ? <Note>{i18n._(FIRST_RUN_AGE.limits)}</Note> : null}
     </div>
   );
 }
@@ -498,17 +500,18 @@ export type ConnectProvider = {
   status: WearableConnectionStatus;
 };
 
-/**
- * Screen 3 on the web: search for what you use, get the phone app (a QR code with this server's
- * address), and the wearable accounts the operator has set up.
- */
+/** Show only the route the person picked. No permission prompts here. */
 export function ConnectBody({
   phoneLink,
+  initialRoute = null,
+  retryAccounts,
   serverUrl,
   providers,
   busyProvider,
   onConnect,
 }: {
+  initialRoute?: ConnectionRoute | null;
+  retryAccounts?: () => void;
   phoneLink: string;
   serverUrl: string;
   /** `null` while loading; empty when the operator set none up. */
@@ -517,25 +520,58 @@ export function ConnectBody({
   onConnect: (provider: WearableProviderId) => void;
 }) {
   const { t, i18n } = useLingui();
+  const [route, setRoute] = useState(initialRoute);
+  const [selected, setSelected] = useState<WearableProviderId | null>(null);
+  const available = providers?.filter((row) => row.status !== "active") ?? [];
+  const target =
+    available.length === 1 ? available[0] : available.find((row) => row.provider === selected);
   return (
     <div className="grid gap-6">
-      <ConnectSearch
-        phoneLink={phoneLink}
-        serverUrl={serverUrl}
-        providers={providers}
-        busyProvider={busyProvider}
-        onConnect={onConnect}
-      />
-      <PhoneAppCard phoneLink={phoneLink} serverUrl={serverUrl} />
-      {providers === null || providers.length > 0 ? (
+      <div className="grid gap-2 sm:grid-cols-3">
+        {CONNECTION_ROUTES.map((id) => (
+          <Button
+            key={id}
+            className="h-auto min-h-12 whitespace-normal"
+            variant={route === id ? "secondary" : "outline"}
+            aria-pressed={route === id}
+            disabled={busyProvider !== null}
+            onClick={() => setRoute(id)}
+          >
+            {i18n._(CONNECTION_LABELS[id])}
+          </Button>
+        ))}
+      </div>
+      {(route === "bluetooth" || route === "phone") && (
+        <>
+          <PhoneAppCard phoneLink={phoneLink} serverUrl={serverUrl} />
+          {route === "bluetooth" && (
+            <ConnectSearch
+              phoneLink={phoneLink}
+              serverUrl={serverUrl}
+              providers={providers}
+              busyProvider={busyProvider}
+              onConnect={onConnect}
+            />
+          )}
+        </>
+      )}
+      {route === "account" ? (
         <section className="grid gap-3">
           <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink">
             <Watch className="size-5 text-ink-3" aria-hidden="true" />
             <Trans>Wearable accounts</Trans>
           </h2>
-          {providers === null ? (
+          {retryAccounts ? (
+            <Button onClick={retryAccounts}>
+              <Trans>Retry</Trans>
+            </Button>
+          ) : providers === null ? (
             <p className="text-sm text-ink-3">
               <Trans>Loading…</Trans>
+            </p>
+          ) : !providers.length ? (
+            <p className="text-sm text-ink-2">
+              <Trans>No accounts available here. Try importing from your phone.</Trans>
             </p>
           ) : (
             <ul className="grid gap-2 sm:grid-cols-2" aria-label={t`Wearable accounts`}>
@@ -552,19 +588,29 @@ export function ConnectBody({
                   </span>
                   {row.status === "active" ? (
                     <Check className="size-5 text-success" aria-hidden="true" />
-                  ) : (
+                  ) : available.length > 1 ? (
                     <Button
                       variant="outline"
                       size="sm"
+                      aria-pressed={selected === row.provider}
                       disabled={busyProvider !== null}
-                      onClick={() => onConnect(row.provider)}
+                      onClick={() => setSelected(row.provider)}
                     >
-                      {busyProvider === row.provider ? t`Opening…` : t`Connect`}
+                      {t`Choose`}
                     </Button>
-                  )}
+                  ) : null}
                 </li>
               ))}
             </ul>
+          )}
+          {!retryAccounts && target && (
+            <Button
+              className="justify-self-start"
+              disabled={busyProvider !== null}
+              onClick={() => onConnect(target.provider)}
+            >
+              {busyProvider ? t`Opening…` : t`Connect ${target.displayName}`}
+            </Button>
           )}
         </section>
       ) : null}
@@ -572,39 +618,24 @@ export function ConnectBody({
   );
 }
 
-/** One "Finish setting up" item: done ones ticked; each opens its own screen. */
+/** Each setup tool in Settings opens its own screen. */
 export function SetupItemLink({
   item,
   title,
   description,
-  done,
 }: {
   item: SetupItem;
   title: ReactNode;
   description: ReactNode;
-  done: boolean;
 }) {
-  const { t } = useLingui();
   return (
     <Link
       to="/setup/$item"
       params={{ item }}
       className="flex min-h-14 items-center gap-3 rounded-2xl px-3 py-2 no-underline transition-colors duration-[var(--dur-short)] hover:bg-paper-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >
-      <span
-        className={cn(
-          "grid size-7 shrink-0 place-items-center rounded-full border",
-          done ? "border-success/40 bg-success/12 text-success" : "border-rule-2",
-        )}
-        aria-hidden="true"
-      >
-        {done ? <Check className="size-4" /> : null}
-      </span>
       <span className="grid min-w-0 flex-1 gap-0.5">
-        <span className={cn("font-medium", done ? "text-ink-3" : "text-ink")}>
-          {title}
-          {done ? <span className="sr-only"> {t`(done)`}</span> : null}
-        </span>
+        <span className="font-medium text-ink">{title}</span>
         <span className="text-sm text-ink-3">{description}</span>
       </span>
       <ChevronRight className="size-4 shrink-0 text-ink-3" aria-hidden="true" />

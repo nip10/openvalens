@@ -31,6 +31,12 @@ const FIGURE_ICON: Record<OnboardingFigureId, LucideIcon> = {
   first_entry_1d: Clock,
   first_entry_7d: CalendarCheck,
   active_days_2_7: Repeat,
+  first_lab_1d: Clock,
+  first_import_1d: Clock,
+  activated_1d: Sprout,
+  returned_days_2_7: Repeat,
+  setup_finished: CalendarCheck,
+  first_paid: CalendarCheck,
 };
 
 export function AdminOnboardingTotals(props: AdminOnboardingTotalsProps) {
@@ -101,11 +107,21 @@ function TotalsDetails({ totals }: { totals: AdminOnboardingTotalsOutput }) {
   const signUps = count(totals.signUps);
   const windowDays = totals.windowDays;
 
+  const observed = new Intl.DateTimeFormat(i18n.locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(totals.to));
   const label: Record<OnboardingFigureId, string> = {
+    setup_finished: t`Finished setup, including skips`,
+    first_paid: t`First paid invoice by seven days after trial`,
     first_entry_10m: t`First entry within 10 minutes`,
     first_entry_1d: t`First entry within 1 day`,
     first_entry_7d: t`First entry within 7 days`,
     active_days_2_7: t`Any entry on days 2–7`,
+    first_lab_1d: t`Lab result saved within 24 hours`,
+    first_import_1d: t`First device record within 24 hours`,
+    activated_1d: t`Entry or import within 24 hours`,
+    returned_days_2_7: t`Activated accounts logging again on days 2–7`,
   };
 
   return (
@@ -113,6 +129,11 @@ function TotalsDetails({ totals }: { totals: AdminOnboardingTotalsOutput }) {
       <p className="text-sm text-ink-2">
         <Trans>
           {signUps} new accounts in the last {windowDays} days.
+        </Trans>
+      </p>
+      <p className="text-sm text-ink-3">
+        <Trans>
+          Observed {observed}. Current records only. Deletions and opt-outs can change these totals.
         </Trans>
       </p>
       <dl className="sheet m-0 grid divide-y divide-rule px-5 text-sm">
@@ -131,7 +152,9 @@ function TotalsDetails({ totals }: { totals: AdminOnboardingTotalsOutput }) {
                 {label[figure.id]}
               </dt>
               <dd className="m-0 text-ink">
-                {figure.suppressed ? (
+                {figure.id === "first_paid" && !figure.eligible ? (
+                  <Trans>Unavailable until a measured trial has ended for seven days.</Trans>
+                ) : figure.suppressed ? (
                   <span className="text-ink-3">
                     <Trans>Not shown: fewer than {minimum} accounts old enough</Trans>
                   </span>
@@ -148,10 +171,12 @@ function TotalsDetails({ totals }: { totals: AdminOnboardingTotalsOutput }) {
       </dl>
       <p className="max-w-[65ch] text-sm text-ink-3">
         <Trans>
-          Counted from when accounts were created and when entries were saved, on this server only.
-          An entry is something a person typed in, not device data. Each figure counts only the
-          accounts old enough for it, and a figure for fewer than {minimum} accounts is not shown.
-          See docs/self-hosting/privacy.md, section Onboarding totals.
+          Activation counts each account once for a saved entry or imported record in the first 24
+          hours. Return counts a new entry on days 2–7 among activated accounts at least seven days
+          old. Automatic imports never count as returns. Connected AI app writes are excluded.
+          Payments count only positive subscription invoices for trial owners with a full
+          observation window. These totals stay on this server and exclude explicit analytics
+          opt-outs. See docs/self-hosting/privacy.md, section Onboarding totals.
         </Trans>
       </p>
     </>

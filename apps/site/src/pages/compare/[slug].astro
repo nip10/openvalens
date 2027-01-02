@@ -6,6 +6,7 @@
  * copy is `lib/comparisons.ts`. Answer first, then the sourced table, then the
  * `/learn` roundups of other options (#626).
  */
+import CloudTrial from "../../components/CloudTrial.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import LastUpdated from "../../components/LastUpdated.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
@@ -16,6 +17,7 @@ import {
   claimOf,
   comparisons,
   inlineHtml,
+  openValensClaim,
   sourceLabel,
   type Comparison,
 } from "../../lib/comparisons";
@@ -70,6 +72,8 @@ const researchUrl = `${GITHUB_URL}/blob/main/${research.file}`;
         {research.whoShouldPick.map((item) => <li>{item}</li>)}
       </ul>
 
+      <CloudTrial locale="en" section="compare" />
+
       <h2 id="compared">{research.column} and OpenValens compared</h2>
       <p class="compare-checked">
         Every statement about {name} links the page we read it on. We checked them all on
@@ -97,7 +101,7 @@ const researchUrl = `${GITHUB_URL}/blob/main/${research.file}`;
                       <time datetime={claim.checked}>{formatReleaseDate(claim.checked)}</time>
                     </span>
                   </td>
-                  <td data-label="OpenValens">{claim.ours}</td>
+                  <td data-label="OpenValens">{openValensClaim(claim)}</td>
                 </tr>
               ))
             }

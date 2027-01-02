@@ -96,7 +96,7 @@ const further = [...pageLinks, ...articles];
         <h1 id="feature-title">{text.h1}</h1>
         <p class="lede">{text.lede}</p>
         <div class="actions">
-          <a class="button primary" href={signupUrl("features")}>{t.trial}</a>
+          <a class="button primary" href={signupUrl("features", locale)}>{t.trial}</a>
           <a class="button secondary" href={demoUrl("features")}>{t.demo}</a>
         </div>
         <LastUpdated />
@@ -199,7 +199,7 @@ const further = [...pageLinks, ...articles];
       <h2 id="cta">{t.ctaHeading}</h2>
       <p>{t.ctaText}</p>
       <div class="actions">
-        <a class="button primary" href={signupUrl("features")}>{t.trial}</a>
+        <a class="button primary" href={signupUrl("features", locale)}>{t.trial}</a>
         <a class="button secondary" href={demoUrl("features")}>{t.demo}</a>
       </div>
     </section>

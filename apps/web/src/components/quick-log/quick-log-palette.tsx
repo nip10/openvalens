@@ -262,6 +262,7 @@ export function QuickLogPalette({
   const refresh = () => {
     for (const key of [
       orpc.healthRecord.key(),
+      orpc.timeline.key(),
       orpc.vitals.key(),
       orpc.activity.key(),
       orpc.body.key(),

@@ -21,7 +21,13 @@ test.skipIf(!enabled)(
         }),
       },
     }));
+    const weights = [["body", "displayWeights"]];
+    const today = [["timeline", "today"]];
     mock.module("@/utils/orpc", () => ({
+      orpc: {
+        body: { displayWeights: { key: () => weights } },
+        timeline: { today: { key: () => today } },
+      },
       client: {
         body: {
           scaleBridgeStatus: async () => grant,
@@ -59,6 +65,11 @@ test.skipIf(!enabled)(
     const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
     const { ScaleImportButton } = await import("../src/components/ble-scale-sync-import");
     const client = new QueryClient();
+    const cachedKeys = [weights, today].map((prefix) => [
+      ...prefix,
+      { input: { timeZone: "UTC" }, offlineScope: "member-a" },
+    ]);
+    for (const key of cachedKeys) client.setQueryData(key, {});
     const view = () => (
       <I18nProvider i18n={englishI18n}>
         <QueryClientProvider client={client}>
@@ -101,6 +112,7 @@ test.skipIf(!enabled)(
       expect(calls).toEqual([]);
       fireEvent.click(submit);
       await screen.findByText(/Imported 1/);
+      for (const key of cachedKeys) expect(client.getQueryState(key)?.isInvalidated).toBe(true);
       expect(calls).toEqual([
         {
           expectedContext: { userId, organizationId: "workspace" },
