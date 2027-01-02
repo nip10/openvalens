@@ -7,6 +7,7 @@ import { MailCheck, UserPlus } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import z from "zod";
 
+import { rememberRegistrationTask } from "@/utils/registration-task";
 import { useAppLocale } from "@/lib/i18n";
 import { ErrorState, ToneIcon } from "@/components/page";
 import SocialSignInButtons from "@/components/social-sign-in-buttons";
@@ -62,6 +63,7 @@ export default function SignUpForm({
 }: SignUpFormProps) {
   const { t, i18n } = useLingui();
   const { setLocale } = useAppLocale();
+  useEffect(() => rememberRegistrationTask(window.location.search), []);
   const emailId = useId();
   const legalId = useId();
   const healthConsentId = useId();

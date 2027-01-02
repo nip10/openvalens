@@ -85,7 +85,8 @@ export function ServerChoice({
   const [address, setAddress] = useState(linked ?? "");
   const [error, setError] = useState<ProblemCopy | null>(null);
   const [busy, setBusy] = useState<"sign-up" | "sign-in" | "own" | null>(null);
-  const [showOwn, setShowOwn] = useState(linked !== null);
+  const cloudLink = linked === CLOUD_SERVER_URL;
+  const [showOwn, setShowOwn] = useState(linked !== null && !cloudLink);
   const inFlight = useRef(false);
   const cloudHost = serverLabel(CLOUD_SERVER_URL);
 
@@ -133,7 +134,7 @@ export function ServerChoice({
       noteLinkOffered(raw);
       setLinked(raw);
       setAddress(parsed.ok ? parsed.url : raw);
-      setShowOwn(true);
+      setShowOwn(raw !== CLOUD_SERVER_URL);
       setError(null);
     };
     void Linking.getInitialURL()
@@ -199,28 +200,34 @@ export function ServerChoice({
                   <Trans>OpenValens Cloud</Trans>
                 </Text>
                 <Text className="font-sans text-sm text-ink-3">
-                  <Trans>
-                    Keep labs, sleep and workouts together. Hosted in the EU at {cloudHost}.
-                  </Trans>
+                  {cloudLink ? (
+                    <Trans>Sign in with the same account you used on the web at {cloudHost}.</Trans>
+                  ) : (
+                    <Trans>
+                      Keep labs, sleep and workouts together. Hosted in the EU at {cloudHost}.
+                    </Trans>
+                  )}
                 </Text>
               </View>
             </View>
+            {!cloudLink && (
+              <Button
+                testID="cloud-sign-up"
+                onPress={() => void chooseCloud("sign-up")}
+                isDisabled={busy !== null}
+                accessibilityLabel={t`Create a Cloud account`}
+              >
+                {busy === "sign-up" ? (
+                  <Spinner size="sm" />
+                ) : (
+                  <Button.Label>
+                    <Trans>Create a Cloud account</Trans>
+                  </Button.Label>
+                )}
+              </Button>
+            )}
             <Button
-              testID="cloud-sign-up"
-              onPress={() => void chooseCloud("sign-up")}
-              isDisabled={busy !== null}
-              accessibilityLabel={t`Create a Cloud account`}
-            >
-              {busy === "sign-up" ? (
-                <Spinner size="sm" />
-              ) : (
-                <Button.Label>
-                  <Trans>Create a Cloud account</Trans>
-                </Button.Label>
-              )}
-            </Button>
-            <Button
-              variant="outline"
+              variant={cloudLink ? "primary" : "outline"}
               testID="cloud-sign-in"
               onPress={() => void chooseCloud("sign-in")}
               isDisabled={busy !== null}

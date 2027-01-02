@@ -67,6 +67,7 @@ import { freeTextGoalInput } from "@/utils/free-text-goal";
 import { withBrowserTimeZone } from "@/utils/insight-time-zone";
 import { client, orpc } from "@/utils/orpc";
 import { useProductSettings } from "@/utils/product-settings";
+import { devicePromptAvailable, dismissDevicePrompt } from "@/utils/registration-task";
 import { serverAddress } from "@/utils/server-address";
 import { enqueueMetricSample } from "@/utils/sync-engine";
 import { useUpdateWellnessProfile } from "@/utils/wellness-profile";
@@ -133,9 +134,10 @@ export function FirstLogStep({
   finishing,
 }: SetupStepProps & {
   snapshot: Pick<WellnessProfileSnapshot, "enabledModules">;
-  onConnect?: () => void;
+  onConnect?: (device: boolean) => void;
   finishing?: boolean;
 }) {
+  const [devicePrompt] = useState(() => !!progress && devicePromptAvailable());
   const { i18n } = useLingui();
   const titleId = useId();
   const queryClient = useQueryClient();
@@ -306,13 +308,20 @@ export function FirstLogStep({
         <div className="grid gap-3 sm:grid-cols-2">
           {onConnect && (
             <Button
-              variant="outline"
+              variant={devicePrompt ? "default" : "outline"}
               className="h-auto min-h-16 whitespace-normal"
               disabled={finishing}
-              onClick={onConnect}
+              onClick={() => {
+                dismissDevicePrompt();
+                onConnect(devicePrompt);
+              }}
             >
               <Watch />
-              <Trans>Connect a watch or phone</Trans>
+              {devicePrompt ? (
+                <Trans>Continue with your device</Trans>
+              ) : (
+                <Trans>Connect a watch, phone or account</Trans>
+              )}
             </Button>
           )}
           {!me.isPending && canLogLab(context) && (
@@ -360,7 +369,13 @@ export function FirstLogStep({
 // ─── Connect ───────────────────────────────────────────────────
 
 /** The web's "Connect": get the phone app (QR) and the operator's wearable accounts. */
-export function ConnectStep({ progress, onDone, onBack, doneLabel }: SetupStepProps) {
+export function ConnectStep({
+  progress,
+  onDone,
+  onBack,
+  doneLabel,
+  device,
+}: SetupStepProps & { device?: boolean }) {
   const { i18n } = useLingui();
   const titleId = useId();
   const [error, setError] = useState<MessageDescriptor | null>(null);
@@ -382,13 +397,17 @@ export function ConnectStep({ progress, onDone, onBack, doneLabel }: SetupStepPr
       description={
         <Trans>Bring in what your phone and devices already record. You can do this later.</Trans>
       }
-      continueLabel={doneLabel ? i18n._(doneLabel) : undefined}
-      onContinue={onDone}
+      skipLabel={
+        progress ? <Trans>Explore Today</Trans> : doneLabel ? i18n._(doneLabel) : undefined
+      }
+      onSkip={onDone}
+      backLabel={progress ? <Trans>Choose another task</Trans> : undefined}
       onBack={onBack}
       error={error ? i18n._(error) : undefined}
     >
       <ConnectBody
-        phoneLink={phoneAppLink(server)}
+        initialRoute={device ? "bluetooth" : null}
+        phoneLink={phoneAppLink(server, i18n.locale)}
         serverUrl={server}
         providers={wearables.data?.providers ?? (wearables.isError ? [] : null)}
         busyProvider={connect.isPending ? (connect.variables?.provider ?? null) : null}

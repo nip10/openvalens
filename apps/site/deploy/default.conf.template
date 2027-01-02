@@ -58,6 +58,12 @@ server {
         try_files /index$markdown_suffix /index.html =404;
     }
 
+    location = /.well-known/apple-app-site-association {
+        include /etc/nginx/site-security-headers.conf;
+        default_type application/json;
+        try_files $uri =404;
+    }
+
     # The MCP Registry's domain check (#592): the public key that proves
     # openvalens.com publishes com.openvalens/* servers. Plain text, never the app.
     location = /.well-known/mcp-registry-auth {

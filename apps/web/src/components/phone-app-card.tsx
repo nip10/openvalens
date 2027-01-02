@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { PHONE_APP_STORES } from "@openvalens/api/presenters/onboarding";
+import { Button } from "@openvalens/ui/components/button";
 import { Smartphone } from "lucide-react";
 import { useMemo } from "react";
 import { encode } from "uqr";
@@ -36,24 +37,36 @@ export function QrCode({ value, label }: { value: string; label: string }) {
 export function PhoneAppCard({ phoneLink, serverUrl }: { phoneLink: string; serverUrl: string }) {
   const { t } = useLingui();
   return (
-    <section className="grid gap-4 rounded-3xl border border-rule bg-card p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-6">
-      <QrCode value={phoneLink} label={t`QR code that opens the phone app on this server`} />
-      <div className="grid min-w-0 gap-2">
+    <section className="grid gap-4 rounded-3xl border border-rule bg-card p-5 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-6">
+      <div className="hidden md:block">
+        <QrCode value={phoneLink} label={t`QR code that opens the phone app on this server`} />
+      </div>
+      <div className="grid min-w-0 gap-3">
         <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink">
           <Smartphone className="size-5 text-ink-3" aria-hidden="true" />
-          <Trans>Get the phone app</Trans>
+          <Trans>Continue on your phone</Trans>
         </h2>
+        <Button className="min-h-11 justify-self-start" asChild>
+          <a href={phoneLink} rel="noreferrer">
+            <Trans>Open the app</Trans>
+          </a>
+        </Button>
+        <p className="hidden text-sm text-ink-2 md:block">
+          <Trans>On another device, scan this code with your phone’s camera.</Trans>
+        </p>
         <p className="max-w-[55ch] text-sm text-ink-2">
           <Trans>
-            The phone app brings in weight, steps, heart rate, sleep and workouts from Apple Health
-            or Health Connect, and connects watches and rings. Install it, then scan this code with
-            your phone's camera to open it on this server.
+            Sign in with the same account. Choose your task in Connect or open Settings, then
+            Devices.
           </Trans>
         </p>
         <p className="text-sm text-ink-3">
           <Trans>
             Server address: <span className="font-medium break-all text-ink">{serverUrl}</span>
           </Trans>
+        </p>
+        <p className="text-sm text-ink-2">
+          <Trans>If the link doesn’t open, install the app or open it from your home screen.</Trans>
         </p>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {PHONE_APP_STORES.map((store) => (

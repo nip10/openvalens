@@ -34,7 +34,7 @@ export const Route = createFileRoute("/_auth/settings/devices")({
 function DevicesSettingsPage() {
   const search = Route.useSearch();
   const queryClient = useQueryClient();
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const [confirm, setConfirm] = useState<WearableConfirm | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [syncRequestedFor, setSyncRequestedFor] = useState<WearableProviderId | null>(null);
@@ -103,7 +103,7 @@ function DevicesSettingsPage() {
         }
       />
       <ConnectSearch
-        phoneLink={phoneAppLink(server)}
+        phoneLink={phoneAppLink(server, i18n.locale)}
         serverUrl={server}
         providers={list.data?.providers ?? null}
         busyProvider={busyProvider}

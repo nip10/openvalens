@@ -29,6 +29,7 @@ import { ErrorState, Page } from "@/components/page";
 import { adminAccessQueryOptions } from "@/utils/admin-settings";
 import { needsHealthConsent, type HealthConsentStatus } from "@/utils/health-consent";
 import { healthConsentStatusQueryOptions } from "@/utils/onboarding-data";
+import { dismissDevicePrompt } from "@/utils/registration-task";
 import { client } from "@/utils/orpc";
 import { useUpdateWellnessProfile, useWellnessProfile } from "@/utils/wellness-profile";
 
@@ -106,6 +107,7 @@ function WelcomeFlowLoaded({
     firstRun: snapshot.setupStatus === null,
   }));
   const [step, setStep] = useState<FirstRunStep>(initial.step);
+  const [device, setDevice] = useState(false);
   const [checklistDone, setChecklistDone] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState<MessageDescriptor | null>(null);
@@ -136,6 +138,7 @@ function WelcomeFlowLoaded({
       if (snapshot.setupStatus === null || snapshot.setupStatus === "in_progress") {
         await update.mutateAsync({ expectedRevision: snapshot.revision, setupStatus: "completed" });
       }
+      dismissDevicePrompt();
       await navigate({ to: "/dashboard", replace: true });
     } catch (e) {
       const described = describeProfileSaveError(e);
@@ -170,7 +173,10 @@ function WelcomeFlowLoaded({
         progress={progress("first_log")}
         onDone={() => void finish()}
         finishing={finishing}
-        onConnect={() => go("connect")}
+        onConnect={(resume) => {
+          setDevice(resume);
+          go("connect");
+        }}
         onBack={() => go(previousFirstRunStep("first_log"))}
       />
     );
@@ -179,6 +185,7 @@ function WelcomeFlowLoaded({
       <div className="grid gap-3">
         <ConnectStep
           progress={progress("connect")}
+          device={device}
           doneLabel={COPY.goToToday}
           onDone={() => {
             stageResult(queryClient, session?.session, { kind: "explore" });

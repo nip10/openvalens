@@ -10,6 +10,9 @@ import {
   type PersonModule,
 } from "@openvalens/api/presenters/modules";
 import {
+  CONNECTION_LABELS,
+  CONNECTION_ROUTES,
+  type ConnectionRoute,
   FIRST_RUN_AGE,
   FIRST_RUN_BACK,
   FIRST_LOG_CARD_COPY,
@@ -36,7 +39,7 @@ import { Button } from "@openvalens/ui/components/button";
 import { cn } from "@openvalens/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { Check, ChevronRight, Info, Target, Watch } from "lucide-react";
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { ConnectSearch } from "@/components/connect-search";
 import { MODULE_ICON_COMPONENTS } from "@/components/module-icons";
@@ -67,6 +70,7 @@ export function StepFrame({
   onContinue,
   onSkip,
   skipLabel,
+  backLabel,
   onBack,
   error,
 }: {
@@ -81,6 +85,7 @@ export function StepFrame({
   onContinue?: () => void;
   onSkip?: () => void;
   skipLabel?: ReactNode;
+  backLabel?: ReactNode;
   onBack?: () => void;
   error?: ReactNode;
 }) {
@@ -130,7 +135,7 @@ export function StepFrame({
           ) : null}
           {onBack ? (
             <Button variant="ghost" onClick={onBack} disabled={busy}>
-              {i18n._(FIRST_RUN_BACK)}
+              {backLabel ?? i18n._(FIRST_RUN_BACK)}
             </Button>
           ) : null}
         </div>
@@ -495,17 +500,16 @@ export type ConnectProvider = {
   status: WearableConnectionStatus;
 };
 
-/**
- * Screen 3 on the web: search for what you use, get the phone app (a QR code with this server's
- * address), and the wearable accounts the operator has set up.
- */
+/** Show only the route the person picked. No permission prompts here. */
 export function ConnectBody({
   phoneLink,
+  initialRoute = null,
   serverUrl,
   providers,
   busyProvider,
   onConnect,
 }: {
+  initialRoute?: ConnectionRoute | null;
   phoneLink: string;
   serverUrl: string;
   /** `null` while loading; empty when the operator set none up. */
@@ -514,17 +518,38 @@ export function ConnectBody({
   onConnect: (provider: WearableProviderId) => void;
 }) {
   const { t, i18n } = useLingui();
+  const [route, setRoute] = useState(initialRoute);
   return (
     <div className="grid gap-6">
-      <ConnectSearch
-        phoneLink={phoneLink}
-        serverUrl={serverUrl}
-        providers={providers}
-        busyProvider={busyProvider}
-        onConnect={onConnect}
-      />
-      <PhoneAppCard phoneLink={phoneLink} serverUrl={serverUrl} />
-      {providers === null || providers.length > 0 ? (
+      <div className="grid gap-2 sm:grid-cols-3">
+        {CONNECTION_ROUTES.map((id) => (
+          <Button
+            key={id}
+            className="h-auto min-h-12 whitespace-normal"
+            variant={route === id ? "secondary" : "outline"}
+            aria-pressed={route === id}
+            disabled={busyProvider !== null}
+            onClick={() => setRoute(id)}
+          >
+            {i18n._(CONNECTION_LABELS[id])}
+          </Button>
+        ))}
+      </div>
+      {(route === "bluetooth" || route === "phone") && (
+        <>
+          <PhoneAppCard phoneLink={phoneLink} serverUrl={serverUrl} />
+          {route === "bluetooth" && (
+            <ConnectSearch
+              phoneLink={phoneLink}
+              serverUrl={serverUrl}
+              providers={providers}
+              busyProvider={busyProvider}
+              onConnect={onConnect}
+            />
+          )}
+        </>
+      )}
+      {route === "account" ? (
         <section className="grid gap-3">
           <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink">
             <Watch className="size-5 text-ink-3" aria-hidden="true" />
@@ -533,6 +558,10 @@ export function ConnectBody({
           {providers === null ? (
             <p className="text-sm text-ink-3">
               <Trans>Loading…</Trans>
+            </p>
+          ) : !providers.length ? (
+            <p className="text-sm text-ink-2">
+              <Trans>No accounts available here. Try importing from your phone.</Trans>
             </p>
           ) : (
             <ul className="grid gap-2 sm:grid-cols-2" aria-label={t`Wearable accounts`}>

@@ -155,12 +155,25 @@ export const PHONE_APP_STORES = [
   },
 ] as const;
 
+export const CONNECTION_ROUTES = ["bluetooth", "phone", "account"] as const;
+export type ConnectionRoute = (typeof CONNECTION_ROUTES)[number];
+export const CONNECTION_LABELS = {
+  bluetooth: msg`Find a watch or ring`,
+  phone: msg`Import phone data`,
+  account: msg`Link a supported account`,
+};
+
 /**
- * What the "Get the phone app" QR code holds: the app's link with this
- * server's address, so the phone app can start on the same server.
+ * Cloud uses a public install page with app links. A self-hosted server stays
+ * between the browser and the app. A QR never contains credentials, paths,
+ * query parameters, identifiers or the selection made on the web.
  */
-export function phoneAppLink(serverUrl: string): string {
-  return `openvalens://server?url=${encodeURIComponent(serverUrl.replace(/\/+$/, ""))}`;
+export function phoneAppLink(serverUrl: string, locale?: string): string {
+  const { origin } = new URL(serverUrl);
+  if (origin === "https://app.openvalens.com") {
+    return locale === "pt-PT" ? "https://openvalens.com/pt/phone" : "https://openvalens.com/phone";
+  }
+  return `openvalens://server?url=${encodeURIComponent(origin)}`;
 }
 
 // ─── Optional setup tools ──────────────────────────────

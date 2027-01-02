@@ -237,10 +237,12 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      # Static nginx image: nothing is baked in at build time. SITE_APP_URL
+      # Play app signing SHA-256 is public domain verification data. SITE_APP_URL
       # (the web app's origin for redirects) is read when the container
       # starts, from the Coolify environment.
       - name: Build and push site image
+        env:
+          PLAY_APP_SIGNING_SHA256: ${{ vars.PLAY_APP_SIGNING_SHA256 }}
         run: |
           docker buildx build \
             --push \
@@ -250,6 +252,7 @@ jobs:
             --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
             --label "org.opencontainers.image.licenses=AGPL-3.0-or-later" \
             --metadata-file "$RUNNER_TEMP/metadata.json" \
+            --build-arg PLAY_APP_SIGNING_SHA256 \
             -f apps/site/Dockerfile \
             -t "$SITE_IMAGE:main" \
             -t "$SITE_IMAGE:sha-${GITHUB_SHA}" .
