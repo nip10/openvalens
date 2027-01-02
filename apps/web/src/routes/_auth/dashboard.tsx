@@ -130,7 +130,7 @@ function DashboardPage() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-            {isEnabled("sleep") ? (
+            {isEnabled("sleep") && sleepRow ? (
               <StatTile
                 className={TILE}
                 icon={Moon}
@@ -154,7 +154,7 @@ function DashboardPage() {
                 note={sleepRow ? undefined : t`No reading yet`}
               />
             ) : null}
-            {isEnabled("activity") ? (
+            {isEnabled("activity") && activityRow ? (
               <StatTile
                 className={TILE}
                 icon={Footprints}
@@ -176,7 +176,7 @@ function DashboardPage() {
                 }
               />
             ) : null}
-            {isEnabled("heart") ? (
+            {isEnabled("heart") && (resting.latest || vitalsRow?.heartRate.avgBpm != null) ? (
               resting.latest ? (
                 // Resting heart rate, the figure people follow (#dashboard-10).
                 <StatTile
@@ -212,7 +212,7 @@ function DashboardPage() {
                 />
               )
             ) : null}
-            {isEnabled("body") ? (
+            {isEnabled("body") && weightRow ? (
               <StatTile
                 className={TILE}
                 icon={Scale}
@@ -234,7 +234,7 @@ function DashboardPage() {
       )}
       <ReadinessSummary />
 
-      {!isPending && !isError && isEnabled("body") && weights.length !== 1 ? (
+      {!isPending && !isError && isEnabled("body") && weights.length > 1 ? (
         <WeightTrend
           rows={weights}
           settings={settings}

@@ -1,5 +1,12 @@
 import { expect, test } from "bun:test";
-import { labResult, quickResult, stageResult, takeResult } from "./first-result";
+import {
+  offerFirstRecord,
+  pastFirstWeek,
+  labResult,
+  quickResult,
+  stageResult,
+  takeResult,
+} from "./first-result";
 
 test("receipt preserves the entered unit, date and offline state", () => {
   expect(
@@ -43,4 +50,28 @@ test("a receipt is consumed once and cannot cross sessions, workspaces or client
     expect(takeResult(client, other)).toBeNull();
     expect(takeResult(client, session)).toBeNull();
   }
+});
+
+test("Today checks a fresh server result after Explore, including subsequent launches", () => {
+  const online = { state: "online", pending: 0 };
+  const query = { data: { hasRecords: false }, isSuccess: true, fetchStatus: "idle" };
+  for (const _visit of [1, 2, 3]) expect(offerFirstRecord("completed", query, online)).toBe(true);
+  for (const status of [undefined, null, "in_progress", "skipped"])
+    expect(offerFirstRecord(status, query, online)).toBe(false);
+  for (const change of [
+    { data: null },
+    { data: { hasRecords: true } },
+    { isSuccess: false },
+    { fetchStatus: "paused" },
+    { fetchStatus: "fetching" },
+  ])
+    expect(offerFirstRecord("completed", { ...query, ...change }, online)).toBe(false);
+  for (const change of [{ state: "offline" }, { state: "syncing" }, { pending: 1 }])
+    expect(offerFirstRecord("completed", query, { ...online, ...change })).toBe(false);
+});
+test("routine release notices wait until a known account has a full week", () => {
+  const now = Date.now();
+  for (const age of [undefined, "?", new Date(now), new Date(now - 7 * 86400000 + 1)])
+    expect(pastFirstWeek(age, now)).toBe(false);
+  expect(pastFirstWeek(new Date(now - 7 * 86400000), now)).toBe(true);
 });

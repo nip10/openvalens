@@ -209,6 +209,7 @@ export default function QuickLogRoute() {
   const refresh = () => {
     for (const key of [
       orpc.healthRecord.key(),
+      orpc.timeline.key(),
       orpc.vitals.key(),
       orpc.activity.key(),
       orpc.body.key(),

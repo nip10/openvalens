@@ -19,6 +19,7 @@ import { workout } from "@openvalens/db/schema/plans";
 import type { Context } from "./context";
 import type { OnboardingTotals } from "./contracts/onboarding-measurement";
 import { readOnboardingTotals } from "./onboarding-measurement";
+import { readTodayRecord } from "./today-record";
 import { appRouter } from "./routers/index";
 
 /**
@@ -288,6 +289,73 @@ describe.skipIf(!url)("onboarding totals against disposable PostgreSQL (#444)", 
 
   afterAll(async () => {
     await db.$client.end();
+  });
+
+  test("Today distinguishes an empty workspace, a diary, and this member’s latest import", async () => {
+    const org = "today";
+    await db.insert(organization).values({ id: org, name: org, slug: org });
+    await db
+      .insert(member)
+      .values(
+        ["a1", "a2", "a3"].map((userId) => ({
+          id: "today-" + userId,
+          userId,
+          organizationId: org,
+          role: "collaborator",
+        })),
+      );
+    const read = (userId: Account, body = true) =>
+      readTodayRecord(db, { organizationId: org, userId }, null, body);
+    expect(await read("a1")).toEqual({ hasRecords: false, latest: null });
+    await db.insert(plainWaterEntry).values({ ...water("a1", now), organizationId: org });
+    expect(await read("a1")).toEqual({ hasRecords: true, latest: null });
+    expect((await read("a2")).hasRecords).toBe(false);
+    const [pc] = await db
+      .insert(providerConnection)
+      .values({
+        userId: "a2",
+        organizationId: org,
+        provider: "health_connect",
+        externalUserId: "today",
+      })
+      .returning();
+    const [ds] = await db
+      .insert(dataSource)
+      .values({
+        organizationId: org,
+        providerConnectionId: pc!.id,
+        sourceType: "device",
+        sourceKey: "today",
+      })
+      .returning();
+    const [md] = await db
+      .insert(metricDefinition)
+      .values({ organizationId: org, code: "weight", displayName: "Weight" })
+      .returning();
+    await db.insert(metricSample).values({
+      ...weight(null, now),
+      organizationId: org,
+      userId: "a2",
+      metricDefinitionId: md!.id,
+      dataSourceId: ds!.id,
+    });
+    expect(await read("a2")).toEqual({
+      hasRecords: true,
+      latest: { code: "weight", provider: "health_connect", at: now.toISOString() },
+    });
+    expect((await read("a2", false)).latest).toBeNull();
+    expect(
+      (
+        await readTodayRecord(
+          db,
+          { organizationId: org, userId: "a2" },
+          { enabledModules: ["sleep"] },
+          true,
+        )
+      ).latest,
+    ).toBeNull();
+    expect(await read("a3")).toEqual({ hasRecords: false, latest: null });
+    await db.delete(organization).where(sql`id = ${org}`);
   });
 
   test("each figure counts the accounts old enough for it", async () => {

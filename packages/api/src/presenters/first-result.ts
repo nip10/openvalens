@@ -1,6 +1,25 @@
 import type { LabRangeFields } from "./lab-range-input";
 import type { FirstLogKindId } from "./onboarding";
 
+export function offerFirstRecord(
+  status: string | null | undefined,
+  query: { data?: { hasRecords: boolean } | null; isSuccess: boolean; fetchStatus: string },
+  outbox: { pending: number; state: string },
+): boolean {
+  return (
+    status === "completed" &&
+    query.isSuccess &&
+    query.fetchStatus === "idle" &&
+    query.data?.hasRecords === false &&
+    outbox.pending === 0 &&
+    outbox.state === "online"
+  );
+}
+
+export function pastFirstWeek(created: Date | string | null | undefined, now = Date.now()) {
+  return !!created && new Date(created).getTime() <= now - 7 * 86400000;
+}
+
 export type FirstResult =
   | { kind: "explore" }
   | { kind: "sync"; source: string; syncedAt: number; latest: string }

@@ -1,24 +1,46 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { takeResult, type FirstResult } from "@openvalens/api/presenters/first-result";
+import { todaySyncLabel } from "@openvalens/api/presenters/timeline";
+import {
+  offerFirstRecord,
+  takeResult,
+  type FirstResult,
+} from "@openvalens/api/presenters/first-result";
 import { SETUP_ITEMS, SETUP_ITEM_COPY } from "@openvalens/api/presenters/onboarding";
 import { Button } from "@openvalens/ui/components/button";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { SetupItemLink } from "@/components/onboarding/onboarding-steps";
 import { authClient } from "@/lib/auth-client";
 
+import { orpc } from "@/utils/orpc";
+import { useOutboxStatus } from "@/utils/sync-engine";
+import { useWellnessProfile, useUpdateWellnessProfile } from "@/utils/wellness-profile";
+
 export function FirstResultCard() {
+  const { i18n } = useLingui();
+  const profile = useWellnessProfile();
+  const update = useUpdateWellnessProfile(profile.userId);
+  const outbox = useOutboxStatus();
   const client = useQueryClient();
   const { data } = authClient.useSession();
   const session = data?.session;
+  const today = useQuery({
+    ...orpc.timeline.today.queryOptions({ input: {} }),
+    queryKey: [...orpc.timeline.today.key(), session?.id, session?.activeOrganizationId],
+    enabled: !!session && outbox.state === "online",
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: "always",
+    refetchOnReconnect: "always",
+  });
   const [receipt, setResult] = useState<{
     value: FirstResult;
     session: string;
     org?: string | null;
   } | null>(null);
-  const result =
+  const staged =
     session && session.id === receipt?.session && session.activeOrganizationId === receipt.org
       ? receipt.value
       : null;
@@ -27,7 +49,36 @@ export function FirstResultCard() {
     if (next && session)
       setResult({ value: next, session: session.id, org: session.activeOrganizationId });
   }, [client, session]);
-  if (!result || result.kind === "sync") return null;
+  const result =
+    staged?.kind === "record"
+      ? staged
+      : profile.isSuccess && offerFirstRecord(profile.data.setupStatus, today, outbox)
+        ? { kind: "explore" as const }
+        : null;
+  if (!result) {
+    const latest = today.isSuccess && today.data?.latest && todaySyncLabel(today.data.latest, i18n);
+    return latest ? (
+      <section aria-live="polite" className="sheet flex flex-wrap items-center gap-4 p-5">
+        <div className="mr-auto grid gap-1">
+          <p className="text-sm text-ink-2">
+            {latest.source} · {latest.time}
+          </p>
+          <h2 className="font-display text-xl font-medium">{latest.title}</h2>
+        </div>
+        <Link to="/records/timeline" className="font-medium underline">
+          <Trans>View timeline</Trans>
+        </Link>
+      </section>
+    ) : null;
+  }
+  const dismiss = () => {
+    if (result.kind === "explore" && profile.data) {
+      update.mutate(
+        { expectedRevision: profile.data.revision, setupStatus: "skipped" },
+        { onError: () => void profile.refetch() },
+      );
+    } else setResult(null);
+  };
   return (
     <section
       aria-live="polite"
@@ -66,7 +117,12 @@ export function FirstResultCard() {
           )}
         </>
       )}
-      <Button variant="ghost" onClick={() => setResult(null)}>
+      {update.isError && (
+        <p role="alert">
+          <Trans>Could not save. Try again.</Trans>
+        </p>
+      )}
+      <Button variant="ghost" disabled={update.isPending} onClick={dismiss}>
         <Trans>Dismiss</Trans>
       </Button>
     </section>

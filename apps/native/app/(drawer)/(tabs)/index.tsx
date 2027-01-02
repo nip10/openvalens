@@ -1,3 +1,4 @@
+import { pastFirstWeek } from "@openvalens/api/presenters/first-result";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { formatSteps, summarizeDailyActivity } from "@openvalens/api/presenters/activity";
@@ -176,6 +177,7 @@ function CockpitScreen() {
 
   const onRefresh = () => {
     void queryClient.invalidateQueries({ queryKey: orpc.health.readiness.key() });
+    void queryClient.invalidateQueries({ queryKey: orpc.timeline.today.key() });
     void weight.refetch();
     void sleep.refetch();
     void activity.refetch();
@@ -185,7 +187,7 @@ function CockpitScreen() {
   // Onboarding stage 1: tiles of hidden modules are left out (all show while
   // the profile loads). The queries stay, so turning a module on is instant.
   const tiles = [
-    modules.isEnabled("sleep") ? (
+    modules.isEnabled("sleep") && sleepRow ? (
       <StatTile
         key="sleep"
         icon={Moon}
@@ -209,7 +211,7 @@ function CockpitScreen() {
         note={sleepRow ? undefined : t`Shows after a night with your watch or health app`}
       />
     ) : null,
-    modules.isEnabled("activity") ? (
+    modules.isEnabled("activity") && activityRow?.steps != null ? (
       <StatTile
         key="activity"
         icon={Footprints}
@@ -231,7 +233,7 @@ function CockpitScreen() {
         }
       />
     ) : null,
-    modules.isEnabled("heart") ? (
+    modules.isEnabled("heart") && snapshot.vitals?.heartRateAvgBpm != null ? (
       <StatTile
         key="heart"
         icon={HeartPulse}
@@ -246,7 +248,7 @@ function CockpitScreen() {
         }
       />
     ) : null,
-    modules.isEnabled("body") ? (
+    modules.isEnabled("body") && snapshot.weight ? (
       <StatTile
         key="body"
         icon={Scale}
@@ -324,9 +326,12 @@ function CockpitScreen() {
           </View>
         ) : null}
 
-        <WhatsNewCard />
+        {pastFirstWeek(session?.user.createdAt) ? <WhatsNewCard /> : null}
 
-        {weightSummary.latest && weightSummary.series.length > 1 && modules.isEnabled("body") ? (
+        {weightSummary.latest &&
+        weightSummary.series.length > 1 &&
+        modules.isEnabled("body") &&
+        snapshot.weight ? (
           <Section
             icon={TrendingUp}
             tone="weight"

@@ -1,12 +1,17 @@
 import { useLingui } from "@lingui/react/macro";
-import { takeResult, type FirstResult as Result } from "@openvalens/api/presenters/first-result";
+import { todaySyncLabel } from "@openvalens/api/presenters/timeline";
+import {
+  offerFirstRecord,
+  takeResult,
+  type FirstResult as Result,
+} from "@openvalens/api/presenters/first-result";
 import { needsFirstRun, SETUP_ITEMS, SETUP_ITEM_COPY } from "@openvalens/api/presenters/onboarding";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useFocusEffect } from "expo-router";
 import { Button } from "heroui-native";
 import { Settings2, Sparkles } from "lucide-react-native";
 import { type ReactNode, useCallback, useState } from "react";
-import { Text, View } from "react-native";
+import { AppState, Text, View } from "react-native";
 
 import { ListCard, Section, Sheet } from "@/components/bloom";
 import {
@@ -18,6 +23,9 @@ import {
 } from "@/components/onboarding/flow";
 import { useIsInstanceAdmin } from "@/components/onboarding/steps";
 import { authClient } from "@/lib/auth-client";
+import { orpc } from "@/utils/orpc";
+import { useOutboxStatus } from "@/lib/offline/sync";
+import { useServer } from "@/lib/server/server-url";
 import { needsHealthConsent } from "@/lib/health-consent";
 import { firstRunEntry } from "@/lib/onboarding/steps";
 
@@ -42,19 +50,65 @@ export function FirstRunGate({ children }: { children: ReactNode }) {
 }
 
 export function FirstResult() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const client = useQueryClient();
   const { data } = authClient.useSession();
   const session = data?.session;
-  const [result, setResult] = useState<Result | null>(null);
+  const server = useServer();
+  const url = server.status === "set" ? server.url : null;
+  const { profile, snapshot, save, saving, error } = useOnboardingProfile();
+  const outbox = useOutboxStatus();
+  const enabled = !!url && !!session && outbox.state === "online";
+  const today = useQuery({
+    ...orpc.timeline.today.queryOptions({ input: {} }),
+    queryKey: [...orpc.timeline.today.key(), url, session?.id, session?.activeOrganizationId],
+    enabled,
+    gcTime: 0,
+    retry: false,
+  });
+  const [staged, setResult] = useState<Result | null>(null);
+  const refresh = today.refetch;
   useFocusEffect(
     useCallback(() => {
       const next = takeResult(client, session);
       if (next) setResult(next);
       return () => setResult(null);
-    }, [client, session?.id, session?.activeOrganizationId]),
+    }, [client, session?.id, session?.activeOrganizationId, url]),
   );
-  if (!result) return null;
+  useFocusEffect(
+    useCallback(() => {
+      if (!enabled) return;
+      void refresh({ cancelRefetch: false });
+      const listener = AppState.addEventListener("change", (state) => {
+        if (state === "active") void refresh({ cancelRefetch: false });
+      });
+      return () => listener.remove();
+    }, [enabled, refresh, session?.activeOrganizationId, session?.id, url]),
+  );
+  const result =
+    staged && staged.kind !== "explore"
+      ? staged
+      : enabled && profile.isSuccess && offerFirstRecord(snapshot?.setupStatus, today, outbox)
+        ? { kind: "explore" as const }
+        : null;
+  if (!result) {
+    const latest = today.isSuccess && today.data?.latest && todaySyncLabel(today.data.latest, i18n);
+    return latest ? (
+      <Sheet className="gap-3 p-4">
+        <Text className="font-sans text-sm text-ink-2">
+          {latest.source} · {latest.time}
+        </Text>
+        <Text className="font-display text-lg font-semibold text-ink">{latest.title}</Text>
+        <Button variant="outline" onPress={() => router.push("/timeline")}>
+          <Button.Label>{t`View timeline`}</Button.Label>
+        </Button>
+      </Sheet>
+    ) : null;
+  }
+  const dismiss = () => {
+    if (result.kind === "explore") void save({ setupStatus: "skipped" });
+    else setResult(null);
+  };
   return (
     <Sheet className="gap-3 p-4">
       <View className="gap-2" testID="first-result">
@@ -94,7 +148,12 @@ export function FirstResult() {
             )}
           </>
         )}
-        <Button variant="ghost" onPress={() => setResult(null)}>
+        {error && (
+          <Text accessibilityRole="alert" className="font-sans text-sm text-ink">
+            {i18n._(error)}
+          </Text>
+        )}
+        <Button variant="ghost" isDisabled={saving} onPress={dismiss}>
           <Button.Label>{t`Dismiss`}</Button.Label>
         </Button>
       </View>

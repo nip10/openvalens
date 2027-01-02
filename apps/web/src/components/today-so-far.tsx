@@ -118,11 +118,13 @@ export function TodaySoFar({
   const totals = useQuery({
     ...orpc.timeline.dayTotals.queryOptions({ input: { from: today, to: today } }),
     staleTime: 30_000,
+    refetchOnWindowFocus: "always",
   });
   const water = useQuery({
     ...orpc.plainWater.getDay.queryOptions({ input: { date: today, timeZone } }),
     enabled: isEnabled("food"),
     staleTime: 30_000,
+    refetchOnWindowFocus: "always",
   });
   const items = todaySoFarItems(totals.data?.[0], water.data, { i18n, isEnabled, imperial });
 
@@ -138,20 +140,22 @@ export function TodaySoFar({
         <Skeleton className="h-8 w-64 rounded-full" />
       ) : (
         <ul className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          {items.map((item) => (
-            <li key={item.key}>
-              <Link
-                to={item.to}
-                className="flex items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <ToneIcon icon={item.icon} tone={item.tone} size="sm" />
-                <span className="grid leading-tight">
-                  <span className="text-xs text-ink-3">{item.label}</span>
-                  <span className="num font-display font-medium text-ink">{item.value}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
+          {items
+            .filter((item) => item.value !== "—")
+            .map((item) => (
+              <li key={item.key}>
+                <Link
+                  to={item.to}
+                  className="flex items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <ToneIcon icon={item.icon} tone={item.tone} size="sm" />
+                  <span className="grid leading-tight">
+                    <span className="text-xs text-ink-3">{item.label}</span>
+                    <span className="num font-display font-medium text-ink">{item.value}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
         </ul>
       )}
       <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
