@@ -210,6 +210,7 @@ export const HANDLED_EVENT_TYPES = new Set([
   "customer.subscription.updated",
   "customer.subscription.deleted",
   "invoice.paid",
+  "invoice.payment_succeeded",
   "invoice.payment_failed",
 ]);
 
@@ -662,6 +663,26 @@ export function createBillingService(deps: BillingServiceDeps): BillingService {
       const row = await findRowForEvent(tx, event.customerId, event.ref);
       if (!row) return { outcome: "unknown_customer", emails: [] };
 
+      if (event.type === "invoice.payment_succeeded") {
+        // No entitlement change or email. Keep the earliest verified payment
+        // across retries and out-of-order renewals. Never join on metadata alone.
+        const payment = event.payment;
+        if (payment && event.customerId && row.stripe_customer_id === event.customerId) {
+          const known =
+            row.stripe_subscription_id === payment.subscriptionId ||
+            (await provider.listSubscriptions(event.customerId)).some(
+              (sub) =>
+                sub.id === payment.subscriptionId &&
+                sub.customerId === event.customerId &&
+                (sub.priceId === config.prices.monthly || sub.priceId === config.prices.annual),
+            );
+          if (known)
+            await tx.execute(sql`update subscription
+            set first_paid_at = least(first_paid_at, ${payment.paidAt.toISOString()}::timestamptz)
+            where id = ${row.id} and initial_trial_ends_at is not null`);
+        }
+        return { outcome: "applied", emails: [] };
+      }
       const customerId = row.stripe_customer_id ?? event.customerId;
       // Stripe's current truth, read under the row lock: event order and
       // payload age do not matter.

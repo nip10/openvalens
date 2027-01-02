@@ -159,7 +159,7 @@ export function toProviderSubscription(subscription: Stripe.Subscription): Provi
   };
 }
 
-/** Picks the event's customer and opaque reference; drops everything else. */
+/** Keep only the routing fields and evidence of a successful live subscription payment. */
 export function toProviderEvent(event: Stripe.Event): ProviderEvent {
   const object = (event.data?.object ?? {}) as unknown as Record<string, unknown>;
   const customerId = object.object === "customer" ? idOf(object.id) : idOf(object.customer);
@@ -171,7 +171,27 @@ export function toProviderEvent(event: Stripe.Event): ProviderEvent {
       : typeof fromMetadata === "string"
         ? fromMetadata
         : null;
-  return { id: event.id, type: event.type, customerId, ref };
+  const result: ProviderEvent = { id: event.id, type: event.type, customerId, ref };
+  // invoice.paid can also mean manually marked paid. Require an actual
+  // successful attempt and the paid transition on a positive invoice.
+  if (
+    event.livemode === true &&
+    event.type === "invoice.payment_succeeded" &&
+    object.object === "invoice" &&
+    object.status === "paid" &&
+    typeof object.amount_paid === "number" &&
+    object.amount_paid > 0
+  ) {
+    const parent = object.parent as { subscription_details?: { subscription?: unknown } } | null;
+    const subscriptionId = idOf(parent?.subscription_details?.subscription ?? object.subscription);
+    const paidAt = dateFromUnix(
+      (object.status_transitions as { paid_at?: unknown } | null)?.paid_at,
+    );
+    if (subscriptionId && paidAt && Number.isFinite(paidAt.getTime())) {
+      result.payment = { subscriptionId, paidAt };
+    }
+  }
+  return result;
 }
 
 export function createStripeProvider(options: {

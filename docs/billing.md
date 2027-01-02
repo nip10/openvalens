@@ -142,6 +142,7 @@ Do this in test mode first, then repeat in live mode.
    - `customer.subscription.updated`
    - `customer.subscription.deleted`
    - `invoice.paid`
+   - `invoice.payment_succeeded`
    - `invoice.payment_failed`
 
    Copy its signing secret (`whsec_…`) into `STRIPE_WEBHOOK_SECRET`.
@@ -207,7 +208,17 @@ stripe trigger checkout.session.completed
 - Each event id is recorded (`billing_webhook_event`) in the same transaction
   that applies it. A duplicate is a no-op; a failure rolls back and answers 500,
   so Stripe's retry applies it.
-- The state is never taken from the event payload. Each event re-reads the
+- Enable `invoice.payment_succeeded` **before** rolling out the server with
+  migration `20270102130500_first_paid_invoice`. Verify delivery using the
+  Stripe dashboard. Interpret missing webhook coverage as unavailable. For
+  new trials only, the original deadline and earliest verified positive live
+  subscription payment timestamp are stored on the subscription. No amount
+  or invoice payload is stored. The earliest timestamp wins on retries.
+  Historical trials are left out because past payments cannot be inferred.
+  [Stripe's event definitions](https://docs.stripe.com/api/events/types)
+  distinguish a successful payment attempt from an invoice marked paid
+  outside Stripe. This extra event never changes access or sends email.
+- For entitlement events, the service re-reads the
   customer's subscriptions from Stripe under a row lock, so events that arrive
   out of order, late or twice all end in Stripe's current state.
 - Emails go out on transitions: "subscription cancelled" when the state first

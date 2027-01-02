@@ -3,7 +3,7 @@ import { readdir } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createDb, sql } from "@openvalens/db";
 import { member, organization, user } from "@openvalens/db/schema/auth";
-import { cyclePeriod } from "@openvalens/db/schema/cycle";
+import { cyclePeriod, cycleImport } from "@openvalens/db/schema/cycle";
 import { providerConnection } from "@openvalens/db/schema/ingestion";
 import { analyticsConsent } from "@openvalens/db/schema/analytics";
 import {
@@ -18,7 +18,7 @@ import { workout } from "@openvalens/db/schema/plans";
 
 import type { Context } from "./context";
 import type { OnboardingTotals } from "./contracts/onboarding-measurement";
-import { readOnboardingTotals } from "./onboarding-measurement";
+import { readOnboardingCounts, readOnboardingTotals } from "./onboarding-measurement";
 import { readTodayRecord } from "./today-record";
 import { appRouter } from "./routers/index";
 
@@ -159,7 +159,7 @@ describe.skipIf(!url)("onboarding totals against disposable PostgreSQL (#444)", 
     await db.insert(user).values(
       accounts.map(([id, createdAt]) => ({
         id,
-        email: `${id}@example.invalid`,
+        email: `${id}@fixture.internal`,
         name: `Person ${id}`,
         role: id === "admin" ? "admin" : "user",
         createdAt,
@@ -294,16 +294,14 @@ describe.skipIf(!url)("onboarding totals against disposable PostgreSQL (#444)", 
   test("Today distinguishes an empty workspace, a diary, and this member’s latest import", async () => {
     const org = "today";
     await db.insert(organization).values({ id: org, name: org, slug: org });
-    await db
-      .insert(member)
-      .values(
-        ["a1", "a2", "a3"].map((userId) => ({
-          id: "today-" + userId,
-          userId,
-          organizationId: org,
-          role: "collaborator",
-        })),
-      );
+    await db.insert(member).values(
+      ["a1", "a2", "a3"].map((userId) => ({
+        id: "today-" + userId,
+        userId,
+        organizationId: org,
+        role: "collaborator",
+      })),
+    );
     const read = (userId: Account, body = true) =>
       readTodayRecord(db, { organizationId: org, userId }, null, body);
     expect(await read("a1")).toEqual({ hasRecords: false, latest: null });
@@ -379,6 +377,8 @@ describe.skipIf(!url)("onboarding totals against disposable PostgreSQL (#444)", 
       { id: "first_import_1d", eligible: 7, reached: 3, share: 0.429, suppressed: false },
       { id: "activated_1d", eligible: 7, reached: 6, share: 0.857, suppressed: false },
       { id: "returned_days_2_7", eligible: 5, reached: 3, share: 0.6, suppressed: false },
+      { id: "setup_finished", eligible: 9, reached: 0, share: 0, suppressed: false },
+      { id: "first_paid", eligible: 0, reached: null, share: null, suppressed: true },
     ]);
   });
 
@@ -387,12 +387,117 @@ describe.skipIf(!url)("onboarding totals against disposable PostgreSQL (#444)", 
     expect(totals.signUps).toBe(4);
     for (const row of totals.figures) {
       expect(row).toMatchObject({
-        eligible: row.id === "returned_days_2_7" ? 2 : 4,
+        eligible: row.id === "returned_days_2_7" ? 2 : row.id === "first_paid" ? 0 : 4,
         reached: null,
         share: null,
         suppressed: true,
       });
     }
+  });
+
+  test("boundaries, owner attribution, Explore, opt-outs and payment stay independent", async () => {
+    const joined = before(now, 600 * DAY);
+    const observe = () =>
+      readOnboardingCounts(db, { from: before(joined, DAY), to: after(joined, 40 * DAY) });
+    const ids = ["early", "exact", "late", "delegated", "explore", "replayed", "fixture", "demo"];
+    for (const id of ids) {
+      await db.insert(user).values({
+        id,
+        email: id === "fixture" ? "test@example.com" : `${id}@fixture.internal`,
+        createdAt: joined,
+        role: id === "demo" ? "demo" : "user",
+      });
+      await db
+        .insert(member)
+        .values({ id: "m-" + id, userId: id, organizationId: ORG, role: "collaborator" });
+    }
+    await db.execute(
+      sql`insert into wellness_profile(user_id,setup_status) values ('explore','completed')`,
+    );
+    await db.execute(sql`insert into subscription(id,user_id,customer_ref,status,trial_ends_at,initial_trial_ends_at,first_paid_at)
+      select id,id,id,'trialing',created_at + interval '30 days',created_at + interval '30 days',
+        case when id='early' then created_at + interval '31 days' when id='late' then created_at + interval '37 days' end
+        from "user" where created_at = ${joined.toISOString()}::timestamptz`);
+    await db.insert(metricSample).values([
+      weight(null, after(joined, DAY - 1000), { metadataJson: { ingestedByUserId: "early" } }),
+      weight(null, after(joined, DAY), { metadataJson: { ingestedByUserId: "exact" } }),
+      weight(null, after(joined, DAY + 1000), { metadataJson: { ingestedByUserId: "late" } }),
+      weight(null, after(joined, HOUR), {
+        metadataJson: { ingestedByUserId: "delegated", aiApp: { grantId: "x" } },
+      }),
+      weight(null, after(joined, HOUR), {
+        userId: "explore",
+        metadataJson: { ingestedByUserId: "delegated" },
+      }),
+      weight(null, after(joined, 2 * DAY), {
+        metadataJson: { ingestedByUserId: "early", aiApp: { grantId: "x" } },
+      }),
+    ]);
+    const [delegated] = await db
+      .insert(plainWaterEntry)
+      .values({
+        ...water("a1", after(joined, HOUR)),
+        userId: "delegated",
+      })
+      .returning();
+    await db.execute(sql`with g as (
+      insert into ai_app_grant (organization_id,user_id,kind,label,scopes,consent_version,consented_at)
+        values (${ORG},'delegated','personal_key','Synthetic',array['records:read'],'v1',now()) returning id
+    ), w as (
+      insert into ai_app_write (grant_id,organization_id,user_id,mutation_id,tool,fingerprint,entry_count)
+        select id,${ORG},'delegated','fixture','water','test',1 from g returning id,grant_id
+    ) insert into ai_app_entry(grant_id,organization_id,user_id,write_id,item_index,kind,target_table,target_ids)
+      select grant_id,${ORG},'delegated',id,0,'water','plain_water_entry',array[${delegated!.id}::int] from w`);
+    // One queued entry, recorded before the deadline but accepted on day two.
+    // Replaying the same mutation never creates another account or entry.
+    const queued = {
+      ...water("a1", after(joined, DAY + 1000)),
+      userId: "replayed",
+      observedAt: after(joined, HOUR),
+    };
+    await db.insert(plainWaterEntry).values(queued);
+    await db.insert(plainWaterEntry).values(queued).onConflictDoNothing();
+    expect(await observe()).toMatchObject({
+      signUps: 6,
+      setup_finished: { eligible: 6, reached: 1 },
+      first_paid: { eligible: 6, reached: 1 },
+      activated_1d: { eligible: 6, reached: 1 },
+      first_entry_1d: { reached: 1 },
+      first_entry_7d: { reached: 4 },
+      active_days_2_7: { reached: 3 },
+      returned_days_2_7: { eligible: 1, reached: 0 },
+    });
+    await db.execute(
+      sql`update metric_sample set superseded_at=now() where metadata_json->>'ingestedByUserId'='early'`,
+    );
+    expect((await observe()).activated_1d.reached).toBe(0);
+    await db.execute(sql`update plain_water_entry set deleted_at=now() where user_id='replayed'`);
+    expect((await observe()).active_days_2_7.reached).toBe(2);
+    const [cycle] = await db
+      .insert(cycleImport)
+      .values({
+        organizationId: ORG,
+        userId: "replayed",
+        source: "health_connect",
+        periodCount: 1,
+      })
+      .returning();
+    await db.insert(cyclePeriod).values({
+      organizationId: ORG,
+      userId: "replayed",
+      importId: cycle!.id,
+      startDate: "2025-01-01",
+      source: "health_connect",
+      sourceRecordId: "synthetic",
+      createdAt: after(joined, HOUR),
+    });
+    expect(await observe()).toMatchObject({
+      first_import_1d: { reached: 1 },
+      activated_1d: { reached: 1 },
+      first_entry_1d: { reached: 0 },
+    });
+    await db.insert(analyticsConsent).values({ userId: "early", enabled: false });
+    expect(await observe()).toMatchObject({ signUps: 5, first_paid: { eligible: 5, reached: 0 } });
   });
 
   test("the output is aggregates only: no ids, names or emails", async () => {

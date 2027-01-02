@@ -6,15 +6,14 @@ import { z } from "zod";
  * database: no tracking, no events, nothing leaves the instance.
  *
  * **Cohort.** Accounts created in the last `windowDays` days (`user.created_at`),
- * excluding the migration placeholder and explicit analytics opt-outs.
+ * excluding the migration placeholder, reserved test emails, demo and explicit analytics opt-outs.
  *
- * **Entry.** Something the person typed in (or saved through a connected AI
- * app), timed by when it was saved (`created_at`), not by the time it is
+ * **Entry.** Something the person saved directly, timed by when it was saved (`created_at`), not by the time it is
  * about: a sleep logged for last night counts at the moment it was saved.
  * Device and wearable data is never an entry. The domains:
  * metrics saved without a data source (weight, blood pressure, heart rate, …),
  * plain water, food diary entries, supplement intakes, manual sleep, workouts,
- * pain, manual cycle periods and private body measurements. Only rows still
+ * pain, manual cycle periods, own tracker entries and private body measurements. Only rows still
  * on record count: a deleted entry no longer counts.
  *
  * **Figures.** Each has its own denominator, the accounts old enough for the
@@ -24,9 +23,14 @@ import { z } from "zod";
  * from 24 hours to 7 days after sign-up.
  *
  * **Activation.** A retained entry (including manual labs) or an imported
- * sample/event attributable to the connection owner within [0,24h). Count
+ * sample/event or cycle period attributable to the member within [0,24h). Count
  * accounts once. Return means a further deliberate entry in [24h,168h)
  * among activated accounts with seven complete days of observation.
+ *
+ * **Setup and payment.** Setup finished includes explicit skips. Payment
+ * requires a positive live subscription invoice before the original trial
+ * deadline plus seven days, with that window fully observed. Older trials
+ * without an original cutoff are ineligible.
  *
  * **Small groups.** A figure whose denominator is below
  * {@link ONBOARDING_MIN_GROUP_SIZE} accounts is suppressed: its count and
@@ -49,6 +53,8 @@ export const ONBOARDING_FIGURE_IDS = [
   "first_import_1d",
   "activated_1d",
   "returned_days_2_7",
+  "setup_finished",
+  "first_paid",
 ] as const;
 export type OnboardingFigureId = (typeof ONBOARDING_FIGURE_IDS)[number];
 
