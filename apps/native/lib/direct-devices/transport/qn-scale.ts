@@ -19,7 +19,7 @@ function readHint(manufacturerData: string | null) {
 }
 
 /**
- * Subscribe only to the QN information channel. The write characteristic is
+ * Listen only to the QN information channel. The write characteristic is
  * evidence of the profile, never a command destination here. A Lefu advert
  * can also name FFF0, with FFF1 used for writes instead of notifications.
  */
