@@ -103,7 +103,7 @@ import {
 } from "./postbuild";
 import { buildLlmsTxt, LLMS_ABOUT, LLMS_SECTIONS } from "../src/lib/llmsTxt";
 import { FOOTER_LINKS, footerLinks, HEADER_LINKS, headerLinks } from "../src/lib/nav";
-import { hasTranslation, localHref, TRANSLATED_PAGES } from "../src/i18n";
+import { cloudOffer, hasTranslation, localHref, TRANSLATED_PAGES } from "../src/i18n";
 import { markdownPath, pageMarkdown } from "../src/lib/pageMarkdown";
 import {
   articleAlternates,
@@ -524,6 +524,112 @@ describe("legal and support pages", () => {
     }
     expect(await html("privacy.html")).toContain("hello@openvalens.com");
   });
+});
+
+describe("Cloud decisions in English and Portuguese (#713–715, #717)", () => {
+  for (const locale of ["en", "pt"] as const) {
+    const pt = locale === "pt";
+    const prefix = pt ? "pt/" : "";
+    const built = (page: string) => html(`${prefix}${page}.html`);
+    const main = async (page: string) =>
+      (await built(page)).split("<main")[1]!.split("</main>")[0]!;
+    const offer = cloudOffer(locale);
+    test(`${locale} offer and recovery cover the first decision`, async () => {
+      const home = await html(pt ? "pt.html" : "index.html");
+      const intro = home.slice(home.indexOf("home-trial-note"), home.indexOf("home-mock-hero"));
+      expect(intro).toContain(offer.trial);
+      expect(intro).toContain(`href="#pricing">${offer.prices}</a>`);
+      expect(intro).toContain(offer.end);
+      const support = await main("support");
+      const steps = pt
+        ? [
+            "Criar conta na Cloud",
+            "uma hora",
+            "dez minutos",
+            "Usar outro email",
+            "Mudar de servidor",
+            "Versões anteriores",
+          ]
+        : [
+            "Create a Cloud account",
+            "one hour",
+            "ten minutes",
+            "Use a different email",
+            "Change server",
+            "Older app versions",
+          ];
+      let previous = -1;
+      for (const label of steps) {
+        const pos = support.indexOf(label);
+        expect(pos, label).toBeGreaterThan(previous);
+        previous = pos;
+      }
+      expect(support).not.toContain("/signup?");
+    });
+
+    test(`${locale} Edge differentiates connection checks from workout sync before signup`, async () => {
+      const markup = await main("devices/garmin/edge-explore");
+      const ios = markup.slice(
+        markup.indexOf('data-platform="ios"'),
+        markup.indexOf('data-platform="android"'),
+      );
+      expect(ios).toContain('data-level="connection_only"');
+      expect(ios).toContain(pt ? "não sincroniza os treinos" : "can’t sync workouts");
+      expect(ios).toContain(`href="/${prefix}features/import-and-export"`);
+      expect(ios).not.toContain("/signup?");
+      const beforeTrial = markup.slice(
+        markup.indexOf('data-platform="android"'),
+        markup.indexOf("/signup?"),
+      );
+      expect(beforeTrial).toContain(pt ? "Treinos" : "Workouts");
+      expect(beforeTrial).toContain('class="device-evidence"');
+      expect(beforeTrial).toContain("Android");
+      expect(markup).toContain(offer.prices);
+      const hub = await main("devices/huawei");
+      expect(hub.slice(0, hub.indexOf("/signup?"))).toContain("Bluetooth Classic");
+      expect(hub).toContain('href="#models"');
+      expect(hub).toContain('class="device-evidence"');
+      const protocol = await main("devices");
+      expect(protocol).toContain('id="verification"');
+      expect(protocol).toContain(pt ? "números de série" : "serial numbers");
+    });
+
+    test(`${locale} Learn answers precede compatibility, trial and the detailed guide`, async () => {
+      const page = await main(
+        `learn/devices/${pt ? "alternativas-mi-fitness" : "mi-fitness-alternatives"}`,
+      );
+      const action = page.indexOf('class="answer-action"');
+      const key = page.indexOf(pt ? "chave do Mi Fitness" : "pairing key from Mi Fitness");
+      expect(key).toBeGreaterThan(0);
+      expect(action).toBeGreaterThan(key);
+      expect(page.indexOf(`href="/${prefix}devices/xiaomi#models"`)).toBeLessThan(
+        page.indexOf("/signup?"),
+      );
+      expect(page.indexOf("/signup?")).toBeLessThan(page.indexOf("<table"));
+      expect(page).toContain(`Cloud ${offer.prices}`);
+      expect(page).not.toContain("{{cloud-price}}");
+    });
+
+    test(`${locale} contextual examples use fixed destinations and send no results`, async () => {
+      for (const [page, section] of [
+        ["tools/homa-ir-calculator", "tools"],
+        ["tools/lab-units/glucose", "tools"],
+        ["export/mi-fitness", "export-mi-fitness"],
+        ["devices/garmin/edge-explore", "devices"],
+      ] as const) {
+        const markup = await main(page);
+        const example = /<details class="record-example">([\s\S]*?)<\/details>/.exec(markup)?.[1];
+        expect(example, page).toBeDefined();
+        expect(example).toMatch(pt ? /fictício/ : /Synthetic/);
+        expect(example).toContain(`href="${signupUrl(section, locale).replace("&", "&amp;")}"`);
+        expect(example).not.toMatch(/<input|<form|<script/);
+        if (section === "tools")
+          expect(markup.indexOf("record-example")).toBeGreaterThan(
+            markup.indexOf("lab-calculator"),
+          );
+      }
+    });
+  }
 });
 
 describe("Cloud sign-up (#309)", () => {
@@ -2394,7 +2500,16 @@ describe("/compare pages (#589)", () => {
         expect(row).toContain(`href="${attr(claim.source)}"`);
         expect(row).toContain(`<time datetime="${claim.checked}">`);
         expect(textOf(row)).toContain(textOf(claim.theirs).trim().slice(0, 60));
-        expect(textOf(row)).toContain(textOf(claim.ours).trim().slice(0, 60));
+        if (claim.attribute === "Price" || claim.attribute === "Subscription price") {
+          expect(textOf(row)).toContain(
+            `OpenValens Cloud · ${cloudOffer("en").trial} ${cloudOffer("en").prices}`,
+          );
+          expect(textOf(row)).toContain("The software is free and you pay for hosting.");
+        } else if (claim.attribute === "Self-hosting") {
+          expect(textOf(row)).toContain("Optional. The software is free. You provide the server");
+        } else {
+          expect(textOf(row)).toContain(textOf(claim.ours).trim().slice(0, 60));
+        }
       }
     }
   });
@@ -2694,6 +2809,8 @@ describe("/learn (#617)", () => {
       expect(markup).toContain('id="related"');
       expect(markup).toContain(`href="${learnPath(article.locale, article.category)}"`);
       expect(markup).toContain("https://app.openvalens.com/signup?src=site-learn");
+      expect(markup, article.slug).toMatch(/<\/p>\s*<aside class="answer-action">/);
+      expect(markup, article.slug).not.toContain("{{cloud-price}}");
       expect(markup).toContain("https://app.openvalens.com/login?demo=true&amp;src=site-learn");
       const note =
         article.locale === "pt"

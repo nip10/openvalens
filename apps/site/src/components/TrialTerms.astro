@@ -1,0 +1,11 @@
+---
+import { cloudOffer, localHref } from "../i18n";
+import type { Locale } from "../lib/site";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const offer = cloudOffer(locale);
+---
+<span class="trial-terms">
+  {offer.trial} <a href={localHref("/#pricing", locale)}>{offer.prices}</a> {offer.end}
+</span>

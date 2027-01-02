@@ -161,6 +161,24 @@ export default function SignUpForm({
           <p className="text-ink-2">
             <Trans>Try OpenValens Cloud free for 30 days. Hosted in the EU. No card needed.</Trans>
           </p>
+          <p className="text-sm text-ink-2">
+            <Trans>
+              No automatic charge. Without a subscription, adding and syncing pause after the trial.
+              You can still read and export your records.
+            </Trans>{" "}
+            <a
+              className={linkClass}
+              href={
+                i18n.locale === "pt-PT"
+                  ? "https://openvalens.com/pt#pricing"
+                  : "https://openvalens.com/#pricing"
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Trans>See current prices</Trans>
+            </a>
+          </p>
           <p className="text-sm text-ink-3">
             <Trans>We'll email you a link to finish. No password needed.</Trans>
           </p>

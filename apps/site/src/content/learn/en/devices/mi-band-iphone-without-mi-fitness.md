@@ -94,6 +94,6 @@ Mi Fitness log files. Three things from that guide matter:
 5. Enter the key: 32 hexadecimal characters, with or without a leading `0x`.
 6. Tap "Sync steps" to fetch the records stored on the band.
 
-The records go to your own OpenValens server: [OpenValens Cloud](/#pricing)
+The records go to [OpenValens Cloud](/#pricing)
 or a server you run. They sit next to anything your iPhone already keeps in
 Apple Health, which the app can read too.

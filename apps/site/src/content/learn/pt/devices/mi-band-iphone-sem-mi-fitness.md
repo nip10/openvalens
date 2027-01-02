@@ -104,7 +104,6 @@ importantes:
 6. Toque em "Sincronizar passos" para obter os registos guardados na
    pulseira.
 
-Os registos vão para o seu servidor OpenValens:
-[o OpenValens Cloud](/pt#pricing) ou um servidor que gere. Ficam ao lado do
+Os registos vão para [o OpenValens Cloud](/pt#pricing) ou um servidor que gere. Ficam ao lado do
 que o seu iPhone já guarda no Apple Health, que a aplicação também consegue
 ler.

@@ -396,6 +396,9 @@ function familyAnswer(family: DirectDeviceFamily): string {
   const page = FAMILY_PAGES[family];
   const caps = deviceCapabilities(family);
   const metrics = metricPhrase(caps.metrics);
+  if (family === "huawei") {
+    return "No Android, a aplicação pode sincronizar passos, frequência cardíaca e sono de modelos Huawei e Honor compatíveis por Bluetooth. No iPhone, os modelos Bluetooth Classic só permitem verificar a ligação. Métodos de emparelhamento antigos também podem impedir a primeira sincronização.";
+  }
   if (familyPlatformSupport(family).iosCaveat === "already_paired") {
     return `No Android, a aplicação OpenValens emparelha com ${page.yours} e sincroniza ${metrics} para os seus próprios registos. No iPhone, emparelhe primeiro o relógio, por exemplo ${page.inMakerApp ?? "na aplicação do fabricante"}; depois o OpenValens sincroniza-o.`;
   }
@@ -463,7 +466,7 @@ function familyFaqs(family: DirectDeviceFamily): Faq[] {
   faqs.push({
     question: "O meu modelo é suportado?",
     answer:
-      "Veja a tabela. Suportado quer dizer que os registos sincronizam. Experimental quer dizer que pode ainda não funcionar, e a nota diz porquê.",
+      "Veja a tabela. Suportado indica que existe sincronização na aplicação. Os testes em equipamento real aparecem à parte. Experimental quer dizer que pode ainda não funcionar, e a nota diz porquê.",
   });
   return faqs;
 }
@@ -548,7 +551,8 @@ const LIST: DeviceListText = {
   familyLabels: FAMILY_LABELS,
   statusLabels: { supported: "Suportado", experimental: "Experimental" },
   statusDescriptions: {
-    supported: "Os registos deste modelo sincronizam com a aplicação OpenValens por Bluetooth.",
+    supported:
+      "A aplicação permite sincronizar por Bluetooth. Veja os limites e os testes em equipamento real na tabela da marca.",
     experimental:
       "Pode ainda não funcionar. A nota diz porquê: ainda não sincroniza registos, a sincronização Pebble é nova, ou o Gadgetbridge, em cujo trabalho de protocolo o OpenValens assenta, marca-o como experimental.",
   },
@@ -749,7 +753,6 @@ export const devices: DeviceText = {
       pairing:
         "Alguns relógios Amazfit, Xiaomi e Fossil precisam da sua chave de emparelhamento, que obtém uma vez na conta do fabricante. A aplicação indica um guia quando a pede.",
       note: "O suporte direto por Bluetooth é novo, por isso alguns modelos ainda são experimentais; a nota de cada um diz porquê. A lista é gerada a partir do código da aplicação.",
-      report: `Um modelo não sincroniza como devia? Abra um <a href="${HARDWARE_REPORT}" hreflang="en">relatório de hardware</a> no GitHub (em inglês) com o modelo, o firmware, o telemóvel, a versão da aplicação e o que sincronizou. Não inclua dados de saúde, PINs nem endereços MAC.`,
     }),
     credits:
       'A maior parte destes protocolos vem do <a href="https://gadgetbridge.org/">Gadgetbridge</a>, a aplicação livre e de código aberto para wearables. As marcas e os nomes dos modelos pertencem aos respetivos donos; o OpenValens não tem qualquer ligação a eles.',
@@ -804,7 +807,7 @@ export const devices: DeviceText = {
       note: "Nota",
     },
     legend:
-      "Suportado: os registos sincronizam. Experimental: pode ainda não funcionar, e a nota diz porquê. O suporte direto por Bluetooth é novo, por isso nem todos os modelos foram experimentados em hardware real.",
+      "Suportado indica que a aplicação permite sincronizar. Os modelos experimentais podem falhar. Os testes em equipamento real aparecem por telemóvel.",
     questions: "Perguntas",
     familyModels: (label) => `Modelos ${label}`,
     credit:
@@ -813,16 +816,10 @@ export const devices: DeviceText = {
     owners:
       "As marcas e os nomes dos modelos pertencem aos respetivos donos; o OpenValens não tem qualquer ligação a eles.",
     lastUpdated: "Última atualização:",
-    hubReport: `Um modelo não sincroniza como devia? Abra um <a href="${HARDWARE_REPORT}" hreflang="en">relatório de hardware</a> (em inglês).`,
+    hubReport: `Pode comunicar êxitos e falhas num <a href="${HARDWARE_REPORT}" hreflang="en">relatório de hardware</a> (em inglês).`,
     modelReport: `Não sincroniza como devia? Abra um <a href="${HARDWARE_REPORT}" hreflang="en">relatório de hardware</a> (em inglês).`,
     allDevices: "Todos os dispositivos suportados",
     goodToKnow: "Bom saber",
-    untried:
-      "O suporte direto por Bluetooth é novo: este modelo ainda não foi experimentado em hardware real.",
-    untriedMany:
-      "O suporte direto por Bluetooth é novo: estes modelos ainda não foram experimentados em hardware real.",
-    recordsSync: "Os registos sincronizam.",
-    seeLimit: "Veja o limite abaixo.",
     connectionOnly: "A aplicação verifica a ligação; não sincroniza registos.",
     backTo: (label) => `Voltar a ${label}`,
     onGadgetbridge: (name) => `${name} no Gadgetbridge`,

@@ -100,13 +100,13 @@ de 2026.
 
 ## As aplicações que ficam por cima
 
-| Aplicação                 | Quem a faz                     | Telemóveis                                  | Health Connect                                       | Preço                                                                             |
-| ------------------------- | ------------------------------ | ------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Google Health (ex-Fitbit) | Google                         | Android 9 e posteriores; também iPhone      | Lê e escreve                                         | Gratuita; Premium a 9,99 dólares por mês nos EUA                                  |
-| Samsung Health            | Samsung                        | Android 10 e posteriores, de qualquer marca | Lê e escreve 18 tipos de dados                       | Gratuita; alguns conteúdos pagos                                                  |
-| Health Sync               | appyhapps.nl B.V.              | Android                                     | Copia dados entre o Health Connect e outros serviços | Uma semana de experiência, depois licença vitalícia ou subscrição                 |
-| Gadgetbridge              | Projeto de código aberto       | Android                                     | Escreve os dados de relógios e pulseiras             | Gratuita                                                                          |
-| OpenValens                | Projeto de código aberto (nós) | Android, iPhone e web                       | Lê                                                   | Gratuito no seu servidor; Cloud a €7,99/mês ou €69/ano após 30 dias experimentais |
+| Aplicação                 | Quem a faz                     | Telemóveis                                  | Health Connect                                       | Preço                                                                                                                         |
+| ------------------------- | ------------------------------ | ------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Google Health (ex-Fitbit) | Google                         | Android 9 e posteriores; também iPhone      | Lê e escreve                                         | Gratuita; Premium a 9,99 dólares por mês nos EUA                                                                              |
+| Samsung Health            | Samsung                        | Android 10 e posteriores, de qualquer marca | Lê e escreve 18 tipos de dados                       | Gratuita; alguns conteúdos pagos                                                                                              |
+| Health Sync               | appyhapps.nl B.V.              | Android                                     | Copia dados entre o Health Connect e outros serviços | Uma semana de experiência, depois licença vitalícia ou subscrição                                                             |
+| Gadgetbridge              | Projeto de código aberto       | Android                                     | Escreve os dados de relógios e pulseiras             | Gratuita                                                                                                                      |
+| OpenValens                | Projeto de código aberto (nós) | Android, iPhone e web                       | Lê                                                   | Cloud {{cloud-price}} após 30 dias grátis. No [servidor próprio](/pt/self-hosting) o software é gratuito e paga o alojamento. |
 
 A Google Health funciona só com o telemóvel: conta passos, distância e
 calorias com o próprio telemóvel

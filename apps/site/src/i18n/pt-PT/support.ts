@@ -33,11 +33,27 @@ export const support: Article = {
       heading: "Iniciar sessão",
       blocks: [
         {
-          ul: [
-            "<strong>Ligação por email.</strong> Introduza o seu email e abra a ligação que enviamos. As ligações expiram passado pouco tempo e só funcionam uma vez; se uma tiver expirado, peça outra. Veja a pasta de spam se não receber nada em poucos minutos.",
-            "<strong>Google ou Apple.</strong> Use o mesmo método com que criou a conta. Se escolheu “Ocultar o meu e-mail” com a Apple, a sua conta usa o endereço de reencaminhamento da Apple.",
-            "<strong>A aplicação pede um servidor.</strong> Escolha <strong>OpenValens Cloud</strong> para uma conta Cloud, ou introduza o endereço do seu próprio servidor.",
-          ],
+          p: "Ao abrir a aplicação pela primeira vez, escolha <strong>Criar conta na Cloud</strong> ou <strong>Iniciar sessão</strong>. Se já criou conta na web, inicie sessão com a mesma conta.",
+        },
+        { h3: "Criar conta na Cloud por email" },
+        {
+          p: "Na aplicação, introduza o código de registo de seis dígitos que recebeu por email. Na web, abra a ligação de registo. O código ou a ligação só funciona uma vez, durante uma hora. Se o email indicar que a conta já existe, volte a Iniciar sessão com esse endereço.",
+        },
+        { h3: "Voltar à sua conta" },
+        {
+          p: "Use o endereço com que se registou. Abra a ligação de início de sessão no dispositivo onde a pediu ou introduza o código de início de sessão na aplicação, se o email incluir um. Expiram em dez minutos. Se usou o Google ou a Apple, escolha o mesmo serviço e a mesma conta. Com a opção «Ocultar o meu e-mail», a Apple pode ter usado um endereço de reencaminhamento.",
+        },
+        { h3: "Endereço errado ou email expirado" },
+        {
+          p: "Confirme o endereço apresentado e verifique a pasta de spam. Escolha <strong>Usar outro email</strong> para corrigir o endereço. Se o código de registo expirou, escolha <strong>Enviar um novo código</strong>. Se a ligação expirou, peça outro email no mesmo ecrã. O email de início de sessão só funciona para uma conta existente.",
+        },
+        { h3: "Conta noutro servidor" },
+        {
+          p: "Confirme o servidor antes de introduzir o email. A aplicação guarda o último servidor e pode abrir diretamente o início de sessão. Escolha <strong>Mudar de servidor</strong> para voltar ao início e depois <strong>Usar outro servidor</strong> se já tem conta noutro servidor. Use o endereço desse servidor e o email ou método de início de sessão que registou nele. A conta Cloud é separada.",
+        },
+        { h3: "Versões anteriores da aplicação" },
+        {
+          p: "Se o primeiro ecrã pedir um servidor, escolha OpenValens Cloud para uma conta Cloud ou introduza o endereço que o operador do seu servidor lhe deu. Depois inicie sessão.",
         },
       ],
     },

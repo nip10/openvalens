@@ -4,6 +4,7 @@
  * registered model with its status, from the allowlist (`lib/devices.ts`),
  * with its words from `src/i18n/<locale>/devices.ts`.
  */
+import HardwareProtocol from "../HardwareProtocol.astro";
 import CloudTrial from "../CloudTrial.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import LastUpdated from "../LastUpdated.astro";
@@ -58,10 +59,11 @@ const STRINGS_FILE = locale === "pt" ? "src/i18n/pt-PT/devices.ts" : "src/i18n/e
       <p id="iphone">{intro.iphone}</p>
       <p>{intro.pairing}</p>
       <p class="note">{intro.note}</p>
-      <p set:html={intro.report} />
+      <a href="#verification">{locale === "pt" ? "Testes em equipamento real" : "Tests on real hardware"}</a>
     </div>
     <Fragment set:html={renderDeviceSummary(t.list)} />
     <CloudTrial locale={locale} section="devices" />
+    <HardwareProtocol locale={locale} />
     <Fragment set:html={renderDeviceFamilies(t.list)} />
     <div class="prose">
       <p class="meta" set:html={t.index.credits} />

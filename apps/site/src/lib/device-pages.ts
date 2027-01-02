@@ -803,7 +803,7 @@ export function familyFaqs(family: DirectDeviceFamily): Faq[] {
   faqs.push({
     question: "Is my model supported?",
     answer:
-      "Check the table. Supported means records sync. Experimental means it may not work yet, and the note says why.",
+      "Check the table. Supported means the app implements sync. Hardware tests are listed separately. Experimental means it may not work yet, and the note says why.",
   });
   return faqs;
 }
@@ -926,6 +926,9 @@ export function familyAnswer(family: DirectDeviceFamily): string {
   const page = FAMILY_PAGES[family];
   const caps = deviceCapabilities(family);
   const metrics = metricPhrase(caps.metrics);
+  if (family === "huawei") {
+    return "On Android, the app can sync steps, heart rate and sleep from compatible Huawei and Honor models over Bluetooth. On iPhone, Bluetooth Classic models get a connection check only. Older pairing methods can also block the first sync. Check your model below.";
+  }
   if (familyPlatformSupport(family).iosCaveat === "already_paired") {
     return `On Android, the OpenValens app pairs with your ${page.brand} and syncs ${metrics} to your own records. On iPhone, pair the watch first, for example in ${page.makerApp ?? "the maker’s app"}; then OpenValens syncs it.`;
   }

@@ -3,7 +3,8 @@
  * that hold links or emphasis are HTML; everything else is plain text. The
  * pt-PT table (`../pt-PT/home.ts`) has the same shape.
  */
-import { GITHUB_URL } from "../../lib/site";
+import { GITHUB_URL, CLOUD_PRICES } from "../../lib/site";
+import { cloudOffer } from "../index";
 
 /** Figures the copy states, counted at build time (`lib/devices.ts`). */
 export type HomeFigures = {
@@ -17,6 +18,8 @@ export type HomeFigures = {
   garminAndroid: number;
   garminIos: number;
 };
+
+const offer = cloudOffer("en");
 
 export const home = {
   title: "OpenValens, your private health record",
@@ -66,7 +69,7 @@ export const home = {
       {
         title: "Your devices, without their cloud",
         paragraphs: [
-          "Many Garmin and Amazfit watches, Huawei bands, and rings, scales and heart-rate straps sync straight to the OpenValens app over Bluetooth. Your records go to your OpenValens server, not to the maker’s.",
+          "Many Garmin and Amazfit watches, Huawei bands, and rings, scales and heart-rate straps sync straight to the OpenValens app over Bluetooth. OpenValens Cloud keeps the records in the EU.",
         ],
         note: "Some watches need a pairing key from the maker’s account, once.",
         link: { href: "#devices", label: "About devices", arrow: "↓" },
@@ -81,7 +84,7 @@ export const home = {
       {
         title: "Your own AI",
         paragraphs: [
-          "Ask Coach about your own records and what changed in them. On your own server, run it on Anthropic or any OpenAI-compatible service, including a model on your own machine. Cloud includes it, with a monthly cap.",
+          "Ask Coach about your own records and what changed in them. Cloud includes Coach, with a monthly cap.",
           "Or connect your own AI app, such as claude.ai, ChatGPT, Claude Code or another MCP client. It reads your records and, if you allow it, adds entries, such as meal drafts you confirm.",
           "Each connection is opt-in: you choose what it may read and add, and you can revoke it at any time. Cycle data and progress photos are never shared.",
         ],
@@ -149,9 +152,9 @@ export const home = {
   pricing: {
     eyebrow: "Simple pricing",
     title: "How much does OpenValens cost?",
-    text: "Try OpenValens Cloud free for 30 days. Then choose €7.99/month or €69/year to keep adding records.",
-    monthly: { amount: "€7.99", per: " / month" },
-    yearly: { amount: "€69", per: " / year" },
+    text: `OpenValens Cloud · ${offer.trial} ${offer.prices} ${offer.end}`,
+    monthly: { amount: `€${CLOUD_PRICES.monthly.amount}`, per: " / month" },
+    yearly: { amount: `€${CLOUD_PRICES.yearly.amount}`, per: " / year" },
     vat: "VAT included",
     includes: [
       "30-day free trial, no card required",
@@ -191,7 +194,7 @@ export const home = {
         id: "faq-free",
         question: "Is OpenValens free?",
         paragraphs: [
-          `The software is free: run it on your own server and you pay only for your hosting. OpenValens Cloud, where we run the server for you, costs €7.99 a month or €69 a year, VAT included, after a 30-day free trial with no card required. Members the owner invites to a workspace don’t pay. <a class="text-link" href="${signup}">Start free trial</a>`,
+          `OpenValens Cloud · ${offer.trial} ${offer.prices} ${offer.end} Prices include VAT. For optional self-hosting, the software is free and you pay for hosting. Members the owner invites to a workspace don’t pay. <a class="text-link" href="${signup}">Start free trial</a>`,
         ],
       },
       {

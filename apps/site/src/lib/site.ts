@@ -76,9 +76,18 @@ export const OG_IMAGE_ALT =
  * OpenValens Cloud prices, in euros with VAT included, as the home page states
  * them: `label` in English, `labelPt` on the pt-PT pages (decimal comma).
  */
+function cloudPrice(amount: string, period: "month" | "year") {
+  return {
+    amount,
+    label: `€${amount} / ${period}`,
+    labelPt: `€${amount.replace(".", ",")}/${period === "month" ? "mês" : "ano"}`,
+    billingDuration: period === "month" ? "P1M" : "P1Y",
+  };
+}
+
 export const CLOUD_PRICES = {
-  monthly: { amount: "7.99", label: "€7.99 / month", labelPt: "€7,99/mês", billingDuration: "P1M" },
-  yearly: { amount: "69", label: "€69 / year", labelPt: "€69/ano", billingDuration: "P1Y" },
+  monthly: cloudPrice("7.99", "month"),
+  yearly: cloudPrice("69", "year"),
 } as const;
 export const PRICE_CURRENCY = "EUR";
 

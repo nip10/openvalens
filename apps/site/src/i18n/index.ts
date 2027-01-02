@@ -14,6 +14,7 @@
  */
 import { localeOfRoute, routeInLocale } from "../lib/locales";
 import { CLOUD_PRICES, LOCALES, type Locale } from "../lib/site";
+import { TRIAL_DAYS } from "../../../../packages/billing/src/status";
 
 export type { Locale };
 
@@ -59,6 +60,19 @@ export function priceLabels(locale: Locale): { monthly: string; yearly: string }
   return locale === "pt"
     ? { monthly: CLOUD_PRICES.monthly.labelPt, yearly: CLOUD_PRICES.yearly.labelPt }
     : { monthly: CLOUD_PRICES.monthly.label, yearly: CLOUD_PRICES.yearly.label };
+}
+
+/** Shared by the hero, comparison tables and in-page Cloud offers. */
+export function cloudOffer(locale: Locale) {
+  const { monthly, yearly } = priceLabels(locale);
+  const pt = locale === "pt";
+  return {
+    trial: pt ? `${TRIAL_DAYS} dias grátis, sem cartão.` : `${TRIAL_DAYS} days free, no card.`,
+    prices: pt ? `${monthly} ou ${yearly}` : `${monthly} or ${yearly}`,
+    end: pt
+      ? "se subscrever. Sem subscrição, não há cobrança e pode continuar a consultar e exportar registos."
+      : "if you subscribe. Otherwise there’s no charge and you can still read and export records.",
+  };
 }
 
 /**

@@ -60,7 +60,7 @@ Bluetooth LE, which both phones give apps.
 | Heart rate                                                      | Watch faces and settings           |
 | Sleep (estimated from activity minutes on older Zepp OS models) | Notifications and firmware updates |
 
-The records go to your OpenValens server, [OpenValens Cloud](/#pricing) or a
+The records go to [OpenValens Cloud](/#pricing) or a
 server you run, not to Zepp.
 
 ## Get the pairing key once
