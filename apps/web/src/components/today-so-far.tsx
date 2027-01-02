@@ -119,12 +119,14 @@ export function TodaySoFar({
     ...orpc.timeline.dayTotals.queryOptions({ input: { from: today, to: today } }),
     staleTime: 30_000,
     refetchOnWindowFocus: "always",
+    refetchOnReconnect: "always",
   });
   const water = useQuery({
     ...orpc.plainWater.getDay.queryOptions({ input: { date: today, timeZone } }),
     enabled: isEnabled("food"),
     staleTime: 30_000,
     refetchOnWindowFocus: "always",
+    refetchOnReconnect: "always",
   });
   const items = todaySoFarItems(totals.data?.[0], water.data, { i18n, isEnabled, imperial });
 

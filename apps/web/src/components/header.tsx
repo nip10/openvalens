@@ -102,7 +102,7 @@ function Wordmark() {
       className="flex items-center gap-2 rounded-full font-display text-xl font-semibold tracking-[-0.01em] text-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <LogoMark />
-      OpenValens
+      <span className="hidden min-[23rem]:inline">OpenValens</span>
     </Link>
   );
 }
@@ -313,7 +313,7 @@ function AppFrame({ children }: { children: ReactNode }) {
       <div className="grid min-h-svh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr]">
         {skipLink}
         <header className="border-b border-rule">
-          <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 md:px-8">
+          <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 md:px-8">
             <Wordmark />
             <div className="flex items-center gap-2">
               <ModeToggle />

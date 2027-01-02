@@ -15,14 +15,24 @@ test.skipIf(!mounted)(
     mock.module("../src/lib/auth-client", () => ({ authClient: { useSession: () => ({ data }) } }));
     const { render, screen, cleanup, waitFor } = await import("@testing-library/react/pure");
     const user = (await import("@testing-library/user-event")).default.setup();
-    const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
+    const { QueryClient, QueryClientProvider, useQuery } = await import("@tanstack/react-query");
     const { createElement } = await import("react");
     const { WelcomeFlow } = await import("../src/components/onboarding/welcome-flow");
     const { FirstResultCard, useTodayRecord } =
       await import("../src/components/onboarding/finish-setup-card");
+    const { orpc } = await import("../src/utils/orpc");
+    let weights: { date: string; weightKg: number; source: string }[] = [];
     function Today() {
       const today = useTodayRecord();
-      return createElement(FirstResultCard, { today });
+      const weight = useQuery(
+        orpc.body.displayWeights.queryOptions({ input: { limit: 90, timeZone: "UTC" } }),
+      );
+      return (
+        <>
+          <FirstResultCard today={today} />
+          <span>{weight.data?.[0]?.weightKg ?? "No weight"}</span>
+        </>
+      );
     }
     const { stopSyncEngine } = await import("../src/utils/sync-engine");
     const profile = {
@@ -44,6 +54,7 @@ test.skipIf(!mounted)(
     const procedure = os.input(z.any());
     let latest: { code: string; provider: string; at: string } | null = null;
     const rpc = new RPCHandler({
+      body: { displayWeights: procedure.handler(() => weights) },
       timeline: {
         today: procedure.handler(() => ({ hasRecords: !!entry || !!latest, latest, mayAdd: true })),
       },
@@ -197,11 +208,16 @@ test.skipIf(!mounted)(
       entry = null;
       mount(Today);
       await screen.findByText("Add your first record");
+      // The window can regain focus without a visibility change. The prompt and
+      // the actual tiles must update together after a save in another session.
+      await screen.findByText("No weight");
+      weights = [{ date: "2027-01-02", weightKg: 68.2, source: "manual" }];
       latest = { code: "steps", provider: "health_connect", at: new Date().toISOString() };
       window.dispatchEvent(new window.Event("focus"));
       await screen.findByText(/Health Connect/);
       expect(screen.queryByText("Add your first record")).toBeNull();
       expect(screen.getByText("Steps")).toBeDefined();
+      await screen.findByText("68.2");
     } finally {
       cleanup();
       client.clear();

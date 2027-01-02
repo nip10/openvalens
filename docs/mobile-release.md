@@ -79,6 +79,15 @@ another instance add a profile (for example
 
 ## Build and submit
 
+**Before tagging an iOS entitlement change**, check the capabilities on the
+affected App ID in Apple Developer. For example, `applinks:openvalens.com`
+requires Associated Domains on `com.openvalens.app`. After enabling it,
+regenerate the main app’s App Store provisioning profile with the existing
+valid distribution certificate. In `apps/native`, run
+`bunx eas-cli credentials --platform ios` and check that EAS uses the new
+profile for production. Leave the widget’s separate profile and capabilities
+unchanged.
+
 For a release, push the tag and let `release-mobile.yml` do this
 ([Releasing](releasing.md)). By hand, run from `apps/native`:
 

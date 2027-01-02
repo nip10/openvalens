@@ -19,7 +19,18 @@ import { orpc } from "@/utils/orpc";
 import { useOutboxStatus } from "@/utils/sync-engine";
 import { useWellnessProfile, useUpdateWellnessProfile } from "@/utils/wellness-profile";
 
+// These mounted dashboard queries display the records that replaced the empty state.
+const todaySummaries = [
+  orpc.body.displayWeights.key(),
+  orpc.sleep.summary.key(),
+  orpc.activity.dailyTotals.key(),
+  orpc.vitals.daily.key(),
+  orpc.timeline.dayTotals.key(),
+  orpc.plainWater.getDay.key(),
+];
+
 export function useTodayRecord() {
+  const client = useQueryClient();
   const { data } = authClient.useSession();
   const session = data?.session;
   const outbox = useOutboxStatus();
@@ -35,10 +46,17 @@ export function useTodayRecord() {
   const { refetch } = today;
   useEffect(() => {
     if (!session || outbox.state !== "online") return;
-    const refresh = () => void refetch({ cancelRefetch: false });
+    // Returning from another window need not fire a visibility change. Keep
+    // requests already started by the browser's visibility handler.
+    const refresh = () => {
+      void refetch({ cancelRefetch: false });
+      for (const queryKey of todaySummaries) {
+        void client.refetchQueries({ queryKey, type: "active" }, { cancelRefetch: false });
+      }
+    };
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
-  }, [refetch, session, outbox.state]);
+  }, [client, refetch, session, outbox.state]);
   return today;
 }
 
