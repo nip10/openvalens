@@ -17,7 +17,7 @@ import type {
 import { Button } from "@openvalens/ui/components/button";
 import { Skeleton } from "@openvalens/ui/components/skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { stageResult } from "@openvalens/api/presenters/first-result";
@@ -46,14 +46,14 @@ export function WelcomeFlow() {
     enabled: !!profile.userId,
   });
   const { t } = useLingui();
-  if (profile.isPending || (consent.isPending && !!profile.userId)) {
+  if (!profile.userId || profile.isLoading || consent.isLoading) {
     return (
       <Page>
         <Skeleton className="h-96 w-full rounded-3xl" />
       </Page>
     );
   }
-  if (profile.isError || !profile.data || consent.isError) {
+  if (!profile.data || !consent.data) {
     return (
       <Page width="narrow">
         <ErrorState
@@ -94,6 +94,7 @@ function WelcomeFlowLoaded({
   reload: () => Promise<unknown>;
 }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const queryClient = useQueryClient();
   const { data: session } = authClient.useSession();
   const { i18n } = useLingui();
@@ -139,7 +140,7 @@ function WelcomeFlowLoaded({
         await update.mutateAsync({ expectedRevision: snapshot.revision, setupStatus: "completed" });
       }
       dismissDevicePrompt();
-      await navigate({ to: "/dashboard", replace: true });
+      if (pathname === "/welcome") await navigate({ to: "/dashboard", replace: true });
     } catch (e) {
       const described = describeProfileSaveError(e);
       if (described.kind === "conflict") await reload();

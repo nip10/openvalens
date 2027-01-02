@@ -1,3 +1,4 @@
+import { RecordReceipt } from "@/components/onboarding/saved-record";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { todaySyncLabel } from "@openvalens/api/presenters/timeline";
 import {
@@ -117,25 +118,7 @@ export function FirstResultCard({ today }: { today: ReturnType<typeof useTodayRe
           </Link>
         </>
       ) : (
-        <>
-          <div className="mr-auto grid gap-1">
-            <p className="text-sm text-ink-2">
-              {result.queued ? (
-                <Trans>Saved on this device. Waiting to sync.</Trans>
-              ) : (
-                <Trans>Saved</Trans>
-              )}{" "}
-              · {result.title}
-            </p>
-            <h2 className="font-display text-2xl font-medium">{result.value}</h2>
-            <p className="text-sm text-ink-3">{result.when}</p>
-          </div>
-          {!result.queued && (
-            <Link to={result.path} className="font-medium underline">
-              <Trans>View record</Trans>
-            </Link>
-          )}
-        </>
+        <RecordReceipt result={result} />
       )}
       {update.isError && (
         <p role="alert">

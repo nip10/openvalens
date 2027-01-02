@@ -444,6 +444,7 @@ export function createLabReportDraftService(deps: LabReportDraftDeps = {}) {
               dedupeHash,
               payload: {
                 unit: marker.unit ?? row.unit,
+                ...(input.firstRun ? { firstRun: true } : {}),
                 ...labRangePayload(rangeProblem === "empty" ? null : range),
               },
             },
@@ -456,7 +457,7 @@ export function createLabReportDraftService(deps: LabReportDraftDeps = {}) {
           throw error;
         }
         await audit("metric_sample", String(saved.id), code);
-        results.push({ status: "saved", code });
+        results.push({ status: "saved", code, ...(input.firstRun ? { sampleId: saved.id } : {}) });
       }
       return { saved: results.filter((result) => result.status === "saved").length, results };
     },

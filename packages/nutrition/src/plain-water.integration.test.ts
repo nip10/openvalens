@@ -93,6 +93,48 @@ describe.skipIf(!url)("optional plain-water domain against disposable PostgreSQL
     expect((await water.change(A, ownDelete)).outcome).toBe("replayed");
   });
 
+  test("setup opts in atomically and replay preserves a later opt-out and goal", async () => {
+    const owner = A2;
+    await water.setPreference(owner, { enabled: false, personalGoalMl: 900 });
+    const add = input("first-water", { enableLogging: true });
+    for (const table of ["plain_water_preference", "plain_water_entry"]) {
+      // Fail at each side of the write boundary on this disposable database.
+      await db.execute(
+        sql.raw(
+          `alter table ${table} add constraint fail_setup check (user_id <> 'water-user-a2') not valid`,
+        ),
+      );
+      try {
+        await expect(water.add(owner, add)).rejects.toThrow();
+        expect(await water.getPreference(owner)).toMatchObject({
+          enabled: false,
+          personalGoalMl: 900,
+        });
+        const rows = await db.execute(
+          sql`select id from plain_water_entry where user_id = ${owner.userId}`,
+        );
+        expect(rows.rows).toHaveLength(0);
+      } finally {
+        await db.execute(sql.raw(`alter table ${table} drop constraint fail_setup`));
+      }
+    }
+    const saved = await water.add(owner, add);
+    expect(await water.getPreference(owner)).toMatchObject({ enabled: true, personalGoalMl: 900 });
+    await water.setPreference(owner, { enabled: false });
+    expect(await water.add(owner, add)).toMatchObject({
+      outcome: "replayed",
+      entry: { id: saved.entry.id },
+    });
+    expect(await water.getPreference(owner)).toMatchObject({ enabled: false, personalGoalMl: 900 });
+    await water.change(owner, {
+      id: saved.entry.id,
+      clientMutationId: "first-delete",
+      expectedRevision: 1,
+      deleted: true,
+    });
+    await water.setPreference(owner, { personalGoalMl: null });
+  });
+
   test("unit normalization, goal set and clear; no assumed goal", async () => {
     await water.setPreference(A, { enabled: true });
     expect((await water.getDay(A, "2026-10-01", "UTC")).personalGoalMl).toBeNull();

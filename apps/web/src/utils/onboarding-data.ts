@@ -15,8 +15,8 @@ export function healthConsentStatusQueryOptions(userId: string | null | undefine
 
 /**
  * For a route's `beforeLoad`: whether this signed-in person is sent to
- * `/welcome` (see `needsFirstRun`). A failed read never redirects, so Today
- * always stays reachable.
+ * `/welcome` (see `needsFirstRun`). A cold failure uses the same retry
+ * screen as an unavailable profile in the authenticated layout.
  */
 export async function needsWelcomeRedirect(
   queryClient: QueryClient,
@@ -27,6 +27,6 @@ export async function needsWelcomeRedirect(
     const profile = await queryClient.ensureQueryData(wellnessProfileQueryOptions(userId));
     return needsFirstRun(profile);
   } catch {
-    return false;
+    return true;
   }
 }

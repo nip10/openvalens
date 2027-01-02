@@ -1,7 +1,10 @@
-import type { MessageDescriptor } from "@lingui/core";
+import { offlineScope } from "@openvalens/api/presenters/offline";
+import { saveSetupEntry } from "@openvalens/api/presenters/save-entry";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  receiptForRecord,
+  type RecordResult,
   quickResult,
   stageResult,
   type FirstResult,
@@ -17,7 +20,7 @@ import {
   type FirstLogKindId,
 } from "@openvalens/api/presenters/onboarding";
 import { buildQuickLogWrite, quickFormDefaults } from "@openvalens/api/presenters/quick-log";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFocusEffect } from "expo-router";
 import { useToast } from "heroui-native";
 import {
@@ -35,17 +38,12 @@ import { authClient } from "@/lib/auth-client";
 import { LabResultForm } from "@/app/log-lab-result";
 import { ListCard, Sheet, ToneIcon, type Tone } from "@/components/bloom";
 import { QuickForm } from "@/components/quick-log/quick-form";
-import {
-  discardQueuedSupplementIntake,
-  enqueueMetricSample,
-  enqueueSupplementIntake,
-} from "@/lib/offline/sync";
+import { tryEnqueueMetric, useOutboxStatus } from "@/lib/offline/sync";
 import { usePlainWaterOutbox } from "@/lib/plain-water/sync";
-import { performPickerWrite, type PickerOffline } from "@/lib/quick-log/perform-write";
 import { client, orpc } from "@/utils/orpc";
 
 import type { OnboardingProfileFlow, StepNav } from "./flow";
-import { openFirstRun, StepFrame } from "./flow";
+import { openFirstRun, StepFrame, OnboardingLoading } from "./flow";
 
 const CARD_ICON: Record<FirstLogKindId, { icon: LucideIcon; tone: Tone }> = {
   weight: { icon: Scale, tone: "weight" },
@@ -56,7 +54,6 @@ const CARD_ICON: Record<FirstLogKindId, { icon: LucideIcon; tone: Tone }> = {
 const COPY = {
   saved: msg`Saved: {what}`,
   savedOffline: msg`Saved on this device: {what}. It syncs when you are back online.`,
-  waterFailed: msg`Could not turn on water logging. Try again.`,
 };
 
 /** One task, using the same write paths as the regular forms. */
@@ -85,12 +82,18 @@ export function FirstLogStep({
   const kinds = firstLogKinds(context);
   const { data: session } = authClient.useSession();
   const [lab, setLab] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<RecordResult | null>(null);
+  const scope = offlineScope(session);
+  const outbox = useOutboxStatus();
+  const firstRun = !!nav.step;
+  const recovery = useQuery({
+    ...orpc.quickLog.savedRecord.queryOptions({ input: { expectedScope: scope ?? "" } }),
+    enabled: firstRun && !!scope,
+    retry: 1,
+  });
   const finish = (result: FirstResult) => {
     stageResult(queryClient, session?.session, result);
-    if (nav.step) {
-      setSaved(true);
-    }
+    if (firstRun && result.kind === "record") setSaved(result);
     nav.onDone();
   };
   useFocusEffect(
@@ -110,24 +113,7 @@ export function FirstLogStep({
   const [mutationId, setMutationId] = useState(newClientMutationId);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [error, setError] = useState<MessageDescriptor | null>(null);
-
-  const turnOnWater = useMutation(
-    orpc.plainWater.updatePreferences.mutationOptions({
-      onSuccess: () => void queryClient.invalidateQueries({ queryKey: orpc.plainWater.key() }),
-    }),
-  );
-
-  const offline: PickerOffline = {
-    enqueueMetric: enqueueMetricSample,
-    enqueueWater: (input) => waterOutbox.enqueue({ kind: "add", input })?.id ?? null,
-    discardWater: (id) => waterOutbox.discard(id),
-    enqueueSupplement: enqueueSupplementIntake,
-    discardSupplement: discardQueuedSupplementIntake,
-  };
-
   const open = (next: LogKind<FirstLogKindId>) => {
-    setError(null);
     setValues(quickFormDefaults(next, new Date(), { weightUnit }));
     setShowErrors(false);
     setFailed(false);
@@ -153,16 +139,18 @@ export function FirstLogStep({
     setSaving(true);
     setFailed(false);
     try {
-      setError(null);
-      if (turnsOnWater(kind.id, water.data?.enabled)) {
-        try {
-          await turnOnWater.mutateAsync({ enabled: true });
-        } catch {
-          setError(COPY.waterFailed);
-          return;
-        }
-      }
-      const result = await performPickerWrite(parsed.write, client, offline);
+      if (!scope) throw new Error("Missing session");
+      const result = await saveSetupEntry(parsed.write, {
+        api: client,
+        scope,
+        firstRun,
+        id: mutationId,
+        enableLogging: turnsOnWater(kind.id, water.data?.enabled),
+        queue: (write) =>
+          write.type === "water"
+            ? !!waterOutbox.enqueue({ kind: "add", input: write.input })
+            : tryEnqueueMetric(write.input),
+      });
       for (const key of [
         orpc.quickLog.key(),
         orpc.healthRecord.key(),
@@ -177,7 +165,7 @@ export function FirstLogStep({
           variant: "success",
           label: i18n._({ ...(result.queued ? COPY.savedOffline : COPY.saved), values: { what } }),
         });
-      finish(quickResult(kind.id, what, values, result.queued));
+      finish({ ...quickResult(kind.id, what, values, result.queued), ...result });
     } catch {
       setFailed(true);
     } finally {
@@ -186,18 +174,49 @@ export function FirstLogStep({
   };
 
   // Once the entry exists, a retry can only repeat the setup write.
-  if (saved)
+  const queued =
+    outbox.firstPending || waterOutbox.items.some((item) => item.id.startsWith("first-"));
+  const resumed =
+    firstRun && ((!kind && !lab) || saved?.queued) && recovery.data
+      ? receiptForRecord(recovery.data, i18n)
+      : null;
+  const receipt = saved?.queued && resumed ? resumed : (saved ?? resumed);
+  const local = receipt?.queued ?? queued;
+  if (receipt || (firstRun && queued && !kind && !lab))
     return (
       <StepFrame
         step={nav.step}
-        title={<Trans>Entry saved</Trans>}
+        title={
+          local ? <Trans>Saved on this device. Waiting to sync.</Trans> : <Trans>Entry saved</Trans>
+        }
+        description={
+          receipt
+            ? [receipt.title, receipt.value, receipt.when].filter(Boolean).join(" · ")
+            : undefined
+        }
         busy={flow.saving}
         error={flow.error}
-        onContinue={nav.onDone}
+        onContinue={() => {
+          if (receipt) stageResult(queryClient, session?.session, receipt);
+          nav.onDone();
+        }}
         continueLabel={t`Go to Today`}
       />
     );
-  if (lab) return <LabResultForm close={() => setLab(false)} onSaved={finish} />;
+  if (firstRun && !kind && !lab && scope && recovery.isLoading) return <OnboardingLoading />;
+  if (firstRun && !kind && !lab && !recovery.data && (recovery.isError || recovery.isPaused)) {
+    return (
+      <StepFrame
+        step={nav.step}
+        continueLabel={t`Retry`}
+        onSkip={nav.onSkip}
+        title={<Trans>Could not check for a saved entry.</Trans>}
+        onContinue={() => void recovery.refetch()}
+      />
+    );
+  }
+  if (lab)
+    return <LabResultForm firstRun={firstRun} close={() => setLab(false)} onSaved={finish} />;
   return (
     <StepFrame
       step={nav.step}
@@ -222,7 +241,7 @@ export function FirstLogStep({
       continueLabel={t`Save`}
       onContinue={kind ? () => void submit() : undefined}
       busy={saving || flow.saving}
-      error={error ?? flow.error}
+      error={flow.error}
       onSkip={
         kind || !nav.onSkip
           ? undefined
@@ -286,7 +305,7 @@ export function FirstLogStep({
             <Pressable
               key={card.id}
               onPress={() => void open(card)}
-              disabled={turnOnWater.isPending}
+              disabled={saving}
               accessibilityRole="button"
               testID={`first-log-${card.id}`}
               className="active:opacity-80"

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { expectedScope } from "./saved-record";
 
 import { PHOTO_UPLOAD_MAX_BYTES } from "../photo-upload";
 
@@ -161,6 +162,8 @@ export const saveLabReportRow = z.strictObject({
 export type SaveLabReportRow = z.infer<typeof saveLabReportRow>;
 
 export const saveLabReportInput = z.strictObject({
+  firstRun: z.literal(true).optional(),
+  expectedScope: expectedScope.optional(),
   rows: z.array(saveLabReportRow).min(1).max(LAB_REPORT_MAX_ROWS),
 });
 export type SaveLabReportInput = z.infer<typeof saveLabReportInput>;
@@ -180,6 +183,7 @@ export const saveLabReportOutput = z.object({
         "invalid",
       ]),
       code: z.string().nullable(),
+      sampleId: z.number().int().positive().optional(),
     }),
   ),
 });

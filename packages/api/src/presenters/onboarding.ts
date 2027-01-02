@@ -58,8 +58,7 @@ export function isStartDone(
 }
 
 /**
- * Whether this person is sent to the first run (from the home page and
- * Today only, so deep links are never taken over):
+ * Whether a signed-in person with a loaded profile needs the first run:
  *   - a new account (setup never opened, no module choice), once — opening
  *     the first run records `in_progress`;
  *   - anyone who left before saving a task or explicitly exploring Today.
@@ -73,6 +72,17 @@ export function needsFirstRun(
   if (profile.setupStatus === null) return !hasChosenModules(profile);
   if (profile.setupStatus === "in_progress") return true;
   return false;
+}
+
+/** Never infer completion from an absent profile. A previously confirmed
+ * completion can keep the app usable offline without storing the profile. */
+export function firstRunAccess(
+  profile: OnboardingProfile | null | undefined,
+  state: { failed: boolean; paused?: boolean; confirmedOffline?: boolean },
+): "loading" | "retry" | "setup" | "ready" {
+  if (profile) return needsFirstRun(profile) ? "setup" : "ready";
+  if (state.failed || state.paused) return state.confirmedOffline ? "ready" : "retry";
+  return "loading";
 }
 
 /** Where the first run opens: screen 1 until it is answered, then the task chooser. */

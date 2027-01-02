@@ -179,10 +179,12 @@ export function popOutbox(scope: string): OutboxEntry<QueuedWrite> | null {
  * Removes one of this account's queued writes before it is sent (#440 undo).
  * False when it is not there: already sent, or being sent right now.
  */
-export function removeOutboxEntry(scope: string, dedupeHash: string): boolean {
+export function removeOutboxEntry(scope: string, dedupeHash: string, savedAt?: number): boolean {
   const result = getDb().runSync(
-    "DELETE FROM outbox WHERE dedupe_hash = ?",
+    "DELETE FROM outbox WHERE dedupe_hash = ? AND (? IS NULL OR saved_at = ?)",
     rowKey(scope, dedupeHash),
+    savedAt ?? null,
+    savedAt ?? null,
   );
   return result.changes > 0;
 }

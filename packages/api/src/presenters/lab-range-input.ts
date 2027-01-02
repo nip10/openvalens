@@ -10,6 +10,12 @@
  */
 import { parseDecimal } from "@openvalens/i18n/numbers";
 
+/** Keep the reported precision. Rounding a small value here can turn it into zero. */
+export function parseLabValue(raw: string, locale?: string): number | null {
+  const value = parseDecimal(raw, locale);
+  return value !== null && value >= 0 && value <= 100_000 ? value : null;
+}
+
 /** Longest range text kept; `@openvalens/labs` drops anything longer. */
 export const LAB_RANGE_TEXT_MAX = 120;
 

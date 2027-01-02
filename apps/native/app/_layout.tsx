@@ -11,6 +11,7 @@ import { Fragment, useEffect, useRef, type ReactNode, type RefObject } from "rea
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { CONTROL_MAX_FONT_SCALE } from "@/components/bloom";
+import { FirstRunGate } from "@/components/finish-setup-card";
 import { BloomFonts, DISPLAY_FONT } from "@/components/fonts";
 import { LocaleSync } from "@/components/locale-sync";
 import {
@@ -150,7 +151,16 @@ function DirectDeviceSessionObserver({ serverUrl }: { serverUrl: string }) {
 function StackLayout() {
   const { t } = useLingui();
   return (
-    <Stack screenOptions={{ headerTitleStyle: { fontFamily: DISPLAY_FONT } }}>
+    <Stack
+      screenOptions={{ headerTitleStyle: { fontFamily: DISPLAY_FONT } }}
+      screenLayout={({ route, children }) =>
+        ["onboarding", "sign-up", "server", "+not-found"].includes(route.name) ? (
+          <>{children}</>
+        ) : (
+          <FirstRunGate>{children}</FirstRunGate>
+        )
+      }
+    >
       <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
       <Stack.Screen
         name="log-food"

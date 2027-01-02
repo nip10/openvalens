@@ -220,7 +220,7 @@ export function ServerStep({ nav }: Pick<StepProps, "nav">) {
 export function useIsInstanceAdmin(userId: string): { loaded: boolean; isAdmin: boolean } {
   const access = useQuery({ ...adminAccessQueryOptions(userId), enabled: !!userId });
   return {
-    loaded: !userId || access.isSuccess || access.isError,
+    loaded: !userId || access.isSuccess || access.isError || access.isPaused,
     isAdmin: access.data?.isInstanceAdmin === true,
   };
 }

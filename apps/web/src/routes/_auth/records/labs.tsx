@@ -28,7 +28,7 @@ import { useLogDialog } from "@/components/quick-log/log-launcher";
 import { SyncStatusBadge } from "@/components/sync-status-badge";
 import { ProductSettingsStatus } from "@/components/product-settings-status";
 import { friendlyDate } from "@/utils/friendly";
-import { client } from "@/utils/orpc";
+import { client, orpc } from "@/utils/orpc";
 import { useDisplayPreferences } from "@/lib/display-preferences";
 import { useProductSettings } from "@/utils/product-settings";
 import { useCacheFirst } from "@/utils/sync-engine";
@@ -262,7 +262,12 @@ function drawDay(iso: string | null): string {
 }
 
 function LabsPage() {
-  const markers = useCacheFirst("labs.latest", () => client.labs.latest({ recentLimit: 10 }));
+  const markers = useCacheFirst(
+    "labs.latest",
+    () => client.labs.latest({ recentLimit: 10 }),
+    undefined,
+    orpc.labs.key(),
+  );
   const settingsQuery = useProductSettings();
   const settings = settingsQuery.data;
   const { labUnits } = useDisplayPreferences();

@@ -3603,6 +3603,8 @@ msgid "Based on your expenditure estimate ({kcal} kcal a day) and your goal: {go
 msgstr "Com base na sua estimativa de gasto ({kcal} kcal por dia) e no seu objetivo: {goal}."
 
 #: apps/native/components/manual-sleep-section.tsx
+#: apps/native/components/onboarding/saved-record.tsx
+#: apps/web/src/components/onboarding/saved-record.tsx
 #: packages/api/src/presenters/log-kinds.ts
 msgid "Bedtime"
 msgstr "Hora de deitar"
@@ -5523,6 +5525,11 @@ msgstr "Não foi possível adicionar o marcador."
 msgid "Could not change server. Your data on this phone was kept. Try again."
 msgstr "Não foi possível mudar de servidor. Os seus dados neste telemóvel foram mantidos. Tente novamente."
 
+#: apps/native/components/onboarding/first-log.tsx
+#: apps/web/src/components/onboarding/setup-steps.tsx
+msgid "Could not check for a saved entry."
+msgstr "Não foi possível verificar se já existe um registo guardado."
+
 #: apps/native/components/health-data-consent-prompt.tsx
 #: apps/web/src/components/health-data-consent-prompt.tsx
 msgid "Could not check health data consent."
@@ -5611,6 +5618,11 @@ msgstr "Não foi possível confirmar o resultado. Atualize e reveja antes de ten
 #: apps/web/src/components/energy-estimate-card.tsx
 msgid "Could not confirm the result. Refresh to check its status."
 msgstr "Não foi possível confirmar o resultado. Atualize para verificar o estado."
+
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/components/add-reading-form.tsx
+msgid "Could not confirm the save. Retry here to avoid a duplicate."
+msgstr "Não foi possível confirmar se o registo foi guardado. Tente novamente aqui para evitar duplicados."
 
 #: apps/native/components/energy-estimate-card.tsx
 #: apps/web/src/components/energy-estimate-card.tsx
@@ -6367,12 +6379,10 @@ msgstr "Não foi possível guardar a definição. Tente novamente."
 #: apps/native/app/(drawer)/supplements.tsx
 #: apps/native/app/(drawer)/workouts.tsx
 #: apps/native/app/edit-lab-range.tsx
-#: apps/native/app/log-lab-result.tsx
 #: apps/native/app/scan-lab-report.tsx
 #: apps/native/components/blood-pressure-section.tsx
 #: apps/native/components/manual-sleep-section.tsx
 #: apps/native/components/onboarding/steps.tsx
-#: apps/web/src/components/add-reading-form.tsx
 #: apps/web/src/components/lab-marker-history.tsx
 #: apps/web/src/components/lab-report-scan.tsx
 #: apps/web/src/routes/_auth/supplements.tsx
@@ -6516,11 +6526,6 @@ msgstr "Não foi possível iniciar sessão com {name}. Tente novamente."
 msgid "Could not turn on notifications."
 msgstr "Não foi possível ativar as notificações."
 
-#: apps/native/components/onboarding/first-log.tsx
-#: apps/web/src/components/onboarding/setup-steps.tsx
-msgid "Could not turn on water logging. Try again."
-msgstr "Não foi possível ligar o registo de água. Tente novamente."
-
 #: apps/web/src/routes/_auth/cycle.tsx
 msgid "Could not turn this on. Try again."
 msgstr "Não foi possível ativar. Tente novamente."
@@ -6586,6 +6591,11 @@ msgstr "Não foi possível atualizar a definição de IA do espaço de trabalho.
 #: apps/web/src/routes/_auth/settings/devices.tsx
 msgid "Could not update these records."
 msgstr "Não foi possível atualizar estes registos."
+
+#: apps/native/components/onboarding/saved-record.tsx
+#: apps/web/src/components/onboarding/saved-record.tsx
+msgid "Could not update this entry. Reopen it to check the latest value."
+msgstr "Não foi possível atualizar este registo. Volte a abri-lo para verificar o valor mais recente."
 
 #: apps/web/src/routes/_auth/goals.index.tsx
 msgid "Could not update this goal. Refresh and try again."
@@ -8247,6 +8257,11 @@ msgstr "Introduza uma data e hora locais válidas."
 msgid "Enter a unit, up to 12 characters."
 msgstr "Introduza uma unidade, até 12 caracteres."
 
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/components/add-reading-form.tsx
+msgid "Enter a valid date and time."
+msgstr "Introduza uma data e uma hora válidas."
+
 #: apps/web/src/components/workout-session-editor.tsx
 msgid "Enter a valid date."
 msgstr "Introduza uma data válida."
@@ -8472,6 +8487,11 @@ msgstr "Registo guardado"
 #: apps/web/src/routes/_auth/private-measurements.tsx
 msgid "Entry saved."
 msgstr "Registo guardado."
+
+#: apps/native/components/onboarding/saved-record.tsx
+#: apps/web/src/components/onboarding/saved-record.tsx
+msgid "Entry updated"
+msgstr "Registo atualizado"
 
 #: apps/native/app/(drawer)/admin/settings.tsx
 #: apps/web/src/components/admin-settings-view.tsx
@@ -11091,6 +11111,8 @@ msgstr "Intervalo do laboratório até {high} {unit}"
 msgid "Lab range: {text} {unit}"
 msgstr "Intervalo do laboratório: {text} {unit}"
 
+#: apps/native/app/scan-lab-report.tsx
+#: apps/web/src/components/lab-report-scan.tsx
 #: packages/api/src/presenters/log-kinds.ts
 msgid "Lab result"
 msgstr "Resultado de análises"
@@ -11801,6 +11823,7 @@ msgstr "A carregar o seu espaço de trabalho…"
 #: apps/native/components/insights-section.tsx
 #: apps/native/components/nutrition-trend-card.tsx
 #: apps/native/components/onboarding/connect.tsx
+#: apps/native/components/onboarding/saved-record.tsx
 #: apps/native/components/onboarding/steps.tsx
 #: apps/native/components/pain/pain-panel.tsx
 #: apps/native/components/phone-sync-status.tsx
@@ -17229,8 +17252,10 @@ msgstr "Versão anterior"
 #: apps/native/components/analytics-consent-section.tsx
 #: apps/native/components/energy-estimate-card.tsx
 #: apps/native/components/onboarding/connect.tsx
+#: apps/native/components/onboarding/first-log.tsx
 #: apps/native/components/onboarding/flow.tsx
 #: apps/native/components/onboarding/phone-import.tsx
+#: apps/native/components/onboarding/saved-record.tsx
 #: apps/native/components/pain/pain-panel.tsx
 #: apps/native/components/phone-sync-status.tsx
 #: apps/native/components/server-compatibility-gate.tsx
@@ -17255,6 +17280,7 @@ msgstr "Versão anterior"
 #: apps/web/src/components/modules-settings.tsx
 #: apps/web/src/components/my-invitations-view.tsx
 #: apps/web/src/components/onboarding/onboarding-steps.tsx
+#: apps/web/src/components/onboarding/saved-record.tsx
 #: apps/web/src/components/onboarding/setup-steps.tsx
 #: apps/web/src/components/onboarding/welcome-flow.tsx
 #: apps/web/src/components/pain/pain-panel.tsx
@@ -17828,6 +17854,8 @@ msgstr "Guardar o dispositivo ligado como nova associação"
 
 #: apps/native/app/(drawer)/goals/[goalId].tsx
 #: apps/native/app/(drawer)/supplements.tsx
+#: apps/native/components/onboarding/saved-record.tsx
+#: apps/web/src/components/onboarding/saved-record.tsx
 #: apps/web/src/routes/_auth/goals.$goalId.tsx
 #: apps/web/src/routes/_auth/supplements.tsx
 msgid "Save correction"
@@ -17946,8 +17974,8 @@ msgstr "Guardar treino"
 #: apps/native/app/(drawer)/settings.tsx
 #: apps/native/app/(drawer)/supplements.tsx
 #: apps/native/components/blood-pressure-section.tsx
-#: apps/native/components/finish-setup-card.tsx
-#: apps/web/src/components/onboarding/finish-setup-card.tsx
+#: apps/native/components/onboarding/saved-record.tsx
+#: apps/web/src/components/onboarding/saved-record.tsx
 #: apps/web/src/components/wellness-profile-editor.tsx
 msgid "Saved"
 msgstr "Guardado"
@@ -18021,8 +18049,12 @@ msgstr "Guardado neste dispositivo: {what}. Sincroniza quando voltar a estar onl
 msgid "Saved on this device. It will sync when you're online."
 msgstr "Guardado neste dispositivo. Será sincronizado quando tiver ligação."
 
-#: apps/native/components/finish-setup-card.tsx
-#: apps/web/src/components/onboarding/finish-setup-card.tsx
+#: apps/native/app/log-lab-result.tsx
+#: apps/native/components/onboarding/first-log.tsx
+#: apps/native/components/onboarding/saved-record.tsx
+#: apps/web/src/components/add-reading-form.tsx
+#: apps/web/src/components/onboarding/saved-record.tsx
+#: apps/web/src/components/onboarding/setup-steps.tsx
 msgid "Saved on this device. Waiting to sync."
 msgstr "Guardado neste dispositivo. A aguardar sincronização."
 
@@ -18054,6 +18086,11 @@ msgstr "Guardado. Nada foi registado."
 #: apps/native/components/direct-device-settings.tsx
 msgid "Saving captured minutes…"
 msgstr "A guardar os minutos captados…"
+
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/components/add-reading-form.tsx
+msgid "Saving in {unit}. If your report uses another unit, add a separate marker with that unit in its name."
+msgstr "O valor será guardado em {unit}. Se o relatório usar outra unidade, adicione um marcador separado com essa unidade no nome."
 
 #: apps/web/src/components/progress-photos.tsx
 msgid "Saving photo…"
@@ -20804,6 +20841,13 @@ msgstr "O servidor não aceitou esta alteração ({errorCode}). Fica neste dispo
 msgid "The server did not accept this change."
 msgstr "O servidor não aceitou esta alteração."
 
+#: apps/native/app/log-lab-result.tsx
+#: apps/native/components/onboarding/saved-record.tsx
+#: apps/web/src/components/add-reading-form.tsx
+#: apps/web/src/components/onboarding/saved-record.tsx
+msgid "The server rejected this reading. Check the entry and workspace access."
+msgstr "O servidor recusou esta leitura. Verifique o registo e o acesso ao espaço de trabalho."
+
 #: apps/web/src/routes/_auth/settings/ai-apps.tsx
 msgid "The server's operator has not turned this on. Everything else works as usual."
 msgstr "O operador do servidor não ativou esta funcionalidade. Tudo o resto funciona como habitualmente."
@@ -21085,6 +21129,11 @@ msgstr "Este registo foi alterado noutro dispositivo"
 msgid "This entry changed on another device."
 msgstr "Este registo foi alterado noutro dispositivo."
 
+#: apps/native/components/onboarding/saved-record.tsx
+#: apps/web/src/components/onboarding/saved-record.tsx
+msgid "This entry is unavailable in this workspace."
+msgstr "Este registo não está disponível neste espaço de trabalho."
+
 #: packages/api/src/presenters/plain-water.ts
 msgid "This entry was already removed."
 msgstr "Este registo já foi removido."
@@ -21319,6 +21368,11 @@ msgstr "Esta ligação já não é válida. Inicie sessão e abra as Definiçõe
 #: packages/api/src/presenters/lab-report-draft.ts
 msgid "This marker is kept in another unit. Nothing is converted."
 msgstr "Este marcador é guardado noutra unidade. Nada é convertido."
+
+#: apps/native/app/log-lab-result.tsx
+#: apps/web/src/components/add-reading-form.tsx
+msgid "This marker uses a different unit. Add a separate marker named with the report unit."
+msgstr "Este marcador usa outra unidade. Adicione um marcador separado com a unidade do relatório no nome."
 
 #: packages/api/src/presenters/modules.ts
 msgid "This module is hidden. Turn it on in Settings › Modules."
@@ -22633,8 +22687,10 @@ msgstr "Habitualmente {amount}"
 #: apps/native/app/log-lab-result.tsx
 #: apps/native/app/scan-lab-report.tsx
 #: apps/native/components/goal-editor.tsx
+#: apps/native/components/onboarding/saved-record.tsx
 #: apps/web/src/components/add-reading-form.tsx
 #: apps/web/src/components/lab-report-scan.tsx
+#: apps/web/src/components/onboarding/saved-record.tsx
 #: apps/web/src/routes/_auth/-goal-checkin-dialog.tsx
 #: apps/web/src/routes/_auth/goals.$goalId.tsx
 #: apps/web/src/routes/_auth/trackers.$trackerId.tsx
@@ -22787,9 +22843,9 @@ msgstr "Ver as definições globais do ambiente"
 msgid "View goals"
 msgstr "Ver objetivos"
 
-#: apps/native/components/finish-setup-card.tsx
 #: apps/native/components/onboarding/phone-import.tsx
-#: apps/web/src/components/onboarding/finish-setup-card.tsx
+#: apps/native/components/onboarding/saved-record.tsx
+#: apps/web/src/components/onboarding/saved-record.tsx
 msgid "View record"
 msgstr "Ver registo"
 
@@ -22928,6 +22984,8 @@ msgid "Waiting to sync"
 msgstr "A aguardar sincronização"
 
 #: apps/native/components/manual-sleep-section.tsx
+#: apps/native/components/onboarding/saved-record.tsx
+#: apps/web/src/components/onboarding/saved-record.tsx
 #: packages/api/src/presenters/log-kinds.ts
 msgid "Wake time"
 msgstr "Hora de acordar"

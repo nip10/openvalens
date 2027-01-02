@@ -1,7 +1,10 @@
+import { assertSaveScope } from "../saved-record";
+import { expectedScope } from "../contracts/saved-record";
 import { writeAuditLog } from "@openvalens/audit-security";
 import {
   CanonicalMetricNotFoundError,
   CrossTenantReferenceError,
+  IngestValidationError,
   createHealthRecordRepository,
 } from "@openvalens/health-record";
 import { z } from "zod";
@@ -47,6 +50,7 @@ const ingestMetricDefinitionInputSchema = z.strictObject({
 
 const metricSampleInputSchema = z
   .strictObject({
+    expectedScope: expectedScope.optional(),
     metricCode: metricCodeSchema,
     observedAt: z
       .string()
@@ -346,6 +350,7 @@ export const healthRecordRouter = {
     .input(metricSampleInputSchema)
     .output(ingestMetricSampleOutputSchema)
     .handler(async ({ context, input }) => {
+      assertSaveScope(context.authz, input.expectedScope);
       let row;
       try {
         row = await createHealthRecordRepository(context.db).ingestMetricSample({
@@ -361,24 +366,27 @@ export const healthRecordRouter = {
           throw raiseApiError("NOT_FOUND", error.message);
         if (error instanceof CrossTenantReferenceError)
           throw raiseApiError("NOT_FOUND", error.message);
+        if (error instanceof IngestValidationError)
+          throw raiseApiError("INVALID_INPUT", error.message);
         throw raiseApiError("INTERNAL", "Unable to ingest metric sample.");
       }
-      await writeAuditLog({
-        db: context.db,
-        organizationId: context.authz.activeOrganizationId,
-        actorUserId: context.authz.user.id,
-        eventType: "RECORD_CREATED",
-        targetType: "metric_sample",
-        targetId: String(row.id),
-        correlationId: context.correlationId,
-        metadata: {
-          resource: "records",
-          action: "write",
-          metricCode: row.canonicalMetricCode,
-          taxonomyUnit: row.taxonomyUnit,
-          ingestQualityFlags: row.ingestQualityFlags,
-        },
-      });
+      if (row.created)
+        await writeAuditLog({
+          db: context.db,
+          organizationId: context.authz.activeOrganizationId,
+          actorUserId: context.authz.user.id,
+          eventType: "RECORD_CREATED",
+          targetType: "metric_sample",
+          targetId: String(row.id),
+          correlationId: context.correlationId,
+          metadata: {
+            resource: "records",
+            action: "write",
+            metricCode: row.canonicalMetricCode,
+            taxonomyUnit: row.taxonomyUnit,
+            ingestQualityFlags: row.ingestQualityFlags,
+          },
+        });
       return {
         id: row.id,
         organizationId: row.organizationId,
