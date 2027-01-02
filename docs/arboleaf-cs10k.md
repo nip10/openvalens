@@ -4,6 +4,9 @@ OpenValens can check which QN format an Arboleaf CS10K advertises. We have
 only tested this with synthetic sessions. **CS10K weigh-ins are disabled.**
 The check leaves saved device bindings, settings, profiles and history alone.
 
+Already running BLE Scale Sync? The [file import](ble-scale-sync.md) can
+bring existing weigh-ins into Body independently of the phone check.
+
 ## Try it on a phone
 
 1. Confirm the label underneath the scale says CS10K. Close the scale's app.

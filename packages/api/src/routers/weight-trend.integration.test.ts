@@ -327,4 +327,116 @@ describe.skipIf(!url)("body.weightTrend over HTTP against disposable PostgreSQL"
       expect(result.body).toMatchObject({ code: "INVALID_INPUT" });
     }
   });
+
+  test("BLE Scale Sync import is private, replay-safe and respects local days and manual corrections", async () => {
+    const request = {
+      expectedContext: { userId: "user-a", organizationId: "org-a" },
+      timeZone: "America/Los_Angeles",
+      readings: [
+        { measuredAt: "2026-03-06T04:30:00.000Z", weightKg: 78.9 },
+        {
+          measuredAt: "2026-03-09T06:59:00.000Z",
+          weightKg: 80.32,
+          bodyFatPercent: 19.2,
+          bodyWaterPercent: 54.6,
+        },
+        { measuredAt: "2026-03-09T07:01:00.000Z", weightKg: 80.54 },
+      ],
+    };
+    const before = await Promise.all(
+      ["metric_sample", "weight_event", "body_comp_event"].map(count),
+    );
+    const upload = () => call("importBleScaleSync", request);
+    const results = await Promise.all([upload(), upload()]);
+    expect(results.map((result) => result.status)).toEqual([200, 200]);
+    expect(results.map((result) => result.body.imported).sort()).toEqual([0, 3]);
+    expect(results.map((result) => result.body.duplicates).sort()).toEqual([0, 3]);
+    const after = await Promise.all(
+      ["metric_sample", "weight_event", "body_comp_event"].map(count),
+    );
+    expect(after.map((n, i) => n - before[i]!)).toEqual([3, 3, 1]);
+    const series = await trend("2026-03-05", "2026-03-09");
+    expect(
+      series.body.points.map((row) => [row.date, row.observedKg, row.manualCorrection]),
+    ).toEqual([
+      ["2026-03-05", 79.4, true],
+      ["2026-03-08", 80.32, false],
+      ["2026-03-09", 80.54, false],
+    ]);
+    const timeline = await call("getBodyCompositionTimeline", {});
+    expect(timeline.body.compositionMarkers).toMatchObject([
+      {
+        date: "2026-03-08",
+        source: "ble_scale_sync",
+        estimates: {
+          scale: null,
+          openValens: null,
+          bleScaleSync: { bodyFatPercent: 19.2, bodyWaterPercent: 54.6 },
+        },
+      },
+    ]);
+    expect(JSON.stringify(timeline.body)).not.toMatch(/metadataJson|metricSampleId|bss:v1/);
+    for (const actor of ["user-a2", "user-b"])
+      expect((await call("getBodyCompositionTimeline", {}, actor)).body.compositionMarkers).toEqual(
+        [],
+      );
+    // Same physical time, new envelope, changed value. Keep the original.
+    const collision = await call("importBleScaleSync", {
+      ...request,
+      readings: [
+        { ...request.readings[1], weightKg: 81 },
+        { measuredAt: "2026-03-01T07:00:00.000Z", weightKg: 80 },
+      ],
+    });
+    expect(collision.body).toEqual({ imported: 0, duplicates: 1, conflicts: 1 });
+    expect(await count("weight_event")).toBe(after[1]!);
+    // Another member can import a coincident identical weight independently.
+    const otherMember = await call(
+      "importBleScaleSync",
+      {
+        ...request,
+        expectedContext: { ...request.expectedContext, userId: "user-a2" },
+      },
+      "user-a2",
+    );
+    expect(otherMember.body).toEqual({ imported: 3, duplicates: 0, conflicts: 0 });
+  });
+
+  test("BLE Scale Sync rejects stale scopes, unauthorized writes and untrusted fields before storage", async () => {
+    const before = await count("weight_event");
+    const reading = { measuredAt: "2026-03-07T04:30:00.000Z", weightKg: 78.99 };
+    const input = {
+      expectedContext: { userId: "user-a", organizationId: "org-a" },
+      timeZone: "UTC",
+      readings: [reading],
+    };
+    const send = (payload: unknown, user?: string) => call("importBleScaleSync", payload, user);
+    expect((await send(input, "anonymous")).status).toBe(401);
+    expect((await send(input, "user-a2")).status).toBe(403);
+    expect(
+      (await send({ ...input, expectedContext: { userId: "user-a", organizationId: "org-b" } }))
+        .status,
+    ).toBe(403);
+    expect(
+      (
+        await send(
+          { ...input, expectedContext: { userId: "user-r", organizationId: "org-a" } },
+          "user-r",
+        )
+      ).status,
+    ).toBe(403);
+    for (const bad of [
+      { ...input, timeZone: "Area/Unknown" },
+      { ...input, userId: "user-b" },
+      { ...input, readings: [reading, reading] },
+      { ...input, readings: [{ ...reading, user: "private-profile" }] },
+      { ...input, readings: [{ ...reading, impedance: 420 }] },
+      { ...input, readings: [{ ...reading, bodyFatPercent: 112 }] },
+    ]) {
+      const response = await send(bad);
+      expect(response.status).toBe(400);
+      expect(JSON.stringify(response.body)).not.toMatch(/private-profile|78\.99/);
+    }
+    expect(await count("weight_event")).toBe(before);
+  });
 });

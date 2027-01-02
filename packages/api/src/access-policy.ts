@@ -114,6 +114,7 @@ export const PROCEDURE_ACCESS: Readonly<Record<string, ProcedureAccessClass>> = 
   "body.dailyWeights": R,
   "body.weightTrend": R,
   "body.writeManualWeight": W,
+  "body.importBleScaleSync": W,
   "body.ingestAutoWeightEvent": W,
   "body.listWeightHistory": R,
   "body.listDexaScans": R,

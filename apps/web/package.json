@@ -11,6 +11,7 @@
     "start": "vite",
     "check-types": "tsc -b ../../packages/api && vite build && tsc --noEmit",
     "env:generate": "varlock codegen",
+    "test:mounted-scale-import": "MOUNTED_SCALE_IMPORT_TEST=1 VITE_SERVER_URL=http://127.0.0.1:4179 bun test --preload ./mounted-tests/setup.tsx ./mounted-tests/ble-scale-sync.test.tsx",
     "test:mounted-water": "MOUNTED_WATER_TEST=1 VITE_SERVER_URL=http://127.0.0.1:4179 bun test --preload ./mounted-tests/setup.tsx ./mounted-tests/plain-water-delete.test.tsx",
     "test:mounted-i18n": "MOUNTED_I18N_TEST=1 VITE_SERVER_URL=http://127.0.0.1:4179 bun test --preload ./mounted-tests/setup.tsx ./mounted-tests/language-switch.test.tsx",
     "test:mounted-log-fab": "MOUNTED_LOG_FAB_TEST=1 VITE_SERVER_URL=http://127.0.0.1:4179 bun test --preload ./mounted-tests/setup.tsx ./mounted-tests/log-fab.test.tsx",

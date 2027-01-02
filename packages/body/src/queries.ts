@@ -257,9 +257,7 @@ export async function getBodyCompositionTimeline(
     canonicalDailyPoints: await canonical,
     compositionMarkers: (await markers).map(({ metadataJson, weightMetricSampleId, ...marker }) => {
       const estimates =
-        weightMetricSampleId !== null && marker.source === "smart_scale"
-          ? readScaleEstimates(metadataJson)
-          : undefined;
+        weightMetricSampleId !== null ? readScaleEstimates(metadataJson, marker.source) : undefined;
       return { ...marker, ...(estimates ? { estimates } : {}) };
     }),
   };
